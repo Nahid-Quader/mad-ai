@@ -133,12 +133,7 @@ function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
     if (meta.id) div.appendChild(ratingRow(meta.id, meta.rating));
   } else if (role === "user") {
     div.textContent = text;
-    if (photoCount) {
-      const p = document.createElement("div");
-      p.className = "photos";
-      p.textContent = `📷 ${photoCount}টি ছবি`;
-      div.appendChild(p);
-    }
+    if (photoCount) div.appendChild(messagePhotos(photoCount, meta.blobs, meta.id));
   } else {
     div.textContent = text;
   }
@@ -187,7 +182,7 @@ function openCase(caseId, equipmentName, site, equipmentId) {
   $("caseBar").textContent = `🔧 ${equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
   addMessage("assistant",
     "সমস্যাটি বলুন: কী হচ্ছে, display-এ কোনো **fault code** আছে কিনা, কখন থেকে শুরু হয়েছে, আর কী কী চেষ্টা করেছেন। " +
-    "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন 📷।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**");
+    "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন: 📷 ক্যামেরা, 🖼️ গ্যালারি।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**");
   show("viewChat");
   $("textInput").focus();
 }
@@ -209,32 +204,74 @@ function shrinkImage(file, maxSide = 1568) {
   });
 }
 
-$("photoInput").onchange = async (ev) => {
+// 📷 takes a new photo with the camera, 🖼️ picks from the gallery; both add to the same message.
+async function addPhotos(ev) {
   for (const f of ev.target.files) {
     if (state.photos.length >= 4) { toast("একবারে সর্বোচ্চ ৪টি ছবি"); break; }
     try { state.photos.push(await shrinkImage(f)); } catch (e) { toast(e.message); }
   }
   ev.target.value = "";
   renderPreviews();
-};
+}
+$("photoInput").onchange = addPhotos;
+$("cameraInput").onchange = addPhotos;
 
 function renderPreviews() {
   const box = $("photoPreview");
   box.innerHTML = "";
+  if (!state.photos.length) return;
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = `পাঠানোর জন্য ${state.photos.length}টি ছবি (Ready to send) · সরাতে ✕`;
+  box.appendChild(label);
   state.photos.forEach((b, i) => {
+    const t = document.createElement("div");
+    t.className = "thumb";
     const img = document.createElement("img");
     img.src = URL.createObjectURL(b);
-    img.title = "সরাতে ট্যাপ করুন";
-    img.onclick = () => { state.photos.splice(i, 1); renderPreviews(); };
-    box.appendChild(img);
+    img.alt = `ছবি ${i + 1}`;
+    const x = document.createElement("button");
+    x.type = "button"; x.textContent = "✕"; x.ariaLabel = "ছবি সরান (Remove)";
+    x.onclick = () => { state.photos.splice(i, 1); renderPreviews(); };
+    t.append(img, x);
+    box.appendChild(t);
   });
 }
+
+// Photos inside a sent message. Just sent: from the phone's copy. Reopened case: fetched from the
+// server (with the access code, which a plain <img> link could not send). Tap one to see it big.
+function messagePhotos(count, blobs, messageId) {
+  const grid = document.createElement("div");
+  grid.className = "pics" + (count === 1 ? " one" : "");
+  for (let n = 0; n < count; n++) {
+    const img = document.createElement("img");
+    img.alt = `ছবি ${n + 1}`;
+    img.onclick = () => { $("photoBig").src = img.src; $("photoDialog").showModal(); };
+    if (blobs && blobs[n]) img.src = URL.createObjectURL(blobs[n]);
+    else if (messageId) photoUrl(messageId, n).then((u) => { if (u) img.src = u; });
+    grid.appendChild(img);
+  }
+  return grid;
+}
+
+async function photoUrl(messageId, n) {
+  try {
+    const res = await fetch(`/api/cases/${state.caseId}/messages/${messageId}/photos/${n}`,
+                            { headers: { "X-Access-Code": state.code } });
+    return res.ok ? URL.createObjectURL(await res.blob()) : "";
+  } catch (e) { return ""; }
+}
+$("photoClose").onclick = () => $("photoDialog").close();
 
 // ---------- Voice: Bangla speech to text, done by the phone's browser (free) ----------
 // Chrome on Android has built-in speech recognition (Google's speech service, the same one
 // behind voice typing). The words go into the message box so the technician can check them,
 // especially fault codes, before sending. Nothing is sent to the AI until they press send.
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+// iPhone: every browser there uses Apple's speech recognition, and Apple does not offer Bangla
+// (not even in the keyboard's dictation). The 🎤 could only fail there, so it is not shown.
+const VOICE_OK = !!Speech && !micDevice().startsWith("ios");
+if (!VOICE_OK) $("textInput").placeholder = "সমস্যা লিখুন: fault code, কী হচ্ছে…";
 const voice = { rec: null, before: "" };
 
 // discard=true (used when sending): throw away words that arrive late, so the text that was just
@@ -257,12 +294,63 @@ function voiceEnded() {
   $("micStatus").hidden = true;
 }
 
-const MIC_BLOCKED =
-  "মাইক্রোফোন বন্ধ করা আছে। ঠিকানার বাঁ পাশের 🔒 চিহ্নে চাপুন → Permissions / Site settings → " +
-  "Microphone → Allow, তারপর পাতাটি reload করুন। (Microphone is blocked for this site.)";
+// Where the microphone switch is differs by phone and browser, so the help shows the steps for
+// the device in hand. Menu names stay in English: that is what the phone shows.
+function micDevice() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return /CriOS|EdgiOS|FxiOS/.test(ua) ? "ios-other" : "ios-safari";
+  if (/Android/.test(ua)) return "android";
+  if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return "mac-safari";
+  return "desktop";
+}
+
+const MIC_HELP = {
+  "ios-safari": ["iPhone · Safari", [
+    "ঠিকানার ঘরের <b>aA</b> (বা <b>⋯</b>) চিহ্নে চাপুন → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>।",
+    "তবুও না হলে iPhone-এর <b>Settings</b> → (<b>Apps</b> →) <b>Safari</b> → <b>Microphone</b> → <b>Allow</b>।",
+    "ভয়েসের জন্য Dictation চালু থাকতে হবে: <b>Settings</b> → <b>General</b> → <b>Keyboard</b> → <b>Enable Dictation</b>।",
+    "Safari-তে ফিরে পাতাটি reload করে আবার 🎤 চাপুন।"]],
+  "ios-other": ["iPhone · Chrome", [
+    "iPhone-এর <b>Settings</b> → (<b>Apps</b> →) <b>Chrome</b> → <b>Microphone</b> চালু করুন।",
+    "Chrome-এ ফিরে পাতাটি reload করে আবার 🎤 চাপুন।",
+    "তবুও কাজ না করলে লিংকটি <b>Safari</b>-তে খুলুন।"]],
+  "android": ["Android · Chrome", [
+    "ঠিকানার বাঁ পাশের চিহ্নে (🔒 বা ⚙) চাপুন → <b>Permissions</b> → <b>Microphone</b> চালু করুন।",
+    "তবুও না হলে ফোনের <b>Settings</b> → <b>Apps</b> → <b>Chrome</b> → <b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>।",
+    "পাতাটি reload করে আবার 🎤 চাপুন।"]],
+  "mac-safari": ["Mac · Safari", [
+    "উপরের মেনুতে <b>Safari</b> → <b>Settings for This Website…</b> → <b>Microphone</b> → <b>Allow</b>।",
+    "পাতাটি reload করে আবার 🎤 চাপুন।"]],
+  "desktop": ["কম্পিউটার · Chrome", [
+    "ঠিকানার বাঁ পাশের চিহ্নে (🔒 বা ⚙) ক্লিক করুন → <b>Site settings</b> → <b>Microphone</b> → <b>Allow</b>।",
+    "Windows-এ তবুও না হলে: <b>Settings</b> → <b>Privacy & security</b> → <b>Microphone</b> → মাইক্রোফোন ও Chrome-এর অনুমতি চালু করুন।",
+    "পাতাটি reload করে আবার 🎤 চাপুন।"]],
+};
+
+// Permission is given but the phone's speech service still refuses (on iPhone: Dictation off, or
+// Bangla not offered by Apple's speech recognition). Then the keyboard's own 🎤 is the way.
+const VOICE_UNAVAILABLE = {
+  ios: ["iPhone-এ <b>Settings</b> → <b>General</b> → <b>Keyboard</b> → <b>Enable Dictation</b> চালু আছে কিনা দেখুন, তারপর পাতাটি reload করুন।",
+        "Safari-তে <b>aA</b> (বা <b>⋯</b>) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b> রাখুন (Ask নয়)।",
+        "তবুও না হলে: বার্তার ঘরে চাপ দিন, তারপর <b>কীবোর্ডের 🎤</b> চেপে বলুন। কথা লেখা হয়ে যাবে।"],
+  other: ["এই ব্রাউজারে অ্যাপের ভেতরে বাংলা ভয়েস চালু করা যাচ্ছে না। <b>Google Chrome</b> ব্যবহার করুন।",
+          "অথবা বার্তার ঘরে চাপ দিয়ে <b>কীবোর্ডের 🎤</b> চেপে বলুন।"],
+};
+
+function showMicHelp(code = "", unavailable = false) {
+  if ($("micDialog").open) return;  // one box at a time
+  let [device, steps] = MIC_HELP[micDevice()];
+  if (unavailable) steps = VOICE_UNAVAILABLE[micDevice().startsWith("ios") ? "ios" : "other"];
+  $("micDialog").querySelector("h2").textContent =
+    unavailable ? "🎤 এখানে অ্যাপের ভয়েস কাজ করছে না" : "🎤 মাইক্রোফোন চালু করুন";
+  $("micDevice").textContent = device + (code ? ` · error: ${code}` : "");
+  $("micSteps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("");  // fixed text, not user input
+  $("micDialog").showModal();
+}
+$("micOk").onclick = () => $("micDialog").close();
 
 const VOICE_ERRORS = {
-  "not-allowed": MIC_BLOCKED,
   "service-not-allowed": "এই ব্রাউজারে ভয়েস চালু নেই। Chrome ব্যবহার করুন।",
   "no-speech": "কোনো কথা শোনা যায়নি। আবার 🎤 চেপে বলুন।",
   "audio-capture": "মাইক্রোফোন পাওয়া যায়নি।",
@@ -276,16 +364,17 @@ const VOICE_ERRORS = {
 async function askForMicrophone() {
   try {
     const status = await navigator.permissions.query({ name: "microphone" });
-    if (status.state === "granted") return true;
-    if (status.state === "denied") { toast(MIC_BLOCKED); return false; }
+    if (status.state === "granted") return (voice.micOk = true);
+    if (status.state === "denied") { showMicHelp("denied"); return false; }
   } catch (e) { /* older browsers: just ask */ }
   if (!navigator.mediaDevices?.getUserMedia) return true;  // let speech recognition ask itself
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach((t) => t.stop());
-    return true;
+    return (voice.micOk = true);
   } catch (e) {
-    toast(e.name === "NotFoundError" ? VOICE_ERRORS["audio-capture"] : MIC_BLOCKED);
+    if (e.name === "NotFoundError") toast(VOICE_ERRORS["audio-capture"]);
+    else showMicHelp(e.name);
     return false;
   }
 }
@@ -303,8 +392,9 @@ function voiceField(placeholder) {
   wrap.className = "voicefield";
   const box = document.createElement("textarea");
   box.rows = 2; box.placeholder = placeholder;
+  box.spellcheck = false;  // Chrome checks spelling as English and marks every Bangla word
   wrap.appendChild(box);
-  if (Speech) {
+  if (VOICE_OK) {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "iconbtn mic"; btn.textContent = "🎤";
     btn.title = btn.ariaLabel = "বাংলায় বলুন (Speak in Bangla)";
@@ -314,46 +404,105 @@ function voiceField(placeholder) {
   return { wrap, box };
 }
 
+// Speech recognition refused. Show the permission steps only if the microphone is really blocked;
+// otherwise the phone's speech service refused (on iPhone: Dictation off, or Bangla not offered).
+async function micRefused(code) {
+  let blocked = !voice.micOk && code === "not-allowed";
+  try {
+    const status = await navigator.permissions.query({ name: "microphone" });
+    blocked = status.state === "denied";
+  } catch (e) { /* browser cannot tell: keep the guess above */ }
+  showMicHelp(code, !blocked);
+}
+
 async function startVoice(box = $("textInput"), btn = $("micBtn")) {
   if (!window.isSecureContext) {
     // Browsers only allow the microphone on https (or localhost).
     toast("ভয়েস শুধু https লিংকে কাজ করে। এখন কিবোর্ডের 🎤 দিয়ে বলুন। (Voice needs https.)");
     return;
   }
-  if (voice.asking) return;  // the permission popup is already open
-  voice.asking = true;
-  const allowed = await askForMicrophone();
-  voice.asking = false;
-  if (!allowed) return;
+  // iPhone (every browser there is Safari underneath) only lets voice start right inside the tap:
+  // waiting for a permission check first makes it refuse with "not-allowed". Safari asks for
+  // the microphone itself. Elsewhere (Chrome) asking first is what makes the popup appear.
+  if (!micDevice().startsWith("ios")) {
+    if (voice.asking) return;  // the permission popup is already open
+    voice.asking = true;
+    const allowed = await askForMicrophone();
+    voice.asking = false;
+    if (!allowed) return;
+  }
 
+  voice.box = box;
+  voice.btn = btn;
+  guardBox(box);
+  voice.startedAt = voice.lastHeard = Date.now();
+  voice.heard = false;
+  btn.classList.add("listening");
+  $("micStatus").hidden = false;
+  listen();
+}
+
+// Chrome stops listening after a short pause and a web page cannot make that pause longer. So when
+// it stops by itself, listening starts again at once and the words keep adding to the same text,
+// until the technician taps 🎤 again, stays silent for SILENCE_MS, or MAX_LISTEN_MS has passed.
+// (Chrome's own "continuous" mode is not used: on Android it repeats words.)
+// Tapping into the text or typing while voice is on means the technician wants to fix the words by
+// hand: stop listening (keeping the words), so voice does not keep rewriting what they type.
+function guardBox(box) {
+  if (box.dataset.voiceGuard) return;
+  box.dataset.voiceGuard = "1";
+  const stopIfListening = () => { if (voice.rec && voice.box === box) stopVoice(); };
+  box.addEventListener("pointerdown", stopIfListening);
+  box.addEventListener("input", stopIfListening);
+}
+
+const SILENCE_MS = 8000;
+const MAX_LISTEN_MS = 120000;
+
+function listen() {
+  const box = voice.box;
   const rec = new Speech();
   rec.lang = "bn-BD";          // Bangla (Bangladesh)
   rec.interimResults = true;   // show words while the technician is still speaking
-  rec.continuous = false;      // stop after a pause; on Android, continuous mode repeats words
+  rec.continuous = false;
   voice.before = box.value.trim() ? box.value.trimEnd() + " " : "";
   rec.onresult = (e) => {
     let said = "";
     for (const r of e.results) said += r[0].transcript;
     box.value = voice.before + said;
+    voice.lastHeard = Date.now();
+    voice.heard = true;
   };
+  rec.onstart = () => { voice.micOk = true; };  // listening began: the microphone is allowed
   rec.onerror = (e) => {
-    if (e.error !== "aborted") toast(VOICE_ERRORS[e.error] || "ভয়েস সমস্যা: " + e.error);
+    if (e.error === "no-speech" || e.error === "aborted") return;  // a pause: "end" decides what next
+    // "not-allowed" with the microphone already allowed means the speech service itself refused
+    // (iPhone: Dictation off or Bangla not offered), so the permission steps would not help.
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") micRefused(e.error);
+    else toast(VOICE_ERRORS[e.error] || "ভয়েস সমস্যা: " + e.error);
     if (voice.rec === rec) voiceEnded();
   };
-  rec.onend = () => { if (voice.rec === rec) voiceEnded(); };
+  rec.onend = () => {
+    if (voice.rec !== rec) return;  // the technician tapped 🎤 to stop, or an error ended it
+    const now = Date.now();
+    if (now - voice.lastHeard < SILENCE_MS && now - voice.startedAt < MAX_LISTEN_MS) {
+      listen();  // only a short pause: keep listening
+    } else {
+      if (!voice.heard) toast(VOICE_ERRORS["no-speech"]);
+      voiceEnded();
+    }
+  };
   try {
     rec.start();
   } catch (e) {
     toast("ভয়েস চালু করা যায়নি।");
+    voiceEnded();
     return;
   }
   voice.rec = rec;
-  voice.btn = btn;
-  btn.classList.add("listening");
-  $("micStatus").hidden = false;
 }
 
-if (Speech) {
+if (VOICE_OK) {
   $("micBtn").hidden = false;
   $("micBtn").onclick = () => toggleVoice($("textInput"), $("micBtn"));
 }
@@ -367,7 +516,7 @@ $("composer").onsubmit = async (ev) => {
   const form = new FormData();
   form.append("text", text);
   state.photos.forEach((b, i) => form.append("photos", b, `photo${i}.jpg`));
-  addMessage("user", text, [], state.photos.length);
+  addMessage("user", text, [], state.photos.length, { blobs: state.photos });
   const sentPhotos = state.photos;
   $("textInput").value = ""; state.photos = []; renderPreviews();
   $("sendBtn").disabled = true; $("typing").hidden = false;
@@ -395,6 +544,7 @@ $("finishYes").onclick = async () => {
     const r = await api(`/api/cases/${state.caseId}/close`, { method: "POST" });
     $("summary").innerHTML = renderMarkdown(r.summary);
     $("feedbackForm").hidden = false; $("thanks").hidden = true;
+    $("newCaseBtn").textContent = "মতামত ছাড়াই নতুন কেস (Skip feedback)";
     show("viewEnd");
   } catch (e) { toast(e.message); }
   finally { $("finishBtn").disabled = false; $("typing").hidden = true; }
@@ -408,6 +558,7 @@ $("feedbackForm").onsubmit = async (ev) => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     ev.target.hidden = true; $("thanks").hidden = false;
+    $("newCaseBtn").textContent = "নতুন কেস (New case)";
     localStorage.removeItem("madai_case");
   } catch (e) { toast(e.message); }
 };

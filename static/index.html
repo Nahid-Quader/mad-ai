@@ -43,38 +43,50 @@
   <div id="caseBar" class="casebar"></div>
   <div id="messages"></div>
   <div id="typing" class="typing" hidden>MAD AI ভাবছে…</div>
+  <!-- Bottom dock: photos ready to send, voice status, the message box and Finish case stay together -->
+  <div class="dock">
   <div id="photoPreview" class="previews"></div>
-  <div id="micStatus" class="micstatus" hidden>🔴 শুনছি… বাংলায় বলুন। থামাতে 🎤 আবার চাপুন। (Listening)</div>
+  <div id="micStatus" class="micstatus" hidden>🔴 শুনছি… বাংলায় বলুন। একটু থামলেও শুনতে থাকবে; শেষ হলে 🎤 আবার চাপুন। (Listening)</div>
+  <!-- One box like a chat app: the full-width text box, and a slim row of small buttons under it -->
   <form id="composer">
-    <label class="iconbtn" title="ছবি যোগ করুন">📷
-      <input id="photoInput" type="file" accept="image/*" multiple hidden>
-    </label>
-    <button id="micBtn" class="iconbtn mic" type="button" title="বাংলায় বলুন (Speak in Bangla)"
-            aria-label="বাংলায় বলুন (Speak in Bangla)" hidden>🎤</button>
-    <textarea id="textInput" rows="2" placeholder="সমস্যা লিখুন বা 🎤 চেপে বলুন: fault code, কী হচ্ছে…"></textarea>
-    <button id="sendBtn" class="primary" type="submit">পাঠান</button>
+    <textarea spellcheck="false" autocomplete="off" id="textInput" rows="2" placeholder="সমস্যা লিখুন বা 🎤 চেপে বলুন: fault code, কী হচ্ছে…"></textarea>
+    <div class="tools">
+      <!-- capture="environment" opens the phone's back camera directly; the other one the gallery -->
+      <label class="iconbtn" title="ছবি তুলুন (Camera)" aria-label="ছবি তুলুন (Camera)">📷
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="iconbtn" title="গ্যালারি থেকে ছবি (Gallery)" aria-label="গ্যালারি থেকে ছবি (Gallery)">🖼️
+        <input id="photoInput" type="file" accept="image/*" multiple hidden>
+      </label>
+      <button id="micBtn" class="iconbtn mic" type="button" title="বাংলায় বলুন (Speak in Bangla)"
+              aria-label="বাংলায় বলুন (Speak in Bangla)" hidden>🎤</button>
+      <span class="grow"></span>
+      <button id="sendBtn" class="send" type="submit">পাঠান ➤</button>
+    </div>
   </form>
-  <button id="finishBtn" class="secondary" type="button">কেস শেষ করুন (Finish case)</button>
+  <button id="finishBtn" class="finish" type="button">✓ কেস শেষ করুন (Finish case)</button>
+  </div>
 </section>
 
 <!-- Summary and feedback -->
 <section id="viewEnd" class="view" hidden>
   <h2>কেস সারাংশ <span class="en">(Case summary)</span></h2>
   <div id="summary" class="summary"></div>
-  <h2>আপনার মতামত <span class="en">(Feedback)</span></h2>
+  <h2>আপনার মতামত <span class="en">(ঐচ্ছিক · Feedback, optional)</span></h2>
+  <p class="muted">কেসটি শেষ ও সংরক্ষিত হয়েছে। মতামত দিলে MAD AI আরও ভালো হবে, না দিলেও চলবে।</p>
   <form id="feedbackForm">
     <p><b>সমস্যার সমাধান হয়েছে?</b></p>
     <label><input type="radio" name="fixed" value="yes" required> হ্যাঁ</label>
     <label><input type="radio" name="fixed" value="partly"> আংশিক</label>
     <label><input type="radio" name="fixed" value="no"> না</label>
     <p><b>আসল কারণ কী ছিল?</b></p>
-    <textarea name="real_cause" rows="2" placeholder="যেমন: landing door lock contact নোংরা ছিল"></textarea>
+    <textarea spellcheck="false" autocomplete="off" name="real_cause" rows="2" placeholder="যেমন: landing door lock contact নোংরা ছিল"></textarea>
     <p><b>অন্য কিছু?</b></p>
-    <textarea name="comments" rows="2"></textarea>
+    <textarea spellcheck="false" autocomplete="off" name="comments" rows="2"></textarea>
     <button class="primary" type="submit">মতামত জমা দিন</button>
   </form>
   <p id="thanks" hidden class="notice ok">ধন্যবাদ! আপনার মতামত সংরক্ষিত হয়েছে।</p>
-  <button id="newCaseBtn" class="secondary" type="button">নতুন কেস</button>
+  <button id="newCaseBtn" class="secondary" type="button">মতামত ছাড়াই নতুন কেস (Skip feedback)</button>
 </section>
 
 <!-- Emergency guidance (works without the AI) -->
@@ -114,6 +126,20 @@
     <button id="finishNo" class="secondary" type="button">না (Cancel)</button>
     <button id="finishYes" class="primary" type="button">হ্যাঁ, শেষ করুন</button>
   </div>
+</dialog>
+
+<!-- How to turn the microphone on: steps for this phone / browser (filled by app.js) -->
+<dialog id="micDialog" class="confirm michelp">
+  <h2>🎤 মাইক্রোফোন চালু করুন</h2>
+  <p id="micDevice" class="muted"></p>
+  <ol id="micSteps"></ol>
+  <button id="micOk" class="primary" type="button">ঠিক আছে (OK)</button>
+</dialog>
+
+<!-- A tapped photo, full size -->
+<dialog id="photoDialog" class="photoview">
+  <img id="photoBig" alt="ছবি">
+  <button id="photoClose" type="button" class="primary">বন্ধ করুন (Close)</button>
 </dialog>
 
 <div id="toast" class="toast" hidden></div>
