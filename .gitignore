@@ -1,0 +1,17 @@
+.env
+data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Real manuals are copyrighted by their makers: keep them out of git.
+manuals/*
+
+# Demo page with manual excerpts: share the published artifact, do not commit.
+docs/demo/
+
+# cloudflared, downloaded by scripts/start_demo.py
+tools/
+
+# Test reports (made by scripts/run_tests.py)
+tests/results/
