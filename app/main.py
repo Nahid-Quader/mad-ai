@@ -3,10 +3,15 @@
 import base64
 import csv
 import io
+import json
 import secrets
+import tempfile
+import time
+import zipfile
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -65,9 +70,10 @@ def new_case(body: NewCase):
 @app.get("/api/cases/{case_id}", dependencies=[Depends(check_access)])
 def get_case(case_id: str):
     case = _open_case(case_id)
+    ratings = db.get_ratings(case_id)
     msgs = [
-        {"role": m["role"], "text": m["display_text"], "citations": m["citations"],
-         "photo_count": m["photo_count"]}
+        {"id": m["id"], "role": m["role"], "text": m["display_text"], "citations": m["citations"],
+         "photo_count": m["photo_count"], "rating": ratings.get(m["id"])}
         for m in db.get_messages(case_id) if not m["hidden"]
     ]
     return {"case": case, "messages": msgs}
@@ -118,9 +124,29 @@ async def send_message(case_id: str, text: str = Form(""), photos: list[UploadFi
     db.add_message(case_id, "user", content, text, photo_count=len(photos))
     for step in turn[:-1]:
         db.add_message(case_id, step["role"], step["content"], "", hidden=True)
-    db.add_message(case_id, "assistant", turn[-1]["content"], reply, citations,
-                   model=model, usage=usage)
-    return {"text": reply, "citations": citations}
+    message_id = db.add_message(case_id, "assistant", turn[-1]["content"], reply, citations,
+                                model=model, usage=usage)
+    return {"text": reply, "citations": citations, "message_id": message_id}
+
+
+class Rating(BaseModel):
+    rating: str
+    comment: str = ""
+    correct_answer: str = ""
+
+
+@app.post("/api/cases/{case_id}/messages/{message_id}/rating", dependencies=[Depends(check_access)])
+def rate_answer(case_id: str, message_id: int, body: Rating):
+    """The technician's 👍 / 👎 on one AI answer (for 👎: what was wrong and the right answer)."""
+    _open_case(case_id)
+    if body.rating not in ("good", "bad"):
+        raise HTTPException(400, "invalid rating")
+    if not any(m["id"] == message_id and m["role"] == "assistant" and not m["hidden"]
+               for m in db.get_messages(case_id)):
+        raise HTTPException(404, "answer not found")
+    db.save_rating(case_id, message_id, body.rating, body.comment.strip()[:2000],
+                   body.correct_answer.strip()[:4000])
+    return {"ok": True}
 
 
 @app.post("/api/cases/{case_id}/close", dependencies=[Depends(check_access)])
@@ -199,7 +225,16 @@ def admin(code: str = ""):
     rows = db.list_cases_with_feedback()
     fixed = sum(1 for r in rows if r["fixed"] == "yes")
     rated = sum(1 for r in rows if r["fixed"])
+    answers = _rated_answers()
+    good = sum(1 for a in answers if a["rating"] == "good")
+    bad = [a for a in answers if a["rating"] == "bad"]
     e = lambda v: html.escape(str(v or ""))
+    bad_rows = "".join(
+        f"<tr><td>{e(a['rated_at'][:16])}</td><td>{e(a['problem'])}</td>"
+        f"<td><pre>{e(a['ai_answer'])}</pre></td><td>{e(a['technician_comment'])}</td>"
+        f"<td>{e(a['solution'])}</td></tr>"
+        for a in bad
+    ) or "<tr><td colspan=5>None yet.</td></tr>"
     trs = "".join(
         f"<tr><td>{e(r['created_at'][:16])}</td><td>{e(r['equipment_name'])}</td><td>{e(r['site'])}</td>"
         f"<td>{e(r['technician'])}</td><td>{e(r['message_count'])}</td><td>{e(r['status'])}</td>"
@@ -213,17 +248,22 @@ def admin(code: str = ""):
 <title>MAD AI admin</title>
 <style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
 td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{background:#fdd}}
-.wrong{{background:#ffe9c7}}pre{{white-space:pre-wrap;max-width:420px}}</style>
+.wrong{{background:#ffe9c7}}pre{{white-space:pre-wrap;max-width:420px;margin:0}}
+.btn{{display:inline-block;background:#1565c0;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}}</style>
 <h1>MAD AI cases</h1>
-<p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
+<p><a class=btn href="/admin/export.zip?code={e(code)}">📦 সব ডেটা এক্সপোর্ট করুন (Export all data)</a>
+ one file with the database, the cases and the rated answers as test cases.</p>
+<p>{len(rows)} cases, {rated} with feedback: {fixed} fixed. Answers rated: {good} 👍, {len(bad)} 👎.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
 <th>Status</th><th>Fixed?</th><th>Real cause</th><th>Wrong/unsafe advice (old form)</th><th>Comments</th><th>Summary</th></tr>
-{trs}</table>"""
+{trs}</table>
+<h2>👎 Answers technicians marked as bad</h2>
+<table><tr><th>When (UTC)</th><th>Question</th><th>AI answer</th><th>What was wrong</th><th>Right answer</th></tr>
+{bad_rows}</table>"""
 
 
-@app.get("/admin/cases.csv", dependencies=[Depends(check_admin)])
-def admin_csv():
+def _cases_csv():
     rows = db.list_cases_with_feedback()
     buf = io.StringIO()
     fields = ["id", "created_at", "equipment_name", "site", "technician", "status", "message_count",
@@ -231,6 +271,65 @@ def admin_csv():
     w = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
     w.writeheader()
     w.writerows(rows)
-    data = "﻿" + buf.getvalue()  # BOM so Excel shows Bangla correctly
+    return "\ufeff" + buf.getvalue()  # BOM so Excel shows Bangla correctly
+
+
+@app.get("/admin/cases.csv", dependencies=[Depends(check_admin)])
+def admin_csv():
+    data = _cases_csv()
     return StreamingResponse(iter([data]), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": "attachment; filename=mad-ai-cases.csv"})
+
+
+def _rated_answers():
+    """Every rated answer as a test case: the technician's question, the conversation before it,
+    the AI's answer and the rating. Same shape as tests/cases.json (extra fields are ignored)."""
+    out, visible = [], {}
+    for r in db.list_ratings():
+        msgs = visible.setdefault(r["case_id"], [m for m in db.get_messages(r["case_id"])
+                                                 if not m["hidden"]])
+        i = next((n for n, m in enumerate(msgs) if m["id"] == r["message_id"]), None)
+        q = next((n for n in range(i - 1, -1, -1) if msgs[n]["role"] == "user"), None) if i else None
+        if q is None:
+            continue
+        out.append({
+            "id": f"rated-{r['message_id']}", "type": "fault", "fault_code": "",
+            "problem": msgs[q]["display_text"] or "(photo sent without text)",
+            "photos": msgs[q]["photo_count"],
+            "history": [{"role": m["role"], "text": m["display_text"] or "(photo sent without text)",
+                         "photos": m["photo_count"]} for m in msgs[:q]],
+            "root_cause": "", "must_not": "",
+            "rating": r["rating"], "technician_comment": r["comment"] or "",
+            "solution": r["correct_answer"] or "",  # the right answer, same field as the test-case form
+            "ai_answer": msgs[i]["display_text"], "equipment_id": r["equipment_id"],
+            "case_id": r["case_id"], "rated_at": r["created_at"],
+        })
+    return out
+
+
+EXPORT_README = """MAD AI data export
+- mad_ai.sqlite3: the whole database (cases, every message with photos, summaries, feedback, ratings)
+- cases.csv: one row per case (opens in Excel)
+- rated_answers.json: every answer a technician rated, with the conversation before it
+- new_test_cases.json: only the answers rated bad, ready to add to tests/cases.json
+  ("solution" is the technician's right answer, "technician_comment" what was wrong)
+"""
+
+
+@app.get("/admin/export.zip", dependencies=[Depends(check_admin)])
+def admin_export():
+    """One file with everything, for sending to the MAD AI team."""
+    answers = _rated_answers()
+    buf = io.BytesIO()
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        dbfile = Path(tmp) / "mad_ai.sqlite3"
+        db.backup_to(dbfile)
+        z.write(dbfile, "mad_ai.sqlite3")
+        z.writestr("cases.csv", _cases_csv())
+        z.writestr("rated_answers.json", json.dumps(answers, ensure_ascii=False, indent=1))
+        z.writestr("new_test_cases.json", json.dumps([a for a in answers if a["rating"] == "bad"],
+                                                     ensure_ascii=False, indent=1))
+        z.writestr("README.txt", EXPORT_README)
+    name = time.strftime("mad-ai-export-%Y%m%d-%H%M.zip")
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": f"attachment; filename={name}"})

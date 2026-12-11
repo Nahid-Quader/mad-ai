@@ -193,6 +193,7 @@ ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
 <p>অ্যাক্সেস কোড (Access code): <span class="code">{e(access_code)}</span></p>
 <ul><li>এই ল্যাপটপ চালু ও ইন্টারনেটে যুক্ত রাখুন। কালো (MAD AI) জানালা বন্ধ করলে অ্যাপ বন্ধ হয়ে যাবে।</li>
 <li>প্রতিবার চালু করলে নতুন লিংক ও QR কোড হয়। টেকনিশিয়ানদের নতুনটি পাঠান।</li>
+<li><a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(LOCAL)}/admin/export.zip?code={e(admin_code)}">📦 ডেটা এক্সপোর্ট করুন (Export data)</a> এক ফাইলে সব কেস ও মতামত; ফাইলটি MAD AI টিমকে পাঠান।</li>
 <li>কেস ও মতামত দেখতে (শুধু এই ল্যাপটপে): <a style="color:#fff" href="{e(LOCAL)}/admin?code={e(admin_code)}">{e(LOCAL)}/admin?code={e(admin_code)}</a></li></ul></main></html>
 """, encoding="utf-8")
     return page
