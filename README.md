@@ -32,8 +32,8 @@ Open http://localhost:8000. Admin page: `/admin?code=<ADMIN_CODE>`.
 Double-click `START_DEMO.bat`. It installs Python and the packages if needed, starts the app, and
 opens a secure public link (Cloudflare Quick Tunnel, no account needed) with a QR code to scan. On
 Linux or Mac run `python scripts/start_demo.py`. To build a ready-to-run zip for a client, with their
-API key, run `python scripts/make_client_zip.py`.
-A step-by-step guide in Bangla is in `docs/client-guide/`.
+API key, run `python scripts/make_client_zip.py`. The zip holds only what the client needs, with the
+Bangla step-by-step guide (`docs/client-guide/`) at the top as `HOW_TO_USE.html`.
 
 ## Adding a manual
 Manuals are not in this repository (they belong to their manufacturers). For each controller model:

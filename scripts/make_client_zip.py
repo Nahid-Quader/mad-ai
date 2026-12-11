@@ -2,7 +2,8 @@
 
 Usage (from the mad-ai folder):   .venv/bin/python scripts/make_client_zip.py
 It asks for the client's Claude API key (typing is hidden) and writes
-../mad-ai-client.zip. The client unzips it and double-clicks START_DEMO: nothing else to fill in
+../mad-ai-client.zip. The Bangla how-to guide (docs/client-guide) is put at the top of the folder
+as HOW_TO_USE.html, next to START_DEMO.bat, so the client sees it first. The client unzips it and double-clicks START_DEMO: nothing else to fill in
 (the access code and admin code are made on their laptop at the first start).
 
 The zip contains a secret API key: send it privately (not in a public group), and give the
@@ -19,7 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT.parent / "mad-ai-client.zip"
 # Never shipped: your own settings and data, installed packages, test results.
 SKIP_DIRS = {".venv", "venv", "data", "tools", "__pycache__", ".git"}
-SKIP_PATHS = {".env", "tests/results", "docs/demo"}
+SKIP_PATHS = {".env", "tests", "docs",
+              # developer files: the client only needs START_DEMO.bat and HOW_TO_USE.html on top
+              "CLAUDE.md", "START_HERE.md", "README.md", ".gitignore"}
 
 
 def wanted(path):
@@ -42,6 +45,8 @@ def main():
         for p in files:
             z.write(p, "mad-ai/" + p.relative_to(ROOT).as_posix())
         z.writestr("mad-ai/.env", env)
+        # The client's guide, first thing they see (plain English file name: Windows shows it right).
+        z.write(ROOT / "docs" / "client-guide" / "index.html", "mad-ai/HOW_TO_USE.html")
     size = OUT.stat().st_size / 1_000_000
     print(f"Done: {OUT} ({len(files) + 1} files, {size:.0f} MB).")
     print("It contains the client's API key: send it privately.")
