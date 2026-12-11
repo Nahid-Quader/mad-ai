@@ -129,6 +129,19 @@ async def send_message(case_id: str, text: str = Form(""), photos: list[UploadFi
     return {"text": reply, "citations": citations, "message_id": message_id}
 
 
+@app.get("/api/cases/{case_id}/messages/{message_id}/photos/{n}", dependencies=[Depends(check_access)])
+def message_photo(case_id: str, message_id: int, n: int):
+    """Photo number n of a technician's message, so a reopened case shows its photos again."""
+    _open_case(case_id)
+    msg = next((m for m in db.get_messages(case_id) if m["id"] == message_id and m["role"] == "user"), None)
+    images = [b for b in (msg["api_content"] if msg else []) if b.get("type") == "image"]
+    if not 0 <= n < len(images):
+        raise HTTPException(404, "photo not found")
+    src = images[n]["source"]
+    return Response(base64.standard_b64decode(src["data"]), media_type=src["media_type"],
+                    headers={"Cache-Control": "private, max-age=86400"})
+
+
 class Rating(BaseModel):
     rating: str
     comment: str = ""
