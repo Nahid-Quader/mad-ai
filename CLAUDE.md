@@ -56,6 +56,7 @@ and what is next.
   safety line: the start screen carries the general safety warning; lockout is said inside a step
   that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply; see "Reply format" in `app/prompts.py`. Voice: the phone's Chrome speech
   recognition (bn-BD) for input, the phone's own Bangla voice for read-aloud; both free, no AI.
+  iPhone has no Bangla speech recognition (Apple does not offer it), so the 🎤 is hidden there (`VOICE_OK`).
 - Manual first, then the AI's own elevator/electrical knowledge: when the manual does not cover a
   situation the AI still diagnoses, marking those steps (সাধারণ জ্ঞান) and causes as Hypothesis. It
   never invents machine-specific details (fault code meanings, parameters, terminals). It asks for
