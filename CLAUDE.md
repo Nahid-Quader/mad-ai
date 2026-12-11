@@ -38,26 +38,30 @@ and what is next.
 
 ## How the AI part works
 - Diagnosis model: `DIAGNOSIS_MODEL` (default `claude-haiku-5-5`: the prototype is built Haiku-first for cost;
-  `claude-sonnet-5-5` is the upgrade path), effort `DIAGNOSIS_EFFORT` (default `medium`).
+  `claude-sonnet-5-5` is the upgrade path), effort `DIAGNOSIS_EFFORT` (default `high`: clearly better multi-step reasoning on Haiku for about 0.05 US cents more per answer).
 - Small jobs (case summary): `SUMMARY_MODEL` (default `claude-haiku-5-5`).
 - The whole manual is NEVER sent (a 300-page manual costs too much per message). Each turn sends:
   the fixed system prompt, two tools (`search_manual`, `read_pages`), a short header in front of
   the first technician message (equipment, site, the manual's table of contents), then the whole
   conversation. The AI searches the pages with English keywords and reads only the pages it needs
   (usually 2-6), up to 5 look-up rounds per message, then answers. Pages arrive as `search_result`
-  blocks with API citations OFF (with them on, the AI copies English manual sentences). Instead the
-  AI ends each step with `[পৃষ্ঠা N]`; `ai._page_refs` keeps only pages it really opened with
-  `read_pages` (others become "যাচাই হয়নি") and turns them into numbered references.
+  blocks with API citations OFF (with them on, the AI copies English manual sentences).
+- No manual references in normal answers (client's request): the AI reasons as an engineer and uses
+  the manual silently for this machine's facts. Only when the technician asks where something is
+  written does it write `[পৃষ্ঠা N]`; `ai._page_refs` keeps only pages it really opened with
+  `read_pages` (others become "যাচাই হয়নি") and turns them into tappable numbered references.
 - Technicians tap a reference to see the real page: `scripts/prepare_page_images.py` makes page
   pictures + line positions; `equipment.json` `bangla_manual` links the Bangla translation (same page
   numbers). `manuals.highlight` marks the lines that best match the step (free word match, no AI).
-- Answers are short, simple Bangla in a fixed shape (meaning, 1-2 causes, at most 3 steps, one
-  question; about 80 words, with a worked example in the prompt to hold the length). No separate
+- Investigate first (client's feedback: answers must reason, ask questions and ask for readings, not
+  just repeat the manual). While investigating: meaning, 2-4 ranked causes, 2-3 questions or readings
+  each with why; when the evidence points to a cause: cause + evidence, fix steps, how to confirm.
+  At most about 150 words, with a worked example in the prompt. No separate
   safety line: the start screen carries the general safety warning; lockout is said inside a step
   that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply; see "Reply format" in `app/prompts.py`. Voice: the phone's Chrome speech
   recognition (bn-BD) for input, the phone's own Bangla voice for read-aloud; both free, no AI.
   iPhone has no Bangla speech recognition (Apple does not offer it), so the 🎤 is hidden there (`VOICE_OK`).
-- Manual first, then the AI's own elevator/electrical knowledge: when the manual does not cover a
+- Engineer first, manual for this machine's facts: when the manual does not cover a
   situation the AI still diagnoses, marking those steps (সাধারণ জ্ঞান) and causes as Hypothesis. It
   never invents machine-specific details (fault code meanings, parameters, terminals). It asks for
   photos (📷) when seeing would help.
@@ -93,8 +97,10 @@ and what is next.
   official rescue procedure by trained people only.
 - Never advise bypassing or jumpering any safety circuit or device.
 - No live electrical work advice; lockout/tagout and verify zero voltage first.
-- Facts must come from the manual with a page reference; say clearly when the manual does not cover something.
-  General engineering knowledge is allowed but always marked (সাধারণ জ্ঞান), never as Fact.
+- This machine's facts (fault code meanings, parameters, terminals, values) must be looked up in the manual,
+  never invented; say clearly when the manual does not cover something. Page references are shown only
+  when the technician asks (client's request). General engineering knowledge is allowed but always
+  marked (সাধারণ জ্ঞান), never as Fact.
 - Every conclusion labelled Fact / Technician report / Hypothesis (High/Moderate/Low) / Unknown.
 Any change to `app/prompts.py` must keep all of these. The red emergency button in the app must
 keep working without the AI.
