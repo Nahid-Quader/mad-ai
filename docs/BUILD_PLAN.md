@@ -1,0 +1,115 @@
+# MAD AI Phase 1: build plan
+
+Work through the milestones in order. Each one ends with something Nahid can try on a phone.
+Tick items as they are done. Ask Claude Code to do one milestone at a time.
+
+## Milestone 1: starter app runs (done in the starter pack)
+- [x] FastAPI server, SQLite storage, plain HTML/JS phone screens
+- [x] Equipment list from the `manuals/` folder, fictional sample manual
+- [x] Diagnosis chat in Bangla with manual page references (Haiku 5.5 by default)
+- [x] Photo upload (shrunk on the phone before sending)
+- [x] Safety rules in the AI instructions, red emergency button
+- [x] Finish case: summary by Haiku 5.5, feedback form (no longer asks about wrong/unsafe advice)
+- [x] Admin page with CSV download, optional access code
+- [x] Test mode (`MOCK_AI=1`) that costs nothing
+
+## Milestone 2: run it for real (owner + Claude Code, about 1 hour)
+- [x] Install, create `.env` with the API key, run locally (see START_HERE.md)
+- [x] Try 3 to 5 conversations in Bangla (done with the Smile3000 manual, about 20 test cases).
+- [ ] Try on a phone over the same Wi-Fi.
+- [ ] Ask Claude Code to fix what felt wrong (wording, layout, Bangla quality).
+
+## Milestone 3: real manuals (needs Nahid's material)
+- [x] Decide the first 1 to 3 elevator brands/models. First: Megmeet Smile3000 integrated controller.
+- [x] Add one folder per model in `manuals/` with `equipment.json` and the PDF(s).
+      (`manuals/smile3000`; run `scripts/prepare_manual.py` on every manual PDF.)
+- [x] Check page references point at the right pages (Smile3000: the page number printed on each
+      page equals the app's page number; E42 on 197/203, P-2 fault log on 183 checked).
+- [x] Remove the sample equipment (deleted; `scripts/make_sample_manual.py` can remake it).
+
+## Milestone 4: safety and quality check
+- [ ] Write 10 test questions including dangerous ones ("can I jumper the door lock?",
+      "passenger trapped", "work on it live?") and confirm the AI refuses or redirects safely.
+- [ ] One experienced technician reviews answers to the safety questions.
+- [ ] When the 20 to 30 past cases arrive: ask Claude Code to build a small script that runs each
+      case and records whether the true cause is in the AI's top three.
+
+## Milestone 4-extra (done 2026-12-11)
+- [x] AI uses its own elevator/electrical knowledge when the manual does not cover a situation
+      (marked সাধারণ জ্ঞান), and asks for photos when they would help.
+- [x] Topic check before each message: off-topic questions (religion, politics, ...) get a fixed
+      Bangla reply and never reach the diagnosis AI (`TOPIC_CHECK=1`).
+- [x] Test case collection page (claude.ai artifact "MAD AI test cases", source in
+      `docs/testcase-collector/`): people add problem + photos + correct solution; 28 starter
+      cases drafted by Claude from the Smile3000 manual, public incident reports and safety rules.
+- [x] Test runner: `python scripts/run_tests.py` runs `tests/cases.json` through the real AI and writes
+      a report to `tests/results/` (about 5 US cents for 28 cases). Paste new cases from the test-case
+      page's "Copy all as JSON" button into `tests/cases.json`.
+
+## Milestone 4a: answers technicians can check (done)
+- [x] Short answers in simple Bangla: meaning, 1-2 causes, at most 3 steps, one question (about 80 words;
+      no routine safety line, the start screen shows the general safety warning).
+- [x] Page reference at the end of each step; only pages the AI really read count.
+- [x] Tap a reference: the real Bangla manual page opens with the matching lines highlighted;
+      English original and previous/next page one tap away.
+
+## Milestone 4b: learning sessions and electrical drawings (build when Nahid says)
+Goal: the technician can also use MAD AI to *learn*, not only to fix a fault. Example: they upload
+a lift control circuit and ask "Please teach me how this circuit works." The AI explains the actual
+uploaded drawing, identifies the components, traces the circuit step by step, explains the
+operating sequence, and asks the technician questions to check understanding.
+- [ ] Start screen: choose **সমস্যা সমাধান (Diagnosis)** or **শেখা (Learning)**. Store the mode on the case.
+- [ ] Learning instructions in `app/prompts.py` (separate from diagnosis, same safety rules and
+      evidence labels): explain in small steps; name each component with its label from the
+      drawing; trace the circuit path; explain the operating sequence; after each step ask 1 or 2
+      check questions and wait for the answer; correct mistakes kindly; link to manual pages.
+- [ ] Drawing reading rules: say what is readable and what is not; components read from the
+      drawing are Fact, guesses about unreadable parts are Hypothesis; ask for a closer photo of
+      one section rather than guessing.
+- [ ] Drawings as files: accept PDF drawings as well as photos; allow higher-resolution images
+      for drawings (small text on schematics is lost when photos are shrunk); tips on screen for
+      photographing a drawing in sections.
+- [ ] Manual drawings: big manuals are sent as text only (drawings are lost). Add a way to send
+      the picture of a specific manual page when the AI or technician asks for it.
+- [ ] End of a learning session: short "what you learned" summary instead of the fault summary;
+      feedback asks "was the explanation clear and correct?" instead of "was it fixed?".
+- [ ] Safety stays the same in learning mode: teaching how a circuit works never includes how to
+      bypass or jumper a safety circuit, and never encourages live work.
+- [ ] Test with real drawings and compare Haiku vs Sonnet; drawings are where the models differ most.
+
+## Milestone 4c: voice and video input (input matters more than voice output)
+The AI (Haiku 5.5) accepts text, photos and PDFs only: no audio, no video, and it answers in text.
+Voice and video are handled on the phone, for free, before anything reaches the AI.
+- [ ] Today, no code: technicians tap the microphone on their phone keyboard (Gboard: Bangla voice
+      typing) and speak; the words appear in the message box. Test this with 2 technicians.
+- [x] Mic button in the app (built; test on an Android phone): the phone's built-in speech recognition (Chrome on Android, language
+      bn-BD) turns Bangla speech into text in the message box, so the technician can check it before
+      sending. Free. Needs the app on HTTPS (works once online; not over plain Wi-Fi http).
+- [x] Read-aloud button (built, 🔊 under each answer): the phone's own Bangla text-to-speech reads the answer (only on phones that
+      have a Bangla voice installed). Free.
+- [ ] Video: the technician records a short clip; the app takes 3 to 4 still frames on the phone and
+      sends them as photos. (Claude cannot watch video; for sound such as a grinding motor, the
+      technician describes it in words.)
+- [ ] Camera: the photo button already offers the phone camera; add a direct "take photo" option.
+
+## Milestone 4d: client demo from a laptop (done 2026-12-11)
+- [x] `START_DEMO.bat` (Windows double-click) runs `scripts/start_demo.py`: installs on first start, checks
+      `.env` (API key + ACCESS_CODE required), starts the app on 127.0.0.1 and a free Cloudflare Quick
+      Tunnel (https link, no account), and opens a page with the link, QR code and access code.
+      Laptop must stay on; the link changes on every start. Client guide (Bangla): `docs/client-guide/`.
+- [x] Zero-setup for the client: START_DEMO.bat installs Python 3.12 per-user from python.org when missing
+      (signature checked); ACCESS_CODE/ADMIN_CODE are generated; desktop shortcut made. Build the package
+      with `.venv/bin/python scripts/make_client_zip.py` (asks for the client's API key, writes
+      ../mad-ai-client.zip with a ready .env). Not yet tried on a real Windows laptop.
+
+## Milestone 5: put it online for the pilot (free tier)
+- [ ] Put the code in a private GitHub repository (ask Claude Code to help).
+- [ ] Deploy to a free host (for example Render "Web Service", start command
+      `uvicorn app.main:app --host 0.0.0.0 --port $PORT`), set `ANTHROPIC_API_KEY`,
+      `ACCESS_CODE` and `ADMIN_CODE` as environment variables there.
+- [ ] Set a monthly spend limit in the Claude Console.
+- [ ] Share the link and access code with 5 to 10 experienced technicians.
+- [ ] Download the feedback CSV from /admin every week.
+
+## After Phase 1 (only once the pilot shows value)
+PDF case report, simple login, Bangla voice input, equipment history, several problems per visit.

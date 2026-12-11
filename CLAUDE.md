@@ -1,0 +1,118 @@
+# MAD AI prototype: notes for Claude Code
+
+## What this is
+MAD AI (Machine AI Diagnostics) is an AI assistant that helps field technicians in Bangladesh
+diagnose and repair equipment, starting with elevators (lifts). This folder is the **Phase 1
+prototype**: a phone-friendly web app on the Claude API. It is a proof of concept, not the
+product described in the full "MAD AI Version 6.0" specification (which wants offline,
+on-device AI; that comes much later).
+
+Read `docs/PHASE1_BRIEF.md` for what Phase 1 must do and `docs/BUILD_PLAN.md` for what is done
+and what is next.
+
+## Who you are working with
+- The owner (Nahid) is **not a programmer**. Explain every step in plain language, give exact
+  commands to copy, and say what they should see. Avoid jargon or explain it in one line.
+- Team of 2, very little time, **no budget** beyond small Claude API usage fees. Prefer the
+  simplest solution that works. Do not add frameworks, build tools, databases or paid services
+  without asking.
+- Keep it **free-hosting friendly** (one small Python process, SQLite, no background workers).
+
+## Stack (keep it)
+- Python 3.11+, FastAPI, SQLite (`data/mad_ai.sqlite3`), Anthropic Python SDK (`anthropic`).
+- Front end: plain HTML/CSS/JavaScript in `static/`, no build step, no npm.
+- Settings come from `.env` (see `.env.example`). Never hard-code or commit API keys.
+
+## Layout
+- `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
+- `app/ai.py`: all Claude calls. Diagnosis turn (with the manual look-up loop) and case summary.
+  Turns manual citations into page references.
+- `app/prompts.py`: the AI's instructions (Bangla-first, diagnosis workflow, evidence labels, safety rules).
+- `app/manuals.py`: reads the pluggable `manuals/` folder; keyword page search for the AI's tools.
+- `app/db.py`: SQLite tables `cases`, `messages`, `feedback`.
+- `static/`: the phone web app (`index.html`, `app.js`, `style.css`).
+- `manuals/<equipment-id>/equipment.json` + PDF + `.manual.json`: one folder per equipment model.
+- `scripts/make_sample_manual.py`: remakes the fictional sample manual (removed from `manuals/`; only for testing).
+- `scripts/prepare_manual.py`: turns a PDF manual into `<name>.manual.json` (text per page + table of
+  contents). Required: equipment without a prepared manual does not appear in the app.
+
+## How the AI part works
+- Diagnosis model: `DIAGNOSIS_MODEL` (default `claude-haiku-5-5`: the prototype is built Haiku-first for cost;
+  `claude-sonnet-5-5` is the upgrade path), effort `DIAGNOSIS_EFFORT` (default `medium`).
+- Small jobs (case summary): `SUMMARY_MODEL` (default `claude-haiku-5-5`).
+- The whole manual is NEVER sent (a 300-page manual costs too much per message). Each turn sends:
+  the fixed system prompt, two tools (`search_manual`, `read_pages`), a short header in front of
+  the first technician message (equipment, site, the manual's table of contents), then the whole
+  conversation. The AI searches the pages with English keywords and reads only the pages it needs
+  (usually 2-6), up to 5 look-up rounds per message, then answers. Pages arrive as `search_result`
+  blocks with API citations OFF (with them on, the AI copies English manual sentences). Instead the
+  AI ends each step with `[পৃষ্ঠা N]`; `ai._page_refs` keeps only pages it really opened with
+  `read_pages` (others become "যাচাই হয়নি") and turns them into numbered references.
+- Technicians tap a reference to see the real page: `scripts/prepare_page_images.py` makes page
+  pictures + line positions; `equipment.json` `bangla_manual` links the Bangla translation (same page
+  numbers). `manuals.highlight` marks the lines that best match the step (free word match, no AI).
+- Answers are short, simple Bangla in a fixed shape (meaning, 1-2 causes, at most 3 steps, one
+  question; about 80 words, with a worked example in the prompt to hold the length). No separate
+  safety line: the start screen carries the general safety warning; lockout is said inside a step
+  that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply; see "Reply format" in `app/prompts.py`. Voice: the phone's Chrome speech
+  recognition (bn-BD) for input, the phone's own Bangla voice for read-aloud; both free, no AI.
+- Manual first, then the AI's own elevator/electrical knowledge: when the manual does not cover a
+  situation the AI still diagnoses, marking those steps (সাধারণ জ্ঞান) and causes as Hypothesis. It
+  never invents machine-specific details (fault code meanings, parameters, terminals). It asks for
+  photos (📷) when seeing would help.
+- Topic check (`ai.check_topic`, `TOPIC_CHECK=1`): before each message a tiny Haiku call (no manual,
+  thinking off, JSON answer) decides if it is about lift/electrical work. Off-topic (religion,
+  politics, ...) gets the fixed Bangla `ai.OFF_TOPIC_REPLY`, nothing is stored and the diagnosis AI is
+  not called. Errors let the message through. The diagnosis prompt's "Scope" section is the backup.
+- The AI's look-up steps (tool calls and results) are stored as `hidden` messages and resent
+  unchanged on later turns; the screen, summary and admin counts skip them.
+- Top-level `cache_control` (5-minute TTL) caches the prefix, so look-up rounds are cheap.
+- Assistant replies are stored exactly as returned (all content blocks) and sent back unchanged
+  on the next turn. Do not edit or drop stored blocks: newer models check that history is unchanged.
+- Thinking blocks are bound to the system prompt + tools they were made with. Every diagnosis
+  request sends `thinking.block_binding.prefix_mismatch_behavior: "drop_block"` (beta
+  `thinking-binding-controls-2026-08-01`), so improving `prompts.py` or `TOOLS` drops outdated
+  thinking in open cases instead of a 400 "bound to a different conversation". Keep it.
+- Haiku has no server-side refusal fallback; a refusal shows a "please rephrase" error.
+  Sonnet 5.5 requests use the server-side refusal fallback (`fallbacks="default"`, beta
+  `server-side-fallback-2026-07-01`). Always check `stop_reason` (`refusal`, `max_tokens`).
+- Model rules to remember: no assistant prefill; do not send `temperature`/`top_p`/`budget_tokens`;
+  `thinking: {type: "disabled"}` is rejected on Sonnet 5.5; forced `tool_choice` is rejected.
+  When unsure about the API, use the `claude-api` skill before writing code.
+- `MOCK_AI=1` answers with canned text and costs nothing. Use it to test screens.
+
+## Language rules (product)
+- The app and the AI speak **Bangla first**. Technical terms, fault codes, terminal names,
+  part names and units stay in **English, exactly as in the manual**.
+- Manuals are in English.
+- UI text: Bangla, with short English in brackets where it helps.
+
+## Safety rules (never weaken these)
+- Emergency first (trapped passengers, fire, smoke, shock, injury): stop diagnosis, call 999,
+  official rescue procedure by trained people only.
+- Never advise bypassing or jumpering any safety circuit or device.
+- No live electrical work advice; lockout/tagout and verify zero voltage first.
+- Facts must come from the manual with a page reference; say clearly when the manual does not cover something.
+  General engineering knowledge is allowed but always marked (সাধারণ জ্ঞান), never as Fact.
+- Every conclusion labelled Fact / Technician report / Hypothesis (High/Moderate/Low) / Unknown.
+Any change to `app/prompts.py` must keep all of these. The red emergency button in the app must
+keep working without the AI.
+
+## Run and test
+```
+pip install -r requirements.txt
+python -m uvicorn app.main:app --reload        # then open http://localhost:8000
+```
+- On a phone on the same Wi-Fi: `python -m uvicorn app.main:app --host 0.0.0.0` and open
+  `http://<computer-ip>:8000`.
+- Client demo on phones: `START_DEMO.bat` / `python scripts/start_demo.py` (Cloudflare Quick Tunnel,
+  QR page in `data/demo_link.html`, cloudflared downloaded to `tools/`). The .bat installs Python if missing;
+  codes are generated. Client package: `scripts/make_client_zip.py` (zip with a ready .env; contains a key).
+- Admin page (cases and feedback): set `ADMIN_CODE` in `.env`, open `/admin?code=...`.
+- There are no automated tests yet. After a change, run in `MOCK_AI=1` mode and click through:
+  pick equipment, send a message with a photo, finish case, submit feedback, open /admin.
+
+## Conventions
+- Small, readable code with short comments explaining *why*. No clever abstractions.
+- Keep the AI's instructions free of dates, ids or anything that changes per request (it breaks caching).
+- Never commit `.env`, `data/`, or real manuals that you are not allowed to share.
