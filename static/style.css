@@ -1,0 +1,86 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.5; color: #1d232a; background: #f3f5f7;
+}
+header {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; background: #12355b; color: #fff;
+}
+header .brand { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+header .sub { opacity: .8; font-size: 12px; }
+.view { max-width: 720px; margin: 0 auto; padding: 12px 14px 24px; }
+h2 { font-size: 18px; margin: 18px 0 8px; }
+.en, .muted { color: #6b7580; font-size: 13px; font-weight: normal; }
+input, textarea {
+  width: 100%; padding: 10px; font: inherit; border: 1px solid #c6cdd4; border-radius: 8px;
+  margin-bottom: 8px; background: #fff;
+}
+button { font: inherit; border-radius: 8px; border: 0; padding: 10px 16px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.primary { background: #1565c0; color: #fff; width: 100%; }
+.secondary { background: #e2e7ec; color: #1d232a; width: 100%; margin-top: 10px; }
+.sos { background: #c62828; color: #fff; padding: 6px 12px; font-weight: bold; }
+.notice { background: #fff4e5; border-left: 4px solid #ef6c00; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+.notice.ok { background: #e8f5e9; border-color: #2e7d32; }
+.cards { display: grid; gap: 8px; }
+.card { background: #fff; border: 2px solid #dde3e8; border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; width: 100%; }
+.card.selected { border-color: #1565c0; background: #eef5fd; }
+.card .meta { color: #6b7580; font-size: 13px; }
+.tag { background: #ffe0b2; color: #8a4b00; font-size: 12px; padding: 1px 6px; border-radius: 4px; }
+.casebar { font-size: 13px; color: #44505c; background: #fff; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+#messages { display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 10px 12px; border-radius: 12px; max-width: 92%; word-wrap: break-word; }
+.msg.user { align-self: flex-end; background: #1565c0; color: #fff; white-space: pre-wrap; }
+.msg.assistant { align-self: flex-start; background: #fff; border: 1px solid #dde3e8; }
+.msg.assistant p { margin: 0 0 8px; }
+.msg.assistant ol, .msg.assistant ul { margin: 0 0 8px; padding-left: 22px; }
+.msg .photos { font-size: 13px; opacity: .85; }
+.cite { display: inline-block; background: #e3f2fd; color: #0d47a1; font-size: 12px; border-radius: 4px; padding: 0 4px; margin: 0 1px; }
+.sources { margin-top: 6px; border-top: 1px dashed #c6cdd4; padding-top: 6px; font-size: 13px; color: #44505c; }
+.sources details { margin: 2px 0; }
+.sources blockquote { margin: 4px 0 4px 10px; color: #6b7580; font-style: italic; }
+.msg.error { align-self: center; background: #fdecea; color: #b71c1c; font-size: 14px; }
+.typing { color: #6b7580; font-size: 14px; margin: 8px 0; }
+#composer { display: flex; gap: 6px; align-items: flex-end; margin-top: 12px; position: sticky; bottom: 0; background: #f3f5f7; padding: 6px 0; }
+#composer textarea { margin: 0; flex: 1; }
+#composer .primary { width: auto; }
+.iconbtn { font-size: 24px; padding: 6px; cursor: pointer; }
+.mic { background: none; border: 0; line-height: 1; border-radius: 50%; min-width: 44px; min-height: 44px; }
+.mic.listening { background: #fdecea; box-shadow: 0 0 0 3px #c62828; animation: micpulse 1.2s ease-in-out infinite; }
+@keyframes micpulse { 50% { box-shadow: 0 0 0 7px rgba(198, 40, 40, .25); } }
+@media (prefers-reduced-motion: reduce) { .mic.listening { animation: none; } }
+.micstatus { font-size: 14px; color: #b71c1c; background: #fdecea; border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+.previews { display: flex; gap: 6px; flex-wrap: wrap; }
+.previews img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid #c6cdd4; }
+.summary { background: #fff; border-radius: 10px; padding: 12px; border: 1px solid #dde3e8; }
+.summary p { margin: 0 0 8px; }
+#feedbackForm label { display: block; padding: 4px 0; }
+#feedbackForm input[type=radio] { width: auto; margin-right: 6px; }
+dialog { border: 0; border-radius: 12px; max-width: 520px; width: 92%; }
+dialog::backdrop { background: rgba(0,0,0,.5); }
+/* Always in the middle of the screen, on phone and computer. */
+dialog[open] { position: fixed; inset: 0; margin: auto; height: fit-content; }
+dialog.confirm { max-width: 380px; text-align: center; }
+dialog.confirm .row { display: flex; gap: 8px; }
+dialog.confirm .row button { margin-top: 0; }
+.call { display: block; text-align: center; background: #c62828; color: #fff; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #263238; color: #fff; padding: 10px 14px; border-radius: 8px; max-width: 90%; z-index: 10; }
+/* Reference numbers are buttons that open the manual page. */
+button.cite { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 2px 7px; min-width: 26px; }
+.srcbtn { background: #e3f2fd; color: #0d47a1; border-radius: 999px; padding: 6px 12px; margin: 4px 4px 0 0; font-size: 13px; }
+.saybtn { background: none; color: #1565c0; padding: 6px 0 0; font-size: 14px; }
+/* Manual page viewer */
+dialog.pageview { width: 100%; max-width: 760px; height: 94svh; max-height: none; padding: 0; display: none; flex-direction: column; }
+dialog.pageview[open] { display: flex; }
+.pvhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #12355b; color: #fff; }
+.pvhead .muted { color: #c9d7e6; }
+.pvclose { background: none; color: #fff; font-size: 20px; padding: 4px 10px; min-width: 44px; min-height: 40px; }
+.pvbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #dde3e8; }
+.pvspace { flex: 1; }
+.pvtab { background: #e2e7ec; color: #1d232a; padding: 7px 12px; font-size: 14px; }
+.pvtab.on { background: #1565c0; color: #fff; }
+.pvpage { position: relative; flex: 1; overflow: auto; background: #fff; }
+.pvpage img { display: block; width: 100%; height: auto; }
+.pvpage .hl { position: absolute; background: rgba(255, 213, 0, .38); border: 2px solid #f2b600; border-radius: 4px; pointer-events: none; }
+.pvnote { margin: 0; padding: 8px 12px; font-size: 13px; color: #44505c; background: #fff8d6; }
