@@ -14,7 +14,7 @@ load_dotenv(ROOT / ".env")
 DIAGNOSIS_MODEL = os.getenv("DIAGNOSIS_MODEL", "claude-haiku-5-5")
 SUMMARY_MODEL = os.getenv("SUMMARY_MODEL", "claude-haiku-5-5")
 # How hard the diagnosis model thinks: low, medium, high. Higher = slower and costlier.
-DIAGNOSIS_EFFORT = os.getenv("DIAGNOSIS_EFFORT", "medium")
+DIAGNOSIS_EFFORT = os.getenv("DIAGNOSIS_EFFORT", "high")
 
 # Where manuals and the database live.
 MANUALS_DIR = Path(os.getenv("MANUALS_DIR", ROOT / "manuals"))
