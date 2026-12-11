@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAD AI ডেমো চালানোর নির্দেশিকা</title>
+<meta name="claude:search" content="A one-page Bangla setup guide for running an elevator diagnosis assistant demo on a Windows laptop and opening it on phones through a secure link and QR code. Numbered steps for first-time setup and daily use, reminders, and a troubleshooting table. Looks like a printed instruction sheet with a blue header band.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain instruction sheet for a busy business owner.
+   IDEA: the laminated instruction card that hangs beside a lift controller.
+   PICTURE: a three-step strip (laptop, QR, phone) under the title.
+   COLOUR and TYPE: the app's lift-panel blue band, white sheet, one green for "done"; Hind Siliguri.
+   LAYOUT: one reading column, numbered steps with large hanging numbers. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161d);--ink:light-dark(#17202a,#e6ecf1);--mute:light-dark(#5b6670,#9aa6b2);
+  --line:light-dark(#dde3e8,#2a3640);--band:#12355b;--soft:light-dark(#eef3f8,#18232e);--ok:light-dark(#2e7d32,#7bd88f);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:clamp(28px,5vw,52px) max(5vw,16px)}
+header .in,main{max-width:760px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;opacity:.92;max-width:60ch}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px}
+.strip div{background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;padding:14px;text-align:center}
+.strip svg{width:64px;height:64px;display:block;margin:0 auto 6px}
+.strip b{display:block;font-size:16px}.strip span{font-size:14px;opacity:.85}
+main{padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+h2{font-size:24px;line-height:1.2;margin:40px 0 14px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 56px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:40px;height:40px;border-radius:50%;background:var(--band);color:#fff;font-weight:700;display:grid;place-items:center}
+code,.key{font-family:ui-monospace,Consolas,monospace;font-size:15px;background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.box{background:var(--soft);border-radius:12px;padding:14px 18px;margin:14px 0}
+.box.warn{border-left:5px solid var(--warn)}.box.ok{border-left:5px solid var(--ok)}
+pre{background:var(--soft);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:15px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.en{color:var(--mute);font-size:15px}
+@media(max-width:600px){.strip{grid-template-columns:1fr}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:600}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+  <h1>MAD AI ডেমো: ল্যাপটপে চালু, ফোনে ব্যবহার</h1>
+  <p>MAD AI আপনার Windows ল্যাপটপে চলবে। টেকনিশিয়ানরা যেকোনো জায়গা থেকে (Wi-Fi বা মোবাইল ডেটা) ফোনের ব্রাউজারে একটি নিরাপদ লিংক খুলে ব্যবহার করবেন। ফোনে কিছু ইনস্টল করতে হবে না।</p>
+  <div class="strip" aria-label="তিনটি ধাপ">
+    <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="28" rx="3" fill="#fff" opacity=".9"/><rect x="14" y="18" width="36" height="20" fill="#12355b"/><path d="M4 46h56l-4 6H8z" fill="#fff" opacity=".75"/></svg><b>১. ল্যাপটপ</b><span>START_DEMO চাপুন</span></div>
+    <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6" fill="#fff"/><g fill="#12355b"><rect x="14" y="14" width="14" height="14"/><rect x="36" y="14" width="14" height="14"/><rect x="14" y="36" width="14" height="14"/><rect x="36" y="36" width="6" height="6"/><rect x="44" y="44" width="6" height="6"/><rect x="36" y="46" width="4" height="4"/></g></svg><b>২. QR কোড</b><span>স্ক্রিনে দেখাবে</span></div>
+    <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="#fff"/><rect x="23" y="12" width="18" height="36" fill="#12355b"/><circle cx="32" cy="53" r="2" fill="#12355b"/></svg><b>৩. ফোন</b><span>স্ক্যান করে কোড দিন</span></div>
+  </div>
+</div></header>
+
+<main>
+<h2>প্রথমবার (একবারই করতে হবে)</h2>
+<ol class="steps">
+  <li><b>zip ফাইলটি খুলুন:</b> zip ফাইলে right-click করে <b>Extract All…</b> চাপুন। নতুন <code>mad-ai</code> ফোল্ডারটি খুলুন।</li>
+  <li><b><code>START_DEMO</code> ফাইলে ডাবল-ক্লিক করুন।</b> প্রথমবার ৩-৬ মিনিট লাগবে: প্রয়োজন হলে Python ও বাকি সব নিজে থেকে ইনস্টল হবে। ইন্টারনেট চালু রাখুন।</li>
+  <li><b>শেষ হলে ব্রাউজারে নিজে থেকেই নীল পাতা খুলবে:</b> সেখানে QR কোড, লিংক ও অ্যাক্সেস কোড থাকবে। ডেস্কটপে <b>MAD AI Demo</b> নামে একটি শর্টকাটও তৈরি হবে।</li>
+</ol>
+<div class="box warn"><b>Windows অনুমতি চাইলে:</b> "Windows protected your PC" এলে <b>More info</b> → <b>Run anyway</b>; অন্য কোনো অনুমতি চাইলে <b>Yes</b> বা <b>Allow</b> চাপুন। API key চাইলে আপনাকে দেওয়া key পেস্ট করে Enter চাপুন।</div>
+
+<h2>প্রতিদিন ব্যবহার</h2>
+<ol class="steps">
+  <li>ডেস্কটপের <b>MAD AI Demo</b> (বা ফোল্ডারের <code>START_DEMO</code>) ডাবল-ক্লিক করুন। একটি কালো জানালা খুলবে এবং এক মিনিটের মধ্যে ব্রাউজারে একটি নীল পাতা আসবে: সেখানে <b>QR কোড, লিংক ও অ্যাক্সেস কোড</b>।</li>
+  <li>টেকনিশিয়ানরা ফোনের ক্যামেরা দিয়ে QR স্ক্যান করবেন (অথবা লিংকটি WhatsApp-এ পাঠান)। প্রথমবার অ্যাক্সেস কোড চাইবে।</li>
+  <li>কাজ শেষে কালো জানালাটি বন্ধ করুন। MAD AI বন্ধ হয়ে যাবে।</li>
+</ol>
+<div class="box ok"><b>কেস ও মতামত দেখতে:</b> নীল পাতার নিচের admin লিংকে চাপুন (শুধু এই ল্যাপটপে কাজ করে)। সেখানে CSV ডাউনলোডও করা যায়।</div>
+
+<h2>মনে রাখবেন</h2>
+<ul>
+  <li><b>ল্যাপটপ চালু ও ইন্টারনেটে যুক্ত থাকতে হবে।</b> কালো জানালা খোলা থাকা পর্যন্ত ল্যাপটপ ঘুমাবে না; ঢাকনা বন্ধ করবেন না।</li>
+  <li><b>প্রতিবার চালু করলে লিংক ও QR কোড বদলায়।</b> নতুন লিংকটি টেকনিশিয়ানদের আবার পাঠান।</li>
+  <li><b>অ্যাক্সেস কোড শুধু নিজের টেকনিশিয়ানদের দিন</b> (নীল পাতায় দেখানো আছে)। প্রতিটি প্রশ্নে API credit খরচ হয় (প্রায় ০.২ US cent)।</li>
+  <li>সব কেস এই ল্যাপটপেই থাকে (<code>data</code> ফোল্ডার)। মাঝে মাঝে admin পাতা থেকে CSV নামিয়ে রাখুন।</li>
+  <li>এটি পরীক্ষামূলক ডেমো। AI ভুল করতে পারে; নিরাপত্তা নিয়ম ও প্রশিক্ষণ সবসময় আগে।</li>
+</ul>
+
+<h2>সমস্যা হলে</h2>
+<table class="stack">
+  <thead><tr><th>যা দেখছেন</th><th>যা করবেন</th></tr></thead>
+  <tbody>
+    <tr><td>"Please unzip MAD AI first"</td><td>zip ফাইলে right-click → Extract All, তারপর নতুন ফোল্ডার থেকে START_DEMO চালান।</td></tr>
+    <tr><td>"Could not download Python" বা ইনস্টল হয়নি</td><td>ইন্টারনেট দেখে আবার চালান। তবুও না হলে জানালার ছবি তুলে আপনার MAD AI যোগাযোগকারীকে পাঠান।</td></tr>
+    <tr><td>"Could not create the link"</td><td>ইন্টারনেট দেখুন, এক মিনিট পর আবার চালু করুন।</td></tr>
+    <tr><td>"already running on port 8000"</td><td>আরেকটি কালো জানালা খোলা আছে। সেটি বন্ধ করে আবার চালু করুন।</td></tr>
+    <tr><td>ফোনে লিংক খোলে না</td><td>ল্যাপটপের কালো জানালা খোলা আছে কিনা দেখুন; নতুন লিংক নিয়েছেন কিনা দেখুন।</td></tr>
+    <tr><td>AI উত্তর দেয় না, "credit" বা "key" বলে</td><td>console.anthropic.com-এ credit ও API key দেখুন।</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>
