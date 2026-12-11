@@ -102,6 +102,13 @@ Voice and video are handled on the phone, for free, before anything reaches the 
       with `.venv/bin/python scripts/make_client_zip.py` (asks for the client's API key, writes
       ../mad-ai-client.zip with a ready .env). Not yet tried on a real Windows laptop.
 
+## Milestone 4e: learn from technicians' ratings (done 2026-12-11)
+- [x] 👍 / 👎 under every answer; 👎 asks "what was wrong" and "what is the right answer", each with a
+      🎤 voice button (`ratings` table; the right answer becomes the test case's expected `solution`).
+- [x] "Export data" button (admin page and QR page): one zip with the database, cases CSV, rated answers
+      and the 👎 answers as ready test cases. The client sends the file to the MAD AI team.
+- [ ] Each week: add the 👎 cases to `tests/cases.json`, fix the instructions, re-run the tests.
+
 ## Milestone 5: put it online for the pilot (free tier)
 - [ ] Put the code in a private GitHub repository (ask Claude Code to help).
 - [ ] Deploy to a free host (for example Render "Web Service", start command

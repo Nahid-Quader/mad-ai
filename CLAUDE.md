@@ -29,7 +29,7 @@ and what is next.
   Turns manual citations into page references.
 - `app/prompts.py`: the AI's instructions (Bangla-first, diagnosis workflow, evidence labels, safety rules).
 - `app/manuals.py`: reads the pluggable `manuals/` folder; keyword page search for the AI's tools.
-- `app/db.py`: SQLite tables `cases`, `messages`, `feedback`.
+- `app/db.py`: SQLite tables `cases`, `messages`, `feedback`, `ratings` (👍/👎 per answer).
 - `static/`: the phone web app (`index.html`, `app.js`, `style.css`).
 - `manuals/<equipment-id>/equipment.json` + PDF + `.manual.json`: one folder per equipment model.
 - `scripts/make_sample_manual.py`: remakes the fictional sample manual (removed from `manuals/`; only for testing).
@@ -109,6 +109,11 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   QR page in `data/demo_link.html`, cloudflared downloaded to `tools/`). The .bat installs Python if missing;
   codes are generated. Client package: `scripts/make_client_zip.py` (zip with a ready .env; contains a key).
 - Admin page (cases and feedback): set `ADMIN_CODE` in `.env`, open `/admin?code=...`.
+- Answer ratings: technicians tap 👍/👎 under each answer (👎 asks what was wrong and the right answer,
+  both with 🎤 voice; stored in `ratings.comment` / `ratings.correct_answer`). The admin page and
+  the QR page have "Export data" (`/admin/export.zip`): database copy, cases CSV, rated answers, and the
+  👎 answers as `new_test_cases.json` (with the earlier conversation as `history`). Add those to
+  `tests/cases.json`; `scripts/run_tests.py` replays the history. Use them to improve `app/prompts.py`.
 - There are no automated tests yet. After a change, run in `MOCK_AI=1` mode and click through:
   pick equipment, send a message with a photo, finish case, submit feedback, open /admin.
 
