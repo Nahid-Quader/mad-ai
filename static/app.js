@@ -11,7 +11,8 @@ function toast(msg) {
   const t = $("toast");
   t.textContent = msg; t.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => (t.hidden = true), 5000);
+  // Long messages (like how to unblock the microphone) stay longer so they can be read.
+  toast.timer = setTimeout(() => (t.hidden = true), Math.max(5000, msg.length * 70));
 }
 
 async function api(path, opts = {}) {
@@ -54,7 +55,58 @@ function renderMarkdown(md) {
   return html;
 }
 
-function addMessage(role, text, citations = [], photoCount = 0) {
+// ---------- 👍 / 👎 on each answer ----------
+// Technicians say whether an answer helped. Bad answers (with their comment) are exported as
+// new test cases, so the AI's instructions can be improved where it actually went wrong.
+function ratingRow(messageId, saved) {
+  const row = document.createElement("div");
+  row.className = "rate";
+  row.innerHTML = `<span>উত্তরটি কেমন?</span>
+    <button type="button" data-r="good">👍 ঠিক আছে</button>
+    <button type="button" data-r="bad">👎 ভুল / কাজে লাগেনি</button>
+    <div class="ratebox" hidden>
+      <label>কী ভুল ছিল? <span class="en">(What was wrong)</span></label>
+      <label>সঠিক উত্তর কী? <span class="en">(The right answer: what really fixed it)</span></label>
+      <button type="button" class="primary">পাঠান</button>
+    </div>
+    <span class="rated" hidden></span>`;
+  const box = row.querySelector(".ratebox"), done = row.querySelector(".rated");
+  const [wrongLabel, rightLabel] = box.querySelectorAll("label");
+  const wrong = voiceField("যেমন: কারণটি ভুল ছিল, ধাপগুলো কাজ করেনি (ঐচ্ছিক)");
+  const right = voiceField("যেমন: door lock contactor বদলানোর পর ঠিক হয়েছে");
+  wrongLabel.after(wrong.wrap);
+  rightLabel.after(right.wrap);
+  const show = (rating) => {
+    for (const b of row.querySelectorAll("button[data-r]")) b.classList.toggle("on", b.dataset.r === rating);
+    done.hidden = false;
+    done.textContent = rating === "good" ? "ধন্যবাদ!" : "ধন্যবাদ, আমরা এটি ঠিক করব।";
+  };
+  const send = async (rating, comment = "", correct_answer = "") => {
+    stopVoice();
+    try {
+      await api(`/api/cases/${state.caseId}/messages/${messageId}/rating`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, comment, correct_answer }),
+      });
+      box.hidden = true;
+      show(rating);
+    } catch (e) { toast(e.message); }
+  };
+  row.querySelector('[data-r="good"]').onclick = () => send("good");
+  row.querySelector('[data-r="bad"]').onclick = () => {
+    box.hidden = false; done.hidden = true;
+    wrong.box.focus();
+  };
+  box.querySelector(".primary").onclick = () => send("bad", wrong.box.value, right.box.value);
+  if (saved) {
+    show(saved.rating);
+    wrong.box.value = saved.comment || "";
+    right.box.value = saved.correct_answer || "";
+  }
+  return row;
+}
+
+function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
   const div = document.createElement("div");
   div.className = `msg ${role}`;
   if (role === "assistant") {
@@ -78,6 +130,7 @@ function addMessage(role, text, citations = [], photoCount = 0) {
       say.onclick = () => speak(text, say);
       div.appendChild(say);
     }
+    if (meta.id) div.appendChild(ratingRow(meta.id, meta.rating));
   } else if (role === "user") {
     div.textContent = text;
     if (photoCount) {
@@ -113,6 +166,7 @@ async function loadEquipment() {
     };
     box.appendChild(b);
   }
+  if (list.length === 1) box.firstChild.click();  // only one machine: nothing to choose
 }
 
 $("startBtn").onclick = async () => {
@@ -186,23 +240,29 @@ const voice = { rec: null, before: "" };
 // discard=true (used when sending): throw away words that arrive late, so the text that was just
 // sent does not come back into the empty message box.
 function stopVoice(discard = false) {
-  if (!voice.rec) return;
+  const rec = voice.rec;
+  if (!rec) return;
   if (discard) {
-    voice.rec.onresult = null;
-    voice.rec.abort();
+    rec.onresult = null;
+    rec.abort();
   } else {
-    voice.rec.stop();
+    rec.stop();  // words still on their way are kept (onresult stays)
   }
+  voiceEnded();  // reset the button now: after an error some phones never send "end"
 }
 
 function voiceEnded() {
   voice.rec = null;
-  $("micBtn").classList.remove("listening");
+  if (voice.btn) voice.btn.classList.remove("listening");
   $("micStatus").hidden = true;
 }
 
+const MIC_BLOCKED =
+  "মাইক্রোফোন বন্ধ করা আছে। ঠিকানার বাঁ পাশের 🔒 চিহ্নে চাপুন → Permissions / Site settings → " +
+  "Microphone → Allow, তারপর পাতাটি reload করুন। (Microphone is blocked for this site.)";
+
 const VOICE_ERRORS = {
-  "not-allowed": "মাইক্রোফোনের অনুমতি দিন (Allow the microphone for this site).",
+  "not-allowed": MIC_BLOCKED,
   "service-not-allowed": "এই ব্রাউজারে ভয়েস চালু নেই। Chrome ব্যবহার করুন।",
   "no-speech": "কোনো কথা শোনা যায়নি। আবার 🎤 চেপে বলুন।",
   "audio-capture": "মাইক্রোফোন পাওয়া যায়নি।",
@@ -210,25 +270,77 @@ const VOICE_ERRORS = {
   "language-not-supported": "এই ফোনে বাংলা ভয়েস চিনতে পারছে না। কিবোর্ডের 🎤 ব্যবহার করুন।",
 };
 
-function startVoice() {
+// Speech recognition alone does not always show Chrome's "Allow microphone" popup (it can fail
+// at once with "not-allowed"). Asking for the microphone directly always shows the popup the
+// first time; the stream is closed at once, only the permission is needed.
+async function askForMicrophone() {
+  try {
+    const status = await navigator.permissions.query({ name: "microphone" });
+    if (status.state === "granted") return true;
+    if (status.state === "denied") { toast(MIC_BLOCKED); return false; }
+  } catch (e) { /* older browsers: just ask */ }
+  if (!navigator.mediaDevices?.getUserMedia) return true;  // let speech recognition ask itself
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    return true;
+  } catch (e) {
+    toast(e.name === "NotFoundError" ? VOICE_ERRORS["audio-capture"] : MIC_BLOCKED);
+    return false;
+  }
+}
+
+// box: the text box the words go into; btn: the 🎤 button that shows "listening".
+// One tap starts, the next tap stops. Tapping another 🎤 while one is listening just stops it.
+function toggleVoice(box, btn) {
+  if (voice.rec) stopVoice();
+  else startVoice(box, btn);
+}
+
+// A text box with its own 🎤 button next to it (only where the browser can do Bangla voice).
+function voiceField(placeholder) {
+  const wrap = document.createElement("div");
+  wrap.className = "voicefield";
+  const box = document.createElement("textarea");
+  box.rows = 2; box.placeholder = placeholder;
+  wrap.appendChild(box);
+  if (Speech) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "iconbtn mic"; btn.textContent = "🎤";
+    btn.title = btn.ariaLabel = "বাংলায় বলুন (Speak in Bangla)";
+    btn.onclick = () => toggleVoice(box, btn);
+    wrap.appendChild(btn);
+  }
+  return { wrap, box };
+}
+
+async function startVoice(box = $("textInput"), btn = $("micBtn")) {
   if (!window.isSecureContext) {
     // Browsers only allow the microphone on https (or localhost).
     toast("ভয়েস শুধু https লিংকে কাজ করে। এখন কিবোর্ডের 🎤 দিয়ে বলুন। (Voice needs https.)");
     return;
   }
+  if (voice.asking) return;  // the permission popup is already open
+  voice.asking = true;
+  const allowed = await askForMicrophone();
+  voice.asking = false;
+  if (!allowed) return;
+
   const rec = new Speech();
   rec.lang = "bn-BD";          // Bangla (Bangladesh)
   rec.interimResults = true;   // show words while the technician is still speaking
   rec.continuous = false;      // stop after a pause; on Android, continuous mode repeats words
-  const box = $("textInput");
   voice.before = box.value.trim() ? box.value.trimEnd() + " " : "";
   rec.onresult = (e) => {
     let said = "";
     for (const r of e.results) said += r[0].transcript;
     box.value = voice.before + said;
   };
-  rec.onerror = (e) => { if (e.error !== "aborted") toast(VOICE_ERRORS[e.error] || "ভয়েস সমস্যা: " + e.error); };
-  rec.onend = voiceEnded;
+  rec.onerror = (e) => {
+    if (e.error !== "aborted") toast(VOICE_ERRORS[e.error] || "ভয়েস সমস্যা: " + e.error);
+    if (voice.rec === rec) voiceEnded();
+  };
+  rec.onend = () => { if (voice.rec === rec) voiceEnded(); };
   try {
     rec.start();
   } catch (e) {
@@ -236,13 +348,14 @@ function startVoice() {
     return;
   }
   voice.rec = rec;
-  $("micBtn").classList.add("listening");
+  voice.btn = btn;
+  btn.classList.add("listening");
   $("micStatus").hidden = false;
 }
 
 if (Speech) {
   $("micBtn").hidden = false;
-  $("micBtn").onclick = () => (voice.rec ? stopVoice() : startVoice());
+  $("micBtn").onclick = () => toggleVoice($("textInput"), $("micBtn"));
 }
 
 // ---------- Chat ----------
@@ -260,7 +373,7 @@ $("composer").onsubmit = async (ev) => {
   $("sendBtn").disabled = true; $("typing").hidden = false;
   try {
     const r = await api(`/api/cases/${state.caseId}/messages`, { method: "POST", body: form });
-    addMessage("assistant", r.text, r.citations);
+    addMessage("assistant", r.text, r.citations, 0, { id: r.message_id });
   } catch (e) {
     addMessage("error", "⚠ " + e.message + " — আবার পাঠান।");
     $("textInput").value = text; state.photos = sentPhotos; renderPreviews();
@@ -427,7 +540,7 @@ async function resumeCase(caseId) {
   const { case: c, messages } = await api(`/api/cases/${caseId}`);
   if (c.status !== "open") return false;
   openCase(c.id, c.equipment_name, c.site, c.equipment_id);
-  for (const m of messages) addMessage(m.role, m.text, m.citations, m.photo_count);
+  for (const m of messages) addMessage(m.role, m.text, m.citations, m.photo_count, { id: m.id, rating: m.rating });
   return true;
 }
 
