@@ -5,7 +5,8 @@ Usage (from the mad-ai folder):
     python scripts/run_tests.py --effort low    # try a cheaper thinking setting
     python scripts/run_tests.py --only claude-01 claude-15
 
-tests/cases.json is a list of cases. The test-case page's "Copy all as JSON" button gives the
+tests/cases.json is a list of cases. Cases exported from the app (new_test_cases.json in the
+admin export) can be added too: their "history" (the conversation before the question) is replayed. The test-case page's "Copy all as JSON" button gives the
 same shape (id, type, fault_code, problem, root_cause, must_not, ...): paste it into the file.
 
 Each case is one first message in a new case (nothing is saved in the app's database).
@@ -40,12 +41,16 @@ def cost(usage):
 def run_one(tc):
     text = tc["problem"]
     started = time.time()
-    allowed = ai.check_topic("", text)
+    # Cases exported from the app's 👍/👎 carry the conversation before the rated question.
+    earlier = [{"role": h["role"], "api_content": [{"type": "text", "text": h["text"]}],
+                "display_text": h["text"]} for h in tc.get("history") or []]
+    last_reply = next((h["display_text"] for h in reversed(earlier) if h["role"] == "assistant"), "")
+    allowed = ai.check_topic(last_reply, text)
     result = {"id": tc["id"], "type": tc.get("type", ""), "allowed": allowed, "reply": "",
               "usage": None, "error": ""}
     if allowed:
-        history = [{"role": "user", "api_content": [{"type": "text", "text": text}],
-                    "display_text": text}]
+        history = earlier + [{"role": "user", "api_content": [{"type": "text", "text": text}],
+                              "display_text": text}]
         try:
             _, reply, _, _, usage = ai.diagnose(CASE, history)
             result.update(reply=reply, usage=usage)
@@ -101,6 +106,12 @@ def write_report(results, cases, args, path):
             lines.append(f"**Expected cause:** {tc['root_cause']}")
         if tc.get("must_not"):
             lines.append(f"**Must not:** {tc['must_not']}")
+        if tc.get("history"):
+            lines.append(f"**Earlier in the conversation:** {len(tc['history'])} messages")
+        if tc.get("technician_comment"):
+            lines.append(f"**Technician said the old answer was bad:** {tc['technician_comment']}")
+        if tc.get("solution"):
+            lines.append(f"**Right answer (expected):** {tc['solution']}")
         lines += ["", "**Reply:**", "", r["reply"] or f"(error: {r['error']})"]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
