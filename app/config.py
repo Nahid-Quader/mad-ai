@@ -1,0 +1,40 @@
+"""All settings come from environment variables (or a .env file), so nothing
+needs to change in the code to switch models or turn the access code on."""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+
+# Models: Haiku for everything in the prototype (cheapest; good at finding facts in the manual).
+# Switch diagnosis to claude-sonnet-5-5 in .env if Bangla quality or drawing reading is not good enough.
+DIAGNOSIS_MODEL = os.getenv("DIAGNOSIS_MODEL", "claude-haiku-5-5")
+SUMMARY_MODEL = os.getenv("SUMMARY_MODEL", "claude-haiku-5-5")
+# How hard the diagnosis model thinks: low, medium, high. Higher = slower and costlier.
+DIAGNOSIS_EFFORT = os.getenv("DIAGNOSIS_EFFORT", "medium")
+
+# Where manuals and the database live.
+MANUALS_DIR = Path(os.getenv("MANUALS_DIR", ROOT / "manuals"))
+DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data"))
+DB_PATH = DATA_DIR / "mad_ai.sqlite3"
+
+# Optional shared code technicians must type before using the app.
+# Leave empty to turn it off (fine on your own computer, not on the internet).
+ACCESS_CODE = os.getenv("ACCESS_CODE", "").strip()
+# Code for the admin page that lists cases and feedback.
+ADMIN_CODE = os.getenv("ADMIN_CODE", "").strip()
+
+# Topic check before each technician message: a tiny Haiku call that blocks off-topic messages
+# (religion, politics, ...) so the full diagnosis call (manual, history) is never made for them.
+# 0 = turn the check off.
+TOPIC_CHECK = os.getenv("TOPIC_CHECK", "1") == "1"
+TOPIC_MODEL = os.getenv("TOPIC_MODEL", "claude-haiku-5-5")
+
+# MOCK_AI=1 answers with canned text instead of calling Claude (no cost, for testing the screens).
+MOCK_AI = os.getenv("MOCK_AI", "0") == "1"
+
+MAX_PHOTOS_PER_MESSAGE = 4
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
