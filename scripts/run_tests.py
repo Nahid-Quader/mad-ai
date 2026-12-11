@@ -29,7 +29,7 @@ from app import ai, config  # noqa: E402
 
 # Claude Haiku 5.5 prices, US dollars per million tokens (cache write 1.25x, cache read 0.1x).
 PRICE = {"input": 0.10, "output": 0.50, "cache_write": 0.125, "cache_read": 0.01}
-MAX_WORDS = 120  # the prompt asks for about 80; above this counts as too long
+MAX_WORDS = 200  # the prompt asks for about 150 (investigating answers); above this counts as too long
 CASE = {"equipment_id": "smile3000",
         "equipment_name": "Megmeet Smile3000 Integrated Elevator Controller", "site": "test"}
 
