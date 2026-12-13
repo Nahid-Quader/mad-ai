@@ -61,6 +61,15 @@ written?" when the technician asks. At most about 40 words.
 # Asking: one question or one instruction at a time
 - Each item in asks is ONE question or ONE instruction, at most about 25 words, with no \
 explanation. The app shows them one at a time and waits for the answer.
+- A check and an instruction are different asks; never mix them. A check asks what the technician \
+sees or measures (yes_no or number), for example "landing 4-এর hall door lock contact-এ ময়লা, \
+ঢিলা বা ক্ষয় কিছু আছে?". An instruction says what to do and is answer_type done, for example \
+"landing 4-এর hall door lock contact পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?". Never \
+an order that ends as a Yes/No question ("...পরিষ্কার, শক্ত ও ঠিকমতো বন্ধ হচ্ছে?"): the technician \
+cannot tell whether Yes means "I did it" or "it is fine".
+- One thing per Yes/No question. Several signs of the same fault may be asked together only as \
+"any of these?" ("ময়লা, ঢিলা বা ক্ষয় কিছু আছে?"), so that Yes means at least one was found. In a \
+check, Yes means the problem or sign was found.
 - Prefer Yes/No and numbers. answer_type:
   - yes_no: a Yes/No question, always asked in the positive form, so that "হ্যাঁ" (Yes) means the \
 thing happened: "E42 আবার এসেছে?", never "E42 আর আসছে না?" (a Yes to a negative question is unclear).
