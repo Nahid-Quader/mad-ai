@@ -32,8 +32,8 @@
   <h2>১. যন্ত্র বাছুন <span class="en">(Equipment)</span></h2>
   <div id="equipmentList" class="cards"></div>
   <h2>২. প্রজেক্ট <span class="en">(Project)</span></h2>
-  <input id="siteInput" list="projectList" placeholder="প্রজেক্টের নাম, যেমন: Gulshan Tower, Lift 2" maxlength="200" autocomplete="off">
-  <datalist id="projectList"></datalist>
+  <input id="siteInput" placeholder="প্রজেক্টের নাম, যেমন: Gulshan Tower, Lift 2" maxlength="200" autocomplete="off">
+  <div id="projectSuggest" class="suggest" hidden></div>
   <p id="projectNote" class="muted" hidden></p>
   <input id="techInput" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="100">
   <button id="startBtn" class="primary" disabled>৩. কেস শুরু করুন</button>
@@ -84,7 +84,6 @@
     <label><input type="radio" name="fixed" value="yes" required> হ্যাঁ</label>
     <label><input type="radio" name="fixed" value="partly"> আংশিক</label>
     <label><input type="radio" name="fixed" value="no"> না</label>
-    <button id="formEmailBtn" class="secondary" type="button" hidden>📧 Manufacturer-কে ইমেইল (Email the manufacturer)</button>
     <p><b>আসল কারণ কী ছিল?</b></p>
     <div data-voice="real_cause" data-placeholder="যেমন: landing door lock contact নোংরা ছিল"></div>
     <p><b>অন্য কিছু?</b></p>
@@ -92,8 +91,11 @@
     <button class="primary" type="submit">মতামত জমা দিন</button>
   </form>
   <p id="thanks" hidden class="notice ok">ধন্যবাদ! আপনার মতামত সংরক্ষিত হয়েছে।</p>
-  <button id="endEmailBtn" class="secondary" type="button" hidden>📧 Manufacturer-কে ইমেইল (Email the manufacturer)</button>
   <button id="newCaseBtn" class="secondary" type="button">মতামত ছাড়াই নতুন কেস (Skip feedback)</button>
+  <div class="emailend">
+    <p class="muted">সমাধান না হলে manufacturer-এর সাহায্য নিন: MAD AI এই কেসের তথ্য দিয়ে ইংরেজিতে ইমেইল লিখে দেবে।</p>
+    <button id="endEmailBtn" class="primary" type="button">📧 Manufacturer-এর জন্য ইমেইল তৈরি করুন (English email)</button>
+  </div>
 </section>
 
 <!-- Emergency guidance (works without the AI) -->
@@ -136,9 +138,10 @@
   <label>Subject</label>
   <input id="emailSubject">
   <textarea id="emailBody" rows="14" spellcheck="false"></textarea>
+  <button id="emailCopy" class="primary" type="button">📋 কপি করুন (Copy)</button>
   <div class="row">
-    <button id="emailOpen" class="primary" type="button">ইমেইল অ্যাপে খুলুন</button>
-    <button id="emailShare" class="secondary" type="button">↗ শেয়ার / কপি</button>
+    <button id="emailOpen" class="secondary" type="button">ইমেইল অ্যাপে খুলুন</button>
+    <button id="emailShare" class="secondary" type="button" hidden>↗ শেয়ার</button>
   </div>
   <button id="emailClose" class="secondary" type="button">বন্ধ করুন (Close)</button>
 </dialog>

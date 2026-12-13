@@ -135,3 +135,10 @@ dialog.emailbox { width: min(680px, 96vw); max-width: 96vw; text-align: left; }
 .emailbox label { font-size: 13px; color: #44505c; }
 .emailbox textarea { font-size: 14px; font-family: ui-monospace, monospace; }
 .emailbox .row { display: flex; gap: 8px; }
+
+/* Earlier project names under the project box */
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
+.suggest button { background: #eef1f4; border: 1px solid #d5dce3; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+/* Manufacturer email at the end of the feedback page */
+.emailend { margin-top: 18px; padding-top: 12px; border-top: 1px dashed #c6cdd4; }
+.emailbox #emailCopy { margin: 4px 0 8px; }

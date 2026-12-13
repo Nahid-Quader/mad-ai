@@ -206,15 +206,35 @@ async function loadEquipment() {
 async function loadProjects() {
   try {
     state.projects = await api("/api/projects");
-    $("projectList").innerHTML = state.projects.map((p) => `<option value="${esc(p.name)}">`).join("");
   } catch (e) { state.projects = []; }
 }
 const projectKey = (s) => s.trim().split(/\s+/).join(" ").toLowerCase();
-$("siteInput").oninput = () => {
+
+// Earlier project names as small buttons under the box (the browser's own suggestion list
+// appears in the wrong place on some computers). Tap one to use the same name again.
+function showProjectSuggestions() {
+  const typed = projectKey($("siteInput").value);
+  const box = $("projectSuggest");
+  const list = (state.projects || []).filter((p) => projectKey(p.name).includes(typed)
+                                              && projectKey(p.name) !== typed).slice(0, 6);
+  box.innerHTML = "";
+  for (const p of list) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = p.name;
+    b.onpointerdown = (e) => e.preventDefault();  // keep the box focused until the tap is done
+    b.onclick = () => { $("siteInput").value = p.name; showProjectNote(); box.hidden = true; };
+    box.appendChild(b);
+  }
+  box.hidden = !list.length;
+}
+function showProjectNote() {
   const p = (state.projects || []).find((x) => projectKey(x.name) === projectKey($("siteInput").value));
   $("projectNote").hidden = !p;
   if (p) $("projectNote").textContent = `এই প্রজেক্টে আগের কেস: ${p.cases}টি। MAD AI সেগুলোর ফলাফল দেখবে।`;
-};
+}
+$("siteInput").oninput = () => { showProjectNote(); showProjectSuggestions(); };
+$("siteInput").onfocus = showProjectSuggestions;
+$("siteInput").onblur = () => setTimeout(() => { $("projectSuggest").hidden = true; }, 150);
 
 $("startBtn").onclick = async () => {
   if (!$("siteInput").value.trim()) {
@@ -602,8 +622,7 @@ $("finishYes").onclick = async () => {
   try {
     const r = await api(`/api/cases/${state.caseId}/close`, { method: "POST" });
     $("summary").innerHTML = renderMarkdown(r.summary);
-    $("feedbackForm").hidden = false; $("thanks").hidden = true; $("endEmailBtn").hidden = true;
-    $("formEmailBtn").hidden = true; $("feedbackForm").reset();
+    $("feedbackForm").hidden = false; $("thanks").hidden = true; $("feedbackForm").reset();
     $("newCaseBtn").textContent = "মতামত ছাড়াই নতুন কেস (Skip feedback)";
     show("viewEnd");
   } catch (e) { toast(e.message); }
@@ -625,7 +644,6 @@ $("feedbackForm").onsubmit = async (ev) => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     ev.target.hidden = true; $("thanks").hidden = false;
-    $("endEmailBtn").hidden = body.fixed === "yes";  // not solved: offer the manufacturer email
     $("newCaseBtn").textContent = "নতুন কেস (New case)";
     localStorage.removeItem("madai_case");
   } catch (e) { toast(e.message); }
@@ -664,21 +682,30 @@ $("emailOpen").onclick = () => {
   const q = new URLSearchParams({ subject: $("emailSubject").value, body: $("emailBody").value });
   window.location.href = `mailto:${encodeURIComponent($("emailTo").value.trim())}?${q.toString().replace(/\+/g, "%20")}`;
 };
-$("emailShare").onclick = async () => {
-  const text = `${$("emailSubject").value}\n\n${$("emailBody").value}`;
-  if (navigator.share) {
-    try { await navigator.share({ title: $("emailSubject").value, text }); return; } catch (e) { /* cancelled */ }
+// One click copies the subject and the whole email (to paste into Gmail, WhatsApp, ...).
+$("emailCopy").onclick = async () => {
+  const text = `Subject: ${$("emailSubject").value}\n\n${$("emailBody").value}`;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    // No clipboard access (for example on a plain http link): copy the old way.
+    const t = document.createElement("textarea");
+    t.value = text; document.body.appendChild(t); t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    if (!ok) { $("emailBody").select(); toast("লেখাটি select করা হয়েছে: Ctrl+C চাপুন"); return; }
   }
-  try { await navigator.clipboard.writeText(text); toast("কপি হয়েছে (Copied)"); }
-  catch (e) { $("emailBody").select(); toast("লেখাটি select করা হয়েছে: কপি করুন"); }
+  $("emailCopy").textContent = "✓ কপি হয়েছে (Copied)";
+  setTimeout(() => { $("emailCopy").textContent = "📋 কপি করুন (Copy)"; }, 2500);
+};
+$("emailShare").hidden = !navigator.share;  // phones: share straight to WhatsApp or email
+$("emailShare").onclick = async () => {
+  try {
+    await navigator.share({ title: $("emailSubject").value, text: $("emailBody").value });
+  } catch (e) { /* cancelled */ }
 };
 $("emailClose").onclick = () => $("emailDialog").close();
 $("endEmailBtn").onclick = openEmail;
-$("formEmailBtn").onclick = openEmail;
-// Not solved (or only partly): the manufacturer email is offered at once, before sending feedback.
-$("feedbackForm").addEventListener("change", (ev) => {
-  if (ev.target.name === "fixed") $("formEmailBtn").hidden = ev.target.value === "yes";
-});
 
 // Back to the diagnosis of a finished case: it opens again with the whole conversation.
 $("backToChatBtn").onclick = async () => {
