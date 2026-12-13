@@ -119,7 +119,10 @@ Voice and video are handled on the phone, for free, before anything reaches the 
 - [ ] Download the feedback CSV from /admin every week.
 
 ## Version 2 (client's new requirements)
-See `docs/PLAN_V2.md`. Module 1 (workflows, problem trees, one question at a time) comes first.
+See `docs/PLAN_V2.md`. Module 1 (Operating specification) built on 2026-12-13, branch `v2-module1`:
+workflows, problem trees with the same start per fault, one question at a time with tap answers,
+project history, experience and learning, manufacturer email, knowledge tables, other controllers'
+manuals, internet as the last resort. Next: Nahid tests it all; then login / IDs and Modules 2-4.
 
 ## After Phase 1 (only once the pilot shows value)
 PDF case report, simple login, Bangla voice input, equipment history, several problems per visit.

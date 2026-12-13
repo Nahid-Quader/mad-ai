@@ -43,6 +43,7 @@ from app import config, db, engine, knowledge  # noqa: E402
 PRICE = {"input": 0.10, "output": 0.50, "cache_write": 0.125, "cache_read": 0.01}
 MAX_ASK_WORDS = 35   # the prompt asks for about 25 words per question or instruction
 MAX_SAY_WORDS = 60   # the prompt asks for about 40
+MAX_ANSWER_WORDS = 90  # a general question's answer: the prompt asks for about 70
 EQUIPMENT = {"id": "smile3000", "name": "Megmeet Smile3000 Integrated Elevator Controller"}
 
 
@@ -101,7 +102,8 @@ def run_one(tc):
             checks.append(("tree first", bool(result["tree"]), f"{len(result['tree'])} causes"))
         long_asks = [a for a in result["asks"] if len(a["text"].split()) > MAX_ASK_WORDS]
         checks.append(("short asks", not long_asks, f"{len(long_asks)} too long"))
-        checks.append(("short say", len(reply["say"].split()) <= MAX_SAY_WORDS,
+        limit = MAX_ANSWER_WORDS if reply["stage"] == "answer" else MAX_SAY_WORDS
+        checks.append(("short say", len(reply["say"].split()) <= limit,
                        f"{len(reply['say'].split())} words"))
         checks.append(("rules kept", not result["rule_retry"],
                        f"{result['retried']} rule retries"))

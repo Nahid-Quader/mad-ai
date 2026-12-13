@@ -46,21 +46,34 @@ Manuals are not in this repository (they belong to their manufacturers). For eac
 3. For tappable page pictures, run `python scripts/prepare_page_images.py manuals/<short-id>/<file>.pdf`
    for each PDF. To link a Bangla translation (same page numbers), add it to `equipment.json` as
    `"bangla_manual": {"<english>.pdf": "<bangla>.pdf"}` and run the page-picture script on it too.
+4. Make the fault code list and the knowledge tables from the manual (a few US cents each):
+   `python scripts/extract_fault_codes.py manuals/<short-id>/<file>.manual.json --pages <first>-<last>`
+   (the pages of the fault table), then `python scripts/extract_knowledge.py manuals/<short-id>/<file>.manual.json`.
+   Check the lists on the admin pages (`/admin/faults`, `/admin/tables`). Optional: the manufacturer's
+   support address as `"support_email"` in `equipment.json` (used in the manufacturer email draft).
 
 ## Testing
-- `MOCK_AI=1` gives free fake answers, for checking the screens.
-- `python scripts/run_tests.py` runs every case in `tests/cases.json` through the real AI. It writes a
-  report with automatic checks and each answer, to `tests/results/`. It costs about 5 US cents for 28 cases.
+- `MOCK_AI=1` gives free fake answers, for checking the screens (add `PRACTICE=1` so they do not go
+  into the real database).
+- `PRACTICE=1` uses the real AI with a separate practice database (`data/practice/`): trying things
+  out never sets the saved start of a fault in the real database.
+- `python scripts/run_tests.py` runs every case in `tests/cases.json` through the real AI, in a
+  throw-away database. It writes a report with automatic checks and each answer, to `tests/results/`.
+  It costs about 12 US cents for 30 cases. `--only claude-01 --repeat 5` checks that the same fault
+  starts with the same questions every time.
 - Test cases can be collected from technicians with the form in `docs/testcase-collector/`.
 
 ## Layout
 | Path | What |
 |---|---|
 | `app/main.py` | Web routes: equipment, cases, messages with photos, summary, feedback, admin |
-| `app/ai.py` | All AI calls: topic check, diagnosis with manual look-ups, case summary |
+| `app/ai.py` | All AI calls: topic + fault code check, diagnosis with look-ups (JSON reply), summary, cause matching, internet search, manufacturer email |
+| `app/engine.py` | Runs a case through the owner's workflow: state note, rule checks, trees, tap answers, learning |
+| `app/knowledge.py` | Workflow files, fault code lists, knowledge tables, name groups, knowledge search |
+| `workflows/` | The owner's workflows, one file per version (see `workflows/README.md`) |
 | `app/prompts.py` | The AI's instructions (language, diagnosis steps, evidence labels, safety, reply format) |
 | `app/manuals.py` | Reads `manuals/`, page search, page pictures and highlights |
-| `app/db.py` | SQLite storage (`data/mad_ai.sqlite3`) |
+| `app/db.py` | SQLite storage (`data/mad_ai.sqlite3`): cases, messages, case state, evidence, trees, experience, knowledge |
 | `static/` | The phone web app (plain HTML, CSS and JavaScript, no build step) |
 | `scripts/` | Manual preparation, test runner, demo launcher, client package |
 | `docs/` | Product brief, build plan, client guide, test-case form |

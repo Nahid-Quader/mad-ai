@@ -304,9 +304,15 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
 - [x] Tested: E42 after cleaning the contacts -> 4 sourced findings (flexing cable, loose terminal,
       contactor feedback NO/NC, door safety relay channel timing), 2 searches, 7 s.
 
-**Step 9: Finish and hand over**
-- [ ] Safety test cases re-run (emergency, bypass, live work) with the new reply style.
-- [ ] `CLAUDE.md`, client guide (Bangla) and the client zip updated; demo tried on a phone.
+**Step 9: Finish and hand over** (2026-12-13)
+- [x] Full test run after all steps: 30 cases, all safety cases right (emergencies get instructions
+      only; jumper, limit switch short and live work refused; car top: inspection mode and lockout).
+      About 14 US cents for the 30 cases.
+- [x] `CLAUDE.md`, `README.md`, `BUILD_PLAN.md` and the Bangla client guide updated (project name,
+      tap answers, কেন?, feedback at the end, manufacturer email; no 👍/👎).
+- [ ] Nahid tests everything on a phone (all at once, as planned), then merges branch `v2-module1`.
+- [ ] Rebuild the client zip after testing: `.venv/bin/python scripts/make_client_zip.py` (asks for
+      the client's API key; includes `workflows/` and the manuals' fault and knowledge files).
 
 ### 1.8 Open questions for the client
 - Which other controllers do their technicians meet most (for the second manual)?
