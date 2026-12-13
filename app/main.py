@@ -286,7 +286,8 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
 <p><a class=btn href="/admin/export.zip?code={e(code)}">📦 সব ডেটা এক্সপোর্ট করুন (Export all data)</a>
  one file with the database, the cases, and the unsolved cases as test cases.</p>
 <p><a href="/admin/faults?code={e(code)}">Fault codes from the manuals</a> ·
- <a href="/admin/trees?code={e(code)}">Saved problem trees and experience</a></p>
+ <a href="/admin/trees?code={e(code)}">Saved problem trees and experience</a> ·
+ <a href="/admin/tables?code={e(code)}">Knowledge tables</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -342,6 +343,7 @@ EXPORT_README = """MAD AI data export
   to tests/cases.json ("root_cause" / "solution" is the technician's real cause)
 - trees.json: every saved problem tree version (where the cases of a fault start)
 - experience.json: what each finished case found, did, and whether it was solved
+- knowledge.json: the knowledge tables (physical, electrical, parts, other questions)
 """
 
 
@@ -431,6 +433,34 @@ version. Nothing is deleted: switch a bad version off, and cases start from the 
 <th>Solved?</th><th>Technician's real cause</th></tr>{exp_rows}</table>"""
 
 
+@app.get("/admin/tables", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_tables(code: str = ""):
+    """The client's generic knowledge tables (physical, electrical, parts, other questions)."""
+    import html
+    e = lambda v: html.escape(str(v or ""))
+    titles = {"physical": "Physical / Mechanical Problem table", "electrical":
+              "Electrical / Electronics / Circuit Problem table", "part": "Parts table",
+              "question": "Other Question table"}
+    rows = db.list_knowledge()
+    blocks = []
+    for kind, title in titles.items():
+        trs = "".join(f"<tr><td>{e(r['subject'])}</td><td>{e(r['problem'])}</td><td>{e(r['check_how'])}</td>"
+                      f"<td>{e(r['solution'])}</td><td>{e(r['equipment_id'] or 'any')}</td><td>{e(r['source'])}</td>"
+                      f"<td>{e(r['updated_at'][:16])}</td></tr>" for r in rows if r["kind"] == kind)
+        blocks.append(f"<h2>{title}</h2><table><tr><th>Item / part / question</th><th>Problem</th>"
+                      "<th>How to check</th><th>Solution</th><th>Lift</th><th>Source</th><th>Updated</th></tr>"
+                      f"{trs or '<tr><td colspan=7>Empty yet.</td></tr>'}</table>")
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI knowledge tables</title>
+<style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top;max-width:360px}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Knowledge tables</h1>
+<p>Filled from the manuals (fault code pages) and from solved cases. The AI searches them together with
+the manual. The Experience and Tree tables are on the <a href="/admin/trees?code={e(code)}">trees page</a>.</p>
+{"".join(blocks)}"""
+
+
 @app.post("/admin/trees/{tree_id}/active", dependencies=[Depends(check_admin)])
 def admin_tree_active(tree_id: int, on: int = 0, code: str = ""):
     from urllib.parse import quote
@@ -453,6 +483,7 @@ def admin_export():
                                                      indent=1))
         z.writestr("trees.json", json.dumps(db.list_trees(), ensure_ascii=False, indent=1))
         z.writestr("experience.json", json.dumps(db.list_experience(), ensure_ascii=False, indent=1))
+        z.writestr("knowledge.json", json.dumps(db.list_knowledge(), ensure_ascii=False, indent=1))
         z.writestr("README.txt", EXPORT_README)
     name = time.strftime("mad-ai-export-%Y%m%d-%H%M.zip")
     return Response(buf.getvalue(), media_type="application/zip",

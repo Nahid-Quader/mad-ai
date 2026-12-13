@@ -80,6 +80,11 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   `cases.site`, required; `db.project_key` makes spacing and capitals not matter) and the fault's experience. At close,
   `engine.on_close` records experience and saves a new tree version when the case found a new cause;
   `engine.on_feedback` adds the technician's real cause (matched to the tree by `ai.match_real_cause`).
+- Problems without a fault code are saved like codes (`problem_name` -> concept id `p-<slug>`); the quick
+  check (`ai.check_message`) also recognises a known problem. Knowledge tables: one `knowledge` table
+  (kind physical / electrical / part / question), filled by solved cases (and manuals, Step 7); the AI
+  searches them with the `search_knowledge` tool. `engine.unknown_codes`: every fault code a reply names
+  must be in the manual's fault table (else one retry).
 - Unsolved: `engine.escalation` drafts the English manufacturer email from the case record (facts only,
   "[please fill in]" for gaps); the technician edits and sends it from their phone (mailto / share). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
   without an AI call unless the condition says so. Reasoning is shown only on "কেন?". No separate

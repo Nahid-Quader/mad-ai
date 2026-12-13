@@ -51,6 +51,40 @@ def load_workflows():
     return warnings
 
 
+# ---------- Generic knowledge tables and experience (the client's Source 1) ----------
+
+def _words(text):
+    return {w for w in re.findall(r"[a-z0-9\u0980-\u09ff]+", (text or "").lower()) if len(w) > 2}
+
+
+def search_knowledge(query, limit=8):
+    """Keyword search over the knowledge tables (physical, electrical, parts, other questions)
+    and the experience of finished cases. Returns text lines, best first."""
+    want = _words(query)
+    if not want:
+        return []
+    hits = []
+    for r in db.list_knowledge():
+        text = f"{r['subject']} {r['problem']} {r['check_how']} {r['solution']}"
+        score = len(want & _words(text))
+        if score:
+            hits.append((score, f"[{r['kind']} table, {r['source']}] {r['subject']}"
+                         + (f" | problem: {r['problem']}" if r["problem"] else "")
+                         + (f" | how to check: {r['check_how']}" if r["check_how"] else "")
+                         + (f" | solution: {r['solution']}" if r["solution"] else "")))
+    for r in db.list_experience():
+        causes = "; ".join(c["cause"] for c in r["causes"])
+        text = f"{r['concept_id']} {r['fault_code']} {causes} {r['fix']} {r['real_cause']}"
+        score = len(want & _words(text))
+        if score:
+            hits.append((score, f"[experience, case {r['case_id']}] {r['fault_code'] or r['concept_id']}"
+                         f" | causes found: {causes or '-'} | solved: {r['result'] or '?'}"
+                         + (f" | real cause: {r['real_cause']}" if r["real_cause"] else "")
+                         + (f" | steps done: {' / '.join(r['fix'].splitlines())[:300]}" if r["fix"] else "")))
+    hits.sort(key=lambda h: -h[0])
+    return [h[1] for h in hits[:limit]]
+
+
 # ---------- Fault codes ----------
 
 def normalize_code(code):

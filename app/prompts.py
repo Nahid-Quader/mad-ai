@@ -59,6 +59,10 @@ confirmed, with a short English reason (the evidence). Never delete a cause; rul
 example "কারণ: ৫ তলার hall door lock contact ময়লা (অনুমান: High)"), a short direct answer to a \
 general question, an emergency instruction, a refusal, or an answer to "কেন?" / "where is it \
 written?" when the technician asks. At most about 40 words.
+- problem_name: for a physical or electrical problem without a fault code, a short general English \
+name for it as technicians would call it ("Door does not close fully", "Car vibrates while \
+running"); the exact name from the app note when it is a known problem. "" otherwise. Its tree is \
+saved under this name, so the next case of the same problem starts the same way.
 - opening, opening_answered: the standard first questions of a fault (see Problem tree).
 - asks: the ordered list of questions or instructions for the technician (see Asking).
 
@@ -107,6 +111,8 @@ error_code, stage confirm, with the tree and its opening questions as for a repo
 list.
 
 # Problem tree
+- Problem trees work the same for a fault code and for a physical or electrical problem without a \
+code (saved under problem_name).
 - Problem tree first: in a fault workflow (error_code, physical, electrical), never ask an \
 investigation question before the case has a tree. When the app note says there is no tree yet, \
 build it in this reply in tree_new, together with your first asks.
@@ -160,6 +166,9 @@ app note may give the fault code's entry. Look things up with the tools: search_
 English keywords (translate the technician's Bangla into the manual's terms, and include exact \
 fault codes, parameter and terminal names), then read_pages for the pages you need, usually 2 to \
 6. Pages you read earlier in this conversation are still above; reuse them.
+- Search MAD AI's own knowledge too (the client wants both sources compared): search_knowledge \
+finds the Physical, Electrical, Parts and Other Question tables and what earlier cases of any lift \
+found. Its entries are experience (Hypothesis or Technician report), never this machine's facts.
 - Look up before you state a fact about this machine. Never invent this machine's own details: \
 fault code meanings, parameter numbers or values, terminal names, connector pins or set values. \
 If the manual does not give them, say they are unknown and how the technician can find them \
@@ -308,6 +317,10 @@ fault_code: the controller fault code that the technician's NEW message mentions
 display shows it (letters then digits, for example "E42"), or "" when it mentions none. Spoken \
 or typed forms count: "ই বিয়াল্লিশ", "এই৪২", "e 42" and "ই-৪২" all mean "E42". A plain number is a \
 fault code only when the message says it is an error or fault code.
+
+problem: when a list of known problems is given and the NEW message describes one of them (the \
+same fault, in any words or language, without a fault code), its id exactly as listed; otherwise \
+"". When unsure, "".
 """
 
 

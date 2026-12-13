@@ -139,6 +139,23 @@ def init():
                 real_cause_id TEXT NOT NULL DEFAULT '',  -- the tree cause it matches ('' = none)
                 updated_at TEXT NOT NULL
             );
+            -- The client's generic knowledge tables in one table (the document allows any storage):
+            -- kind 'physical' (Physical / Mechanical Problem table), 'electrical' (Electrical /
+            -- Electronics / Circuit Problem table), 'part' (Parts table), 'question' (Other
+            -- Question table). Filled from manuals (Step 7) and from solved cases.
+            CREATE TABLE IF NOT EXISTS knowledge (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                subject TEXT NOT NULL,        -- item / part / question
+                problem TEXT NOT NULL DEFAULT '',   -- problem details / error names
+                check_how TEXT NOT NULL DEFAULT '', -- how to check
+                solution TEXT NOT NULL DEFAULT '',
+                equipment_id TEXT NOT NULL DEFAULT '',  -- '' = any lift
+                source TEXT NOT NULL,         -- 'case:<id>' | 'manual:<file>' | 'owner'
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE (kind, subject, problem, equipment_id)
+            );
             """
         )
         # Databases made before the 'hidden' column existed: add it.
@@ -159,6 +176,10 @@ def init():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(case_state)")]
         if "opening_used" not in cols:
             c.execute("ALTER TABLE case_state ADD COLUMN opening_used INTEGER NOT NULL DEFAULT 0")
+        # Step 6: a readable name for each saved tree (fault name, or a problem without a code).
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(trees)")]
+        if "title" not in cols:
+            c.execute("ALTER TABLE trees ADD COLUMN title TEXT NOT NULL DEFAULT ''")
 
 
 def create_case(equipment_id, equipment_name, site, technician) -> str:
@@ -376,17 +397,21 @@ def get_tree(tree_id):
         return _tree(c.execute("SELECT * FROM trees WHERE id = ?", (tree_id,)).fetchone())
 
 
-def add_tree(concept_id, equipment_id, source, causes, opening, case_id):
+def add_tree(concept_id, equipment_id, source, causes, opening, case_id, title=""):
     """Save a new tree version and return its id (None if another case saved one just now)."""
     with connect() as c:
         version = c.execute("SELECT COALESCE(MAX(version), 0) + 1 FROM trees WHERE concept_id = ?",
                             (concept_id,)).fetchone()[0]
+        if not title:  # keep the name of the earlier versions
+            row = c.execute("SELECT title FROM trees WHERE concept_id = ? AND title != '' LIMIT 1",
+                            (concept_id,)).fetchone()
+            title = row["title"] if row else ""
         try:
             cur = c.execute(
                 "INSERT INTO trees (concept_id, version, equipment_id, source, causes, opening,"
-                " case_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                " case_id, created_at, title) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (concept_id, version, equipment_id, source, json.dumps(causes, ensure_ascii=False),
-                 json.dumps(opening, ensure_ascii=False), case_id, _now()))
+                 json.dumps(opening, ensure_ascii=False), case_id, _now(), title))
         except sqlite3.IntegrityError:
             return None
         return cur.lastrowid
@@ -444,6 +469,36 @@ def set_tree_active(tree_id, active):
     """Switch a saved tree version off (a bad learned tree) or on again. Nothing is deleted."""
     with connect() as c:
         return c.execute("UPDATE trees SET active = ? WHERE id = ?", (int(active), tree_id)).rowcount
+
+
+def problem_names():
+    """{concept_id: title} of the saved trees for problems without a fault code ("p-..." ids)."""
+    with connect() as c:
+        rows = c.execute("SELECT concept_id, MAX(title) AS title FROM trees WHERE concept_id LIKE 'p-%'"
+                         " AND active = 1 GROUP BY concept_id ORDER BY concept_id").fetchall()
+    return {r["concept_id"]: r["title"] for r in rows}
+
+
+def save_knowledge(kind, subject, problem, check_how, solution, source, equipment_id=""):
+    """Insert a knowledge row, or update the one with the same kind, subject and problem
+    (the client's rule: check existing records, then insert or update)."""
+    now = _now()
+    with connect() as c:
+        c.execute(
+            "INSERT INTO knowledge (kind, subject, problem, check_how, solution, equipment_id, source,"
+            " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            " ON CONFLICT (kind, subject, problem, equipment_id) DO UPDATE SET"
+            " check_how = excluded.check_how, solution = excluded.solution,"
+            " source = excluded.source, updated_at = excluded.updated_at",
+            (kind, subject.strip(), problem.strip(), check_how.strip(), solution.strip(),
+             equipment_id, source, now, now))
+
+
+def list_knowledge(kind=None):
+    with connect() as c:
+        rows = (c.execute("SELECT * FROM knowledge WHERE kind = ? ORDER BY subject", (kind,)) if kind
+                else c.execute("SELECT * FROM knowledge ORDER BY kind, subject")).fetchall()
+    return [dict(r) for r in rows]
 
 
 def backup_to(path):

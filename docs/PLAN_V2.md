@@ -256,14 +256,22 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       the app sends nothing itself. Signature from `ESCALATION_SIGNATURE` in `.env`; the manufacturer's
       address can be given as `support_email` in the equipment's `equipment.json`.
 
-**Step 6: The other workflows**
-- [ ] The small check before each message also picks the workflow (error code, physical incl.
-      mechanical, electrical, general) and any fault code; the AI can switch workflow mid-case
-      (for example an error code that turns out to be a dirty roller).
-- [ ] Physical and Electrical workflows: same investigation stages, starting from their tables.
-- [ ] General question workflow: answer from the Other Question table, manual or knowledge.
-- [ ] Tables `parts`, `physical_problems`, `electrical_problems`, `other_questions`.
-- You see: "door does not close fully" (no code) runs as a physical case with one question at a time.
+**Step 6: The other workflows** (built 2026-12-13)
+- [x] The AI picks the workflow (error code, physical incl. mechanical, electrical, general) and can
+      switch mid-case; the owner's workflow texts are in its instructions (Step 1).
+- [x] Problems without a fault code get saved trees too: the AI names the problem in general words
+      (`problem_name`, for example "Door does not close fully"); the quick check before each message
+      recognises a known problem, so the next case of it starts from the same tree and opening
+      questions. The admin trees page shows them with their names.
+- [x] The client's knowledge tables in one `knowledge` table (kind physical / electrical / part /
+      question). A solved physical or electrical case adds its row (problem, cause, how checked, what
+      fixed it); a solved general question adds an Other Question row. Admin page `/admin/tables`;
+      in the export as `knowledge.json`.
+- [x] New tool `search_knowledge`: the AI searches the knowledge tables and earlier cases' experience
+      together with the manual (the client's "search and compare both sources").
+- [x] Safety net found by testing: the AI once named "E14", which this controller lists as Reserved
+      (a misread table). The app now checks every fault code a reply names against the manual's
+      fault table and asks again when one is not there.
 
 **Step 7: Knowledge from manuals and across controllers**
 - [ ] `scripts/prepare_manual.py` also extracts: fault codes → fault names, parts, names that mean

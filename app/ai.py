@@ -5,7 +5,7 @@ import re
 
 import anthropic
 
-from . import config, manuals, prompts
+from . import config, knowledge, manuals, prompts
 
 _client = None
 
@@ -68,6 +68,24 @@ TOOLS = [
         "strict": True,
     },
 ]
+TOOLS.append({
+    "name": "search_knowledge",
+    "description": (
+        "Keyword search over MAD AI's own knowledge (the client's generic engineering source): "
+        "the Physical / Mechanical Problem table, the Electrical / Electronics / Circuit Problem "
+        "table, the Parts table, the Other Question table, and what earlier finished cases of any "
+        "lift found (causes, steps done, solved or not, technicians' real causes). Use short "
+        "English keywords (part names, symptoms, fault codes). Search it as well as the manual: "
+        "the client wants both sources compared. Returns up to 8 entries, best first."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "English keywords"}},
+        "required": ["query"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+})
 MAX_TOOL_ROUNDS = 5  # look-ups per technician message before the AI must answer
 
 # Every diagnosis reply is this JSON (structured output): the app runs the case from it
@@ -114,12 +132,13 @@ TURN_SCHEMA = {
             "additionalProperties": False,
         }},
         "say": _STR,
+        "problem_name": _STR,
         "opening": {"type": "array", "items": _ASK},
         "opening_answered": {"type": "array", "items": {"type": "integer"}},
         "asks": {"type": "array", "items": _ASK},
     },
     "required": ["workflow", "stage", "fault_code", "subcode", "recorded", "tree_new",
-                 "tree_status", "say", "opening", "opening_answered", "asks"],
+                 "tree_status", "say", "problem_name", "opening", "opening_answered", "asks"],
     "additionalProperties": False,
 }
 
@@ -164,6 +183,10 @@ def _run_tool(case, block):
                 text = "\n".join(f"- {f}, page {p}" + (f" [{s}]" if s else "") + f": {snip}"
                                  for f, p, s, snip in hits)
             content = [{"type": "text", "text": text}]
+        elif block.name == "search_knowledge":
+            hits = knowledge.search_knowledge(args.get("query", ""))
+            content = [{"type": "text", "text": "\n".join(hits) if hits else
+                        "Nothing found in the knowledge tables or earlier cases for these words."}]
         elif block.name == "read_pages":
             content = manuals.page_blocks(case["equipment_id"], args.get("manual", ""),
                                           args.get("pages") or [])
@@ -344,8 +367,9 @@ OFF_TOPIC_REPLY = (
 
 _TOPIC_SCHEMA = {
     "type": "object",
-    "properties": {"relevant": {"type": "boolean"}, "fault_code": {"type": "string"}},
-    "required": ["relevant", "fault_code"],
+    "properties": {"relevant": {"type": "boolean"}, "fault_code": {"type": "string"},
+                   "problem": {"type": "string"}},
+    "required": ["relevant", "fault_code", "problem"],
     "additionalProperties": False,
 }
 
@@ -358,19 +382,24 @@ def _code_in(text):
     return f"E{int(m[2]):02d}" if m else ""
 
 
-def check_message(last_reply, text):
-    """(relevant, fault_code) for the technician's new message.
+def check_message(last_reply, text, known_problems=None):
+    """(relevant, fault_code, problem_id) for the technician's new message.
 
     relevant: about lift / electrical work (or might be). fault_code: the code the message
-    mentions ("" if none), so the app can load the saved tree for that fault before the
-    diagnosis AI starts. A tiny call (no manual, no history, thinking off). Any error lets the
-    message through: a broken filter must never stop a technician at a lift; the diagnosis
-    instructions also refuse off-topic questions.
+    mentions ("" if none). problem_id: which known problem without a code it describes, from
+    known_problems {id: name} ("" if none). Both let the app load the saved tree before the
+    diagnosis AI starts, so the same problem starts the same way. A tiny call (no manual, no
+    history, thinking off). Any error lets the message through: a broken filter must never stop
+    a technician at a lift; the diagnosis instructions also refuse off-topic questions.
     """
+    known_problems = known_problems or {}
     if config.MOCK_AI or not config.TOPIC_CHECK or not text:
-        return True, _code_in(text)  # photo-only messages go through; the AI looks at the photo
+        return True, _code_in(text), ""  # photo-only messages go through; the AI looks at the photo
     content = ((f"Assistant's last reply:\n{last_reply[:600]}\n\n" if last_reply else "")
                + f"Technician's new message:\n{text[:2000]}")
+    if known_problems:
+        content += "\n\nKnown problems (id: name):\n" + "\n".join(
+            f"{k}: {v}" for k, v in list(known_problems.items())[:150])
     try:
         response = _call_with_errors(lambda: client().messages.create(
             model=config.TOPIC_MODEL,
@@ -381,12 +410,13 @@ def check_message(last_reply, text):
             messages=[{"role": "user", "content": content}],
         ))
         if response.stop_reason == "refusal":
-            return False, ""
+            return False, "", ""
         raw = json.loads(next(b.text for b in response.content if b.type == "text"))
-        return bool(raw["relevant"]), raw["fault_code"].strip() or _code_in(text)
+        problem = raw["problem"].strip() if raw["problem"].strip() in known_problems else ""
+        return bool(raw["relevant"]), raw["fault_code"].strip() or _code_in(text), problem
     except Exception as e:  # noqa: BLE001: any failure lets the message through (see above)
         print(f"topic check failed, message allowed: {e}")
-        return True, _code_in(text)
+        return True, _code_in(text), ""
 
 
 _MATCH_SCHEMA = {
@@ -491,8 +521,8 @@ def _mock_reply(history):
     replies = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
                   and not m.get("hidden"))
     base = {"workflow": "error_code", "fault_code": "E42", "subcode": "", "recorded": [],
-            "tree_new": [], "tree_status": [], "say": "", "opening": [], "opening_answered": [],
-            "asks": []}
+            "tree_new": [], "tree_status": [], "say": "", "problem_name": "", "opening": [],
+            "opening_answered": [], "asks": []}
     if replies == 0:
         reply = dict(base, stage="confirm", recorded=["E42 দেখাচ্ছে"], tree_new=[
             {"id": "c1", "parent": "", "cause": "Hall door lock contact dirty at one landing",
