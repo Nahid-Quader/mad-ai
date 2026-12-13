@@ -142,3 +142,14 @@ dialog.emailbox { width: min(680px, 96vw); max-width: 96vw; text-align: left; }
 /* Manufacturer email at the end of the feedback page */
 .emailend { margin-top: 18px; padding-top: 12px; border-top: 1px dashed #c6cdd4; }
 .emailbox #emailCopy { margin: 4px 0 8px; }
+
+/* History */
+.histbtn { background: #ffffff1f; color: #fff; font-size: 20px; padding: 4px 10px; }
+.linkbtn { background: none; color: #1565c0; padding: 0; text-decoration: underline; font-size: 13px; }
+.histlist { display: grid; gap: 8px; }
+.histitem { background: #fff; border: 1px solid #dde3e8; border-radius: 10px; padding: 10px 12px; text-align: left; width: 100%; }
+.histitem .top { display: flex; justify-content: space-between; gap: 8px; }
+.histitem .top span, .histitem .meta { color: #6b7580; font-size: 13px; }
+.histitem .first { font-size: 14px; margin-top: 2px; }
+.pastmsgs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+#pastSummary { margin-bottom: 12px; }

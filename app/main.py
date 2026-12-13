@@ -61,6 +61,12 @@ def projects():
     return db.list_projects()
 
 
+@app.get("/api/history", dependencies=[Depends(check_access)])
+def history(project: str = ""):
+    """Earlier cases (open or finished), newest first, optionally of one project."""
+    return db.list_cases_brief(project)
+
+
 class NewCase(BaseModel):
     equipment_id: str
     site: str = ""

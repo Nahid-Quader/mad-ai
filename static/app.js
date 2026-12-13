@@ -230,7 +230,7 @@ function showProjectSuggestions() {
 function showProjectNote() {
   const p = (state.projects || []).find((x) => projectKey(x.name) === projectKey($("siteInput").value));
   $("projectNote").hidden = !p;
-  if (p) $("projectNote").textContent = `এই প্রজেক্টে আগের কেস: ${p.cases}টি। MAD AI সেগুলোর ফলাফল দেখবে।`;
+  if (p) $("projectNote").querySelector("span").textContent = `এই প্রজেক্টে আগের কেস: ${p.cases}টি। MAD AI সেগুলোর ফলাফল দেখবে।`;
 }
 $("siteInput").oninput = () => { showProjectNote(); showProjectSuggestions(); };
 $("siteInput").onfocus = showProjectSuggestions;
@@ -317,7 +317,7 @@ function renderPreviews() {
 
 // Photos inside a sent message. Just sent: from the phone's copy. Reopened case: fetched from the
 // server (with the access code, which a plain <img> link could not send). Tap one to see it big.
-function messagePhotos(count, blobs, messageId) {
+function messagePhotos(count, blobs, messageId, caseId = state.caseId) {
   const grid = document.createElement("div");
   grid.className = "pics" + (count === 1 ? " one" : "");
   for (let n = 0; n < count; n++) {
@@ -325,15 +325,15 @@ function messagePhotos(count, blobs, messageId) {
     img.alt = `ছবি ${n + 1}`;
     img.onclick = () => { $("photoBig").src = img.src; $("photoDialog").showModal(); };
     if (blobs && blobs[n]) img.src = URL.createObjectURL(blobs[n]);
-    else if (messageId) photoUrl(messageId, n).then((u) => { if (u) img.src = u; });
+    else if (messageId) photoUrl(messageId, n, caseId).then((u) => { if (u) img.src = u; });
     grid.appendChild(img);
   }
   return grid;
 }
 
-async function photoUrl(messageId, n) {
+async function photoUrl(messageId, n, caseId = state.caseId) {
   try {
-    const res = await fetch(`/api/cases/${state.caseId}/messages/${messageId}/photos/${n}`,
+    const res = await fetch(`/api/cases/${caseId}/messages/${messageId}/photos/${n}`,
                             { headers: { "X-Access-Code": state.code } });
     return res.ok ? URL.createObjectURL(await res.blob()) : "";
   } catch (e) { return ""; }
@@ -713,6 +713,75 @@ $("backToChatBtn").onclick = async () => {
     await api(`/api/cases/${state.caseId}/reopen`, { method: "POST" });
     localStorage.setItem("madai_case", state.caseId);
     await resumeCase(state.caseId);
+  } catch (e) { toast(e.message); }
+};
+
+// ---------- History: every earlier case, open or finished, and its whole chat ----------
+const hist = { from: "viewStart", caseId: null };
+const RESULT = { yes: "✅ সমাধান হয়েছে", partly: "◐ আংশিক", no: "❌ সমাধান হয়নি" };
+
+async function openHistory(project = "") {
+  const current = [...document.querySelectorAll(".view")].find((v) => !v.hidden);
+  if (current && !["viewHistory", "viewPast"].includes(current.id)) hist.from = current.id;
+  $("histFilter").value = project;
+  show("viewHistory");
+  await loadHistory();
+}
+
+async function loadHistory() {
+  const box = $("histList");
+  box.innerHTML = '<p class="muted">লোড হচ্ছে…</p>';
+  try {
+    const cases = await api(`/api/history?project=${encodeURIComponent($("histFilter").value.trim())}`);
+    box.innerHTML = cases.length ? "" : '<p class="muted">কোনো কেস পাওয়া যায়নি। (No cases.)</p>';
+    for (const c of cases) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "histitem";
+      const status = c.status === "open" ? "🟢 চলছে (open)" : (RESULT[c.fixed] || "শেষ (finished)");
+      b.innerHTML = `<div class="top"><b>${esc(c.site || "-")}</b><span>${esc(c.created_at.slice(0, 16).replace("T", " "))}</span></div>
+        <div class="meta">${esc(c.equipment_name)}${c.fault_code ? " · " + esc(c.fault_code) : ""} · ${status} · ${c.message_count} বার্তা</div>
+        <div class="first">${esc((c.first_message || "(কোনো বার্তা নেই)").slice(0, 120))}</div>`;
+      b.onclick = () => openPast(c.id);
+      box.appendChild(b);
+    }
+  } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+
+async function openPast(caseId) {
+  hist.caseId = caseId;
+  const { case: c, messages } = await api(`/api/cases/${caseId}`);
+  $("pastBar").textContent = `🔧 ${c.equipment_name} · ${c.site || "-"} · ${c.created_at.slice(0, 10)} · `
+    + (c.status === "open" ? "চলছে (open)" : "শেষ (finished)");
+  const box = $("pastMessages");
+  box.innerHTML = "";
+  for (const m of messages) {
+    const div = document.createElement("div");
+    div.className = `msg ${m.role}`;
+    if (m.role === "assistant") div.innerHTML = renderMarkdown(m.text);
+    else {
+      div.textContent = m.text;
+      if (m.photo_count) div.appendChild(messagePhotos(m.photo_count, null, m.id, caseId));
+    }
+    box.appendChild(div);
+  }
+  if (!messages.length) box.innerHTML = '<p class="muted">এই কেসে কোনো বার্তা নেই।</p>';
+  $("pastSummary").hidden = !c.summary;
+  if (c.summary) $("pastSummary").innerHTML = "<h3>কেস সারাংশ (Summary)</h3>" + renderMarkdown(c.summary);
+  $("pastContinue").textContent = c.status === "open" ? "এই কেস চালিয়ে যান (Continue this case)"
+    : "এই কেস আবার চালু করুন (Reopen and continue)";
+  show("viewPast");
+}
+
+$("historyBtn").onclick = () => openHistory();
+$("projectHistory").onclick = () => openHistory($("siteInput").value.trim());
+$("histFilter").oninput = () => { clearTimeout(loadHistory.t); loadHistory.t = setTimeout(loadHistory, 300); };
+$("histBack").onclick = () => show(hist.from || "viewStart");
+$("pastBack").onclick = () => show("viewHistory");
+$("pastContinue").onclick = async () => {
+  try {
+    await api(`/api/cases/${hist.caseId}/reopen`, { method: "POST" });  // nothing to do if open
+    localStorage.setItem("madai_case", hist.caseId);
+    await resumeCase(hist.caseId);
   } catch (e) { toast(e.message); }
 };
 

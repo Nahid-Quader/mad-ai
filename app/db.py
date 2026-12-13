@@ -225,6 +225,27 @@ def project_cases(site, exclude_case_id=None, limit=5):
             if project_key(r["site"]) == key and r["id"] != exclude_case_id][:limit]
 
 
+def list_cases_brief(project="", limit=200):
+    """Cases for the history screen, newest first (optionally one project): date, project,
+    equipment, open or finished, solved?, fault code, first message, number of messages."""
+    key = project_key(project)
+    with connect() as c:
+        rows = c.execute(
+            """
+            SELECT cases.id, cases.created_at, cases.site, cases.equipment_name, cases.status,
+                   feedback.fixed, case_state.fault_code,
+                   (SELECT display_text FROM messages m WHERE m.case_id = cases.id AND m.role = 'user'
+                      AND m.hidden = 0 AND m.local = 0 ORDER BY m.id LIMIT 1) AS first_message,
+                   (SELECT COUNT(*) FROM messages m WHERE m.case_id = cases.id AND m.hidden = 0)
+                      AS message_count
+            FROM cases LEFT JOIN feedback ON feedback.case_id = cases.id
+                       LEFT JOIN case_state ON case_state.case_id = cases.id
+            ORDER BY cases.created_at DESC
+            """).fetchall()
+    out = [dict(r) for r in rows if not key or project_key(r["site"]) == key]
+    return out[:limit]
+
+
 def get_case(case_id):
     with connect() as c:
         row = c.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()

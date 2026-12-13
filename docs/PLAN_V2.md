@@ -339,7 +339,9 @@ Location: three-dot menu, top right.
 
 ## Module 3: App three-dot menu (later)
 - [ ] Settings: language, theme.
-- [ ] Solved cases, Unsolved cases (lists, reopen).
+- [~] Solved cases, Unsolved cases: partly done early (Nahid, 2026-12-13): the 🕘 history button shows
+      every case (open or finished, solved or not), filter by project, the whole chat and summary,
+      and "continue this case"; the start screen links to a project's earlier cases.
 - [ ] Learning module (Module 2).
 - [ ] Logout (needs login: comes with the IDs, decision 8).
 

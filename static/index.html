@@ -9,8 +9,26 @@
 <body>
 <header>
   <div class="brand"><strong>MAD AI</strong><span class="sub">Machine AI Diagnostics</span></div>
+  <button id="historyBtn" class="histbtn" type="button" title="আগের কেস (History)" aria-label="আগের কেস (History)">🕘</button>
   <button id="sosBtn" class="sos" type="button">⚠ জরুরি</button>
 </header>
+
+<!-- History: every earlier case, open or finished -->
+<section id="viewHistory" class="view" hidden>
+  <button id="histBack" class="secondary" type="button">← ফিরে যান (Back)</button>
+  <h2>🕘 আগের কেস <span class="en">(History)</span></h2>
+  <input id="histFilter" placeholder="প্রজেক্টের নাম দিয়ে খুঁজুন (Filter by project)" autocomplete="off">
+  <div id="histList" class="histlist"></div>
+</section>
+
+<!-- One earlier case: its whole chat, read only, with a button to continue it -->
+<section id="viewPast" class="view" hidden>
+  <button id="pastBack" class="secondary" type="button">← তালিকায় ফিরে যান (Back to the list)</button>
+  <div id="pastBar" class="casebar"></div>
+  <div id="pastMessages" class="pastmsgs"></div>
+  <div id="pastSummary" class="summary" hidden></div>
+  <button id="pastContinue" class="primary" type="button">এই কেস চালিয়ে যান (Continue this case)</button>
+</section>
 
 <!-- Access code (only when the server asks for one) -->
 <section id="viewCode" class="view" hidden>
@@ -34,7 +52,7 @@
   <h2>২. প্রজেক্ট <span class="en">(Project)</span></h2>
   <input id="siteInput" placeholder="প্রজেক্টের নাম, যেমন: Gulshan Tower, Lift 2" maxlength="200" autocomplete="off">
   <div id="projectSuggest" class="suggest" hidden></div>
-  <p id="projectNote" class="muted" hidden></p>
+  <p id="projectNote" class="muted" hidden><span></span> <button id="projectHistory" type="button" class="linkbtn">আগের কেস দেখুন (See them)</button></p>
   <input id="techInput" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="100">
   <button id="startBtn" class="primary" disabled>৩. কেস শুরু করুন</button>
   <p id="mockNote" class="muted" hidden>TEST MODE: AI উত্তরগুলো নকল (MOCK_AI=1)।</p>
