@@ -17,7 +17,22 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 ---
 
 ## Unreleased
-(nothing yet)
+
+### Changed: no assistant name in the project (Nahid's request, 13 Dec)
+- Commit history rewritten: the automatic "Co-Authored-By" line removed from all 21 commits that
+  had it, and one commit message reworded. Commit IDs changed (the old history is kept in a backup
+  file outside the project: `mad-ai-history-backup-20261213.bundle`); the version tags moved with
+  their commits.
+- All wording in files changed to "the AI", "the AI coding assistant", "Anthropic API key",
+  "Anthropic Console", "the API's web search". Messages technicians or the client see changed too:
+  the demo start window and the client zip script now ask for the "Anthropic API key", and the app's
+  error messages say "Anthropic API key is missing or wrong" / "Anthropic API account has no credit".
+- Test case ids renamed `claude-01` … `claude-30` -> `tc-01` … `tc-30` (`tests/cases.json`,
+  `scripts/run_tests.py`, README).
+- An invisible page tag removed from the client guide.
+- Kept, because the app or tools need them exactly: the model IDs, the project notes file name,
+  the install link and command in START_HERE.md, and the hosted test-case form's platform code.
+- New rule in the project notes: never write the name, never add attribution lines to commits.
 
 ---
 
@@ -205,7 +220,7 @@ Client zip: the first client zip (before `mad-ai-client_V2.zip`). Commits `a610a
 - **Phone web app** (plain HTML / JavaScript, Bangla first): pick the equipment (only one is
   picked automatically), type the site, start a case; chat; red **⚠ জরুরি** emergency button with
   fixed emergency steps that work without the AI; safety notice on the start screen.
-- **Diagnosis chat with the Claude API** (Haiku 5.5, thinking effort medium): Bangla answers with
+- **Diagnosis chat with the Anthropic API** (Haiku 5.5, thinking effort medium): Bangla answers with
   technical terms in English; the AI looks things up in the Smile3000 manual with two tools
   (`search_manual`, `read_pages`) instead of getting the whole manual; evidence labels Fact /
   Technician report / Hypothesis (High / Moderate / Low) / Unknown; general knowledge marked

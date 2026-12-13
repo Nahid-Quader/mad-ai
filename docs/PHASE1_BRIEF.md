@@ -46,14 +46,14 @@ payments, ads, Android app, offline on-device AI.
 - **Real manuals:** which elevator brands and models come first, and do we have the right to use
   their manuals? First: Megmeet Smile3000 (`manuals/smile3000`). The fictional sample manual was removed.
 - **20 to 30 past fault cases** with known root cause, to test accuracy before the pilot (Nahid will provide later).
-- **Privacy:** photos and site names go to the Claude API during the pilot. When a technician uses
+- **Privacy:** photos and site names go to the Anthropic API during the pilot. When a technician uses
   the 🎤 voice button, Chrome sends the recording to Google's speech service to turn it into text. Tell technicians not
   to photograph people or private documents.
 - **Hosting:** free hosting tiers may wipe the SQLite file on restart. Download the CSV from
   /admin regularly, or move to a persistent disk later.
 
 ## Costs
-Claude API is billed per use, separately from any Claude subscription. Rough guide: one case of
+Anthropic API is billed per use, separately from any AI subscription. Rough guide: one case of
 about 15 messages with a manual loaded costs a few US cents to about $2, depending on manual size
 and photos. Prototype testing: roughly $5 to $30 in total. Set a monthly spend limit in the
-Claude Console.
+Anthropic Console.

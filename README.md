@@ -23,7 +23,7 @@ answers taken from the exact manual of their controller, with tappable page refe
 Python 3.11+.
 ```
 pip install -r requirements.txt
-cp .env.example .env          # add your Claude API key, or set MOCK_AI=1 for free fake answers
+cp .env.example .env          # add your Anthropic API key, or set MOCK_AI=1 for free fake answers
 python -m uvicorn app.main:app --reload
 ```
 Open http://localhost:8000. Admin page: `/admin?code=<ADMIN_CODE>`.
@@ -59,7 +59,7 @@ Manuals are not in this repository (they belong to their manufacturers). For eac
   out never sets the saved start of a fault in the real database.
 - `python scripts/run_tests.py` runs every case in `tests/cases.json` through the real AI, in a
   throw-away database. It writes a report with automatic checks and each answer, to `tests/results/`.
-  It costs about 12 US cents for 30 cases. `--only claude-01 --repeat 5` checks that the same fault
+  It costs about 12 US cents for 30 cases. `--only tc-01 --repeat 5` checks that the same fault
   starts with the same questions every time.
 - Test cases can be collected from technicians with the form in `docs/testcase-collector/`.
 
@@ -79,7 +79,7 @@ Manuals are not in this repository (they belong to their manufacturers). For eac
 | `docs/` | Product brief, build plan, client guide, test-case form |
 
 ## Status
-Phase 1 proof of concept. Built with FastAPI, SQLite and the Claude API (Claude Haiku 5.5 by default).
+Phase 1 proof of concept. Built with FastAPI, SQLite and the Anthropic API (Haiku 5.5 by default).
 See [docs/PHASE1_BRIEF.md](docs/PHASE1_BRIEF.md) for the scope and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md)
 for what is done and what is next. The AI can be wrong: technicians must always follow their training
 and safety rules.

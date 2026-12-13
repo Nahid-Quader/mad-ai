@@ -159,7 +159,7 @@ Results from another controller are marked with its name; the AI may use them as
 controller's manual only: rule 6 and the safety rules).
 
 ### 1.6 Internet search (last resort)
-Chosen: **Claude's built-in web search**, in a separate small Haiku call, only at stage 09.
+Chosen: **the API's built-in web search**, in a separate small Haiku call, only at stage 09.
 - Cost: 1 US cent per search plus the page text at Haiku prices (well under 1 cent). Limit 3
   searches per use, so at most about 4 US cents, used rarely.
 - Why not let the app search by itself: free search APIs are limited or closing, need another
@@ -175,7 +175,7 @@ Chosen: **Claude's built-in web search**, in a separate small Haiku call, only a
   plctalk.net, manualslib.com, megmeet.com, inovance.com.
 
 ### 1.7 Build steps for Module 1 (in order; each ends with something to try)
-Each step is one or a few Claude Code sessions. After each: run in `MOCK_AI=1`, click through,
+Each step is one or a few AI coding assistant sessions. After each: run in `MOCK_AI=1`, click through,
 then a few real cases, then commit. Later steps build on earlier ones; do not skip ahead.
 
 **Step 1: Foundation (data and workflows)** (done 2026-12-13)
@@ -190,7 +190,7 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
 - [x] Admin page `/admin/faults?code=...`: the fault code list. Workflows are **not shown** to
       anyone (Nahid, 2026-12-13: add a page later if needed); restore = copy an old version file to
       the next number.
-- [ ] A technician checks the fault names (Claude spot-checked the copying only).
+- [ ] A technician checks the fault names (the AI assistant spot-checked the copying only).
 - Changed from the first plan: the other tables (`trees`, `case_state`, `evidence`,
   `experience`, `aliases`) are made in the step that first uses them, so their design can follow
   what that step needs.
@@ -287,7 +287,7 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       controller's fault codes (the same shared fault name links E42 here to another maker's code).
 - [x] Tested with a made-up second controller in a throw-away folder. A real second manual is still
       needed to try it for real (ask the client which controller comes next).
-- [ ] A technician checks the parts and name groups (Claude looked at them; a few groups are loose,
+- [ ] A technician checks the parts and name groups (the AI assistant looked at them; a few groups are loose,
       for example "door open limit switch" = "door open/close limit switch").
 
 **Step 8: Internet search, last resort** (built 2026-12-13)
@@ -295,7 +295,7 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       allowed only when a fix failed and at least 70% of the main causes are ruled out, when the
       technician asks ("ইন্টারনেট", "internet", "google", ...), or for a general question; at most 2 uses
       per case. The app note says each turn whether it is allowed and why.
-- [x] The search is a separate small Haiku call with Claude's basic web search on the approved sites
+- [x] The search is a separate small Haiku call with the API's basic web search on the approved sites
       only (`INTERNET_SITES` in `.env`), at most 3 searches: up to 4 findings with source links,
       unsafe advice (bypass, live work) left out. The newer web search (with code filtering) used up
       its search limit by itself in testing, so the basic one is used.

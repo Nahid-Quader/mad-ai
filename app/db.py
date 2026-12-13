@@ -45,7 +45,7 @@ def init():
                 case_id TEXT NOT NULL REFERENCES cases(id),
                 created_at TEXT NOT NULL,
                 role TEXT NOT NULL,          -- 'user' or 'assistant'
-                api_content TEXT NOT NULL,   -- exact content blocks sent to / received from Claude (JSON)
+                api_content TEXT NOT NULL,   -- exact content blocks sent to / received from the AI (JSON)
                 display_text TEXT NOT NULL,  -- what the screen shows
                 citations TEXT,              -- JSON list of manual page citations
                 photo_count INTEGER NOT NULL DEFAULT 0,

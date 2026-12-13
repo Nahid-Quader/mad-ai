@@ -1,4 +1,4 @@
-"""Calls to Claude: one diagnosis turn, and the end-of-case summary."""
+"""Calls to the AI: one diagnosis turn, and the end-of-case summary."""
 
 import json
 import re
@@ -232,7 +232,7 @@ def _call_with_errors(fn):
     try:
         return fn()
     except anthropic.AuthenticationError:
-        raise AIError("Claude API key is missing or wrong. Check ANTHROPIC_API_KEY in the .env file.")
+        raise AIError("Anthropic API key is missing or wrong. Check ANTHROPIC_API_KEY in the .env file.")
     except anthropic.PermissionDeniedError:
         raise AIError("This API key is not allowed to use this model.")
     except anthropic.RateLimitError:
@@ -240,7 +240,7 @@ def _call_with_errors(fn):
     except anthropic.BadRequestError as e:
         msg = e.message or ""
         if "credit" in msg.lower() or "billing" in msg.lower():
-            raise AIError("The Claude API account has no credit left. Add credit at console.anthropic.com.")
+            raise AIError("The Anthropic API account has no credit left. Add credit at console.anthropic.com.")
         raise AIError(f"The AI service rejected the request: {msg}")
     except anthropic.APIStatusError as e:
         raise AIError(f"The AI service had a problem ({e.status_code}). Try again shortly.")
@@ -480,7 +480,7 @@ def match_real_cause(tree, real_cause):
 
 
 def internet_research(query, context):
-    """A separate small call with Claude's web search on the approved sites only. Separate so the
+    """A separate small call with the API's web search on the approved sites only. Separate so the
     diagnosis conversation keeps the same tools (caching, saved thinking). Returns
     (findings text, [source urls], number of searches)."""
     if config.MOCK_AI:

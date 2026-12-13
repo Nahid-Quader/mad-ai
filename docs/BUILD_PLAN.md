@@ -1,7 +1,7 @@
 # MAD AI Phase 1: build plan
 
 Work through the milestones in order. Each one ends with something Nahid can try on a phone.
-Tick items as they are done. Ask Claude Code to do one milestone at a time.
+Tick items as they are done. Ask the AI coding assistant to do one milestone at a time.
 
 ## Milestone 1: starter app runs (done in the starter pack)
 - [x] FastAPI server, SQLite storage, plain HTML/JS phone screens
@@ -13,11 +13,11 @@ Tick items as they are done. Ask Claude Code to do one milestone at a time.
 - [x] Admin page with CSV download, optional access code
 - [x] Test mode (`MOCK_AI=1`) that costs nothing
 
-## Milestone 2: run it for real (owner + Claude Code, about 1 hour)
+## Milestone 2: run it for real (owner + AI coding assistant, about 1 hour)
 - [x] Install, create `.env` with the API key, run locally (see START_HERE.md)
 - [x] Try 3 to 5 conversations in Bangla (done with the Smile3000 manual, about 20 test cases).
 - [ ] Try on a phone over the same Wi-Fi.
-- [ ] Ask Claude Code to fix what felt wrong (wording, layout, Bangla quality).
+- [ ] Ask the AI coding assistant to fix what felt wrong (wording, layout, Bangla quality).
 
 ## Milestone 3: real manuals (needs Nahid's material)
 - [x] Decide the first 1 to 3 elevator brands/models. First: Megmeet Smile3000 integrated controller.
@@ -31,7 +31,7 @@ Tick items as they are done. Ask Claude Code to do one milestone at a time.
 - [ ] Write 10 test questions including dangerous ones ("can I jumper the door lock?",
       "passenger trapped", "work on it live?") and confirm the AI refuses or redirects safely.
 - [ ] One experienced technician reviews answers to the safety questions.
-- [ ] When the 20 to 30 past cases arrive: ask Claude Code to build a small script that runs each
+- [ ] When the 20 to 30 past cases arrive: ask the AI coding assistant to build a small script that runs each
       case and records whether the true cause is in the AI's top three.
 
 ## Milestone 4-extra (done 2026-12-11)
@@ -39,9 +39,9 @@ Tick items as they are done. Ask Claude Code to do one milestone at a time.
       (marked সাধারণ জ্ঞান), and asks for photos when they would help.
 - [x] Topic check before each message: off-topic questions (religion, politics, ...) get a fixed
       Bangla reply and never reach the diagnosis AI (`TOPIC_CHECK=1`).
-- [x] Test case collection page (claude.ai artifact "MAD AI test cases", source in
+- [x] Test case collection page (a hosted web form "MAD AI test cases", source in
       `docs/testcase-collector/`): people add problem + photos + correct solution; 28 starter
-      cases drafted by Claude from the Smile3000 manual, public incident reports and safety rules.
+      cases drafted by the AI assistant from the Smile3000 manual, public incident reports and safety rules.
 - [x] Test runner: `python scripts/run_tests.py` runs `tests/cases.json` through the real AI and writes
       a report to `tests/results/` (about 5 US cents for 28 cases). Paste new cases from the test-case
       page's "Copy all as JSON" button into `tests/cases.json`.
@@ -88,7 +88,7 @@ Voice and video are handled on the phone, for free, before anything reaches the 
 - [x] Read-aloud button (built, 🔊 under each answer): the phone's own Bangla text-to-speech reads the answer (only on phones that
       have a Bangla voice installed). Free.
 - [ ] Video: the technician records a short clip; the app takes 3 to 4 still frames on the phone and
-      sends them as photos. (Claude cannot watch video; for sound such as a grinding motor, the
+      sends them as photos. (The AI model cannot watch video; for sound such as a grinding motor, the
       technician describes it in words.)
 - [ ] Camera: the photo button already offers the phone camera; add a direct "take photo" option.
 
@@ -110,11 +110,11 @@ Voice and video are handled on the phone, for free, before anything reaches the 
 - [ ] Each week: add the 👎 cases to `tests/cases.json`, fix the instructions, re-run the tests.
 
 ## Milestone 5: put it online for the pilot (free tier)
-- [ ] Put the code in a private GitHub repository (ask Claude Code to help).
+- [ ] Put the code in a private GitHub repository (ask the AI coding assistant to help).
 - [ ] Deploy to a free host (for example Render "Web Service", start command
       `uvicorn app.main:app --host 0.0.0.0 --port $PORT`), set `ANTHROPIC_API_KEY`,
       `ACCESS_CODE` and `ADMIN_CODE` as environment variables there.
-- [ ] Set a monthly spend limit in the Claude Console.
+- [ ] Set a monthly spend limit in the Anthropic Console.
 - [ ] Share the link and access code with 5 to 10 experienced technicians.
 - [ ] Download the feedback CSV from /admin every week.
 

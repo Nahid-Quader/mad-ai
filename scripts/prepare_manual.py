@@ -61,7 +61,7 @@ def main():
                               ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"Wrote {out}: {total} pages, {empty} without text, {len(toc)} table-of-contents lines.")
     if empty > total // 10:
-        print("WARNING: many pages have no text. The PDF may be scanned; ask Claude Code for help.")
+        print("WARNING: many pages have no text. The PDF may be scanned; ask the AI coding assistant for help.")
     if not toc:
         print("Note: no table of contents found. Search still works; the AI just has no map.")
 

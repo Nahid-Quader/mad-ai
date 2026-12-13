@@ -3,8 +3,8 @@
 Usage (from the mad-ai folder):
     python scripts/run_tests.py                       # all cases in tests/cases.json
     python scripts/run_tests.py --effort low          # try a cheaper thinking setting
-    python scripts/run_tests.py --only claude-01 claude-15
-    python scripts/run_tests.py --only claude-01 --repeat 5   # consistency: same fault 5 times
+    python scripts/run_tests.py --only tc-01 tc-15
+    python scripts/run_tests.py --only tc-01 --repeat 5   # consistency: same fault 5 times
 
 Each case runs through the app's workflow engine as the first message of a new case, in a
 throw-away database (your real cases and saved trees are not touched). With --repeat N each case
@@ -19,7 +19,7 @@ fault_code, problem, root_cause, must_not, ...): paste it into the file.
 
 The script checks what a program can check (off-topic blocked, fault code found, tree before
 questions, short asks, unverified page numbers) and writes the replies next to the expected
-points, so a person (or Claude) can judge the content. Costs real API money: roughly 0.3 US
+points, so a person (or the AI assistant) can judge the content. Costs real API money: roughly 0.3 US
 cents per case and run.
 """
 
@@ -39,7 +39,7 @@ os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="madai-test-")
 
 from app import config, db, engine, knowledge  # noqa: E402
 
-# Claude Haiku 5.5 prices, US dollars per million tokens (cache write 1.25x, cache read 0.1x).
+# Haiku 5.5 prices, US dollars per million tokens (cache write 1.25x, cache read 0.1x).
 PRICE = {"input": 0.10, "output": 0.50, "cache_write": 0.125, "cache_read": 0.01}
 MAX_ASK_WORDS = 35   # the prompt asks for about 25 words per question or instruction
 MAX_SAY_WORDS = 60   # the prompt asks for about 40

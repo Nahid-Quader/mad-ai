@@ -1,7 +1,7 @@
 """Build the zip to send to a client: the app, the manuals and a ready .env with their API key.
 
 Usage (from the mad-ai folder):   .venv/bin/python scripts/make_client_zip.py
-It asks for the client's Claude API key (typing is hidden) and writes
+It asks for the client's Anthropic API key (typing is hidden) and writes
 ../mad-ai-client.zip. The Bangla how-to guide (docs/client-guide) is put at the top of the folder
 as HOW_TO_USE.html, next to START_DEMO.bat, so the client sees it first. The client unzips it and double-clicks START_DEMO: nothing else to fill in
 (the access code and admin code are made on their laptop at the first start).
@@ -33,9 +33,9 @@ def wanted(path):
 
 
 def main():
-    key = getpass.getpass("Client's Claude API key (hidden, then Enter): ").strip()
+    key = getpass.getpass("Client's Anthropic API key (hidden, then Enter): ").strip()
     if not key.startswith("sk-ant-"):
-        sys.exit("That does not look like a Claude API key (it starts with sk-ant-). Nothing written.")
+        sys.exit("That does not look like a Anthropic API key (it starts with sk-ant-). Nothing written.")
     env = (ROOT / ".env.example").read_text(encoding="utf-8")
     env = re.sub(r"(?m)^ANTHROPIC_API_KEY=.*$", f"ANTHROPIC_API_KEY={key}", env)
     env = re.sub(r"(?m)^MOCK_AI=.*$", "MOCK_AI=0", env)

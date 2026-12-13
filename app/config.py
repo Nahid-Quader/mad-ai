@@ -52,7 +52,7 @@ INTERNET_USES_PER_CASE = 2
 # How the manufacturer support email is signed (client's document, Module 1, stage 11).
 ESCALATION_SIGNATURE = os.getenv("ESCALATION_SIGNATURE", "HEMS Engineering Team\\nBangladesh").replace("\\n", "\n")
 
-# MOCK_AI=1 answers with canned text instead of calling Claude (no cost, for testing the screens).
+# MOCK_AI=1 answers with canned text instead of calling the AI (no cost, for testing the screens).
 MOCK_AI = os.getenv("MOCK_AI", "0") == "1"
 
 MAX_PHOTOS_PER_MESSAGE = 4

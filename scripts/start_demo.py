@@ -2,7 +2,7 @@
 
 Started by START_DEMO.bat (Windows: double-click it). What it does:
 1. First time only: makes the .venv folder and installs the packages (1-3 minutes).
-2. Checks .env: asks for the Claude API key only if it is missing (the client package from
+2. Checks .env: asks for the Anthropic API key only if it is missing (the client package from
    scripts/make_client_zip.py already has it), and makes an ACCESS_CODE and ADMIN_CODE if empty
    (the link is public, so the code stops strangers from using the API credit).
 3. Starts the app on this laptop only (127.0.0.1:8000).
@@ -94,12 +94,12 @@ def check_settings():
         shutil.copy(ROOT / ".env.example", env)
     values = dotenv_values(env)
     if values.get("MOCK_AI") != "1" and not (values.get("ANTHROPIC_API_KEY") or "").strip():
-        say("Paste the Claude API key you were given (right-click to paste), then press Enter:",
-            "আপনাকে দেওয়া Claude API key এখানে পেস্ট করুন (right-click), তারপর Enter চাপুন:")
+        say("Paste the Anthropic API key you were given (right-click to paste), then press Enter:",
+            "আপনাকে দেওয়া Anthropic API key এখানে পেস্ট করুন (right-click), তারপর Enter চাপুন:")
         key = input("> ").strip()
         if not key.startswith("sk-ant-"):
-            stop("That does not look like a Claude API key (it starts with sk-ant-).",
-                 "এটি Claude API key নয় (key শুরু হয় sk-ant- দিয়ে)।")
+            stop("That does not look like a Anthropic API key (it starts with sk-ant-).",
+                 "এটি Anthropic API key নয় (key শুরু হয় sk-ant- দিয়ে)।")
         set_env_value(env, "ANTHROPIC_API_KEY", key)
     # The link is public, so technicians need a code; made automatically if not chosen.
     if not (values.get("ACCESS_CODE") or "").strip():

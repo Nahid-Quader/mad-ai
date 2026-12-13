@@ -1,9 +1,9 @@
-# MAD AI prototype: notes for Claude Code
+# MAD AI prototype: project notes for the AI coding assistant
 
 ## What this is
 MAD AI (Machine AI Diagnostics) is an AI assistant that helps field technicians in Bangladesh
 diagnose and repair equipment, starting with elevators (lifts). This folder is the **Phase 1
-prototype**: a phone-friendly web app on the Claude API. It is a proof of concept, not the
+prototype**: a phone-friendly web app on the Anthropic API. It is a proof of concept, not the
 product described in the full "MAD AI Version 6.0" specification (which wants offline,
 on-device AI; that comes much later).
 
@@ -15,7 +15,7 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 ## Who you are working with
 - The owner (Nahid) is **not a programmer**. Explain every step in plain language, give exact
   commands to copy, and say what they should see. Avoid jargon or explain it in one line.
-- Team of 2, very little time, **no budget** beyond small Claude API usage fees. Prefer the
+- Team of 2, very little time, **no budget** beyond small Anthropic API usage fees. Prefer the
   simplest solution that works. Do not add frameworks, build tools, databases or paid services
   without asking.
 - Keep it **free-hosting friendly** (one small Python process, SQLite, no background workers).
@@ -27,7 +27,7 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 
 ## Layout
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
-- `app/ai.py`: all Claude calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
+- `app/ai.py`: all AI calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
   `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.
 - `app/engine.py`: runs a case through the owner's workflow (version 2, Step 2): state note before
   each AI call, rule checks, evidence, saved trees, opening questions, tap answers.
@@ -168,6 +168,14 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   case 5 times and reports whether the first questions were the same (consistency).
 - After a change, run in `MOCK_AI=1` mode and click through: pick equipment, send "E42", tap answers
   through the questions, send a message with a photo, finish case, submit feedback, open /admin.
+
+## No assistant name in this project (Nahid, 2026-12-13)
+- Never write the assistant's or the AI provider's product name in commit messages, file contents,
+  comments or docs; write "the AI", "the AI coding assistant" or "the Anthropic API" instead. Never
+  add a Co-Authored-By line (or any other attribution line) to commits.
+- Only technical names that must stay exactly as they are: the model IDs the API needs (for example
+  in `DIAGNOSIS_MODEL`), this file's name, the install link and command in START_HERE.md, the API
+  reference skill's name, and the hosted test-case form's platform code (`docs/testcase-collector/`).
 
 ## Change log (Nahid, 2026-12-13: always, in detail)
 - `CHANGELOG.md` lists every change, newest first. Every commit that changes behaviour adds its entry
