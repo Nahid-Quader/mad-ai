@@ -169,6 +169,16 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
 - After a change, run in `MOCK_AI=1` mode and click through: pick equipment, send "E42", tap answers
   through the questions, send a message with a photo, finish case, submit feedback, open /admin.
 
+## Change log (Nahid, 2026-12-13: always, in detail)
+- `CHANGELOG.md` lists every change, newest first. Every commit that changes behaviour adds its entry
+  under **Unreleased** in the same commit: what changed, which behaviour was added or removed, the
+  files, and why (Nahid's request, a test result, a bug). Detailed enough that Nahid can later ask
+  "what changed in X?" and it can be answered from this file.
+- When a client zip is made (`mad-ai-client_V<N>.zip`), turn **Unreleased** into "Version N.0" with the
+  date and zip name, and tag the commit `vN.0` (`git tag vN.0 && git push origin vN.0`).
+- Versions so far: v1.0 first prototype (11 Dec), v2.0 investigate-first instructions (11 Dec),
+  v3.0 the owner's workflow system (13 Dec). `git diff v2.0 v3.0` shows every changed line.
+
 ## Conventions
 - Small, readable code with short comments explaining *why*. No clever abstractions.
 - Keep the AI's instructions free of dates, ids or anything that changes per request (it breaks caching).

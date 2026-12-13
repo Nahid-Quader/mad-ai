@@ -1,0 +1,235 @@
+# MAD AI change log
+
+Every change to the app, newest first, in detail: what changed and which behaviour was added or
+removed, so any version can be checked later. Each version also has a git tag (`v1.0`, `v2.0`,
+`v3.0`): `git diff v2.0 v3.0` shows every line that changed between two versions.
+
+How this file is kept (rule in `CLAUDE.md`):
+- Every commit that changes behaviour adds its entry under **Unreleased** at the top, in the
+  same commit: what changed, the new or removed behaviour, the files, and why (a request, a test
+  result, a bug).
+- When a new client zip is made, **Unreleased** becomes the next version with its date, the zip
+  name and a git tag.
+
+Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requirements document
+("MAD AI add 1"). That document is built in **app version 3.0** below.
+
+---
+
+## Unreleased
+(nothing yet)
+
+---
+
+## Version 3.0 (13 December 2026): the owner's workflow system
+Client zip: `mad-ai-client_V3.zip`. Commits `d485226` … `b9e55c6` (tag `v3.0`).
+Built from the client's document "MAD AI add 1", Module 1 (Operating Specification), with Nahid's
+decisions; the full plan and the decisions are in `docs/PLAN_V2.md`.
+
+### How a case works now (the big change)
+- **The app is the conductor, the AI is the engineer.** The app keeps each case's workflow,
+  stage, problem tree and every answer; before every AI reply it adds a note (a hidden "system"
+  message) with the stage, this controller's manual entry for the fault code, the saved tree and
+  its opening questions, the status of every cause, the project's earlier cases and the fault's
+  experience. (`app/engine.py`)
+- **The AI answers in a fixed form (JSON), not free text**: workflow, stage, the facts it recorded
+  from the technician, new causes and cause status changes, one short statement ("say"), the
+  fault's opening questions and an ordered list of questions or instructions ("asks"), each with
+  its answer type, a "call me back if" condition, a "why" and the causes it is about.
+  (`ai.TURN_SCHEMA` in `app/ai.py`)
+- **Stages** follow the client's 11-stage error code workflow: confirm, investigate, root cause,
+  repair, verify, recovery, escalate (plus answer for general questions and emergency).
+- **One question or one instruction at a time.** The technician answers with big buttons:
+  হ্যাঁ / না, a number box, ✓ হয়েছে / ✗ সমস্যা for repair steps, and জানি না / পারছি না. A tap
+  that does not meet the question's "call me back if" condition shows the next question at once
+  **without an AI call** (instant, free). Typing or speaking a message always works too; the AI
+  then re-plans. (`static/app.js` askTools, `engine.handle_answer`)
+- **কেন? button** under each question shows why it is asked. Reasoning and possible causes are
+  not shown otherwise (Nahid's decision).
+- **The app checks the owner's rules** on every AI reply and makes the AI answer again (once, with
+  the rule named, never shown to the technician) when one is broken: no investigation questions
+  before a problem tree exists (rule 1); no repair steps before a cause is suspected or confirmed
+  (rule 2); a new tree needs opening questions; a diagnosis reply must always give the next step
+  (a case never stalls); every fault code the reply names must exist in this controller's fault
+  table. (`engine.rule_problems`, `engine.unknown_codes`)
+- **Evidence is only ever added to** (client's rule 3): every message, answer, recorded fact,
+  cause change, stage change and internet search is stored in order. (`evidence` table)
+
+### Same fault, same start (Nahid's main wish)
+- The first case of a fault saves its **problem tree** (4-8 general causes, each with its source
+  and the check that tells it apart) and 2-5 **opening questions**, in general words for any lift.
+- Every later case of that fault starts from the saved tree, and **the app itself** shows the
+  opening questions not yet answered, in the saved order. Tested: the same E42 problem 5 times gave
+  word-for-word the same first questions 5 out of 5.
+- Trees are stored under a **shared fault name** (for example "Door lock circuit opens while
+  running"), not under a code, so another controller's code for the same fault uses the same tree.
+- Problems without a fault code ("door does not close fully") are named by the AI and saved the
+  same way; the quick check before each message recognises a known problem.
+- A question about a code ("E42 মানে কী?") gets a short answer and the diagnosis starts at once
+  (Nahid's decision).
+
+### Learning from finished cases
+- **Experience table**: at "finish case" each case records the fault, the causes found and the
+  repair steps done; the feedback adds solved yes / partly / no and the technician's real cause.
+  Later cases of the fault are told which causes were really the cause how often, and check those
+  first. (`engine.on_close`, `engine.on_feedback`)
+- A cause a case found that the saved tree did not have makes a **new tree version** (older
+  versions are kept). The technician's real cause is matched to the tree by a small AI call; when
+  it is new, it is added as a general cause. (`ai.match_real_cause`)
+- Solved physical or electrical cases add a row to the knowledge tables; solved general questions
+  add an Other Question row.
+
+### Workflows (owner's process)
+- The client's workflows are files in `workflows/` (rules for all, 11-stage error code, physical
+  incl. mechanical, electrical, general question), version 1 each. Every version is stored in the
+  database at start-up and never changed; a new file `<kind>.v2.md` becomes the active version;
+  an old version is restored by copying it to the next number. Workflows are **not shown** on any
+  page (Nahid's decision). A case keeps the workflow versions it started with.
+
+### Knowledge (the client's two sources)
+- **Fault code lists from the manual** (`scripts/extract_fault_codes.py`): the Smile3000 fault
+  table copied word for word (55 codes, 157 causes; 12 more codes are "Reserved"), each with a
+  shared fault name. Admin page "Fault codes from the manuals".
+- **Knowledge tables** (the client's Parts, Physical Problem, Electrical / Electronics / Circuit
+  and Other Question tables) in one `knowledge` table; filled from the manual
+  (`scripts/extract_knowledge.py`: 134 problem rows, 51 parts) and from solved cases. Admin page
+  "Knowledge tables".
+- **Name groups**: names that mean the same thing ("MCB" = "main control board" = "motherboard");
+  every search also looks for the other names.
+- New AI tool **search_knowledge**: the knowledge tables, every controller's fault codes and the
+  experience of earlier cases, searched together with the manual.
+- **Other controllers' manuals**: the manual search can look in the other controllers' manuals;
+  everything from another controller is labelled "ideas only, not this machine's facts".
+- **Internet search, the last resort**: a tool the app keeps locked until a fix failed and at least
+  70% of the main causes are ruled out, the technician asks ("ইন্টারনেট", "internet", "google"), or
+  for a general question; at most 2 uses per case, 3 searches each, only the approved sites in
+  `INTERNET_SITES`. Findings come back marked unverified, with source links; bypass or live-work
+  advice is left out. (`ai.internet_research`, `engine.internet_allowed`)
+
+### Projects and history
+- **Project name is required** at case start; earlier project names appear as tap buttons under
+  the box; "Gulshan Tower" and "gulshan  tower" count as one project.
+- The AI's first reply in a case sees the project's 5 newest earlier cases (fault, cause found,
+  solved or not, real cause, summary).
+- **🕘 History button** in the header: every case, open or finished, newest first, filter by
+  project; tap one to read its whole chat and summary, then continue it (or reopen it if finished).
+  The start screen links to a project's earlier cases.
+
+### Finishing a case
+- **← ডায়াগনসিসে ফিরে যান** on the end screen reopens a finished case with its whole chat; the next
+  finish writes a new summary and updates (does not double) the experience record.
+- **Manufacturer email** (client's stage 11): a button at the end of the feedback page (and under
+  an AI reply in the escalate stage) drafts an English technical report and support email from
+  the case record only; missing facts are marked "[please fill in: ...]". No project name and no
+  case number in it. The box shows "⏳ MAD AI ইমেইল লিখছে…" while it is written; then 📋 কপি করুন
+  copies subject and email in one click; "ইমেইল অ্যাপে খুলুন" and (on phones) share. The app never
+  sends anything itself. Signature from `ESCALATION_SIGNATURE`.
+
+### How questions are asked (found in testing, now rules for the AI)
+- Yes/No questions are always positive, so হ্যাঁ means the named thing happened ("E42 আবার
+  এসেছে?", never "E42 আর আসছে না?"; "Continuity পাওয়া যাচ্ছে?", never "Continuity নেই?").
+- A check (what is seen or measured) and an instruction (what to do, answered Done / Problem) are
+  separate; never an order that ends as a question.
+- One thing per Yes/No question; when it matters which one (which indicator, floor, phase) the
+  question is asked so the first answer tells it ("কোন কোন indicator জ্বলছে: X5, X26, X27?").
+- Never ask what an earlier answer already settles.
+
+### Changed
+- AI instructions (`app/prompts.py`) rewritten for the workflow: one question at a time, no causes
+  or reasoning unless asked, labels only on stated conclusions, at most about 40 words per
+  statement (70 for a general answer), safety rules unchanged.
+- The topic check before each message also finds the fault code and a known problem.
+- Test runner (`scripts/run_tests.py`) runs through the workflow in a throw-away database;
+  `--repeat 5` checks that a fault starts the same way every time; 2 new test cases ("E42 code?",
+  "E42 মানে কী?").
+- Test mode (`MOCK_AI=1`) follows the technician's answers and marks its replies "(TEST MODE)".
+- New **practice mode** (`PRACTICE=1`): the real AI with a separate practice database
+  (`data/practice/`), shown as অনুশীলন on screen.
+- Data export adds `trees.json`, `experience.json` and `knowledge.json`; `new_test_cases.json` is
+  now made from cases whose feedback says not solved or partly.
+- Admin pages added: "Saved problem trees and experience" (switch a bad tree version off / on),
+  "Knowledge tables". The Bangla client guide, README, CLAUDE.md and build plan describe all of it.
+
+### Removed
+- The 👍 / 👎 buttons under every answer (Nahid's decision): feedback only at the end of a case;
+  its two text boxes got the 🎤. Old rating data stays in the database.
+- Page references after every step and the old reply shape (meaning, causes, steps in one answer).
+
+### Fixed (found by testing)
+- The AI once named "E14", which the manual lists as Reserved (a misread table): now every code
+  is checked against the fault table.
+- A rule retry leaked into the reply ("আগের উত্তরটি পৌঁছায়নি"): the retry note now forbids it.
+- The first saved tree took one case's details ("floor 5"): trees and opening questions are now
+  written in general words.
+- Causes from the saved tree were added twice; an emergency message with a fault code got
+  diagnosis questions after the emergency instructions; Chrome on Linux drew the project list in
+  the wrong place.
+
+---
+
+## Version 2.0 (11 December 2026, evening): investigate before fixing
+Client zip: `mad-ai-client_V2.zip`. Commits `c113cc1` … `e67ebba` (tag `v2.0`).
+Why: the client's feedback that answers must reason like an engineer, ask questions and ask for
+readings, not just repeat the manual.
+
+### Changed (AI instructions, `app/prompts.py`)
+- **Investigate first**: on a new problem the AI looks up the code, makes a ranked list of 2-4
+  possible causes and asks the 2-3 questions or readings that best tell them apart (when and where
+  it happens, subcode and fault log, indicator LEDs, a measurement with the exact points and meter
+  range, a photo), each with why it matters.
+- **Uses every answer**: says which causes became more or less likely, drops ruled-out ones, asks
+  the next most useful check, never asks again for something already answered.
+- **When a check or fix did not help**: never repeats it; says what the result rules out; checks
+  that a surprising result was done the intended way; moves on, following the signal or power path
+  from where it is known to be good to where it is lost.
+- **Fix only when the evidence points to one cause** (or a quick, safe check that fixes at the same
+  time), then how to confirm it worked; if nothing fits after several rounds, says so honestly.
+- **Two reply shapes** (about 150 words, was about 80): while investigating, "এ পর্যন্ত" (confirmed
+  and ruled out), the meaning of the code, "সম্ভাব্য কারণ" and "এখন যা জানা দরকার"; when the cause
+  is found, "কারণ" with its evidence, "সমাধান" steps and how to confirm.
+- **No manual page references in normal answers** (client's request): the AI uses the manual
+  silently and gives the page only when the technician asks where something is written.
+- Safety: never suggest moving or tapping wires while powered to watch an indicator; use a
+  continuity check with power off and locked out instead.
+- Thinking effort for diagnosis raised from medium to **high** (`DIAGNOSIS_EFFORT`), about 0.05
+  US cents more per answer for clearly better multi-step reasoning.
+- Test runner length limit raised from 120 to 200 words for the longer investigating answers.
+
+---
+
+## Version 1.0 (11 December 2026): first complete prototype
+Client zip: the first client zip (before `mad-ai-client_V2.zip`). Commits `a610ab8` … `f98a919`
+(tag `v1.0`).
+
+### Added
+- **Phone web app** (plain HTML / JavaScript, Bangla first): pick the equipment (only one is
+  picked automatically), type the site, start a case; chat; red **⚠ জরুরি** emergency button with
+  fixed emergency steps that work without the AI; safety notice on the start screen.
+- **Diagnosis chat with the Claude API** (Haiku 5.5, thinking effort medium): Bangla answers with
+  technical terms in English; the AI looks things up in the Smile3000 manual with two tools
+  (`search_manual`, `read_pages`) instead of getting the whole manual; evidence labels Fact /
+  Technician report / Hypothesis (High / Moderate / Low) / Unknown; general knowledge marked
+  (সাধারণ জ্ঞান); safety rules (emergency first, no bypass, no live work, lockout inside the step,
+  inspection mode); reply shape of about 80 words: meaning, 1-2 causes, up to 3 steps, one question.
+- **Manual page references** after each step; tapping one shows the real page (the Bangla
+  translation first, English one tap away) with the matching lines highlighted; only pages the AI
+  really read count, others are marked "যাচাই হয়নি".
+- **Topic check** before each message: off-topic questions (religion, politics, ...) get a fixed
+  Bangla reply and never reach the diagnosis AI.
+- **Photos**: camera and gallery buttons, up to 4 per message, shrunk on the phone; shown in the
+  chat again when a case is reopened.
+- **Voice**: 🎤 Bangla speech to text (Chrome on Android, free), keeps listening through short
+  pauses; 🔊 read-aloud with the phone's Bangla voice; 🎤 hidden on iPhone (no Bangla there).
+- **Finish case**: a Bangla summary by Haiku, then feedback (solved yes / partly / no, real cause,
+  comments).
+- **👍 / 👎 under every answer**, 👎 asking what was wrong and the right answer (with 🎤); rated
+  answers exported as new test cases.
+- **Admin page** (`/admin?code=...`): cases with feedback, CSV download, "Export data" zip.
+- **Access code** for technicians; **test mode** (`MOCK_AI=1`) with fake answers at no cost.
+- **Test runner** (`scripts/run_tests.py`) with 28 test cases (faults, safety, learning,
+  off-topic); test-case collection form for the client.
+- **Windows demo** (`START_DEMO.bat`): installs Python if missing, starts the app and a free secure
+  link with a QR code page; **client zip** (`scripts/make_client_zip.py`) with a ready `.env` and
+  the Bangla guide on top.
+- Manual preparation scripts (text per page, page pictures) and the Smile3000 manual (English and
+  Bangla translation).
