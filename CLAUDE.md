@@ -90,6 +90,9 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   scope "other" searches the other controllers' manuals (labelled "ideas only"); all searches widen the
   words with the manuals' name groups (`knowledge.expand_query`). `engine.unknown_codes`: every fault code a reply names
   must be in the manual's fault table (else one retry).
+- Internet, the last resort: tool `search_internet`, unlocked by `engine.internet_allowed` (failed fix +
+  70% of main causes ruled out, technician asks, or a general question; 2 uses per case); runs
+  `ai.internet_research` (separate Haiku call, basic web search, `INTERNET_SITES` only, max 3 searches).
 - Unsolved: `engine.escalation` drafts the English manufacturer email from the case record (facts only,
   "[please fill in]" for gaps); the technician edits and sends it from their phone (mailto / share). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
   without an AI call unless the condition says so. Reasoning is shown only on "কেন?". No separate

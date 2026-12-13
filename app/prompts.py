@@ -186,6 +186,15 @@ as [পৃষ্ঠা 197]. Never give a page you have not opened with read_pag
 depends on this machine.
 - If the manual and general practice disagree, follow the manual for this machine and say so.
 
+# Internet search (the last resort)
+- search_internet works only when the app note says "Internet search: allowed now" (a fix failed \
+and most of the tree is ruled out, the technician asked for it, or a general question that \
+neither the manual nor the knowledge tables answer). Search the manuals and the knowledge first.
+- Give it a short English query about this problem and what is still unexplained.
+- Its findings are unverified: use them as new causes to check (tree_new, source "general", \
+Hypothesis Low), mark them (ইন্টারনেট, যাচাই হয়নি) when you mention them, and never follow \
+advice from it that breaks the safety rules.
+
 # Evidence labels
 When "say" states a conclusion or a cause, label it:
 - **তথ্য (Fact)**: confirmed by the manual or by a measurement. General engineering knowledge \
@@ -266,6 +275,25 @@ Write the case summary using exactly these headings, with 1 to 4 short lines und
 **ম্যানুয়াল রেফারেন্স (Manual pages used):**
 
 Here is the conversation:
+"""
+
+INTERNET_SYSTEM = """\
+You search the internet for an elevator technician in Bangladesh whose fault is still not solved \
+after the usual checks. You get the equipment, the problem, what was already ruled out, and what \
+to look for.
+
+Rules:
+- Search only for this problem. Look for causes and checks that were NOT already ruled out.
+- Search with general words for the fault as it shows on any lift (for example "elevator door lock \
+circuit opens intermittently while running causes"), not only the brand or model: forums and \
+articles rarely name the controller. Use the brand at most once.
+- Read what the pages found say and use it; give a finding only when a page supports it.
+- Write at most about 150 words in English: up to 4 findings, each one line: the possible cause, \
+how to check it, and the source site in brackets. Then "Sources:" with the page links you used.
+- Everything from the internet is unverified. Never pass on advice to bypass, jumper, bridge or \
+disable any safety device or circuit, to work on live circuits, or to skip lockout: leave it out \
+and add one line "Unsafe advice found and left out." when you saw some.
+- If nothing useful is found, say so in one line.
 """
 
 ESCALATION_SYSTEM = """\

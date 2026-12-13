@@ -149,7 +149,45 @@ def experience_lines(concept_id):
     return lines
 
 
-def state_note(case, state, fault_entry, first=False, problem=None):
+_ASKED_INTERNET = re.compile(r"internet|ইন্টারনেট|ইন্টারনেটে|online|অনলাইন|google|গুগল|web", re.I)
+
+
+def internet_allowed(case, state, last_text=""):
+    """(allowed, why): the client's last-resort rule for internet search."""
+    if not config.INTERNET_SEARCH:
+        return False, "internet search is switched off"
+    used = sum(1 for e in db.list_evidence(case["id"]) if e["kind"] == "internet")
+    if used >= config.INTERNET_USES_PER_CASE:
+        return False, f"already used {used} times in this case"
+    if _ASKED_INTERNET.search(last_text or ""):
+        return True, "the technician asked for it"
+    main = [c for c in state["tree"] if not c.get("parent")]
+    out = [c for c in main if c.get("status") in ("ruled_out", "less_likely")]
+    if state["stage"] in ("recovery", "escalate") and main and len(out) >= 0.7 * len(main):
+        return True, f"a fix failed and {len(out)} of {len(main)} main causes are ruled out"
+    if state["workflow"] == "general" or state["stage"] == "answer":
+        return True, "a general question: use it only if the manual and knowledge tables have no answer"
+    return False, "the last resort: first finish the tree (a failed fix and most causes ruled out)"
+
+
+def _internet_handler(case, state, last_text):
+    def run(args):
+        ok, why = internet_allowed(case, state, last_text)
+        if not ok:
+            return f"Not allowed now ({why}). Use the manual and the knowledge tables."
+        ruled_out = [c["cause"] for c in state["tree"] if c.get("status") in ("ruled_out", "less_likely")]
+        context = (f"Equipment: {case['equipment_name']}\n"
+                   f"Problem: {state['fault_code'] or state['concept_id'] or 'see query'}\n"
+                   f"Already ruled out: {'; '.join(ruled_out) or '-'}")
+        text, urls, searches = ai.internet_research(args.get("query", ""), context)
+        db.add_evidence(case["id"], state["stage"], "internet",
+                        f"{args.get('query', '')} ({searches} searches, about {searches} US cents): {text[:1500]}")
+        return ("UNVERIFIED (internet, last resort):\n" + text
+                + (("\nLinks: " + " ".join(urls)) if urls and "http" not in text else ""))
+    return run
+
+
+def state_note(case, state, fault_entry, first=False, problem=None, last_text=""):
     lines = ["[App state]",
              f"Workflow: {state['workflow'] or 'not chosen yet'}. Stage: {state['stage']}."]
     if problem:
@@ -202,6 +240,8 @@ def state_note(case, state, fault_entry, first=False, problem=None):
         lines.append(f"On screen, not answered by a tap: {_ask_line(state['current'])}")
     if state["queue"]:
         lines.append("Your asks not shown yet: " + "; ".join(_ask_line(a) for a in state["queue"]))
+    ok, why = internet_allowed(case, state, last_text)
+    lines.append(f"Internet search: {'allowed now' if ok else 'not allowed yet'} ({why}).")
     found = [c["id"] for c in state["tree"] if c.get("status") in CAUSE_FOUND]
     lines.append("Rules now: " + (f"suspected or confirmed cause: {', '.join(found)}."
                                   if found else "no cause suspected or confirmed yet, so no repair steps."))
@@ -366,11 +406,13 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
 
     Nothing is stored unless the AI answered. Returns the messages for the screen."""
     first = not any(m["role"] == "assistant" for m in history)  # the case's first AI reply
-    note = {"role": "system", "display_text": "", "hidden": True,
-            "api_content": [{"type": "text", "text": state_note(case, state, fault_entry, first, problem)}]}
+    last_text = " ".join(m.get("display_text") or "" for m in new_msgs)
+    note = {"role": "system", "display_text": "", "hidden": True, "api_content": [{
+        "type": "text", "text": state_note(case, state, fault_entry, first, problem, last_text)}]}
     sent = new_msgs + [note]
     system = system_text(state)
-    turn, reply, model, usage = ai.diagnose(case, history + sent, system)
+    handlers = {"search_internet": _internet_handler(case, state, last_text)}
+    turn, reply, model, usage = ai.diagnose(case, history + sent, system, handlers)
 
     problems = rule_problems(state, reply, case["equipment_id"])
     if problems:
@@ -382,7 +424,7 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
             "again to the technician's last message as if it were your first reply: never mention "
             "this check, a rule or an earlier reply."}]}
         sent += [_as_stored(m) for m in turn] + [check]
-        turn, reply, model, usage2 = ai.diagnose(case, history + sent, system)
+        turn, reply, model, usage2 = ai.diagnose(case, history + sent, system, handlers)
         if usage and usage2:
             usage = {k: usage[k] + usage2[k] for k in usage}
         for p in rule_problems(state, reply, case["equipment_id"]):

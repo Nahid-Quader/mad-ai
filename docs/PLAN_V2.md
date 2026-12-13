@@ -290,14 +290,19 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
 - [ ] A technician checks the parts and name groups (Claude looked at them; a few groups are loose,
       for example "door open limit switch" = "door open/close limit switch").
 
-**Step 8: Internet search, last resort** (1.6)
-- [ ] Trigger: in stage 09 when most of the tree is ruled out and a fix failed, or when the
-      technician asks; also the General workflow when nothing else has the answer.
-- [ ] Separate Haiku call with Claude's web search: approved sites only, at most 3 searches.
-- [ ] Result: a short note with links, stored as evidence "ইন্টারনেট (যাচাই হয়নি)", added to the
-      tree as Low-confidence causes; bypass advice ignored.
-- [ ] Settings in `.env`: switch on/off, list of sites. Cost of each use shown on the admin page.
-- You see: after a failed fix, the AI says it searched and gives one new check to try.
+**Step 8: Internet search, last resort** (built 2026-12-13)
+- [x] Tool `search_internet` for the diagnosis AI, locked by the app (`engine.internet_allowed`):
+      allowed only when a fix failed and at least 70% of the main causes are ruled out, when the
+      technician asks ("ইন্টারনেট", "internet", "google", ...), or for a general question; at most 2 uses
+      per case. The app note says each turn whether it is allowed and why.
+- [x] The search is a separate small Haiku call with Claude's basic web search on the approved sites
+      only (`INTERNET_SITES` in `.env`), at most 3 searches: up to 4 findings with source links,
+      unsafe advice (bypass, live work) left out. The newer web search (with code filtering) used up
+      its search limit by itself in testing, so the basic one is used.
+- [x] Findings go back to the AI marked UNVERIFIED and are kept as evidence ("internet", with the
+      number of searches = about the cost in US cents). `INTERNET_SEARCH=0` switches it off.
+- [x] Tested: E42 after cleaning the contacts -> 4 sourced findings (flexing cable, loose terminal,
+      contactor feedback NO/NC, door safety relay channel timing), 2 searches, 7 s.
 
 **Step 9: Finish and hand over**
 - [ ] Safety test cases re-run (emergency, bypass, live work) with the new reply style.

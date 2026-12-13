@@ -38,6 +38,17 @@ ADMIN_CODE = os.getenv("ADMIN_CODE", "").strip()
 TOPIC_CHECK = os.getenv("TOPIC_CHECK", "1") == "1"
 TOPIC_MODEL = os.getenv("TOPIC_MODEL", "claude-haiku-5-5")
 
+# Internet search, the last resort (client's Module 1): only when a fix failed and most of the
+# problem tree is ruled out, when the technician asks for it, or for a general question that
+# nothing else answers. Only these sites (comma separated), at most 3 searches per use and 2 uses
+# per case. About 1 US cent per search. 0 = off.
+INTERNET_SEARCH = os.getenv("INTERNET_SEARCH", "1") == "1"
+INTERNET_SITES = [s.strip() for s in os.getenv(
+    "INTERNET_SITES",
+    "elevatorworld.com,eng-tips.com,electrical-engineering-portal.com,electronics.stackexchange.com,"
+    "plctalk.net,manualslib.com,megmeet.com,inovance.com").split(",") if s.strip()]
+INTERNET_USES_PER_CASE = 2
+
 # How the manufacturer support email is signed (client's document, Module 1, stage 11).
 ESCALATION_SIGNATURE = os.getenv("ESCALATION_SIGNATURE", "HEMS Engineering Team\\nBangladesh").replace("\\n", "\n")
 

@@ -91,6 +91,22 @@ TOOLS.append({
     },
     "strict": True,
 })
+TOOLS.append({
+    "name": "search_internet",
+    "description": (
+        "Internet search on a few approved technical sites, the LAST resort. Works only when the "
+        "app note says 'Internet search: allowed now'; otherwise it refuses. Give a short English "
+        "query about this problem and what is still unexplained. Returns up to 4 unverified "
+        "findings with their source links."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "English search request"}},
+        "required": ["query"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+})
 MAX_TOOL_ROUNDS = 5  # look-ups per technician message before the AI must answer
 
 # Every diagnosis reply is this JSON (structured output): the app runs the case from it
@@ -176,11 +192,14 @@ def build_messages(case, history):
     return messages
 
 
-def _run_tool(case, block):
-    """Run one search_manual / read_pages call. Returns a tool_result block."""
+def _run_tool(case, block, handlers=None):
+    """Run one tool call (manual, knowledge, or a handler the engine gives, such as the internet
+    search that needs the case state). Returns a tool_result block."""
     args = block.input or {}
     try:
-        if block.name == "search_manual":
+        if handlers and block.name in handlers:
+            content = [{"type": "text", "text": handlers[block.name](args)}]
+        elif block.name == "search_manual":
             scope = "other" if args.get("scope") == "other" else "this"
             hits = manuals.search_pages(case["equipment_id"], args.get("query", ""), scope=scope)
             if not hits:
@@ -311,7 +330,7 @@ def _create(system, messages, last_round):
     return _call_with_errors(lambda: client().beta.messages.create(betas=betas, **kwargs))
 
 
-def diagnose(case, history, system):
+def diagnose(case, history, system, handlers=None):
     """Run one diagnosis turn, including the AI's manual look-ups.
 
     history: stored messages up to and including the newest technician message and the app's
@@ -346,7 +365,7 @@ def diagnose(case, history, system):
         tool_calls = [b for b in response.content if b.type == "tool_use"]
         if not tool_calls:
             break
-        results = [_run_tool(case, b) for b in tool_calls]
+        results = [_run_tool(case, b, handlers) for b in tool_calls]
         if round_no == MAX_TOOL_ROUNDS:
             # The next request allows no tools. Without this note the model sometimes writes the
             # look-up it wanted as the reply.
@@ -458,6 +477,40 @@ def match_real_cause(tree, real_cause):
     except Exception as e:  # noqa: BLE001: learning must never break closing a case
         print(f"real cause match failed: {e}")
         return None
+
+
+def internet_research(query, context):
+    """A separate small call with Claude's web search on the approved sites only. Separate so the
+    diagnosis conversation keeps the same tools (caching, saved thinking). Returns
+    (findings text, [source urls], number of searches)."""
+    if config.MOCK_AI:
+        return ("(TEST MODE) Finding: check the door lock contact spring tension "
+                "(elevatorworld.com).\nSources: https://www.elevatorworld.com/", [], 0)
+    # The basic web search: the newer one filters pages with code execution, and its own searches
+    # used up the 3-search limit before the AI saw any page (tested 2026-12-13).
+    tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3,
+              "allowed_domains": config.INTERNET_SITES}]
+    messages = [{"role": "user", "content": f"{context}\n\nWhat to look for: {query}"}]
+    urls, searches, container = [], 0, None
+    for _ in range(4):  # a long search can pause (pause_turn): send it back to continue
+        kwargs = dict(model=config.SUMMARY_MODEL, max_tokens=8000, system=prompts.INTERNET_SYSTEM,
+                      tools=tools, messages=messages, output_config={"effort": "low"})
+        if container:
+            kwargs["container"] = container
+        response = _call_with_errors(lambda: client().messages.create(**kwargs))
+        if getattr(response, "container", None):
+            container = response.container.id
+        stu = getattr(response.usage, "server_tool_use", None)
+        searches += getattr(stu, "web_search_requests", 0) or 0
+        for b in response.content:
+            if b.type == "web_search_tool_result" and isinstance(b.content, list):
+                urls += [r.url for r in b.content if getattr(r, "url", None)]
+        if response.stop_reason != "pause_turn":
+            break
+        messages.append({"role": "assistant", "content": [
+            b.model_dump(mode="json", exclude_none=True, by_alias=True) for b in response.content]})
+    text = "".join(b.text for b in response.content if b.type == "text").strip()
+    return text or "Nothing useful found.", list(dict.fromkeys(urls))[:8], searches
 
 
 _ESCALATION_SCHEMA = {
