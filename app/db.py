@@ -62,7 +62,7 @@ def init():
                 bad_advice_details TEXT,
                 comments TEXT
             );
-            -- Technician's 👍 / 👎 on one AI answer. Bad answers become new test cases.
+            -- Old: technicians' 👍 / 👎 per answer (removed from the app 2026-12-13; kept for old data).
             CREATE TABLE IF NOT EXISTS ratings (
                 message_id INTEGER PRIMARY KEY REFERENCES messages(id),
                 case_id TEXT NOT NULL REFERENCES cases(id),
@@ -225,37 +225,6 @@ def list_cases_with_feedback():
                        AS message_count
             FROM cases LEFT JOIN feedback ON feedback.case_id = cases.id
             ORDER BY cases.created_at DESC
-            """
-        ).fetchall()
-    return [dict(r) for r in rows]
-
-
-def save_rating(case_id, message_id, rating, comment, correct_answer):
-    """One rating per answer; rating again replaces it (the technician changed their mind)."""
-    with connect() as c:
-        c.execute(
-            "INSERT OR REPLACE INTO ratings (message_id, case_id, created_at, rating, comment,"
-            " correct_answer) VALUES (?, ?, ?, ?, ?, ?)",
-            (message_id, case_id, _now(), rating, comment, correct_answer),
-        )
-
-
-def get_ratings(case_id):
-    """{message_id: {"rating": ..., "comment": ...}} for one case."""
-    with connect() as c:
-        rows = c.execute("SELECT * FROM ratings WHERE case_id = ?", (case_id,)).fetchall()
-    return {r["message_id"]: {"rating": r["rating"], "comment": r["comment"],
-                              "correct_answer": r["correct_answer"]} for r in rows}
-
-
-def list_ratings():
-    """Every rated answer with its case, newest first."""
-    with connect() as c:
-        rows = c.execute(
-            """
-            SELECT ratings.*, cases.equipment_id, cases.equipment_name, cases.site
-            FROM ratings JOIN cases ON cases.id = ratings.case_id
-            ORDER BY ratings.created_at DESC
             """
         ).fetchall()
     return [dict(r) for r in rows]

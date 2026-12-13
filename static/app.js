@@ -55,57 +55,6 @@ function renderMarkdown(md) {
   return html;
 }
 
-// ---------- 👍 / 👎 on each answer ----------
-// Technicians say whether an answer helped. Bad answers (with their comment) are exported as
-// new test cases, so the AI's instructions can be improved where it actually went wrong.
-function ratingRow(messageId, saved) {
-  const row = document.createElement("div");
-  row.className = "rate";
-  row.innerHTML = `<span>উত্তরটি কেমন?</span>
-    <button type="button" data-r="good">👍 ঠিক আছে</button>
-    <button type="button" data-r="bad">👎 ভুল / কাজে লাগেনি</button>
-    <div class="ratebox" hidden>
-      <label>কী ভুল ছিল? <span class="en">(What was wrong)</span></label>
-      <label>সঠিক উত্তর কী? <span class="en">(The right answer: what really fixed it)</span></label>
-      <button type="button" class="primary">পাঠান</button>
-    </div>
-    <span class="rated" hidden></span>`;
-  const box = row.querySelector(".ratebox"), done = row.querySelector(".rated");
-  const [wrongLabel, rightLabel] = box.querySelectorAll("label");
-  const wrong = voiceField("যেমন: কারণটি ভুল ছিল, ধাপগুলো কাজ করেনি (ঐচ্ছিক)");
-  const right = voiceField("যেমন: door lock contactor বদলানোর পর ঠিক হয়েছে");
-  wrongLabel.after(wrong.wrap);
-  rightLabel.after(right.wrap);
-  const show = (rating) => {
-    for (const b of row.querySelectorAll("button[data-r]")) b.classList.toggle("on", b.dataset.r === rating);
-    done.hidden = false;
-    done.textContent = rating === "good" ? "ধন্যবাদ!" : "ধন্যবাদ, আমরা এটি ঠিক করব।";
-  };
-  const send = async (rating, comment = "", correct_answer = "") => {
-    stopVoice();
-    try {
-      await api(`/api/cases/${state.caseId}/messages/${messageId}/rating`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, comment, correct_answer }),
-      });
-      box.hidden = true;
-      show(rating);
-    } catch (e) { toast(e.message); }
-  };
-  row.querySelector('[data-r="good"]').onclick = () => send("good");
-  row.querySelector('[data-r="bad"]').onclick = () => {
-    box.hidden = false; done.hidden = true;
-    wrong.box.focus();
-  };
-  box.querySelector(".primary").onclick = () => send("bad", wrong.box.value, right.box.value);
-  if (saved) {
-    show(saved.rating);
-    wrong.box.value = saved.comment || "";
-    right.box.value = saved.correct_answer || "";
-  }
-  return row;
-}
-
 function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
   const div = document.createElement("div");
   div.className = `msg ${role}`;
@@ -131,7 +80,6 @@ function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
       div.appendChild(say);
     }
     if (meta.ask) div.appendChild(askTools(meta.ask, meta.waiting));
-    if (meta.id && meta.ai) div.appendChild(ratingRow(meta.id, meta.rating));
   } else if (role === "user") {
     div.textContent = text;
     if (photoCount) div.appendChild(messagePhotos(photoCount, meta.blobs, meta.id));
@@ -640,6 +588,13 @@ $("finishYes").onclick = async () => {
   finally { $("finishBtn").disabled = false; $("typing").hidden = true; }
 };
 
+// End-of-case feedback: the two text boxes get a 🎤, so technicians can speak the real cause.
+for (const slot of document.querySelectorAll("#feedbackForm [data-voice]")) {
+  const f = voiceField(slot.dataset.placeholder || "");
+  f.box.name = slot.dataset.voice;
+  slot.replaceWith(f.wrap);
+}
+
 $("feedbackForm").onsubmit = async (ev) => {
   ev.preventDefault();
   const body = Object.fromEntries(new FormData(ev.target).entries());
@@ -782,7 +737,7 @@ async function resumeCase(caseId) {
   if (c.status !== "open") return false;
   openCase(c.id, c.equipment_name, c.site, c.equipment_id);
   messages.forEach((m, i) => addMessage(m.role, m.text, m.citations, m.photo_count, {
-    id: m.id, rating: m.rating, ai: m.ai, ask: m.ask,
+    id: m.id, ai: m.ai, ask: m.ask,
     waiting: waiting && i === messages.length - 1,  // only the newest question takes answers
   }));
   if (retry) retryButton();

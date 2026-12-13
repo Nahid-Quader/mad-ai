@@ -110,16 +110,6 @@ dialog.pageview[open] { display: flex; }
 .pvnote { margin: 0; padding: 8px 12px; font-size: 13px; color: #44505c; background: #fff8d6; }
 
 /* 👍 / 👎 under each answer */
-.rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; color: #6b7580; }
-.rate button[data-r] { background: #eef1f4; border: 1px solid #d5dce3; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
-.rate button.on { background: #e3effc; border-color: #1565c0; color: #12355b; }
-.rate .ratebox { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; }
-.rate .ratebox label { color: #1d232a; font-weight: 600; margin-top: 4px; }
-.rate .voicefield { display: flex; gap: 6px; align-items: flex-start; }
-.rate .voicefield textarea { margin: 0; flex: 1; }
-.rate .ratebox .primary { width: auto; align-self: flex-start; margin-top: 4px; }
-.rate .rated { color: #2e7d32; }
-.rate [hidden] { display: none; }
 
 /* Tap answers under the AI's question: big buttons, usable with work gloves */
 .asktools { margin-top: 8px; }
@@ -135,3 +125,7 @@ dialog.pageview[open] { display: flex; }
 .why { background: none; color: #1565c0; padding: 4px 0; font-size: 14px; margin-top: 4px; }
 .whytext { margin: 2px 0 0; font-size: 14px; color: #44505c; }
 .retry { margin: 6px 0; }
+
+/* A text box with its own 🎤 next to it (end-of-case feedback) */
+.voicefield { display: flex; gap: 6px; align-items: flex-start; }
+.voicefield textarea { margin: 0 0 8px; flex: 1; }
