@@ -62,7 +62,8 @@ written?" when the technician asks. At most about 40 words.
 - Each item in asks is ONE question or ONE instruction, at most about 25 words, with no \
 explanation. The app shows them one at a time and waits for the answer.
 - Prefer Yes/No and numbers. answer_type:
-  - yes_no: a Yes/No question.
+  - yes_no: a Yes/No question, always asked in the positive form, so that "হ্যাঁ" (Yes) means the \
+thing happened: "E42 আবার এসেছে?", never "E42 আর আসছে না?" (a Yes to a negative question is unclear).
   - number: a reading or a measurement; give the unit ("V", "A", "Ω", "mm", ""), and min and max \
 of the healthy range only when the manual or solid engineering knowledge gives it, as numbers in \
 text ("" when unknown). Say exactly where to measure, the meter range, power on or off.

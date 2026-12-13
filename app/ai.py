@@ -417,44 +417,51 @@ def summarize(case, history):
     return "".join(b.text for b in response.content if b.type == "text").strip()
 
 
+_MOCK_ASK = {"unit": "", "min": "", "max": "", "why": "(TEST MODE)", "cause_ids": []}
+
+
 def _mock_reply(history):
-    """Canned reply for MOCK_AI=1 (no cost): a small tree and three asks of different kinds, so
-    every screen (Yes/No, number, Done) can be clicked through. The second time, repair steps."""
-    answered = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
-                   and not m.get("hidden"))
-    if answered == 0:
-        reply = {
-            "workflow": "error_code", "stage": "confirm", "fault_code": "E42", "subcode": "",
-            "recorded": ["E42 দেখাচ্ছে"],
-            "tree_new": [
-                {"id": "c1", "parent": "", "cause": "Hall door lock contact dirty at one landing",
-                 "source": "this_manual", "check": "Stops near the same floor"},
-                {"id": "c2", "parent": "", "cause": "Car door lock contact or wiring",
-                 "source": "this_manual", "check": "Stops anywhere"},
-                {"id": "c3", "parent": "", "cause": "Door lock circuit supply unstable",
-                 "source": "general", "check": "Supply voltage"}],
-            "tree_status": [], "say": "", "opening_answered": [], "asks": [],
-            "opening": [
-                {"text": "সবসময় একই ফ্লোরের কাছে থামে?", "answer_type": "yes_no", "unit": "",
-                 "min": "", "max": "", "call_if": "if_yes", "why": "একই ফ্লোর হলে সেই ফ্লোরের lock",
-                 "cause_ids": ["c1"]},
-                {"text": "Door lock circuit-এর supply voltage কত?", "answer_type": "number",
-                 "unit": "V", "min": "100", "max": "120", "call_if": "if_outside",
-                 "why": "supply ঠিক আছে কিনা", "cause_ids": ["c3"]},
-                {"text": "Car door contact পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?",
-                 "answer_type": "done", "unit": "", "min": "", "max": "", "call_if": "if_no",
-                 "why": "ময়লা contact সাধারণ কারণ", "cause_ids": ["c2"]}],
-        }
+    """Canned reply for MOCK_AI=1 (no cost), so every screen can be clicked through: a small tree
+    with three asks of different kinds (Yes/No, number, Done); then a cause that follows the
+    "same floor?" answer, a repair step and a check; then the end. Marked TEST MODE: it does not
+    reason like the real AI."""
+    answers = " ".join(b.get("text", "") for m in history if m["role"] == "user" and not m.get("local")
+                       for b in m["api_content"] if b.get("type") == "text")
+    replies = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
+                  and not m.get("hidden"))
+    base = {"workflow": "error_code", "fault_code": "E42", "subcode": "", "recorded": [],
+            "tree_new": [], "tree_status": [], "say": "", "opening": [], "opening_answered": [],
+            "asks": []}
+    if replies == 0:
+        reply = dict(base, stage="confirm", recorded=["E42 দেখাচ্ছে"], tree_new=[
+            {"id": "c1", "parent": "", "cause": "Hall door lock contact dirty at one landing",
+             "source": "this_manual", "check": "Stops near the same floor"},
+            {"id": "c2", "parent": "", "cause": "Car door lock contact or wiring",
+             "source": "this_manual", "check": "Stops anywhere"},
+            {"id": "c3", "parent": "", "cause": "Door lock circuit supply unstable",
+             "source": "general", "check": "Supply voltage"}], opening=[
+            dict(_MOCK_ASK, text="সবসময় একই ফ্লোরের কাছে থামে?", answer_type="yes_no",
+                 call_if="if_yes", cause_ids=["c1"]),
+            dict(_MOCK_ASK, text="Door lock circuit-এর supply voltage কত?", answer_type="number",
+                 unit="V", min="100", max="120", call_if="if_outside", cause_ids=["c3"]),
+            dict(_MOCK_ASK, text="Car door contact পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?",
+                 answer_type="done", call_if="if_no", cause_ids=["c2"])])
+    elif replies == 1:
+        same_floor = "একই ফ্লোরের কাছে থামে? → হ্যাঁ" in answers
+        cause, cid = (("সেই ফ্লোরের hall door lock contact ময়লা বা ঢিলা", "c1") if same_floor
+                      else ("car door contact ময়লা", "c2"))
+        reply = dict(base, stage="repair",
+                     tree_status=[{"id": cid, "status": "suspected", "reason": "TEST MODE"}],
+                     say=f"(TEST MODE) কারণ: {cause} (অনুমান: Moderate)",
+                     asks=[dict(_MOCK_ASK, text=f"{cause.replace(' ময়লা বা ঢিলা', '').replace(' ময়লা', '')} "
+                                "পরিষ্কার ও টাইট করুন (power বন্ধ ও lockout করে, inspection mode-এ)। হয়েছে?",
+                                answer_type="done", call_if="if_no", cause_ids=[cid]),
+                           dict(_MOCK_ASK, text="১০ বার চালিয়ে দেখুন। E42 আবার এসেছে?",
+                                answer_type="yes_no", call_if="always", cause_ids=[cid])])
     else:
-        reply = {
-            "workflow": "error_code", "stage": "verify", "fault_code": "E42", "subcode": "",
-            "recorded": ["(MOCK) answers received"], "tree_new": [],
-            "tree_status": [{"id": "c2", "status": "suspected", "reason": "MOCK"}],
-            "say": "কারণ: car door contact ময়লা (অনুমান: Moderate)",
-            "opening": [], "opening_answered": [],
-            "asks": [{"text": "১০ বার চালিয়ে দেখুন। E42 আর আসছে না?", "answer_type": "yes_no",
-                      "unit": "", "min": "", "max": "", "call_if": "always", "why": "fix যাচাই",
-                      "cause_ids": ["c2"]}],
-        }
+        back = "E42 আবার এসেছে? → হ্যাঁ" in answers
+        reply = dict(base, stage="recovery" if back else "verify",
+                     say="(TEST MODE) " + ("E42 আবার এসেছে: পরের কারণ দেখতে হবে।" if back
+                                           else "ঠিক আছে, সমস্যা মিটেছে। কেস শেষ করুন।"))
     turn = [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}]
     return turn, reply, "mock", None
