@@ -130,7 +130,8 @@ function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
       say.onclick = () => speak(text, say);
       div.appendChild(say);
     }
-    if (meta.id) div.appendChild(ratingRow(meta.id, meta.rating));
+    if (meta.ask) div.appendChild(askTools(meta.ask, meta.waiting));
+    if (meta.id && meta.ai) div.appendChild(ratingRow(meta.id, meta.rating));
   } else if (role === "user") {
     div.textContent = text;
     if (photoCount) div.appendChild(messagePhotos(photoCount, meta.blobs, meta.id));
@@ -139,6 +140,93 @@ function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
   }
   $("messages").appendChild(div);
   div.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+// ---------- Answering the AI's questions with one tap ----------
+// The AI asks one question or gives one instruction at a time. The technician answers with a tap
+// (Yes / No, a number, Done / Problem) or says they cannot. The server then shows the next
+// question itself, or asks the AI when the answer changes the plan. Typing or speaking a message
+// always works as well.
+function askTools(ask, waiting) {
+  const box = document.createElement("div");
+  box.className = "asktools";
+  if (waiting) {
+    const row = document.createElement("div");
+    row.className = "answer";
+    const btn = (value, label, cls = "") =>
+      `<button type="button" class="${cls}" data-v="${value}">${label}</button>`;
+    if (ask.answer_type === "yes_no") row.innerHTML = btn("yes", "হ্যাঁ", "yes") + btn("no", "না", "no");
+    else if (ask.answer_type === "done") row.innerHTML = btn("done", "✓ হয়েছে", "yes") + btn("problem", "✗ সমস্যা", "no");
+    else if (ask.answer_type === "number") {
+      row.innerHTML = `<input type="number" inputmode="decimal" step="any" placeholder="সংখ্যা">
+        <span class="unit">${esc(ask.unit || "")}</span><button type="button" class="yes num">পাঠান</button>`;
+      const input = row.querySelector("input");
+      row.querySelector(".num").onclick = () => { if (input.value.trim()) answer(input.value.trim(), box); };
+      input.onkeydown = (e) => { if (e.key === "Enter") row.querySelector(".num").click(); };
+    } else {
+      row.innerHTML = `<p class="hint">${ask.answer_type === "photo"
+        ? "📷 দিয়ে ছবি তুলে পাঠান।" : "নিচে লিখে" + (VOICE_OK ? " বা 🎤 বলে" : "") + " উত্তর দিন।"}</p>`;
+    }
+    row.insertAdjacentHTML("beforeend", btn("unknown", "জানি না / পারছি না", "unknown"));
+    for (const b of row.querySelectorAll("button[data-v]")) b.onclick = () => answer(b.dataset.v, box);
+    box.appendChild(row);
+  }
+  if (ask.why) {
+    const why = document.createElement("button");
+    why.type = "button"; why.className = "why"; why.textContent = "কেন?";
+    const text = document.createElement("p");
+    text.className = "whytext"; text.hidden = true; text.textContent = ask.why;
+    why.onclick = () => { text.hidden = !text.hidden; };
+    box.append(why, text);
+  }
+  return box;
+}
+
+// Only the newest question takes answers: older answer buttons are removed.
+function clearAnswerButtons() {
+  for (const el of document.querySelectorAll(".asktools .answer, .retry")) el.remove();
+}
+
+function showReplies(messages) {
+  for (const m of messages) {
+    if (m.role === "assistant") {
+      addMessage("assistant", m.text, m.citations || [], 0, { id: m.id, ai: m.ai, ask: m.ask, waiting: !!m.ask });
+    } else if (m.role === "user") {
+      addMessage("user", m.text);
+    }
+  }
+}
+
+async function answer(value, box) {
+  clearAnswerButtons();
+  $("typing").hidden = false; $("sendBtn").disabled = true;
+  try {
+    const r = await api(`/api/cases/${state.caseId}/answer`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value }),
+    });
+    showReplies(r.messages);
+  } catch (e) {
+    await resumeCase(state.caseId);  // show what was saved (the answer is kept even if the AI failed)
+    addMessage("error", "⚠ " + e.message);
+  } finally {
+    $("typing").hidden = true; $("sendBtn").disabled = false;
+  }
+}
+
+// After an AI error the tap answers are saved; this sends them again.
+function retryButton() {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "primary retry"; b.textContent = "↻ আবার চেষ্টা করুন (Try again)";
+  b.onclick = async () => {
+    b.disabled = true; $("typing").hidden = false;
+    try {
+      const r = await api(`/api/cases/${state.caseId}/continue`, { method: "POST" });
+      b.remove();
+      showReplies(r.messages);
+    } catch (e) { toast(e.message); b.disabled = false; }
+    finally { $("typing").hidden = true; }
+  };
+  $("messages").appendChild(b);
 }
 
 // ---------- Start screen ----------
@@ -516,17 +604,19 @@ $("composer").onsubmit = async (ev) => {
   const form = new FormData();
   form.append("text", text);
   state.photos.forEach((b, i) => form.append("photos", b, `photo${i}.jpg`));
+  clearAnswerButtons();  // a typed message answers (or replaces) the question on screen
   addMessage("user", text, [], state.photos.length, { blobs: state.photos });
   const sentPhotos = state.photos;
   $("textInput").value = ""; state.photos = []; renderPreviews();
   $("sendBtn").disabled = true; $("typing").hidden = false;
   try {
     const r = await api(`/api/cases/${state.caseId}/messages`, { method: "POST", body: form });
-    addMessage("assistant", r.text, r.citations, 0, { id: r.message_id });
+    showReplies(r.messages.filter((m) => m.role !== "user"));  // own bubble is already shown
   } catch (e) {
-    addMessage("error", "⚠ " + e.message + " — আবার পাঠান।");
+    // Nothing was saved: redraw the case as it was (with its answer buttons), keep the text to resend.
     $("textInput").value = text; state.photos = sentPhotos; renderPreviews();
-    $("messages").lastChild.previousSibling?.remove(); // remove the unsent user bubble
+    await resumeCase(state.caseId).catch(() => {});
+    addMessage("error", "⚠ " + e.message + " — আবার পাঠান।");
   } finally {
     $("sendBtn").disabled = false; $("typing").hidden = true;
   }
@@ -688,10 +778,14 @@ function speak(text, btn) {
 if (window.speechSynthesis) speechSynthesis.getVoices();  // start loading the voice list early
 
 async function resumeCase(caseId) {
-  const { case: c, messages } = await api(`/api/cases/${caseId}`);
+  const { case: c, messages, waiting, retry } = await api(`/api/cases/${caseId}`);
   if (c.status !== "open") return false;
   openCase(c.id, c.equipment_name, c.site, c.equipment_id);
-  for (const m of messages) addMessage(m.role, m.text, m.citations, m.photo_count, { id: m.id, rating: m.rating });
+  messages.forEach((m, i) => addMessage(m.role, m.text, m.citations, m.photo_count, {
+    id: m.id, rating: m.rating, ai: m.ai, ask: m.ask,
+    waiting: waiting && i === messages.length - 1,  // only the newest question takes answers
+  }));
+  if (retry) retryButton();
   return true;
 }
 

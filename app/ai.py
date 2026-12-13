@@ -70,9 +70,63 @@ TOOLS = [
 ]
 MAX_TOOL_ROUNDS = 5  # look-ups per technician message before the AI must answer
 
+# Every diagnosis reply is this JSON (structured output): the app runs the case from it
+# (stage, tree, evidence, questions one at a time). See "How the app and you work together"
+# in prompts.py. All fields are required (strict JSON); empty strings and lists mean "none".
+STAGES = ["confirm", "investigate", "root_cause", "repair", "verify", "recovery", "escalate",
+          "answer", "emergency"]
+_STR = {"type": "string"}
+_ASK = {
+    "type": "object",
+    "properties": {"text": _STR,
+                   "answer_type": {"type": "string", "enum": ["yes_no", "number", "done", "photo", "text"]},
+                   "unit": _STR, "min": _STR, "max": _STR,
+                   "call_if": {"type": "string", "enum": ["always", "if_yes", "if_no", "if_outside"]},
+                   "why": _STR,
+                   "cause_ids": {"type": "array", "items": _STR}},
+    "required": ["text", "answer_type", "unit", "min", "max", "call_if", "why", "cause_ids"],
+    "additionalProperties": False,
+}
+TURN_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "workflow": {"type": "string", "enum": ["error_code", "physical", "electrical", "general"]},
+        "stage": {"type": "string", "enum": STAGES},
+        "fault_code": _STR,
+        "subcode": _STR,
+        "recorded": {"type": "array", "items": _STR},
+        "tree_new": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"id": _STR, "parent": _STR, "cause": _STR,
+                           "source": {"type": "string", "enum": ["this_manual", "other_manual",
+                                                                  "tables", "experience", "general"]},
+                           "check": _STR},
+            "required": ["id", "parent", "cause", "source", "check"],
+            "additionalProperties": False,
+        }},
+        "tree_status": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"id": _STR,
+                           "status": {"type": "string", "enum": ["open", "less_likely", "ruled_out",
+                                                                  "suspected", "confirmed"]},
+                           "reason": _STR},
+            "required": ["id", "status", "reason"],
+            "additionalProperties": False,
+        }},
+        "say": _STR,
+        "opening": {"type": "array", "items": _ASK},
+        "opening_answered": {"type": "array", "items": {"type": "integer"}},
+        "asks": {"type": "array", "items": _ASK},
+    },
+    "required": ["workflow", "stage", "fault_code", "subcode", "recorded", "tree_new",
+                 "tree_status", "say", "opening", "opening_answered", "asks"],
+    "additionalProperties": False,
+}
+
 
 def build_messages(case, history):
-    """Turn the stored conversation (including hidden manual look-ups) into API messages.
+    """Turn the stored conversation (including hidden manual look-ups and the app's state
+    notes, role "system") into API messages.
 
     The first technician message starts with a short note: equipment, site, and the manual's
     table of contents. It never changes, so prompt caching keeps every later turn cheap.
@@ -88,9 +142,11 @@ def build_messages(case, history):
         ),
     }
     messages = []
-    for i, m in enumerate(history):
+    for m in history:
+        if m.get("local"):
+            continue  # the app's own question bubbles and tap answers: shown, never sent
         content = list(m["api_content"])
-        if i == 0:
+        if not messages:
             content = [header] + content
         messages.append({"role": m["role"], "content": content})
     return messages
@@ -139,42 +195,6 @@ def _call_with_errors(fn):
         raise AIError(f"The AI service had a problem ({e.status_code}). Try again shortly.")
     except anthropic.APIConnectionError:
         raise AIError("Could not reach the AI service. Check the internet connection.")
-
-
-def _cited_reply(content_blocks):
-    """Join the reply text and turn manual citations into numbered page references."""
-    parts, sources, index = [], [], {}
-    for block in content_blocks:
-        if getattr(block, "type", None) != "text":
-            continue
-        parts.append(block.text)
-        marks = []
-        for c in getattr(block, "citations", None) or []:
-            # Pages come from read_pages as search_result blocks whose source is "file#page=N".
-            if getattr(c, "type", None) != "search_result_location":
-                continue
-            m = re.match(r"^(.*)#page=(\d+)$", c.source or "")
-            if not m:
-                continue
-            start = end = int(m.group(2))
-            cited = (c.cited_text or "").strip()
-            quote = cited if len(cited) <= 300 else ""  # a whole page is not useful as a quote
-            key = (m.group(1), start, end)
-            if key not in index:
-                index[key] = len(sources) + 1
-                sources.append(
-                    {
-                        "n": index[key],
-                        "document": key[0],
-                        "pages": f"{start}" if start == end else f"{start}-{end}",
-                        "quote": (quote or "").strip()[:300],
-                    }
-                )
-            if index[key] not in marks:
-                marks.append(index[key])
-        if marks:
-            parts.append("".join(f"[{n}]" for n in marks))
-    return "".join(parts).strip(), sources
 
 
 _BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
@@ -232,17 +252,18 @@ def _page_refs(text, read, sources):
     return _PAGE_MARK.sub(repl, text), sources
 
 
-def _create(messages, last_round):
+def _create(system, messages, last_round):
     kwargs = dict(
         model=config.DIAGNOSIS_MODEL,
         max_tokens=16000,
-        system=prompts.DIAGNOSIS_SYSTEM,
+        system=system,
         tools=TOOLS,
         messages=messages,
         # Cache everything so far (default 5 minutes): the AI's look-ups for one question
         # follow each other within seconds, so each round re-reads the earlier ones cheaply.
         cache_control={"type": "ephemeral"},
-        output_config={"effort": config.DIAGNOSIS_EFFORT},
+        output_config={"effort": config.DIAGNOSIS_EFFORT,
+                       "format": {"type": "json_schema", "schema": TURN_SCHEMA}},
     )
     if last_round:
         kwargs["tool_choice"] = {"type": "none"}  # enough look-ups: answer with what you have
@@ -258,22 +279,24 @@ def _create(messages, last_round):
     return _call_with_errors(lambda: client().beta.messages.create(betas=betas, **kwargs))
 
 
-def diagnose(case, history):
+def diagnose(case, history, system):
     """Run one diagnosis turn, including the AI's manual look-ups.
 
-    Returns (turn_messages, display_text, citations, model, usage). turn_messages are the new
-    API messages after the technician's message, in order: zero or more look-up pairs
-    (assistant tool call, user tool result), then the final assistant answer. All of them are
-    stored and sent back unchanged on later turns.
+    history: stored messages up to and including the newest technician message and the app's
+    state note. system: the case's instructions (prompts.diagnosis_system).
+    Returns (turn_messages, reply, model, usage). turn_messages are the new API messages, in
+    order: zero or more look-up pairs (assistant tool call, user tool result), then the final
+    assistant answer; all are stored and sent back unchanged on later turns. reply is the
+    answer's JSON as a dict (TURN_SCHEMA).
     """
     if config.MOCK_AI:
-        return _mock_reply()
+        return _mock_reply(history)
 
     messages = build_messages(case, history)
     turn = []
     usage = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "rounds": 0}
     for round_no in range(1, MAX_TOOL_ROUNDS + 2):
-        response = _create(messages + turn, last_round=round_no > MAX_TOOL_ROUNDS)
+        response = _create(system, messages + turn, last_round=round_no > MAX_TOOL_ROUNDS)
         usage["rounds"] += 1
         usage["input"] += response.usage.input_tokens
         usage["output"] += response.usage.output_tokens
@@ -294,22 +317,23 @@ def diagnose(case, history):
         results = [_run_tool(case, b) for b in tool_calls]
         if round_no == MAX_TOOL_ROUNDS:
             # The next request allows no tools. Without this note the model sometimes writes the
-            # look-up it wanted ("[Tool call needed: ...]") or its reasoning as the reply.
+            # look-up it wanted as the reply.
             results.append({"type": "text", "text": "No more look-ups are possible. Answer the "
-                            "technician now with what you have read, in the reply format."})
+                            "technician now with what you have read, in the JSON reply."})
         turn.append({"role": "user", "content": results})
         if response.stop_reason != "tool_use":
             # Cut off (max_tokens) in the middle of a tool call. Its result is stored above so
-            # the history stays valid; answer with what we have.
+            # the history stays valid; the check below reports the cut-off.
             break
 
-    text, citations = _cited_reply(response.content)
-    text, citations = _page_refs(text, _pages_read(case, messages + turn), citations)
-    if response.stop_reason == "max_tokens":
-        text += "\n\n(উত্তরটি অসম্পূর্ণ রয়ে গেছে / reply was cut off)"
-    if not text:
-        text = "(কোনো উত্তর পাওয়া যায়নি / no answer)"
-    return turn, text, citations, response.model, usage
+    texts = [b.text for b in response.content if b.type == "text"]
+    try:
+        reply = json.loads(texts[-1])
+    except (IndexError, ValueError):
+        if response.stop_reason == "max_tokens":
+            raise AIError("উত্তরটি অসম্পূর্ণ রয়ে গেছে (reply was cut off). আবার পাঠান।")
+        raise AIError("AI-এর উত্তর পড়া যায়নি (unreadable reply). আবার পাঠান।")
+    return turn, reply, response.model, usage
 
 
 # Fixed reply for off-topic messages: written by the app, so it costs nothing and never varies.
@@ -320,21 +344,31 @@ OFF_TOPIC_REPLY = (
 
 _TOPIC_SCHEMA = {
     "type": "object",
-    "properties": {"relevant": {"type": "boolean"}},
-    "required": ["relevant"],
+    "properties": {"relevant": {"type": "boolean"}, "fault_code": {"type": "string"}},
+    "required": ["relevant", "fault_code"],
     "additionalProperties": False,
 }
 
+# Used when the topic check is off or fails: a typed code like "E42", "e 42" or "E-42".
+_CODE = re.compile(r"(?<![A-Za-z])([Ee])\s*-?\s*(\d{1,3})(?!\d)")
 
-def check_topic(last_reply, text):
-    """True if the technician's message is about lift / electrical work (or might be).
 
-    A tiny call (no manual, no history, thinking off) so off-topic messages never reach the
-    full diagnosis call. Any error lets the message through: a broken filter must never stop
-    a technician at a lift; the diagnosis instructions also refuse off-topic questions.
+def _code_in(text):
+    m = _CODE.search(text or "")
+    return f"E{int(m[2]):02d}" if m else ""
+
+
+def check_message(last_reply, text):
+    """(relevant, fault_code) for the technician's new message.
+
+    relevant: about lift / electrical work (or might be). fault_code: the code the message
+    mentions ("" if none), so the app can load the saved tree for that fault before the
+    diagnosis AI starts. A tiny call (no manual, no history, thinking off). Any error lets the
+    message through: a broken filter must never stop a technician at a lift; the diagnosis
+    instructions also refuse off-topic questions.
     """
     if config.MOCK_AI or not config.TOPIC_CHECK or not text:
-        return True  # photo-only messages go through; the diagnosis AI looks at the photo
+        return True, _code_in(text)  # photo-only messages go through; the AI looks at the photo
     content = ((f"Assistant's last reply:\n{last_reply[:600]}\n\n" if last_reply else "")
                + f"Technician's new message:\n{text[:2000]}")
     try:
@@ -342,17 +376,17 @@ def check_topic(last_reply, text):
             model=config.TOPIC_MODEL,
             max_tokens=256,
             system=prompts.TOPIC_CHECK_SYSTEM,
-            thinking={"type": "disabled"},  # a yes/no answer needs no thinking
+            thinking={"type": "disabled"},  # a short JSON answer needs no thinking
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": _TOPIC_SCHEMA}},
             messages=[{"role": "user", "content": content}],
         ))
         if response.stop_reason == "refusal":
-            return False
-        raw = next(b.text for b in response.content if b.type == "text")
-        return bool(json.loads(raw)["relevant"])
+            return False, ""
+        raw = json.loads(next(b.text for b in response.content if b.type == "text"))
+        return bool(raw["relevant"]), raw["fault_code"].strip() or _code_in(text)
     except Exception as e:  # noqa: BLE001: any failure lets the message through (see above)
         print(f"topic check failed, message allowed: {e}")
-        return True
+        return True, _code_in(text)
 
 
 def summarize(case, history):
@@ -383,15 +417,44 @@ def summarize(case, history):
     return "".join(b.text for b in response.content if b.type == "text").strip()
 
 
-def _mock_reply():
-    text = (
-        "ম্যানুয়াল অনুযায়ী fault code **E21** মানে door lock circuit open.[1]\n\n"
-        "1. Landing door lock contact পরিষ্কার আছে কিনা দেখুন।\n"
-        "2. X3 terminal-এ 110 V AC আছে কিনা মাপুন।\n\n"
-        "**অনুমান (Hypothesis):** dirty door lock contact — confidence **Moderate**.\n\n"
-        "(MOCK mode: this is a test reply, not real AI.)"
-    )
-    citations = [{"n": 1, "document": "manual.pdf", "pages": "3",
-                  "quote": "E21 Door lock circuit open"}]
-    turn = [{"role": "assistant", "content": [{"type": "text", "text": text}]}]
-    return turn, text, citations, "mock", None
+def _mock_reply(history):
+    """Canned reply for MOCK_AI=1 (no cost): a small tree and three asks of different kinds, so
+    every screen (Yes/No, number, Done) can be clicked through. The second time, repair steps."""
+    answered = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
+                   and not m.get("hidden"))
+    if answered == 0:
+        reply = {
+            "workflow": "error_code", "stage": "confirm", "fault_code": "E42", "subcode": "",
+            "recorded": ["E42 দেখাচ্ছে"],
+            "tree_new": [
+                {"id": "c1", "parent": "", "cause": "Hall door lock contact dirty at one landing",
+                 "source": "this_manual", "check": "Stops near the same floor"},
+                {"id": "c2", "parent": "", "cause": "Car door lock contact or wiring",
+                 "source": "this_manual", "check": "Stops anywhere"},
+                {"id": "c3", "parent": "", "cause": "Door lock circuit supply unstable",
+                 "source": "general", "check": "Supply voltage"}],
+            "tree_status": [], "say": "", "opening_answered": [], "asks": [],
+            "opening": [
+                {"text": "সবসময় একই ফ্লোরের কাছে থামে?", "answer_type": "yes_no", "unit": "",
+                 "min": "", "max": "", "call_if": "if_yes", "why": "একই ফ্লোর হলে সেই ফ্লোরের lock",
+                 "cause_ids": ["c1"]},
+                {"text": "Door lock circuit-এর supply voltage কত?", "answer_type": "number",
+                 "unit": "V", "min": "100", "max": "120", "call_if": "if_outside",
+                 "why": "supply ঠিক আছে কিনা", "cause_ids": ["c3"]},
+                {"text": "Car door contact পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?",
+                 "answer_type": "done", "unit": "", "min": "", "max": "", "call_if": "if_no",
+                 "why": "ময়লা contact সাধারণ কারণ", "cause_ids": ["c2"]}],
+        }
+    else:
+        reply = {
+            "workflow": "error_code", "stage": "verify", "fault_code": "E42", "subcode": "",
+            "recorded": ["(MOCK) answers received"], "tree_new": [],
+            "tree_status": [{"id": "c2", "status": "suspected", "reason": "MOCK"}],
+            "say": "কারণ: car door contact ময়লা (অনুমান: Moderate)",
+            "opening": [], "opening_answered": [],
+            "asks": [{"text": "১০ বার চালিয়ে দেখুন। E42 আর আসছে না?", "answer_type": "yes_no",
+                      "unit": "", "min": "", "max": "", "call_if": "always", "why": "fix যাচাই",
+                      "cause_ids": ["c2"]}],
+        }
+    turn = [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}]
+    return turn, reply, "mock", None

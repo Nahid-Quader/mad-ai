@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, config, db, knowledge, manuals
+from . import ai, config, db, engine, knowledge, manuals
 
 app = FastAPI(title="MAD AI prototype")
 db.init()
@@ -75,10 +75,15 @@ def get_case(case_id: str):
     ratings = db.get_ratings(case_id)
     msgs = [
         {"id": m["id"], "role": m["role"], "text": m["display_text"], "citations": m["citations"],
-         "photo_count": m["photo_count"], "rating": ratings.get(m["id"])}
+         "photo_count": m["photo_count"], "rating": ratings.get(m["id"]),
+         "ask": m["meta"].get("ask"), "ai": m["role"] == "assistant" and not m["local"]}
         for m in db.get_messages(case_id) if not m["hidden"]
     ]
-    return {"case": case, "messages": msgs}
+    state = engine.get_state(case)
+    return {"case": case, "messages": msgs,
+            # an ask on screen waits for a tap; or tap answers wait to be sent (after an error)
+            "waiting": state["current"] is not None,
+            "retry": bool(state["answers"]) and state["current"] is None}
 
 
 @app.post("/api/cases/{case_id}/messages", dependencies=[Depends(check_access)])
@@ -92,14 +97,6 @@ async def send_message(case_id: str, text: str = Form(""), photos: list[UploadFi
     if len(photos) > config.MAX_PHOTOS_PER_MESSAGE:
         raise HTTPException(400, f"at most {config.MAX_PHOTOS_PER_MESSAGE} photos per message")
 
-    # Off-topic (religion, politics, ...): answer with a fixed Bangla line and store nothing,
-    # so the message never reaches the diagnosis AI and does not clutter the case.
-    history = db.get_messages(case_id)
-    last_reply = next((m["display_text"] for m in reversed(history)
-                       if m["role"] == "assistant" and not m["hidden"]), "")
-    if not ai.check_topic(last_reply, text):
-        return {"text": ai.OFF_TOPIC_REPLY, "citations": [], "off_topic": True}
-
     content = []
     for p in photos:
         data = await p.read()
@@ -112,23 +109,46 @@ async def send_message(case_id: str, text: str = Form(""), photos: list[UploadFi
         content.append({"type": "image", "source": {
             "type": "base64", "media_type": media_type,
             "data": base64.standard_b64encode(data).decode("ascii")}})
-    content.append({"type": "text", "text": text or "(photo sent without text)"})
 
-    history.append({"role": "user", "api_content": content, "display_text": text,
-                    "photo_count": len(photos), "citations": []})
+    # The engine runs the owner's workflow: topic check (off-topic gets a fixed Bangla line and
+    # nothing is stored), state note, AI reply, rule check, evidence. Everything is saved only
+    # after the AI answered, so a failed turn can simply be sent again.
     try:
-        turn, reply, citations, model, usage = ai.diagnose(case, history)
+        shown, off_topic = engine.handle_message(case, text, content)
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
+    return {"messages": shown, "off_topic": off_topic}
+
+
+class Answer(BaseModel):
+    value: str
+
+
+@app.post("/api/cases/{case_id}/answer", dependencies=[Depends(check_access)])
+def answer(case_id: str, body: Answer):
+    """A tap answer (Yes / No / a number / Done / Problem / can't answer) to the ask on screen.
+    The app asks the next question itself, or calls the AI when the answer needs it."""
+    case = _open_case(case_id)
+    if case["status"] != "open":
+        raise HTTPException(400, "case is closed")
+    try:
+        return {"messages": engine.handle_answer(case, body.value)}
+    except engine.AnswerError as e:
+        raise HTTPException(400, str(e))
     except ai.AIError as e:
         raise HTTPException(502, str(e))
 
-    # Save everything only after the AI answered, so a failed turn can simply be retried.
-    # The AI's manual look-ups are stored (hidden) because later turns must resend them unchanged.
-    db.add_message(case_id, "user", content, text, photo_count=len(photos))
-    for step in turn[:-1]:
-        db.add_message(case_id, step["role"], step["content"], "", hidden=True)
-    message_id = db.add_message(case_id, "assistant", turn[-1]["content"], reply, citations,
-                                model=model, usage=usage)
-    return {"text": reply, "citations": citations, "message_id": message_id}
+
+@app.post("/api/cases/{case_id}/continue", dependencies=[Depends(check_access)])
+def continue_case(case_id: str):
+    """Retry: send tap answers whose AI call failed."""
+    case = _open_case(case_id)
+    try:
+        return {"messages": engine.continue_case(case)}
+    except engine.AnswerError as e:
+        raise HTTPException(400, str(e))
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
 
 
 @app.get("/api/cases/{case_id}/messages/{message_id}/photos/{n}", dependencies=[Depends(check_access)])
@@ -157,7 +177,7 @@ def rate_answer(case_id: str, message_id: int, body: Rating):
     if body.rating not in ("good", "bad"):
         raise HTTPException(400, "invalid rating")
     if not any(m["id"] == message_id and m["role"] == "assistant" and not m["hidden"]
-               for m in db.get_messages(case_id)):
+               and not m["local"] for m in db.get_messages(case_id)):
         raise HTTPException(404, "answer not found")
     db.save_rating(case_id, message_id, body.rating, body.comment.strip()[:2000],
                    body.correct_answer.strip()[:4000])

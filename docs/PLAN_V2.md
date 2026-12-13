@@ -195,25 +195,34 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
   `experience`, `aliases`) are made in the step that first uses them, so their design can follow
   what that step needs.
 
-**Step 2: Error code workflow engine (the main step)**
-- [ ] The case remembers its stage (01-11), its tree and every answer and reading.
-- [ ] The AI's reply comes in a fixed structured form: what it recorded, which causes changed
-      status, the stage it wants next, the one question or instruction, and the answer type.
-- [ ] Question queue (1.3, step 4): the AI may return an ordered list of questions with "call me
-      now if" conditions; the app asks them one at a time and calls the AI only when needed.
-- [ ] The app checks the rules: no investigation without a tree (rule 1), no fix without a
-      suspected cause (rule 2), evidence only added, never removed (rule 3).
-- [ ] Trees: look up the saved tree for this fault; if none, the AI builds one (2 levels) and the
-      app saves it as version 1 ("learned").
-- [ ] New AI instructions (`app/prompts.py`): stage rules, one question or one instruction, no
-      reasoning unless asked, labels only on shown conclusions, safety rules unchanged.
-- [ ] Phone screen: Yes/No buttons, number box, photo request, "Done ✓ / Problem" for repair
-      steps (Done moves on without an AI call), "কেন?" button to see the reasoning.
-- [ ] Verification (stage 08) and failure recovery (stage 09: back to the tree, evidence kept).
-- [ ] Test mode (`MOCK_AI=1`) and `scripts/run_tests.py` updated; new **consistency test**: the
-      same fault code 5 times must give the same first question.
-- You see: an E42 case runs as one question per reply with tap answers; a second E42 case starts
-  the same way.
+**Step 2: Error code workflow engine (the main step)** (built 2026-12-13)
+- [x] The case remembers its workflow (versions fixed at case start), stage, tree, the ask on screen
+      and the queue (`case_state`); every answer, fact, cause change and stage change is added to
+      `evidence` (never changed).
+- [x] The AI's reply is fixed JSON (`ai.TURN_SCHEMA`): workflow, stage, recorded facts, tree changes,
+      a short "say", the fault's opening questions and an ordered list of asks (answer type,
+      "call me back if" condition, why, causes).
+- [x] Before each AI call the app adds a state note (role "system"): stage, this controller's manual
+      entry for the code (from `.faults.json`), the saved tree with its opening questions, cause
+      statuses, the asks still waiting.
+- [x] Rule checks by the app: no investigation without a tree (rule 1), no repair without a suspected
+      cause (rule 2), a new tree needs opening questions. A broken rule gets one retry with the rule
+      named; still broken is recorded as evidence.
+- [x] Trees: the first case of a fault saves its tree (general wording, "one landing", not "floor 5")
+      with 2-5 opening questions. Later cases start from it: **the app itself** shows the opening
+      questions not yet answered, in the saved order, so every case of a fault starts the same way.
+- [x] Phone screen: Yes/No, number box, Done ✓ / Problem, "জানি না / পারছি না", "কেন?" (why) under each
+      question; a tap that does not meet the condition shows the next question without an AI call;
+      a retry button when the AI call after taps failed (the answers are kept).
+- [x] Emergencies get no questions (also no opening questions); a plain question ("E42 মানে কী?")
+      gets a short answer, and the opening questions when the AI treats it as a fault.
+- [x] `scripts/run_tests.py` runs through the engine in a throw-away database; `--repeat N` checks
+      consistency. Result 2026-12-13: E42 five times, **same first questions word for word 5/5**;
+      a second E42 case (other floor) started from the saved tree and added its own branch.
+- [ ] Open points: (1) the AI marks most asks "call me back always", so most taps still wait for
+      the AI (10-30 s); tune when real cases show which answers really change the plan.
+      (2) Decided (Nahid, 2026-12-13): a question like "E42 মানে কী?" gets a short answer and
+      the diagnosis starts at once (opening questions), written into the AI's instructions.
 
 **Step 3: Project history**
 - [ ] Project name at case start, with suggestions from earlier projects.

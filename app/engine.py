@@ -1,0 +1,382 @@
+"""Runs a case through the owner's workflow (version 2 plan, Module 1, Step 2).
+
+The app is the conductor, the AI is the engineer:
+- Before each AI reply the app adds a state note (a "system" message): workflow and stage, this
+  controller's manual entry for the fault code, the saved tree for that fault, and the status of
+  every cause. Same fault -> same saved tree and opening questions -> same starting point.
+- The AI replies with fixed JSON (ai.TURN_SCHEMA): stage, recorded facts, tree changes, a short
+  statement and an ordered list of asks.
+- The app checks the owner's rules (tree first, cause before repair) and asks once more if they
+  are broken; keeps every answer and result (evidence, only ever added); saves a new tree for a
+  fault the first time; and shows the asks one at a time. A tap answer that does not meet the
+  ask's "call me back if" condition goes straight to the next ask without an AI call.
+"""
+
+from . import ai, db, knowledge, prompts
+
+FAULT_WORKFLOWS = ("error_code", "physical", "electrical")
+CAUSE_FOUND = ("suspected", "confirmed")
+ANSWER_TEXT = {"yes": "হ্যাঁ", "no": "না", "unknown": "জানি না / পারছি না",
+               "done": "✓ হয়েছে", "problem": "✗ সমস্যা হয়েছে"}
+
+
+class AnswerError(Exception):
+    """A tap answer that does not fit the question on screen (message safe to show)."""
+
+
+# ---------- State ----------
+
+def get_state(case):
+    """The case's state; a new case gets one with the workflow versions active right now."""
+    state = db.get_state(case["id"])
+    if state is None:
+        versions = {k: w["version"] for k in knowledge.WORKFLOW_KINDS
+                    if (w := db.active_workflow(k))}
+        state = {"case_id": case["id"], "versions": versions, "workflow": "", "stage": "confirm",
+                 "fault_code": "", "concept_id": "", "tree_id": None, "tree": [],
+                 "current": None, "queue": [], "answers": [], "opening_used": 0}
+        db.save_state(state)
+    return state
+
+
+def system_text(state):
+    """The AI's instructions with the workflow versions this case started with."""
+    texts = {}
+    for kind, version in (state["versions"] or {}).items():
+        w = db.get_workflow(kind, version)
+        if w:
+            texts[kind] = w["body"]
+    return prompts.diagnosis_system(texts)
+
+
+def _adopt_fault(case, state, code, evidence):
+    """First fault code of the case: remember it and start from the saved tree for its fault.
+
+    Returns the manual entry for the state note (or None). Evidence lines go into `evidence`
+    and are stored only after the AI answered (a failed turn is simply sent again)."""
+    if not code or state["fault_code"]:
+        return None
+    state["fault_code"] = knowledge.normalize_code(code)
+    entry = knowledge.find_fault(case["equipment_id"], code)
+    if not entry:
+        return {"code": state["fault_code"], "missing": True}
+    state["concept_id"] = entry.get("concept_id") or ""
+    saved = db.active_tree(state["concept_id"]) if state["concept_id"] else None
+    if saved and not state["tree"]:
+        state["tree_id"] = saved["id"]
+        state["tree"] = [dict(c, status="open") for c in saved["causes"]]
+        evidence.append(("cause", f"Started from saved tree v{saved['version']} for {state['concept_id']}"))
+    return entry
+
+
+# ---------- The note the AI sees before each reply ----------
+
+def _tree_lines(tree):
+    lines = []
+    for c in tree:
+        indent = "    " if c.get("parent") else "  "
+        lines.append(f"{indent}{c['id']} [{c.get('status', 'open')}] {c['cause']} "
+                     f"(source: {c.get('source', '')}; check: {c.get('check', '')})")
+    return "\n".join(lines)
+
+
+def _ask_line(a):
+    return f"{a['text']} ({a['answer_type']})"
+
+
+def state_note(case, state, fault_entry):
+    lines = ["[App state]",
+             f"Workflow: {state['workflow'] or 'not chosen yet'}. Stage: {state['stage']}."]
+    if fault_entry and fault_entry.get("missing"):
+        lines.append(f"Fault code {fault_entry['code']} is not in this controller's fault list: "
+                     "check the manual, and ask the technician to confirm the code if needed.")
+    elif fault_entry:
+        lines.append(f"Fault code {fault_entry['code']}, from this controller's manual (page "
+                     f"{fault_entry['page']}): \"{fault_entry['description']}\", level "
+                     f"{fault_entry['level']}. Causes and solutions in the manual:")
+        for c in fault_entry["causes"]:
+            sub = f"Subcode {c['subcode']}: " if c["subcode"] else ""
+            lines.append(f"  - {sub}{c['cause']} | {c['solution']}")
+        if fault_entry.get("concept"):
+            lines.append(f"Shared fault name: {fault_entry['concept']} ({fault_entry['category']}).")
+    elif state["fault_code"]:
+        lines.append(f"Fault code: {state['fault_code']}.")
+
+    saved = db.get_tree(state["tree_id"]) if state["tree_id"] else None
+    if saved and not state["opening_used"]:
+        lines.append(f"Saved tree for this fault: version {saved['version']} (made on "
+                     f"{saved['equipment_id']}). Start from it. Its opening questions (the app "
+                     "shows those not answered yet first; give their numbers in opening_answered "
+                     "when the technician already answered them):")
+        lines += [f"  {i}. {_ask_line(a)}" for i, a in enumerate(saved["opening"], 1)]
+    if state["tree"]:
+        lines.append("Problem tree now:")
+        lines.append(_tree_lines(state["tree"]))
+    elif state["workflow"] in FAULT_WORKFLOWS or state["fault_code"]:
+        lines.append("Problem tree: none yet. Build it in this reply (tree_new) with its general "
+                     "opening questions (opening) before asking investigation questions.")
+
+    if state["current"]:
+        lines.append(f"On screen, not answered by a tap: {_ask_line(state['current'])}")
+    if state["queue"]:
+        lines.append("Your asks not shown yet: " + "; ".join(_ask_line(a) for a in state["queue"]))
+    found = [c["id"] for c in state["tree"] if c.get("status") in CAUSE_FOUND]
+    lines.append("Rules now: " + (f"suspected or confirmed cause: {', '.join(found)}."
+                                  if found else "no cause suspected or confirmed yet, so no repair steps."))
+    return "\n".join(lines)
+
+
+# ---------- Checking and applying the AI's reply ----------
+
+def _opening(state, reply):
+    """The fault's standard opening questions, if this reply is where they start; else []."""
+    if state["opening_used"] or reply["stage"] in ("emergency", "answer", "escalate"):
+        return []  # an emergency gets no questions; a plain question waits until the fault is real
+    if not state["tree"] and reply["tree_new"]:
+        return reply["opening"]  # a new tree: its opening questions are new too
+    saved = db.get_tree(state["tree_id"]) if state["tree_id"] else None
+    return saved["opening"] if saved else []
+
+
+def final_asks(state, reply):
+    """What the technician will be asked, in order: the opening questions not answered yet (shown
+    by the app in the saved order, so every case of a fault starts the same way), then the AI's
+    own asks."""
+    if reply["stage"] == "emergency":
+        return []  # emergency instructions only (safety rule): nothing else to answer
+    opening = _opening(state, reply)
+    done = set(reply["opening_answered"])
+    known = {a["text"].strip() for a in opening}
+    rest = [a for a in reply["asks"] if a["text"].strip() not in known]  # no question twice
+    return [a for i, a in enumerate(opening, 1) if i not in done] + rest
+
+
+def rule_problems(state, reply):
+    """The owner's rules the reply breaks (an empty list when it is fine)."""
+    problems = []
+    asks = final_asks(state, reply)
+    ids = {c["id"] for c in state["tree"]} | {c["id"] for c in reply["tree_new"]}
+    status = {c["id"]: c.get("status", "open") for c in state["tree"]}
+    status.update({c["id"]: c["status"] for c in reply["tree_status"]})
+    if (reply["workflow"] in FAULT_WORKFLOWS and asks and not ids
+            and reply["stage"] not in ("emergency", "answer", "escalate")):
+        problems.append("Rule 1, problem tree first: the case has no tree. Build it in tree_new "
+                        "in this reply, then ask.")
+    if reply["stage"] in ("repair", "verify") and not any(s in CAUSE_FOUND for s in status.values()):
+        problems.append("Rule 2, root cause before solution: no cause is suspected or confirmed, "
+                        "so no repair steps. Investigate first, or mark the cause the evidence "
+                        "points to as suspected in tree_status.")
+    if (state["concept_id"] and not state["tree"] and reply["tree_new"] and not reply["opening"]
+            and reply["stage"] != "emergency"):
+        problems.append("A new tree for this fault needs its general opening questions (opening).")
+    if not reply["say"].strip() and not asks:
+        problems.append("The reply gives the technician nothing: add an ask or a short say.")
+    return problems
+
+
+def _apply(case, state, reply):
+    """Update the state and the evidence from the AI's reply."""
+    cid = case["id"]
+    asks = final_asks(state, reply)  # before the tree changes: it decides about the opening
+    if _opening(state, reply):
+        state["opening_used"] = 1
+    if reply["stage"] != state["stage"]:
+        db.add_evidence(cid, reply["stage"], "stage", f"{state['stage']} -> {reply['stage']}")
+    state["workflow"], state["stage"] = reply["workflow"], reply["stage"]
+    for item in reply["recorded"]:
+        db.add_evidence(cid, state["stage"], "recorded", item)
+
+    ids = {c["id"] for c in state["tree"]}
+    known = {c["cause"].strip().lower() for c in state["tree"]}
+    added = []
+    for c in reply["tree_new"]:
+        if c["cause"].strip().lower() in known:
+            continue  # already in the tree (for example the saved tree sent back)
+        c = dict(c, status="open")
+        while c["id"] in ids:  # never overwrite a cause: give a repeated id a new one
+            c["id"] += "x"
+        ids.add(c["id"])
+        known.add(c["cause"].strip().lower())
+        added.append(c)
+        db.add_evidence(cid, state["stage"], "cause", f"added {c['id']}: {c['cause']}")
+    state["tree"] += added
+    by_id = {c["id"]: c for c in state["tree"]}
+    for s in reply["tree_status"]:
+        if s["id"] in by_id and by_id[s["id"]].get("status") != s["status"]:
+            by_id[s["id"]]["status"] = s["status"]
+            db.add_evidence(cid, state["stage"], "cause", f"{s['id']} -> {s['status']}: {s['reason']}")
+
+    # The first tree for a fault is saved, so the next case of that fault starts the same way.
+    if added and state["concept_id"] and not state["tree_id"]:
+        causes = [{k: c[k] for k in ("id", "parent", "cause", "source", "check")} for c in state["tree"]]
+        state["tree_id"] = db.add_tree(state["concept_id"], case["equipment_id"], "learned",
+                                       causes, reply["opening"] or reply["asks"], cid)
+        if not state["tree_id"]:  # another case saved one at the same moment: use theirs later
+            state["tree_id"] = (db.active_tree(state["concept_id"]) or {}).get("id")
+
+    state["current"] = asks[0] if asks else None
+    state["queue"] = asks[1:]
+    state["answers"] = []  # sent to the AI with this turn
+
+
+def _display(case, history, reply, first_ask):
+    """What the screen shows for the AI's reply: the statement and the first ask."""
+    say = reply["say"].strip()
+    citations = []
+    if say:
+        say, citations = ai._page_refs(say, ai._pages_read(case, ai.build_messages(case, history)), [])
+    first = first_ask["text"] if first_ask else ""
+    return "\n\n".join(p for p in (say, first) if p), citations
+
+
+def _as_stored(api_msg, hidden=True):
+    return {"role": api_msg["role"], "api_content": api_msg["content"], "display_text": "",
+            "hidden": hidden}
+
+
+def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=()):
+    """Call the AI with the new messages and the state note, check the rules, store everything.
+
+    Nothing is stored unless the AI answered. Returns the messages for the screen."""
+    note = {"role": "system", "display_text": "", "hidden": True,
+            "api_content": [{"type": "text", "text": state_note(case, state, fault_entry)}]}
+    sent = new_msgs + [note]
+    system = system_text(state)
+    turn, reply, model, usage = ai.diagnose(case, history + sent, system)
+
+    problems = rule_problems(state, reply)
+    if problems:
+        # One more try with the broken rule named. The first answer and this note stay in the
+        # history (hidden): the conversation is only ever added to.
+        check = {"role": "user", "display_text": "", "hidden": True, "api_content": [{
+            "type": "text", "text": "[App rule check, not from the technician] Your last reply "
+            "broke a rule, so the technician did not see it. " + " ".join(problems) + " Reply "
+            "again to the technician's last message as if it were your first reply: never mention "
+            "this check, a rule or an earlier reply."}]}
+        sent += [_as_stored(m) for m in turn] + [check]
+        turn, reply, model, usage2 = ai.diagnose(case, history + sent, system)
+        if usage and usage2:
+            usage = {k: usage[k] + usage2[k] for k in usage}
+        for p in rule_problems(state, reply):
+            db.add_evidence(case["id"], state["stage"], "rule", "still broken after a retry: " + p)
+
+    shown = []
+    for m in sent:
+        mid = db.add_message(case["id"], m["role"], m["api_content"], m["display_text"],
+                             photo_count=m.get("photo_count", 0), hidden=m.get("hidden", False),
+                             local=m.get("local", False))
+        if not m.get("hidden"):
+            shown.append({"id": mid, "role": m["role"], "text": m["display_text"],
+                          "photo_count": m.get("photo_count", 0)})
+    for step in turn[:-1]:
+        db.add_message(case["id"], step["role"], step["content"], "", hidden=True)
+    for kind, text in evidence:
+        db.add_evidence(case["id"], state["stage"], kind, text)
+
+    _apply(case, state, reply)
+    text, citations = _display(case, history + sent + [_as_stored(m) for m in turn], reply,
+                               state["current"])
+    meta = {"ask": state["current"], "stage": state["stage"]} if state["current"] else {"stage": state["stage"]}
+    mid = db.add_message(case["id"], "assistant", turn[-1]["content"], text, citations,
+                         model=model, usage=usage, meta=meta)
+    db.save_state(state)
+    shown.append({"id": mid, "role": "assistant", "text": text, "citations": citations,
+                  "ask": state["current"], "ai": True})
+    return shown
+
+
+def _answers_block(state):
+    lines = [f"{i}. {a['q']} → {a['a']}" for i, a in enumerate(state["answers"], 1)]
+    return "Answers to your questions (tapped):\n" + "\n".join(lines)
+
+
+# ---------- What the routes call ----------
+
+def handle_message(case, text, photo_blocks):
+    """A typed or spoken message (with photos). Returns (messages for the screen, off_topic)."""
+    state = get_state(case)
+    history = db.get_messages(case["id"])
+    last_reply = next((m["display_text"] for m in reversed(history)
+                       if m["role"] == "assistant" and not m["hidden"]), "")
+    relevant, code = ai.check_message(last_reply, text)
+    if not relevant:
+        return [{"role": "assistant", "text": ai.OFF_TOPIC_REPLY, "citations": []}], True
+
+    content = list(photo_blocks)
+    if state["answers"]:
+        content.append({"type": "text", "text": _answers_block(state)})
+    content.append({"type": "text", "text": text or "(photo sent without text)"})
+    evidence = [("message", (text or "(photo)")
+                 + (f" [{len(photo_blocks)} photo(s)]" if photo_blocks else ""))]
+    fault_entry = _adopt_fault(case, state, code, evidence)
+    msg = {"role": "user", "api_content": content, "display_text": text,
+           "photo_count": len(photo_blocks)}
+    return _ai_turn(case, state, history, [msg], fault_entry, evidence), False
+
+
+def _should_call(ask, value, queue_left):
+    """Must the AI see this answer now, or can the app ask the next question itself?"""
+    if value in ("unknown", "problem") or not queue_left:
+        return True
+    rule, kind = ask["call_if"], ask["answer_type"]
+    if kind == "yes_no":
+        return rule == "always" or (rule == "if_yes" and value == "yes") or (rule == "if_no" and value == "no")
+    if kind == "number":
+        try:
+            low, high = float(ask["min"]), float(ask["max"])
+        except ValueError:
+            return True  # no known healthy range: the AI must judge the reading
+        return rule != "if_outside" or not low <= float(value) <= high
+    if kind == "done":
+        return rule == "always"
+    return True
+
+
+def handle_answer(case, value):
+    """A tap answer to the ask on screen. Returns the messages for the screen."""
+    state = get_state(case)
+    ask = state["current"]
+    if not ask:
+        raise AnswerError("এখন কোনো প্রশ্নের উত্তর বাকি নেই। (No question is waiting.)")
+    value = str(value).strip().lower()
+    allowed = {"yes_no": ("yes", "no", "unknown"), "done": ("done", "problem", "unknown")}
+    if ask["answer_type"] == "number" and value != "unknown":
+        try:
+            value = str(float(value.replace(",", ".")))
+            value = value[:-2] if value.endswith(".0") else value
+        except ValueError:
+            raise AnswerError("একটি সংখ্যা লিখুন। (Enter a number.)")
+        shown = f"{value} {ask['unit']}".strip()
+    elif value in allowed.get(ask["answer_type"], ("unknown",)):
+        shown = ANSWER_TEXT[value]
+    else:
+        raise AnswerError("এই উত্তরটি এই প্রশ্নের জন্য নয়। (Wrong answer type.)")
+
+    cid = case["id"]
+    out = [{"id": db.add_message(cid, "user", [], shown, local=True), "role": "user", "text": shown}]
+    db.add_evidence(cid, state["stage"], "answer", f"{ask['text']} → {shown}")
+    state["answers"].append({"q": ask["text"], "a": shown})
+
+    if not _should_call(ask, value, state["queue"]):
+        state["current"] = state["queue"].pop(0)
+        db.save_state(state)
+        nxt = state["current"]
+        mid = db.add_message(cid, "assistant", [], nxt["text"], local=True,
+                             meta={"ask": nxt, "stage": state["stage"]})
+        return out + [{"id": mid, "role": "assistant", "text": nxt["text"], "ask": nxt}]
+
+    # The AI must see the answers. Save them first: if the AI call fails, nothing is lost and
+    # "continue" (the retry button) sends them again.
+    state["current"] = None  # the AI plans the next asks; the old list is in the note
+    db.save_state(state)
+    return out + continue_case(case)
+
+
+def continue_case(case):
+    """Send the tap answers that are waiting to the AI (after a tap, or the retry button)."""
+    state = get_state(case)
+    if not state["answers"] or state["current"]:
+        raise AnswerError("পাঠানোর মতো কোনো উত্তর বাকি নেই। (Nothing to send.)")
+    msg = {"role": "user", "display_text": "", "hidden": True,
+           "api_content": [{"type": "text", "text": _answers_block(state)}]}
+    return _ai_turn(case, state, db.get_messages(case["id"]), [msg], None)

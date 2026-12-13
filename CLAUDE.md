@@ -27,12 +27,17 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 
 ## Layout
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
-- `app/ai.py`: all Claude calls. Diagnosis turn (with the manual look-up loop) and case summary.
-  Turns manual citations into page references.
+- `app/ai.py`: all Claude calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
+  `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.
+- `app/engine.py`: runs a case through the owner's workflow (version 2, Step 2): state note before
+  each AI call, rule checks, evidence, saved trees, opening questions, tap answers.
 - `app/prompts.py`: the AI's instructions (Bangla-first, diagnosis workflow, evidence labels, safety rules).
 - `app/manuals.py`: reads the pluggable `manuals/` folder; keyword page search for the AI's tools.
-- `app/db.py`: SQLite tables `cases`, `messages`, `feedback`, `ratings` (👍/👎 per answer), `workflows`
-  (every version of every workflow; never changed or deleted, one active per kind).
+- `app/db.py`: SQLite tables `cases`, `messages` (`hidden` = sent to the AI, not shown; `local` = shown,
+  never sent; `meta` = the ask shown with it), `feedback`, `ratings` (👍/👎 per answer), `workflows`
+  (every version of every workflow; never changed or deleted, one active per kind), `case_state`
+  (workflow, stage, the case's tree, the ask on screen and the queue), `evidence` (only ever added to)
+  and `trees` (saved problem trees per shared fault name, versioned).
 - `app/knowledge.py`: loads `workflows/*.vN.md` into the database at start-up; reads the fault code lists.
 - `workflows/`: the owner's workflows (version 2 plan, Module 1). To change one, add the next version file
   (see `workflows/README.md`). Not shown on the admin page (owner's decision); `/admin/faults` lists the fault codes.
@@ -61,12 +66,19 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 - Technicians tap a reference to see the real page: `scripts/prepare_page_images.py` makes page
   pictures + line positions; `equipment.json` `bangla_manual` links the Bangla translation (same page
   numbers). `manuals.highlight` marks the lines that best match the step (free word match, no AI).
-- Investigate first (client's feedback: answers must reason, ask questions and ask for readings, not
-  just repeat the manual). While investigating: meaning, 2-4 ranked causes, 2-3 questions or readings
-  each with why; when the evidence points to a cause: cause + evidence, fix steps, how to confirm.
-  At most about 150 words, with a worked example in the prompt. No separate
-  safety line: the start screen carries the general safety warning; lockout is said inside a step
-  that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply; see "Reply format" in `app/prompts.py`. Voice: the phone's Chrome speech
+- The app is the conductor, the AI the engineer (version 2, `docs/PLAN_V2.md` 1.3). The system prompt
+  is `prompts.diagnosis_system()`: fixed instructions + the owner's workflows in the versions the case
+  started with. Before each AI call `engine` adds a `role: "system"` state note (workflow, stage, the
+  manual's fault entry from `.faults.json`, the saved tree and its opening questions, cause statuses).
+  The AI answers only with JSON (`ai.TURN_SCHEMA`, structured output): workflow, stage, recorded facts,
+  tree_new / tree_status, a short `say`, the fault's `opening` questions and an ordered `asks` list
+  (each with answer type, "call me back if" condition, why, cause ids). The app checks the rules (tree
+  first, cause before repair; one retry with the rule named), saves the first tree of a fault, shows
+  the not-yet-answered opening questions itself in the saved order (same fault, same start), then the
+  asks one at a time. Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
+  without an AI call unless the condition says so. Reasoning is shown only on "কেন?". No separate
+  safety line: the start screen carries the general safety warning; lockout is said inside an ask
+  that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply. Voice: the phone's Chrome speech
   recognition (bn-BD) for input, the phone's own Bangla voice for read-aloud; both free, no AI.
   iPhone has no Bangla speech recognition (Apple does not offer it), so the 🎤 is hidden there (`VOICE_OK`).
 - Engineer first, manual for this machine's facts: when the manual does not cover a
@@ -129,8 +141,10 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   the QR page have "Export data" (`/admin/export.zip`): database copy, cases CSV, rated answers, and the
   👎 answers as `new_test_cases.json` (with the earlier conversation as `history`). Add those to
   `tests/cases.json`; `scripts/run_tests.py` replays the history. Use them to improve `app/prompts.py`.
-- There are no automated tests yet. After a change, run in `MOCK_AI=1` mode and click through:
-  pick equipment, send a message with a photo, finish case, submit feedback, open /admin.
+- `scripts/run_tests.py` runs cases through the engine in a throw-away database; `--repeat 5` runs a
+  case 5 times and reports whether the first questions were the same (consistency).
+- After a change, run in `MOCK_AI=1` mode and click through: pick equipment, send "E42", tap answers
+  through the questions, send a message with a photo, finish case, submit feedback, open /admin.
 
 ## Conventions
 - Small, readable code with short comments explaining *why*. No clever abstractions.

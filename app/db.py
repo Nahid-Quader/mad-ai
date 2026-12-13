@@ -84,6 +84,46 @@ def init():
                 active INTEGER NOT NULL DEFAULT 0,
                 UNIQUE (kind, version)
             );
+            -- Where each case is: workflow, stage, its problem tree and the questions still to ask.
+            CREATE TABLE IF NOT EXISTS case_state (
+                case_id TEXT PRIMARY KEY REFERENCES cases(id),
+                versions TEXT NOT NULL,       -- JSON {workflow kind: version} fixed at case start
+                workflow TEXT NOT NULL DEFAULT '',
+                stage TEXT NOT NULL DEFAULT 'confirm',
+                fault_code TEXT NOT NULL DEFAULT '',
+                concept_id TEXT NOT NULL DEFAULT '',
+                tree_id INTEGER,              -- the saved tree the case started from (or made)
+                tree TEXT NOT NULL DEFAULT '[]',     -- JSON causes, each with its status now
+                current TEXT,                 -- JSON the ask on screen, waiting for an answer
+                queue TEXT NOT NULL DEFAULT '[]',    -- JSON asks still to come
+                answers TEXT NOT NULL DEFAULT '[]',  -- JSON tap answers not yet sent to the AI
+                opening_used INTEGER NOT NULL DEFAULT 0,  -- 1 = the fault's opening questions were given
+                updated_at TEXT NOT NULL
+            );
+            -- Everything learned in a case, in order. Only added to, never changed (client's rule 3).
+            CREATE TABLE IF NOT EXISTS evidence (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                case_id TEXT NOT NULL REFERENCES cases(id),
+                created_at TEXT NOT NULL,
+                stage TEXT NOT NULL,
+                kind TEXT NOT NULL,           -- 'message' | 'answer' | 'recorded' | 'cause' | 'stage' | 'rule'
+                text TEXT NOT NULL
+            );
+            -- Saved problem trees, one line per version, per shared fault name (concept). The newest
+            -- active version is where every case of that fault starts. Never changed or deleted.
+            CREATE TABLE IF NOT EXISTS trees (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                concept_id TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                equipment_id TEXT NOT NULL,   -- the controller it was made on
+                source TEXT NOT NULL,         -- 'learned' (made by the AI in a case) | 'owner'
+                causes TEXT NOT NULL,         -- JSON list of causes (no status)
+                opening TEXT NOT NULL,        -- JSON list of opening asks
+                case_id TEXT,                 -- the case that made it
+                created_at TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 1,
+                UNIQUE (concept_id, version)
+            );
             """
         )
         # Databases made before the 'hidden' column existed: add it.
@@ -94,6 +134,16 @@ def init():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(ratings)")]
         if "correct_answer" not in cols:
             c.execute("ALTER TABLE ratings ADD COLUMN correct_answer TEXT")
+        # Step 2 of the version 2 plan: messages shown on screen but never sent to the AI (the
+        # app's own question bubbles and tap answers), and what the screen needs with a message.
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(messages)")]
+        if "local" not in cols:
+            c.execute("ALTER TABLE messages ADD COLUMN local INTEGER NOT NULL DEFAULT 0")
+        if "meta" not in cols:
+            c.execute("ALTER TABLE messages ADD COLUMN meta TEXT")
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(case_state)")]
+        if "opening_used" not in cols:
+            c.execute("ALTER TABLE case_state ADD COLUMN opening_used INTEGER NOT NULL DEFAULT 0")
 
 
 def create_case(equipment_id, equipment_name, site, technician) -> str:
@@ -114,15 +164,21 @@ def get_case(case_id):
 
 
 def add_message(case_id, role, api_content, display_text, citations=None,
-                photo_count=0, model=None, usage=None, hidden=False) -> int:
-    """Store one message and return its id."""
+                photo_count=0, model=None, usage=None, hidden=False, local=False, meta=None) -> int:
+    """Store one message and return its id.
+
+    role: 'user' | 'assistant' | 'system' (the app's state note for the AI, always hidden).
+    hidden: sent to the AI, not shown. local: shown, never sent to the AI.
+    """
     with connect() as c:
         cur = c.execute(
             "INSERT INTO messages (case_id, created_at, role, api_content, display_text,"
-            " citations, photo_count, model, usage, hidden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " citations, photo_count, model, usage, hidden, local, meta)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (case_id, _now(), role, json.dumps(api_content, ensure_ascii=False), display_text,
              json.dumps(citations or [], ensure_ascii=False), photo_count, model,
-             json.dumps(usage) if usage else None, int(hidden)),
+             json.dumps(usage) if usage else None, int(hidden), int(local),
+             json.dumps(meta, ensure_ascii=False) if meta else None),
         )
         return cur.lastrowid
 
@@ -137,6 +193,7 @@ def get_messages(case_id):
         d = dict(r)
         d["api_content"] = json.loads(d["api_content"])
         d["citations"] = json.loads(d["citations"] or "[]")
+        d["meta"] = json.loads(d["meta"]) if d.get("meta") else {}
         out.append(d)
     return out
 
@@ -240,6 +297,83 @@ def activate_workflow(workflow_id):
             return False
         c.execute("UPDATE workflows SET active = (id = ?) WHERE kind = ?", (workflow_id, row["kind"]))
     return True
+
+
+# ---------- Case state, evidence and saved trees (version 2, Module 1) ----------
+
+_STATE_JSON = ("versions", "tree", "current", "queue", "answers")
+
+
+def get_state(case_id):
+    with connect() as c:
+        row = c.execute("SELECT * FROM case_state WHERE case_id = ?", (case_id,)).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    for k in _STATE_JSON:
+        d[k] = json.loads(d[k]) if d[k] else None
+    return d
+
+
+def save_state(state):
+    """Insert or replace the whole state of one case."""
+    d = dict(state, updated_at=_now())
+    for k in _STATE_JSON:
+        d[k] = json.dumps(d[k], ensure_ascii=False) if d[k] is not None else None
+    cols = ("case_id", "versions", "workflow", "stage", "fault_code", "concept_id", "tree_id",
+            "tree", "current", "queue", "answers", "opening_used", "updated_at")
+    with connect() as c:
+        c.execute(f"INSERT OR REPLACE INTO case_state ({', '.join(cols)})"
+                  f" VALUES ({', '.join('?' for _ in cols)})", [d.get(k) for k in cols])
+
+
+def add_evidence(case_id, stage, kind, text):
+    with connect() as c:
+        c.execute("INSERT INTO evidence (case_id, created_at, stage, kind, text) VALUES (?, ?, ?, ?, ?)",
+                  (case_id, _now(), stage, kind, text))
+
+
+def list_evidence(case_id):
+    with connect() as c:
+        rows = c.execute("SELECT * FROM evidence WHERE case_id = ? ORDER BY id", (case_id,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _tree(row):
+    if not row:
+        return None
+    d = dict(row)
+    d["causes"], d["opening"] = json.loads(d["causes"]), json.loads(d["opening"])
+    return d
+
+
+def active_tree(concept_id):
+    """The newest active saved tree for a shared fault name, or None."""
+    with connect() as c:
+        row = c.execute("SELECT * FROM trees WHERE concept_id = ? AND active = 1"
+                        " ORDER BY version DESC LIMIT 1", (concept_id,)).fetchone()
+    return _tree(row)
+
+
+def get_tree(tree_id):
+    with connect() as c:
+        return _tree(c.execute("SELECT * FROM trees WHERE id = ?", (tree_id,)).fetchone())
+
+
+def add_tree(concept_id, equipment_id, source, causes, opening, case_id):
+    """Save a new tree version and return its id (None if another case saved one just now)."""
+    with connect() as c:
+        version = c.execute("SELECT COALESCE(MAX(version), 0) + 1 FROM trees WHERE concept_id = ?",
+                            (concept_id,)).fetchone()[0]
+        try:
+            cur = c.execute(
+                "INSERT INTO trees (concept_id, version, equipment_id, source, causes, opening,"
+                " case_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (concept_id, version, equipment_id, source, json.dumps(causes, ensure_ascii=False),
+                 json.dumps(opening, ensure_ascii=False), case_id, _now()))
+        except sqlite3.IntegrityError:
+            return None
+        return cur.lastrowid
 
 
 def backup_to(path):

@@ -120,3 +120,18 @@ dialog.pageview[open] { display: flex; }
 .rate .ratebox .primary { width: auto; align-self: flex-start; margin-top: 4px; }
 .rate .rated { color: #2e7d32; }
 .rate [hidden] { display: none; }
+
+/* Tap answers under the AI's question: big buttons, usable with work gloves */
+.asktools { margin-top: 8px; }
+.answer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.answer button { flex: 1 1 40%; min-height: 48px; font-weight: 600; font-size: 17px; }
+.answer .yes { background: #2e7d32; color: #fff; }
+.answer .no { background: #c62828; color: #fff; }
+.answer .unknown { flex-basis: 100%; min-height: 40px; font-size: 14px; font-weight: normal; background: #eef1f4; color: #44505c; }
+.answer input { flex: 1 1 40%; margin: 0; font-size: 18px; min-height: 48px; }
+.answer .unit { font-weight: 600; }
+.answer .num { flex: 0 0 auto; }
+.answer .hint { flex-basis: 100%; margin: 0; color: #44505c; font-size: 14px; }
+.why { background: none; color: #1565c0; padding: 4px 0; font-size: 14px; margin-top: 4px; }
+.whytext { margin: 2px 0 0; font-size: 14px; color: #44505c; }
+.retry { margin: 6px 0; }
