@@ -93,14 +93,21 @@ _STOP = {"the", "and", "for", "with", "how", "what", "when", "why", "does", "not
          "of", "to", "in", "on", "a", "an", "or", "be", "it", "this", "that", "by", "at", "as"}
 
 
-def search_pages(equipment_id, query, limit=8):
+def search_pages(equipment_id, query, limit=8, scope="this"):
     """Simple keyword ranking (like a tiny search engine): rare words count more, pages that
-    match more of the words rank higher. Returns [(manual_file, page, section, snippet)]."""
+    match more of the words rank higher. scope "other": the manuals of every OTHER controller
+    (another manual may cover what this one does not). Names that mean the same thing are
+    searched too ("motherboard" also finds "MCB"). Returns [(manual_file, page, section, snippet)]."""
+    from . import knowledge  # here: knowledge imports this module's neighbours at start-up
+    query = knowledge.expand_query(query)
     terms = [t for t in dict.fromkeys(_WORD.findall(query.lower())) if t not in _STOP]
     if not terms:
         return []
     patterns = {t: re.compile(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])") for t in terms}
-    manuals = _manuals(equipment_id)
+    if scope == "other":
+        manuals = [m for e in list_equipment() if e["id"] != equipment_id for m in _manuals(e["id"])]
+    else:
+        manuals = _manuals(equipment_id)
     all_pages = [(m, i) for m in manuals for i in range(len(m["pages"]))]
     counts = {t: [len(patterns[t].findall(m["lower"][i])) for m, i in all_pages] for t in terms}
     n = len(all_pages)
@@ -219,11 +226,26 @@ def resolve_manual(equipment_id, manual_file):
     return files[0] if len(files) == 1 else None
 
 
+def manual_owner(manual_file):
+    """The equipment id whose folder holds this manual file, or None."""
+    for e in list_equipment():
+        if any(m["file"] == manual_file for m in _manuals(e["id"])):
+            return e["id"]
+    return None
+
+
 def page_blocks(equipment_id, manual_file, pages):
     """search_result blocks (one per page) for a tool result, with citations on.
-    The page number is kept in `source`, so citations can be turned back into page references."""
+    The page number is kept in `source`, so citations can be turned back into page references.
+    A page of ANOTHER controller's manual is labelled so: ideas only, not this machine's facts."""
     manuals = _manuals(equipment_id)
     m = next((x for x in manuals if x["file"] == manual_file), None)
+    other = None
+    if m is None:
+        owner = manual_owner(manual_file)
+        if owner and owner != equipment_id:
+            other = get_equipment(owner)["name"]
+            m = next(x for x in _manuals(owner) if x["file"] == manual_file)
     if m is None and len(manuals) == 1:
         m = manuals[0]  # the AI gave a slightly wrong file name; there is only one manual anyway
     if m is None:
@@ -236,7 +258,8 @@ def page_blocks(equipment_id, manual_file, pages):
         blocks.append({
             "type": "search_result",
             "source": f"{m['file']}#page={p}",
-            "title": f"{m['file']}, page {p}" + (f" ({section})" if section else ""),
+            "title": (f"OTHER CONTROLLER {other} (ideas only, not this machine's facts): " if other else "")
+                     + f"{m['file']}, page {p}" + (f" ({section})" if section else ""),
             "content": [{"type": "text", "text": m["pages"][p - 1] or "(no text on this page)"}],
             # Off on purpose: with automatic citations the AI copies the manual's English sentences.
             # It writes [পৃষ্ঠা N] after each step instead; ai.py checks the page was really read.

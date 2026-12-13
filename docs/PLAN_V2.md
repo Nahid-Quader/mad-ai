@@ -273,14 +273,22 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       (a misread table). The app now checks every fault code a reply names against the manual's
       fault table and asks again when one is not there.
 
-**Step 7: Knowledge from manuals and across controllers**
-- [ ] `scripts/prepare_manual.py` also extracts: fault codes → fault names, parts, names that mean
-      the same thing (aliases), physical and electrical items. A person checks them.
-- [ ] Manual search can look in all manuals (with aliases); results from another controller are
-      marked with its name and used as ideas only (Hypothesis), never as this lift's facts.
-- Needs: a second controller manual.
-- You see: a Smile3000 problem that its manual does not cover gets a hint from the other manual,
-  marked as coming from it.
+**Step 7: Knowledge from manuals and across controllers** (built 2026-12-13)
+- [x] `scripts/extract_knowledge.py` (after `extract_fault_codes.py`): from the manual's fault table,
+      the Parts table (part -> faults), physical and electrical problem rows (the manual's own cause
+      and solution words; the AI only names the part and sorts physical / electrical) and names that
+      mean the same thing ("MCB" = "main control board" = "motherboard"). Saved as
+      `<manual>.knowledge.json` next to the manual, loaded into the knowledge tables at start-up.
+      Smile3000: 134 problem rows, 51 parts, 19 name groups, about 1 US cent.
+- [x] Searches use the name groups (a search for "motherboard" also finds "MCB"); names under 3
+      letters are not used ("AC" would match too much).
+- [x] `search_manual` scope "other": the manuals of every other controller; their pages and results
+      are labelled "OTHER CONTROLLER ..., ideas only". `search_knowledge` also covers every
+      controller's fault codes (the same shared fault name links E42 here to another maker's code).
+- [x] Tested with a made-up second controller in a throw-away folder. A real second manual is still
+      needed to try it for real (ask the client which controller comes next).
+- [ ] A technician checks the parts and name groups (Claude looked at them; a few groups are loose,
+      for example "door open limit switch" = "door open/close limit switch").
 
 **Step 8: Internet search, last resort** (1.6)
 - [ ] Trigger: in stage 09 when most of the tree is ruled out and a fix failed, or when the

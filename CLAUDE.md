@@ -46,6 +46,9 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 - `manuals/<equipment-id>/equipment.json` + PDF + `.manual.json`: one folder per equipment model.
   `.faults.json`: the manual's fault codes with causes, solutions and a shared fault name (concept),
   made by `scripts/extract_fault_codes.py <manual.json> --pages <fault table pages>`.
+  `.knowledge.json`: parts, physical / electrical rows and name groups (aliases), made by
+  `scripts/extract_knowledge.py <manual.json>`; loaded into the knowledge tables at start-up.
+  New manual: prepare_manual.py -> extract_fault_codes.py -> extract_knowledge.py -> prepare_page_images.py.
 - `scripts/make_sample_manual.py`: remakes the fictional sample manual (removed from `manuals/`; only for testing).
 - `scripts/prepare_manual.py`: turns a PDF manual into `<name>.manual.json` (text per page + table of
   contents). Required: equipment without a prepared manual does not appear in the app.
@@ -83,7 +86,9 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 - Problems without a fault code are saved like codes (`problem_name` -> concept id `p-<slug>`); the quick
   check (`ai.check_message`) also recognises a known problem. Knowledge tables: one `knowledge` table
   (kind physical / electrical / part / question), filled by solved cases (and manuals, Step 7); the AI
-  searches them with the `search_knowledge` tool. `engine.unknown_codes`: every fault code a reply names
+  searches them with the `search_knowledge` tool (also every controller's fault codes). `search_manual`
+  scope "other" searches the other controllers' manuals (labelled "ideas only"); all searches widen the
+  words with the manuals' name groups (`knowledge.expand_query`). `engine.unknown_codes`: every fault code a reply names
   must be in the manual's fault table (else one retry).
 - Unsolved: `engine.escalation` drafts the English manufacturer email from the case record (facts only,
   "[please fill in]" for gaps); the technician edits and sends it from their phone (mailto / share). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask

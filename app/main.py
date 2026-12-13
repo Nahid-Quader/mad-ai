@@ -21,6 +21,7 @@ app = FastAPI(title="MAD AI prototype")
 db.init()
 for _warning in knowledge.load_workflows():  # new workflow files become new versions
     print(f"WORKFLOW WARNING: {_warning}")
+knowledge.load_manual_knowledge()  # each manual's parts and problem rows into the knowledge tables
 
 STATIC = config.ROOT / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

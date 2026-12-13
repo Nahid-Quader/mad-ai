@@ -37,12 +37,17 @@ TOOLS = [
             "manual would use, and include exact fault codes, subcodes, parameter names and "
             "terminal names (for example: 'E22 leveling signal door zone sensor'). Add synonyms "
             "and spelling variants. Returns up to 8 pages, best first, each with its section "
-            "and a short snippet. Then use read_pages to read the pages you need."
+            "and a short snippet. Then use read_pages to read the pages you need. scope \"this\": "
+            "this equipment's manual(s), always first. scope \"other\": the manuals of OTHER "
+            "controllers, only when this manual does not cover the problem: what they say is an "
+            "idea to check (Hypothesis), never a fact about this machine (its parameter numbers, "
+            "terminals and codes do not apply here)."
         ),
         "input_schema": {
             "type": "object",
-            "properties": {"query": {"type": "string", "description": "English keywords"}},
-            "required": ["query"],
+            "properties": {"query": {"type": "string", "description": "English keywords"},
+                           "scope": {"type": "string", "enum": ["this", "other"]}},
+            "required": ["query", "scope"],
             "additionalProperties": False,
         },
         "strict": True,
@@ -176,15 +181,19 @@ def _run_tool(case, block):
     args = block.input or {}
     try:
         if block.name == "search_manual":
-            hits = manuals.search_pages(case["equipment_id"], args.get("query", ""))
+            scope = "other" if args.get("scope") == "other" else "this"
+            hits = manuals.search_pages(case["equipment_id"], args.get("query", ""), scope=scope)
             if not hits:
-                text = "No pages matched. Try other English words, synonyms or the table of contents."
+                text = ("No pages matched. Try other English words, synonyms or the table of contents."
+                        if scope == "this" else "No other controller's manual matched.")
             else:
-                text = "\n".join(f"- {f}, page {p}" + (f" [{s}]" if s else "") + f": {snip}"
+                label = lambda f: (f"[OTHER CONTROLLER {manuals.get_equipment(manuals.manual_owner(f))['name']}"
+                                   "; ideas only] " if scope == "other" else "")
+                text = "\n".join(f"- {label(f)}{f}, page {p}" + (f" [{s}]" if s else "") + f": {snip}"
                                  for f, p, s, snip in hits)
             content = [{"type": "text", "text": text}]
         elif block.name == "search_knowledge":
-            hits = knowledge.search_knowledge(args.get("query", ""))
+            hits = knowledge.search_knowledge(args.get("query", ""), case["equipment_id"])
             content = [{"type": "text", "text": "\n".join(hits) if hits else
                         "Nothing found in the knowledge tables or earlier cases for these words."}]
         elif block.name == "read_pages":
