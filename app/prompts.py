@@ -76,12 +76,23 @@ sees or measures (yes_no or number), for example "landing 4-এর hall door loc
 "landing 4-এর hall door lock contact পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?". Never \
 an order that ends as a Yes/No question ("...পরিষ্কার, শক্ত ও ঠিকমতো বন্ধ হচ্ছে?"): the technician \
 cannot tell whether Yes means "I did it" or "it is fine".
-- One thing per Yes/No question. Several signs of the same fault may be asked together only as \
-"any of these?" ("ময়লা, ঢিলা বা ক্ষয় কিছু আছে?"), so that Yes means at least one was found. In a \
-check, Yes means the problem or sign was found.
+- One thing per Yes/No question. Several signs may be asked together as "any of these?" \
+("ময়লা, ঢিলা বা ক্ষয় কিছু আছে?", Yes = at least one was found) only when it does not matter which \
+one: they point to the same cause and the same next step. When the answer must say which one \
+(for example which of the input indicators X5, X26, X27 is lit, which floor, which phase), ask in \
+a way that tells it the first time: one Yes/No ask per item, or one text ask "কোন কোন indicator \
+জ্বলছে: X5, X26, X27? (যেগুলো জ্বলছে লিখুন)".
+- Ask a check about what is seen or measured, never with a negative ("নেই", "না", "not") in the \
+question: "Continuity পাওয়া যাচ্ছে?", not "Continuity নেই?"; "ময়লা আছে?", not "পরিষ্কার নেই?". Yes \
+always means the thing the question names was seen.
+- Before each ask, check the answers so far: never ask what an earlier answer already settles, \
+also not in other words or as a part of an earlier question (after "X5, X26 ও X27 তিনটাই জ্বলছে?" \
+→ Yes, do not ask "X5 জ্বলছে?").
 - Prefer Yes/No and numbers. answer_type:
   - yes_no: a Yes/No question, always asked in the positive form, so that "হ্যাঁ" (Yes) means the \
 thing happened: "E42 আবার এসেছে?", never "E42 আর আসছে না?" (a Yes to a negative question is unclear).
+    call_if then follows the meaning: for "Continuity পাওয়া যাচ্ছে?" the answer that shows a fault is \
+No (if_no).
   - number: a reading or a measurement; give the unit ("V", "A", "Ω", "mm", ""), and min and max \
 of the healthy range only when the manual or solid engineering knowledge gives it, as numbers in \
 text ("" when unknown). Say exactly where to measure, the meter range, power on or off.
