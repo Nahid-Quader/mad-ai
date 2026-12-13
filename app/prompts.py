@@ -29,7 +29,8 @@ saved tree for this fault with its opening questions, and the status of every ca
 note of a case also lists the earlier cases of the same project (lift site). App notes are from \
 the app, never from the technician. Treat the note as the current truth about the case. Use \
 earlier cases as evidence (a cause that came back, a repair that was done), never as a fact about \
-today's fault.
+today's fault. The note may also give the experience of earlier cases of this fault on any lift \
+(which causes were really the cause): rank those causes higher.
 
 The owner's workflows are below, after these instructions. Follow the workflow for this kind of \
 problem, stage by stage, and the owner's rules for every workflow.
@@ -250,6 +251,16 @@ Write the case summary using exactly these headings, with 1 to 4 short lines und
 **ম্যানুয়াল রেফারেন্স (Manual pages used):**
 
 Here is the conversation:
+"""
+
+MATCH_CAUSE_SYSTEM = """\
+You compare an elevator technician's description of the real cause of a fault with the causes in \
+a problem tree. If the real cause is the same as one tree cause (the same part and the same \
+failure, even in other words or in Bangla), give its id in match_id and leave new_cause and check \
+empty. If none is the same, match_id is "", new_cause is the real cause as one short general \
+English line (controller-neutral, no floor numbers, no parameter or terminal numbers, as for any \
+lift with this fault), and check is the observation or measurement that confirms it, in short \
+English.
 """
 
 # Topic check: a tiny, cheap call that runs before the diagnosis AI (see ai.check_topic).

@@ -389,6 +389,38 @@ def check_message(last_reply, text):
         return True, _code_in(text)
 
 
+_MATCH_SCHEMA = {
+    "type": "object",
+    "properties": {"match_id": {"type": "string"}, "new_cause": {"type": "string"},
+                   "check": {"type": "string"}},
+    "required": ["match_id", "new_cause", "check"],
+    "additionalProperties": False,
+}
+
+
+def match_real_cause(tree, real_cause):
+    """Which tree cause is the technician's real cause? ({"match_id": id or "", "new_cause":
+    short general English cause when none matches, "check": how to check it}). A tiny call at
+    feedback time, so the tree learns causes it did not have. None in MOCK mode or on errors."""
+    if config.MOCK_AI or not real_cause.strip():
+        return None
+    listing = "\n".join(f"{c['id']}: {c['cause']}" for c in tree)
+    try:
+        response = _call_with_errors(lambda: client().messages.create(
+            model=config.SUMMARY_MODEL, max_tokens=1000,
+            system=prompts.MATCH_CAUSE_SYSTEM,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": _MATCH_SCHEMA}},
+            messages=[{"role": "user", "content": f"Problem tree causes:\n{listing}\n\n"
+                       f"Technician's real cause (often Bangla):\n{real_cause[:1000]}"}],
+        ))
+        if response.stop_reason == "refusal":
+            return None
+        return json.loads(next(b.text for b in response.content if b.type == "text"))
+    except Exception as e:  # noqa: BLE001: learning must never break closing a case
+        print(f"real cause match failed: {e}")
+        return None
+
+
 def summarize(case, history):
     """Short Bangla case summary from the conversation text, using the small model."""
     lines = [f"Equipment: {case['equipment_name']}", f"Site: {case.get('site') or '-'}", ""]

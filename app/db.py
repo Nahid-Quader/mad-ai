@@ -124,6 +124,21 @@ def init():
                 active INTEGER NOT NULL DEFAULT 1,
                 UNIQUE (concept_id, version)
             );
+            -- Experience table (client's document): what each finished case found and did, so
+            -- later cases of the same fault know which causes were really the cause.
+            CREATE TABLE IF NOT EXISTS experience (
+                case_id TEXT PRIMARY KEY REFERENCES cases(id),
+                concept_id TEXT NOT NULL,     -- '' when the case had no known fault code
+                equipment_id TEXT NOT NULL,
+                fault_code TEXT NOT NULL,
+                tree_id INTEGER,
+                causes TEXT NOT NULL,         -- JSON [{"id", "cause", "status"}] suspected / confirmed
+                fix TEXT NOT NULL,            -- the repair steps done (from the evidence)
+                result TEXT NOT NULL DEFAULT '',   -- technician's feedback: yes | partly | no | ''
+                real_cause TEXT NOT NULL DEFAULT '',
+                real_cause_id TEXT NOT NULL DEFAULT '',  -- the tree cause it matches ('' = none)
+                updated_at TEXT NOT NULL
+            );
             """
         )
         # Databases made before the 'hidden' column existed: add it.
@@ -375,6 +390,60 @@ def add_tree(concept_id, equipment_id, source, causes, opening, case_id):
         except sqlite3.IntegrityError:
             return None
         return cur.lastrowid
+
+
+def save_experience(row):
+    """Insert or update the experience row of one case (the client's 'check existing records,
+    then insert or update')."""
+    d = dict(row, updated_at=_now(), causes=json.dumps(row["causes"], ensure_ascii=False))
+    cols = ("case_id", "concept_id", "equipment_id", "fault_code", "tree_id", "causes", "fix",
+            "result", "real_cause", "real_cause_id", "updated_at")
+    with connect() as c:
+        c.execute(f"INSERT OR REPLACE INTO experience ({', '.join(cols)})"
+                  f" VALUES ({', '.join('?' for _ in cols)})", [d.get(k, "") for k in cols])
+
+
+def get_experience(case_id):
+    with connect() as c:
+        row = c.execute("SELECT * FROM experience WHERE case_id = ?", (case_id,)).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    d["causes"] = json.loads(d["causes"])
+    return d
+
+
+def list_experience(concept_id=None):
+    with connect() as c:
+        rows = (c.execute("SELECT * FROM experience WHERE concept_id = ? ORDER BY updated_at DESC",
+                          (concept_id,)) if concept_id else
+                c.execute("SELECT * FROM experience ORDER BY updated_at DESC")).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["causes"] = json.loads(d["causes"])
+        out.append(d)
+    return out
+
+
+def list_trees():
+    """Every saved tree version with how often cases started from it and were solved."""
+    with connect() as c:
+        rows = c.execute(
+            """
+            SELECT trees.*,
+              (SELECT COUNT(*) FROM case_state s WHERE s.tree_id = trees.id) AS uses,
+              (SELECT COUNT(*) FROM case_state s JOIN feedback f ON f.case_id = s.case_id
+                 WHERE s.tree_id = trees.id AND f.fixed = 'yes') AS solved
+            FROM trees ORDER BY concept_id, version DESC
+            """).fetchall()
+    return [_tree(r) | {"uses": r["uses"], "solved": r["solved"]} for r in rows]
+
+
+def set_tree_active(tree_id, active):
+    """Switch a saved tree version off (a bad learned tree) or on again. Nothing is deleted."""
+    with connect() as c:
+        return c.execute("UPDATE trees SET active = ? WHERE id = ?", (int(active), tree_id)).rowcount
 
 
 def backup_to(path):

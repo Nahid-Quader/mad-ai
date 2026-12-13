@@ -233,13 +233,18 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       evidence, never as a fact about today's fault.
 - [x] Each case records its workflow versions and the tree version it used (`case_state`, Step 2).
 
-**Step 4: Closing and learning**
-- [ ] At close: experience row (fault, controller, confirmed cause, fix that worked).
-- [ ] If the confirmed cause was not in the tree, save a new tree version (old one kept).
-- [ ] Trees count how often they were used and how often they led to the fix; ranking uses it.
-- [ ] Admin page: see tree versions, switch off a bad learned tree (workflows stay hidden unless
-      Nahid asks for a page). Export data includes all of this.
-- You see: after a solved case with a new cause, the next case of that fault asks about it earlier.
+**Step 4: Closing and learning** (built 2026-12-13)
+- [x] At close: an experience row (fault, controller, causes found, repair steps done); the feedback
+      adds solved yes / partly / no and the technician's real cause (`experience` table, insert or
+      update: the client's rule 5).
+- [x] A cause the case found (suspected / confirmed) that the saved tree did not have makes a new
+      tree version (older versions kept). The technician's real cause is matched to the tree by a
+      tiny Haiku call; when it is new, it is added as a general cause in a new tree version.
+- [x] Later cases of the fault get the experience in their first note ("cause X: 3 cases, 2 solved",
+      the technicians' real causes) and rank those causes higher.
+- [x] Admin page `/admin/trees`: every tree version (opening questions, causes, cases started,
+      solved), switch a bad version off / on; the experience table. Workflows stay hidden.
+- [x] Export data adds `trees.json` and `experience.json`.
 
 **Step 5: Manufacturer escalation**
 - [ ] When unresolved: the AI drafts an English report and support email from recorded facts only

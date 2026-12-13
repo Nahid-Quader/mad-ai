@@ -186,6 +186,7 @@ def close_case(case_id: str):
     except ai.AIError as e:
         raise HTTPException(502, str(e))
     db.close_case(case_id, summary)
+    engine.on_close(case)  # experience record; a cause the saved tree lacked -> new tree version
     return {"summary": summary}
 
 
@@ -201,11 +202,15 @@ class Feedback(BaseModel):
 
 @app.post("/api/cases/{case_id}/feedback", dependencies=[Depends(check_access)])
 def feedback(case_id: str, body: Feedback):
-    _open_case(case_id)
+    case = _open_case(case_id)
     if body.fixed not in ("yes", "partly", "no") or body.bad_advice not in ("", "no", "wrong", "unsafe"):
         raise HTTPException(400, "invalid answer")
     db.save_feedback(case_id, body.fixed, body.real_cause.strip()[:2000], body.bad_advice,
                      body.bad_advice_details.strip()[:2000], body.comments.strip()[:2000])
+    try:
+        engine.on_feedback(case, body.fixed, body.real_cause.strip()[:2000])
+    except Exception as e:  # noqa: BLE001: the feedback itself is saved; learning can wait
+        print(f"learning from feedback failed: {e}")
     return {"ok": True}
 
 
@@ -268,7 +273,8 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
 <h1>MAD AI cases</h1>
 <p><a class=btn href="/admin/export.zip?code={e(code)}">📦 সব ডেটা এক্সপোর্ট করুন (Export all data)</a>
  one file with the database, the cases, and the unsolved cases as test cases.</p>
-<p><a href="/admin/faults?code={e(code)}">Fault codes from the manuals</a></p>
+<p><a href="/admin/faults?code={e(code)}">Fault codes from the manuals</a> ·
+ <a href="/admin/trees?code={e(code)}">Saved problem trees and experience</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -322,6 +328,8 @@ EXPORT_README = """MAD AI data export
 - cases.csv: one row per case (opens in Excel)
 - new_test_cases.json: the cases the technician said were not solved or only partly, ready to add
   to tests/cases.json ("root_cause" / "solution" is the technician's real cause)
+- trees.json: every saved problem tree version (where the cases of a fault start)
+- experience.json: what each finished case found, did, and whether it was solved
 """
 
 
@@ -360,6 +368,66 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}pre{{white-spac
 {fault_html or "<p>None yet: run scripts/extract_fault_codes.py for a manual.</p>"}"""
 
 
+@app.get("/admin/trees", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_trees(code: str = ""):
+    """Every saved tree version (where cases of a fault start) and what finished cases found.
+    A bad learned version can be switched off: cases then start from the newest version that is on."""
+    import html
+    e = lambda v: html.escape(str(v or ""))
+    experience = {}
+    for r in db.list_experience():
+        experience.setdefault(r["concept_id"], []).append(r)
+    blocks, current = [], None
+    for t in db.list_trees():
+        if t["concept_id"] != current:
+            current = t["concept_id"]
+            rows = experience.get(current, [])
+            solved = sum(1 for r in rows if r["result"] == "yes")
+            blocks.append(f"<h2>{e(current)}</h2><p>{len(rows)} finished cases, {solved} solved.</p>")
+        switch = (f"<form method=post action='/admin/trees/{t['id']}/active?code={e(code)}&on={0 if t['active'] else 1}'>"
+                  f"<button>{'switch off' if t['active'] else 'switch on'}</button></form>")
+        causes = "".join(f"<li>{'&nbsp;&nbsp;' if c.get('parent') else ''}<b>{e(c['id'])}</b> {e(c['cause'])}"
+                         f" <small>({e(c.get('source'))}; check: {e(c.get('check'))})</small></li>"
+                         for c in t["causes"])
+        opening = "".join(f"<li>{e(a['text'])} <small>({e(a['answer_type'])})</small></li>" for a in t["opening"])
+        blocks.append(
+            f"<div class='tree {'' if t['active'] else 'off'}'><b>Version {t['version']}</b> "
+            f"({e(t['source'])}, made on {e(t['equipment_id'])}, case {e(t['case_id'])}, {e(t['created_at'][:16])}) · "
+            f"started {t['uses']} cases, {t['solved']} solved · {'ON' if t['active'] else 'OFF'} {switch}"
+            f"<details><summary>{len(t['causes'])} causes, {len(t['opening'])} opening questions</summary>"
+            f"<p>Opening questions (asked first, in this order):</p><ol>{opening}</ol>"
+            f"<p>Causes:</p><ul>{causes}</ul></details></div>")
+    exp_rows = "".join(
+        f"<tr><td>{e(r['updated_at'][:16])}</td><td>{e(r['concept_id'])}</td><td>{e(r['fault_code'])}</td>"
+        f"<td>{e('; '.join(c['cause'] for c in r['causes']))}</td><td><pre>{e(r['fix'])}</pre></td>"
+        f"<td>{e(r['result'])}</td><td>{e(r['real_cause'])} {e(r['real_cause_id'])}</td></tr>"
+        for r in db.list_experience())
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI trees</title>
+<style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}pre{{white-space:pre-wrap;max-width:360px;margin:0}}
+.tree{{border:1px solid #ccd;border-radius:8px;padding:8px;margin:8px 0}}.off{{opacity:.55}}
+form{{display:inline}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Saved problem trees</h1>
+<p>Each fault's newest version that is ON is where its cases start (same questions first, in order).
+The first case of a fault makes version 1; a case that finds a cause the tree did not have makes a new
+version. Nothing is deleted: switch a bad version off, and cases start from the newest version that is on.</p>
+{"".join(blocks) or "<p>None yet: a tree is saved the first time a fault code is diagnosed.</p>"}
+<h1>Experience (finished cases)</h1>
+<table><tr><th>Updated (UTC)</th><th>Fault</th><th>Code</th><th>Cause found</th><th>Steps done</th>
+<th>Solved?</th><th>Technician's real cause</th></tr>{exp_rows}</table>"""
+
+
+@app.post("/admin/trees/{tree_id}/active", dependencies=[Depends(check_admin)])
+def admin_tree_active(tree_id: int, on: int = 0, code: str = ""):
+    from urllib.parse import quote
+    from fastapi.responses import RedirectResponse
+    if not db.set_tree_active(tree_id, bool(on)):
+        raise HTTPException(404, "tree not found")
+    return RedirectResponse(f"/admin/trees?code={quote(code)}", status_code=303)
+
+
 @app.get("/admin/export.zip", dependencies=[Depends(check_admin)])
 def admin_export():
     """One file with everything, for sending to the MAD AI team."""
@@ -371,6 +439,8 @@ def admin_export():
         z.writestr("cases.csv", _cases_csv())
         z.writestr("new_test_cases.json", json.dumps(_feedback_test_cases(), ensure_ascii=False,
                                                      indent=1))
+        z.writestr("trees.json", json.dumps(db.list_trees(), ensure_ascii=False, indent=1))
+        z.writestr("experience.json", json.dumps(db.list_experience(), ensure_ascii=False, indent=1))
         z.writestr("README.txt", EXPORT_README)
     name = time.strftime("mad-ai-export-%Y%m%d-%H%M.zip")
     return Response(buf.getvalue(), media_type="application/zip",

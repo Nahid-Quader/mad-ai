@@ -103,6 +103,31 @@ def project_history(case):
     return lines
 
 
+def experience_lines(concept_id):
+    """What earlier finished cases of this fault found (Experience table), for ranking causes."""
+    rows = db.list_experience(concept_id) if concept_id else []
+    if not rows:
+        return []
+    solved = sum(1 for r in rows if r["result"] == "yes")
+    found = {}
+    for r in rows:
+        for c in r["causes"]:
+            n = found.setdefault(c["cause"], [0, 0])
+            n[0] += 1
+            n[1] += r["result"] == "yes"
+    lines = [f"Experience: {len(rows)} finished cases of this fault on any lift ({solved} solved)."]
+    if found:
+        top = sorted(found.items(), key=lambda kv: (-kv[1][1], -kv[1][0]))[:6]
+        lines.append("  Causes found: " + "; ".join(f"{k} ({n} cases, {s} solved)" for k, (n, s) in top))
+    real = [r for r in rows if r["real_cause"]][:5]
+    if real:
+        lines.append("  Technicians' real causes: " + "; ".join(
+            f"\"{r['real_cause'][:120]}\"" + (f" (= {r['real_cause_id']})" if r["real_cause_id"] else "")
+            for r in real))
+    lines.append("  Rank causes that were really the cause in earlier cases higher.")
+    return lines
+
+
 def state_note(case, state, fault_entry, first=False):
     lines = ["[App state]",
              f"Workflow: {state['workflow'] or 'not chosen yet'}. Stage: {state['stage']}."]
@@ -128,6 +153,8 @@ def state_note(case, state, fault_entry, first=False):
     elif state["fault_code"]:
         lines.append(f"Fault code: {state['fault_code']}.")
 
+    if (first or fault_entry) and state["concept_id"]:
+        lines += experience_lines(state["concept_id"])
     saved = db.get_tree(state["tree_id"]) if state["tree_id"] else None
     if saved and not state["opening_used"]:
         lines.append(f"Saved tree for this fault: version {saved['version']} (made on "
@@ -315,6 +342,88 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=()):
     shown.append({"id": mid, "role": "assistant", "text": text, "citations": citations,
                   "ask": state["current"], "ai": True})
     return shown
+
+
+# ---------- Closing a case: experience and learning ----------
+
+def _next_id(causes):
+    nums = [int(c["id"][1:]) for c in causes if c["id"][1:].isdigit()]
+    return f"c{max(nums, default=0) + 1}"
+
+
+def _new_tree_version(case, state, extra):
+    """Save the fault's newest tree plus the causes in `extra` as a new version (the older ones
+    are kept). Returns the new version's causes (with their ids), or None."""
+    base = db.active_tree(state["concept_id"]) or db.get_tree(state["tree_id"] or 0)
+    if not base:
+        return None
+    causes = [dict(c) for c in base["causes"]]
+    known = {c["cause"].strip().lower() for c in causes}
+    added = []
+    for c in extra:
+        if c["cause"].strip().lower() in known:
+            continue
+        new = {"id": _next_id(causes), "parent": c.get("parent", "") if c.get("parent") in
+               {x["id"] for x in causes} else "", "cause": c["cause"],
+               "source": c.get("source") or "experience", "check": c.get("check", "")}
+        causes.append(new)
+        known.add(c["cause"].strip().lower())
+        added.append(new)
+    if not added:
+        return None
+    db.add_tree(state["concept_id"], case["equipment_id"], "learned", causes, base["opening"], case["id"])
+    db.add_evidence(case["id"], state["stage"], "cause", "new tree version with: "
+                    + "; ".join(c["cause"] for c in added))
+    return added
+
+
+def on_close(case):
+    """A finished case: record its experience, and teach the fault's tree a cause it found that
+    the saved tree did not have (a new tree version; older versions are kept)."""
+    state = db.get_state(case["id"])
+    if not state:
+        return
+    found = [{"id": c["id"], "cause": c["cause"], "status": c["status"]}
+             for c in state["tree"] if c.get("status") in CAUSE_FOUND]
+    done = [e["text"].rsplit(" → ", 1)[0] for e in db.list_evidence(case["id"])
+            if e["kind"] == "answer" and e["text"].endswith(ANSWER_TEXT["done"])]
+    old = db.get_experience(case["id"]) or {}
+    db.save_experience({"case_id": case["id"], "concept_id": state["concept_id"],
+                        "equipment_id": case["equipment_id"], "fault_code": state["fault_code"],
+                        "tree_id": state["tree_id"], "causes": found, "fix": "\n".join(done),
+                        "result": old.get("result", ""), "real_cause": old.get("real_cause", ""),
+                        "real_cause_id": old.get("real_cause_id", "")})
+    if state["concept_id"] and state["tree_id"]:
+        saved = {c["cause"].strip().lower() for c in (db.get_tree(state["tree_id"]) or {}).get("causes", [])}
+        new = [c for c in state["tree"] if c.get("status") in CAUSE_FOUND
+               and c["cause"].strip().lower() not in saved]
+        if new:
+            _new_tree_version(case, state, new)
+
+
+def on_feedback(case, fixed, real_cause):
+    """The technician's feedback: solved or not, and the real cause. A real cause that is not in
+    the tree is added to it as a new tree version."""
+    state = db.get_state(case["id"])
+    if not state:
+        return
+    exp = db.get_experience(case["id"])
+    if not exp:
+        on_close(case)
+        exp = db.get_experience(case["id"]) or {}
+    exp.update(result=fixed, real_cause=real_cause, real_cause_id="")
+    tree = (db.active_tree(state["concept_id"]) or {}).get("causes") if state["concept_id"] else None
+    match = ai.match_real_cause(tree or state["tree"], real_cause) if (tree or state["tree"]) else None
+    if match:
+        ids = {c["id"] for c in (tree or state["tree"])}
+        if match["match_id"] in ids:
+            exp["real_cause_id"] = match["match_id"]
+        elif match["new_cause"].strip() and state["concept_id"]:
+            added = _new_tree_version(case, state, [{"cause": match["new_cause"].strip(),
+                                                     "check": match["check"], "source": "experience"}])
+            if added:
+                exp["real_cause_id"] = added[0]["id"]
+    db.save_experience(exp)
 
 
 def _answers_block(state):

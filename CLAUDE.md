@@ -36,8 +36,9 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 - `app/db.py`: SQLite tables `cases`, `messages` (`hidden` = sent to the AI, not shown; `local` = shown,
   never sent; `meta` = the ask shown with it), `feedback`, `ratings` (old 👍/👎 data only), `workflows`
   (every version of every workflow; never changed or deleted, one active per kind), `case_state`
-  (workflow, stage, the case's tree, the ask on screen and the queue), `evidence` (only ever added to)
-  and `trees` (saved problem trees per shared fault name, versioned).
+  (workflow, stage, the case's tree, the ask on screen and the queue), `evidence` (only ever added to),
+  `trees` (saved problem trees per shared fault name, versioned; `/admin/trees` shows them and can
+  switch a bad version off) and `experience` (what each finished case found and whether it was solved).
 - `app/knowledge.py`: loads `workflows/*.vN.md` into the database at start-up; reads the fault code lists.
 - `workflows/`: the owner's workflows (version 2 plan, Module 1). To change one, add the next version file
   (see `workflows/README.md`). Not shown on the admin page (owner's decision); `/admin/faults` lists the fault codes.
@@ -76,7 +77,9 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   first, cause before repair; one retry with the rule named), saves the first tree of a fault, shows
   the not-yet-answered opening questions itself in the saved order (same fault, same start), then the
   asks one at a time. The first note of a case also lists the project's earlier cases (project name =
-  `cases.site`, required; `db.project_key` makes spacing and capitals not matter). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
+  `cases.site`, required; `db.project_key` makes spacing and capitals not matter) and the fault's experience. At close,
+  `engine.on_close` records experience and saves a new tree version when the case found a new cause;
+  `engine.on_feedback` adds the technician's real cause (matched to the tree by `ai.match_real_cause`). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
   without an AI call unless the condition says so. Reasoning is shown only on "কেন?". No separate
   safety line: the start screen carries the general safety warning; lockout is said inside an ask
   that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply. Voice: the phone's Chrome speech
