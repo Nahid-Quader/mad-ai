@@ -458,10 +458,18 @@ def _mock_reply(history):
                                 answer_type="done", call_if="if_no", cause_ids=[cid]),
                            dict(_MOCK_ASK, text="১০ বার চালিয়ে দেখুন। E42 আবার এসেছে?",
                                 answer_type="yes_no", call_if="always", cause_ids=[cid])])
+    elif replies == 2 and "E42 আবার এসেছে? → হ্যাঁ" in answers:
+        # The fix failed: rule that cause out and go on with the next one (failure recovery).
+        reply = dict(base, stage="recovery",
+                     tree_status=[{"id": "c1", "status": "ruled_out", "reason": "TEST MODE"},
+                                  {"id": "c2", "status": "ruled_out", "reason": "TEST MODE"}],
+                     say="(TEST MODE) পরিষ্কার করার পরও E42 এসেছে, তাই পরের কারণ দেখছি।",
+                     asks=[dict(_MOCK_ASK, text="থামার মুহূর্তে MCB-র door lock input LED নিভে যায়?",
+                                answer_type="yes_no", call_if="always", cause_ids=["c3"])])
+    elif replies == 2:
+        reply = dict(base, stage="verify", say="(TEST MODE) ঠিক আছে, সমস্যা মিটেছে। কেস শেষ করুন।")
     else:
-        back = "E42 আবার এসেছে? → হ্যাঁ" in answers
-        reply = dict(base, stage="recovery" if back else "verify",
-                     say="(TEST MODE) " + ("E42 আবার এসেছে: পরের কারণ দেখতে হবে।" if back
-                                           else "ঠিক আছে, সমস্যা মিটেছে। কেস শেষ করুন।"))
+        reply = dict(base, stage="escalate", say="(TEST MODE) নকল উত্তরের তালিকা এখানে শেষ। "
+                     "আসল AI দিয়ে পরীক্ষা করতে MOCK_AI ছাড়া অ্যাপ চালান।")
     turn = [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}]
     return turn, reply, "mock", None

@@ -171,6 +171,11 @@ def rule_problems(state, reply):
         problems.append("A new tree for this fault needs its general opening questions (opening).")
     if not reply["say"].strip() and not asks:
         problems.append("The reply gives the technician nothing: add an ask or a short say.")
+    elif not asks and reply["workflow"] in FAULT_WORKFLOWS and reply["stage"] in (
+            "confirm", "investigate", "root_cause", "repair", "recovery"):
+        # A case must never stall: in the middle of a diagnosis there is always a next step.
+        problems.append(f"Stage {reply['stage']} needs the next ask (the next check, question or "
+                        "repair step), so the technician can go on.")
     return problems
 
 
