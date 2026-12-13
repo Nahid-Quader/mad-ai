@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -130,8 +131,10 @@ async def send_message(case_id: str, text: str = Form(""), photos: list[UploadFi
     # The engine runs the owner's workflow: topic check (off-topic gets a fixed Bangla line and
     # nothing is stored), state note, AI reply, rule check, evidence. Everything is saved only
     # after the AI answered, so a failed turn can simply be sent again.
+    # In a worker thread: the AI answer takes 10-30 s, and run directly here it would freeze the
+    # whole app for every other technician until it is done.
     try:
-        shown, off_topic = engine.handle_message(case, text, content)
+        shown, off_topic = await run_in_threadpool(engine.handle_message, case, text, content)
     except ai.AIError as e:
         raise HTTPException(502, str(e))
     return {"messages": shown, "off_topic": off_topic}

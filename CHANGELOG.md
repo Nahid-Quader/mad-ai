@@ -18,6 +18,17 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: the app froze for everyone while one AI answer was being made (13 Dec)
+- Since version 1.0, a typed or spoken message was answered inside the web server's main loop:
+  while the AI worked on it (10-30 s), every other technician waited, even for tap answers and
+  for opening the page. So only one typed message could be answered at a time.
+- Now the message is answered in a worker thread (`await run_in_threadpool(...)` in
+  `send_message`, `app/main.py`); many technicians are answered at the same time.
+- Tested with a 3-second fake AI and 3 messages at once: before, the answers came after 3, 6
+  and 9 s and opening the app waited 8.5 s; after, all 3 came after about 3 s and the app opened
+  at once. The next limit is the API account's rate limit (lowest level about 50 AI calls a
+  minute, roughly 10-15 technicians working at the same time).
+
 ### Changed: no assistant name in the project (Nahid's request, 13 Dec)
 - Commit history rewritten: the automatic "Co-Authored-By" line removed from all 21 commits that
   had it, and one commit message reworded. Commit IDs changed (the old history is kept in a backup
