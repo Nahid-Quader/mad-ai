@@ -421,6 +421,35 @@ def match_real_cause(tree, real_cause):
         return None
 
 
+_ESCALATION_SCHEMA = {
+    "type": "object",
+    "properties": {"subject": {"type": "string"}, "body": {"type": "string"}},
+    "required": ["subject", "body"],
+    "additionalProperties": False,
+}
+
+
+def escalation_email(record):
+    """Draft the manufacturer support email from the case record (English, facts only)."""
+    if config.MOCK_AI:
+        return {"subject": "Technical Support Required – (TEST MODE)",
+                "body": "Dear Technical Support Team,\n\n(TEST MODE: the real AI writes this email "
+                        "from the case record.)\n\n" + record[:1500] + "\n\nBest regards,\n"
+                        + config.ESCALATION_SIGNATURE}
+    response = _call_with_errors(lambda: client().messages.create(
+        model=config.SUMMARY_MODEL, max_tokens=8000,
+        system=prompts.ESCALATION_SYSTEM,
+        output_config={"effort": "medium",
+                       "format": {"type": "json_schema", "schema": _ESCALATION_SCHEMA}},
+        messages=[{"role": "user", "content": record}],
+    ))
+    if response.stop_reason == "refusal":
+        raise AIError("The AI declined to write the email.")
+    if response.stop_reason == "max_tokens":
+        raise AIError("The email was cut off. Try again.")
+    return json.loads(next(b.text for b in response.content if b.type == "text"))
+
+
 def summarize(case, history):
     """Short Bangla case summary from the conversation text, using the small model."""
     lines = [f"Equipment: {case['equipment_name']}", f"Site: {case.get('site') or '-'}", ""]

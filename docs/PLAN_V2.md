@@ -246,11 +246,15 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       solved), switch a bad version off / on; the experience table. Workflows stay hidden.
 - [x] Export data adds `trees.json` and `experience.json`.
 
-**Step 5: Manufacturer escalation**
-- [ ] When unresolved: the AI drafts an English report and support email from recorded facts only
-      (equipment, codes, parameters, test results, suspected causes, what was tried).
-- [ ] The technician reads and edits it, then shares it from the phone (email / WhatsApp).
-- You see: an "Email to manufacturer" button on an unresolved case, with a ready draft.
+**Step 5: Manufacturer escalation** (built 2026-12-13)
+- [x] "📧 Manufacturer-কে ইমেইল" button under an AI reply in the escalate stage, and on the end screen
+      when the feedback says not solved or partly.
+- [x] Haiku drafts the English report + support email in the client's example format from the case
+      record only (equipment, project, code, the technician's messages and answers, causes checked,
+      ruled out and suspected, steps done, feedback); anything missing becomes "[please fill in: ...]".
+- [x] The technician edits it and sends it from their own email app, or shares / copies it (WhatsApp);
+      the app sends nothing itself. Signature from `ESCALATION_SIGNATURE` in `.env`; the manufacturer's
+      address can be given as `support_email` in the equipment's `equipment.json`.
 
 **Step 6: The other workflows**
 - [ ] The small check before each message also picks the workflow (error code, physical incl.

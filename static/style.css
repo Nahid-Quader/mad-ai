@@ -129,3 +129,9 @@ dialog.pageview[open] { display: flex; }
 /* A text box with its own 🎤 next to it (end-of-case feedback) */
 .voicefield { display: flex; gap: 6px; align-items: flex-start; }
 .voicefield textarea { margin: 0 0 8px; flex: 1; }
+
+/* Manufacturer email draft */
+dialog.emailbox { width: min(680px, 96vw); max-width: 96vw; text-align: left; }
+.emailbox label { font-size: 13px; color: #44505c; }
+.emailbox textarea { font-size: 14px; font-family: ui-monospace, monospace; }
+.emailbox .row { display: flex; gap: 8px; }

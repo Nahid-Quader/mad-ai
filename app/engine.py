@@ -12,7 +12,7 @@ The app is the conductor, the AI is the engineer:
   ask's "call me back if" condition goes straight to the next ask without an AI call.
 """
 
-from . import ai, db, knowledge, prompts
+from . import ai, config, db, knowledge, manuals, prompts
 
 FAULT_WORKFLOWS = ("error_code", "physical", "electrical")
 CAUSE_FOUND = ("suspected", "confirmed")
@@ -340,7 +340,7 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=()):
                          model=model, usage=usage, meta=meta)
     db.save_state(state)
     shown.append({"id": mid, "role": "assistant", "text": text, "citations": citations,
-                  "ask": state["current"], "ai": True})
+                  "ask": state["current"], "ai": True, "stage": state["stage"]})
     return shown
 
 
@@ -424,6 +424,42 @@ def on_feedback(case, fixed, real_cause):
             if added:
                 exp["real_cause_id"] = added[0]["id"]
     db.save_experience(exp)
+
+
+def escalation(case):
+    """Draft the manufacturer support email (client's stage 11) from what the case recorded:
+    equipment, fault, the technician's messages and answers, causes checked, steps done."""
+    state = db.get_state(case["id"]) or {"tree": [], "fault_code": "", "versions": {}}
+    eq = manuals.get_equipment(case["equipment_id"]) or {}
+    lines = [f"Signature: {config.ESCALATION_SIGNATURE}",
+             f"Controller: {eq.get('name', case['equipment_name'])} "
+             f"(brand {eq.get('brand', '-')}, model {eq.get('model', '-')})",
+             f"Project / site: {case.get('site') or '-'}",
+             f"Case: {case['id']}, started {case['created_at'][:10]}",
+             f"Fault code: {state.get('fault_code') or 'not recorded'}"]
+    entry = knowledge.find_fault(case["equipment_id"], state["fault_code"]) if state.get("fault_code") else None
+    if entry:
+        lines.append(f"Manual description of the code: {entry['description']} (level {entry['level']})")
+    lines.append("\nWhat the technician reported and answered, in order:")
+    for e in db.list_evidence(case["id"]):
+        if e["kind"] in ("message", "answer", "recorded"):
+            lines.append(f"- {e['text']}")
+    groups = {"suspected or confirmed": CAUSE_FOUND, "ruled out": ("ruled_out",),
+              "less likely": ("less_likely",), "not checked yet": ("open",)}
+    lines.append("\nCauses in the problem tree:")
+    for label, statuses in groups.items():
+        items = [c["cause"] for c in state["tree"] if c.get("status", "open") in statuses]
+        if items:
+            lines.append(f"- {label}: " + "; ".join(items))
+    fb = next((r for r in db.list_cases_with_feedback() if r["id"] == case["id"]), {})
+    if fb.get("fixed"):
+        lines.append(f"\nTechnician's feedback: solved = {fb['fixed']}; real cause: "
+                     f"{fb.get('real_cause') or '-'}; comments: {fb.get('comments') or '-'}")
+    record = "\n".join(lines)
+    email = ai.escalation_email(record)
+    db.add_evidence(case["id"], state.get("stage", "escalate"), "escalation",
+                    f"Manufacturer email drafted: {email['subject']}")
+    return dict(email, to=eq.get("support_email", ""))
 
 
 def _answers_block(state):

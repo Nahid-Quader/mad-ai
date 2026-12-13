@@ -90,6 +90,7 @@
     <button class="primary" type="submit">মতামত জমা দিন</button>
   </form>
   <p id="thanks" hidden class="notice ok">ধন্যবাদ! আপনার মতামত সংরক্ষিত হয়েছে।</p>
+  <button id="endEmailBtn" class="secondary" type="button" hidden>📧 Manufacturer-কে ইমেইল (Email the manufacturer)</button>
   <button id="newCaseBtn" class="secondary" type="button">মতামত ছাড়াই নতুন কেস (Skip feedback)</button>
 </section>
 
@@ -121,6 +122,23 @@
   </div>
   <div id="pvPage" class="pvpage"></div>
   <p id="pvNote" class="pvnote"></p>
+</dialog>
+
+<!-- Draft email to the manufacturer: the technician checks and edits it, then sends it themselves -->
+<dialog id="emailDialog" class="confirm emailbox">
+  <h2>📧 Manufacturer-কে ইমেইল</h2>
+  <p class="muted">AI খসড়া লিখেছে, শুধু এই কেসে যা রেকর্ড হয়েছে তা দিয়ে। পাঠানোর আগে পড়ুন, ঠিক করুন, আর
+    "[please fill in…]" অংশগুলো পূরণ করুন। আপনি নিজে পাঠালেই যাবে।</p>
+  <label>To (manufacturer support email)</label>
+  <input id="emailTo" type="email" placeholder="support@...">
+  <label>Subject</label>
+  <input id="emailSubject">
+  <textarea id="emailBody" rows="14" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="emailOpen" class="primary" type="button">ইমেইল অ্যাপে খুলুন</button>
+    <button id="emailShare" class="secondary" type="button">↗ শেয়ার / কপি</button>
+  </div>
+  <button id="emailClose" class="secondary" type="button">বন্ধ করুন (Close)</button>
 </dialog>
 
 <!-- Confirm before finishing a case (centred, replaces the browser's confirm box) -->

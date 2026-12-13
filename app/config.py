@@ -38,6 +38,9 @@ ADMIN_CODE = os.getenv("ADMIN_CODE", "").strip()
 TOPIC_CHECK = os.getenv("TOPIC_CHECK", "1") == "1"
 TOPIC_MODEL = os.getenv("TOPIC_MODEL", "claude-haiku-5-5")
 
+# How the manufacturer support email is signed (client's document, Module 1, stage 11).
+ESCALATION_SIGNATURE = os.getenv("ESCALATION_SIGNATURE", "HEMS Engineering Team\\nBangladesh").replace("\\n", "\n")
+
 # MOCK_AI=1 answers with canned text instead of calling Claude (no cost, for testing the screens).
 MOCK_AI = os.getenv("MOCK_AI", "0") == "1"
 

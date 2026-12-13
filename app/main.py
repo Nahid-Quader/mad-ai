@@ -85,7 +85,8 @@ def get_case(case_id: str):
     msgs = [
         {"id": m["id"], "role": m["role"], "text": m["display_text"], "citations": m["citations"],
          "photo_count": m["photo_count"],
-         "ask": m["meta"].get("ask"), "ai": m["role"] == "assistant" and not m["local"]}
+         "ask": m["meta"].get("ask"), "stage": m["meta"].get("stage"),
+         "ai": m["role"] == "assistant" and not m["local"]}
         for m in db.get_messages(case_id) if not m["hidden"]
     ]
     state = engine.get_state(case)
@@ -144,6 +145,17 @@ def answer(case_id: str, body: Answer):
         return {"messages": engine.handle_answer(case, body.value)}
     except engine.AnswerError as e:
         raise HTTPException(400, str(e))
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
+
+
+@app.post("/api/cases/{case_id}/escalation", dependencies=[Depends(check_access)])
+def escalation(case_id: str):
+    """Draft of the English report and support email to the manufacturer (client's stage 11).
+    Only a draft: the technician reads, edits and sends it from their own phone."""
+    case = _open_case(case_id)
+    try:
+        return engine.escalation(case)
     except ai.AIError as e:
         raise HTTPException(502, str(e))
 

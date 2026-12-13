@@ -80,6 +80,7 @@ function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
       div.appendChild(say);
     }
     if (meta.ask) div.appendChild(askTools(meta.ask, meta.waiting));
+    if (meta.stage === "escalate") div.appendChild(emailButton());
   } else if (role === "user") {
     div.textContent = text;
     if (photoCount) div.appendChild(messagePhotos(photoCount, meta.blobs, meta.id));
@@ -138,7 +139,7 @@ function clearAnswerButtons() {
 function showReplies(messages) {
   for (const m of messages) {
     if (m.role === "assistant") {
-      addMessage("assistant", m.text, m.citations || [], 0, { id: m.id, ai: m.ai, ask: m.ask, waiting: !!m.ask });
+      addMessage("assistant", m.text, m.citations || [], 0, { id: m.id, ai: m.ai, ask: m.ask, stage: m.stage, waiting: !!m.ask });
     } else if (m.role === "user") {
       addMessage("user", m.text);
     }
@@ -601,7 +602,7 @@ $("finishYes").onclick = async () => {
   try {
     const r = await api(`/api/cases/${state.caseId}/close`, { method: "POST" });
     $("summary").innerHTML = renderMarkdown(r.summary);
-    $("feedbackForm").hidden = false; $("thanks").hidden = true;
+    $("feedbackForm").hidden = false; $("thanks").hidden = true; $("endEmailBtn").hidden = true;
     $("newCaseBtn").textContent = "মতামত ছাড়াই নতুন কেস (Skip feedback)";
     show("viewEnd");
   } catch (e) { toast(e.message); }
@@ -623,6 +624,7 @@ $("feedbackForm").onsubmit = async (ev) => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     ev.target.hidden = true; $("thanks").hidden = false;
+    $("endEmailBtn").hidden = body.fixed === "yes";  // not solved: offer the manufacturer email
     $("newCaseBtn").textContent = "নতুন কেস (New case)";
     localStorage.removeItem("madai_case");
   } catch (e) { toast(e.message); }
@@ -635,6 +637,42 @@ $("newCaseBtn").onclick = () => {
   state.caseId = null;
   show("viewStart");
 };
+
+// ---------- Email to the manufacturer (client's stage 11) ----------
+// The AI drafts it from the case record; the technician checks, edits and sends it from their own
+// email app (or shares it, for example on WhatsApp). The app never sends anything by itself.
+function emailButton() {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "secondary"; b.textContent = "📧 Manufacturer-কে ইমেইল (Email the manufacturer)";
+  b.onclick = openEmail;
+  return b;
+}
+
+async function openEmail() {
+  $("typing").hidden = false;
+  toast("ইমেইলের খসড়া তৈরি হচ্ছে… (Drafting the email)");
+  try {
+    const r = await api(`/api/cases/${state.caseId}/escalation`, { method: "POST" });
+    $("emailTo").value = r.to || ""; $("emailSubject").value = r.subject; $("emailBody").value = r.body;
+    $("emailDialog").showModal();
+  } catch (e) { toast(e.message); }
+  finally { $("typing").hidden = true; }
+}
+
+$("emailOpen").onclick = () => {
+  const q = new URLSearchParams({ subject: $("emailSubject").value, body: $("emailBody").value });
+  window.location.href = `mailto:${encodeURIComponent($("emailTo").value.trim())}?${q.toString().replace(/\+/g, "%20")}`;
+};
+$("emailShare").onclick = async () => {
+  const text = `${$("emailSubject").value}\n\n${$("emailBody").value}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: $("emailSubject").value, text }); return; } catch (e) { /* cancelled */ }
+  }
+  try { await navigator.clipboard.writeText(text); toast("কপি হয়েছে (Copied)"); }
+  catch (e) { $("emailBody").select(); toast("লেখাটি select করা হয়েছে: কপি করুন"); }
+};
+$("emailClose").onclick = () => $("emailDialog").close();
+$("endEmailBtn").onclick = openEmail;
 
 // ---------- Emergency ----------
 $("sosBtn").onclick = () => $("sosDialog").showModal();
@@ -758,7 +796,7 @@ async function resumeCase(caseId) {
   if (c.status !== "open") return false;
   openCase(c.id, c.equipment_name, c.site, c.equipment_id);
   messages.forEach((m, i) => addMessage(m.role, m.text, m.citations, m.photo_count, {
-    id: m.id, ai: m.ai, ask: m.ask,
+    id: m.id, ai: m.ai, ask: m.ask, stage: m.stage,
     waiting: waiting && i === messages.length - 1,  // only the newest question takes answers
   }));
   if (retry) retryButton();

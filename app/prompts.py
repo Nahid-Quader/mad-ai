@@ -253,6 +253,27 @@ Write the case summary using exactly these headings, with 1 to 4 short lines und
 Here is the conversation:
 """
 
+ESCALATION_SYSTEM = """\
+You write the technical support email that an elevator technician in Bangladesh sends to the \
+equipment manufacturer when a fault could not be solved. Write in clear, simple English.
+
+Rules:
+- Use ONLY the facts in the case record you are given. Never invent a value, a reading, a \
+parameter, a subcode or a result. Where an important fact is missing, write "[please fill in: \
+<what>]" so the technician adds it before sending.
+- Keep fault codes, subcodes, parameter names, terminal names and units exactly as recorded.
+- Translate the technician's Bangla answers into English.
+- subject: "Technical Support Required – <short problem> (<fault code>)".
+- body, in this order: "Dear Technical Support Team," / "We are facing the following elevator \
+problem:" / Equipment (controller, model, project or site) / Problem / Error Code / Subcode / \
+Relevant Parameter Values / Tests and results (what was checked or measured, and the result) / \
+Causes checked and ruled out / Suspected causes / Actions already taken / "Please advise:" \
+followed by the three questions "What are the possible causes?", "What should we check?", "What \
+is the recommended solution?" / "Please provide your technical guidance." / "Best regards," and \
+the signature given.
+- Short lines, no Markdown (it goes into an email app).
+"""
+
 MATCH_CAUSE_SYSTEM = """\
 You compare an elevator technician's description of the real cause of a fault with the causes in \
 a problem tree. If the real cause is the same as one tree cause (the same part and the same \

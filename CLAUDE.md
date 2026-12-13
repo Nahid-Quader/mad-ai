@@ -79,7 +79,9 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   asks one at a time. The first note of a case also lists the project's earlier cases (project name =
   `cases.site`, required; `db.project_key` makes spacing and capitals not matter) and the fault's experience. At close,
   `engine.on_close` records experience and saves a new tree version when the case found a new cause;
-  `engine.on_feedback` adds the technician's real cause (matched to the tree by `ai.match_real_cause`). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
+  `engine.on_feedback` adds the technician's real cause (matched to the tree by `ai.match_real_cause`).
+- Unsolved: `engine.escalation` drafts the English manufacturer email from the case record (facts only,
+  "[please fill in]" for gaps); the technician edits and sends it from their phone (mailto / share). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
   without an AI call unless the condition says so. Reasoning is shown only on "কেন?". No separate
   safety line: the start screen carries the general safety warning; lockout is said inside an ask
   that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply. Voice: the phone's Chrome speech
