@@ -31,8 +31,10 @@
   </div>
   <h2>১. যন্ত্র বাছুন <span class="en">(Equipment)</span></h2>
   <div id="equipmentList" class="cards"></div>
-  <h2>২. সাইট / প্রজেক্ট <span class="en">(Site)</span></h2>
-  <input id="siteInput" placeholder="যেমন: Gulshan Tower, Lift 2" maxlength="200">
+  <h2>২. প্রজেক্ট <span class="en">(Project)</span></h2>
+  <input id="siteInput" list="projectList" placeholder="প্রজেক্টের নাম, যেমন: Gulshan Tower, Lift 2" maxlength="200" autocomplete="off">
+  <datalist id="projectList"></datalist>
+  <p id="projectNote" class="muted" hidden></p>
   <input id="techInput" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="100">
   <button id="startBtn" class="primary" disabled>৩. কেস শুরু করুন</button>
   <p id="mockNote" class="muted" hidden>TEST MODE: AI উত্তরগুলো নকল (MOCK_AI=1)।</p>

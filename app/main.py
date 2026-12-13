@@ -54,6 +54,12 @@ def equipment():
     return manuals.list_equipment()
 
 
+@app.get("/api/projects", dependencies=[Depends(check_access)])
+def projects():
+    """Project names used before, for the suggestions on the start screen."""
+    return db.list_projects()
+
+
 class NewCase(BaseModel):
     equipment_id: str
     site: str = ""
@@ -65,7 +71,10 @@ def new_case(body: NewCase):
     eq = manuals.get_equipment(body.equipment_id)
     if not eq:
         raise HTTPException(400, "unknown equipment")
-    case_id = db.create_case(eq["id"], eq["name"], body.site.strip()[:200],
+    if not body.site.strip():
+        # The project is how earlier cases are found (client's rule 5; IDs come later).
+        raise HTTPException(400, "প্রজেক্টের নাম লিখুন। (Enter the project name.)")
+    case_id = db.create_case(eq["id"], eq["name"], " ".join(body.site.split())[:200],
                              body.technician.strip()[:100])
     return {"case_id": case_id}
 

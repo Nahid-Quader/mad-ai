@@ -157,6 +157,38 @@ def create_case(equipment_id, equipment_name, site, technician) -> str:
     return case_id
 
 
+def project_key(name):
+    """'  Gulshan   tower ' and 'gulshan tower' are the same project."""
+    return " ".join((name or "").split()).lower()
+
+
+def list_projects():
+    """Every project name used so far: [{"name", "cases", "last"}], most recent first."""
+    with connect() as c:
+        rows = c.execute("SELECT site, created_at FROM cases WHERE TRIM(COALESCE(site, '')) != ''"
+                         " ORDER BY created_at DESC").fetchall()
+    out = {}
+    for r in rows:
+        p = out.setdefault(project_key(r["site"]), {"name": " ".join(r["site"].split()),
+                                                    "cases": 0, "last": r["created_at"]})
+        p["cases"] += 1
+    return list(out.values())
+
+
+def project_cases(site, exclude_case_id=None, limit=5):
+    """The newest earlier cases of the same project, with their feedback."""
+    key = project_key(site)
+    if not key:
+        return []
+    with connect() as c:
+        rows = c.execute(
+            "SELECT cases.*, feedback.fixed, feedback.real_cause FROM cases"
+            " LEFT JOIN feedback ON feedback.case_id = cases.id ORDER BY cases.created_at DESC"
+        ).fetchall()
+    return [dict(r) for r in rows
+            if project_key(r["site"]) == key and r["id"] != exclude_case_id][:limit]
+
+
 def get_case(case_id):
     with connect() as c:
         row = c.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()

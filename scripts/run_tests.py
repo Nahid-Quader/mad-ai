@@ -61,7 +61,8 @@ def last_reply(case_id):
 
 def run_one(tc):
     started = time.time()
-    case_id = db.create_case(EQUIPMENT["id"], EQUIPMENT["name"], "test", "")
+    # Each run its own project: earlier test runs must not appear as this project's history.
+    case_id = db.create_case(EQUIPMENT["id"], EQUIPMENT["name"], f"test {tc['id']} {time.time()}", "")
     case = db.get_case(case_id)
     # Cases exported from the app's 👍/👎 carry the conversation before the rated question.
     for h in tc.get("history") or []:

@@ -84,9 +84,35 @@ def _ask_line(a):
     return f"{a['text']} ({a['answer_type']})"
 
 
-def state_note(case, state, fault_entry):
+def project_history(case):
+    """Short lines about the project's earlier cases (client's stage 01: check previous cases)."""
+    lines = []
+    for p in db.project_cases(case.get("site"), exclude_case_id=case["id"]):
+        st = db.get_state(p["id"]) or {}
+        found = [c["cause"] for c in st.get("tree") or [] if c.get("status") in CAUSE_FOUND]
+        result = {"yes": "solved", "partly": "partly solved", "no": "not solved"}.get(
+            p.get("fixed") or "", "no feedback" if p["status"] == "closed" else "still open")
+        parts = [f"{p['created_at'][:10]}", p["equipment_name"],
+                 f"fault {st['fault_code']}" if st.get("fault_code") else "",
+                 f"cause found: {'; '.join(found)}" if found else "", result,
+                 f"technician's real cause: {p['real_cause']}" if p.get("real_cause") else ""]
+        line = " | ".join(x for x in parts if x)
+        if p.get("summary"):
+            line += " | summary: " + " ".join(p["summary"].split())[:400]
+        lines.append("  - " + line)
+    return lines
+
+
+def state_note(case, state, fault_entry, first=False):
     lines = ["[App state]",
              f"Workflow: {state['workflow'] or 'not chosen yet'}. Stage: {state['stage']}."]
+    if first:
+        history = project_history(case)
+        lines.append(f"Project: {case.get('site') or '-'}. " + (
+            "Earlier cases of this project, newest first (use them as evidence; what they found "
+            "is history, not a fact about today's fault):" if history
+            else "No earlier cases of this project."))
+        lines += history
     if fault_entry and fault_entry.get("missing"):
         lines.append(f"Fault code {fault_entry['code']} is not in this controller's fault list: "
                      "check the manual, and ask the technician to confirm the code if needed.")
@@ -243,8 +269,9 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=()):
     """Call the AI with the new messages and the state note, check the rules, store everything.
 
     Nothing is stored unless the AI answered. Returns the messages for the screen."""
+    first = not any(m["role"] == "assistant" for m in history)  # the case's first AI reply
     note = {"role": "system", "display_text": "", "hidden": True,
-            "api_content": [{"type": "text", "text": state_note(case, state, fault_entry)}]}
+            "api_content": [{"type": "text", "text": state_note(case, state, fault_entry, first)}]}
     sent = new_msgs + [note]
     system = system_text(state)
     turn, reply, model, usage = ai.diagnose(case, history + sent, system)

@@ -224,11 +224,14 @@ then a few real cases, then commit. Later steps build on earlier ones; do not sk
       (2) Decided (Nahid, 2026-12-13): a question like "E42 মানে কী?" gets a short answer and
       the diagnosis starts at once (opening questions), written into the AI's instructions.
 
-**Step 3: Project history**
-- [ ] Project name at case start, with suggestions from earlier projects.
-- [ ] Short summaries of that project's earlier cases sent with the first message (not whole chats).
-- [ ] Each case records its workflow version and tree version.
-- You see: a new case on a project that had E42 last week mentions what was found then.
+**Step 3: Project history** (built 2026-12-13)
+- [x] Project name required at case start, with suggestions from earlier projects; the same name in
+      other capitals or spacing is the same project; the start screen says how many earlier cases
+      the project has.
+- [x] The first AI reply of a case gets the project's 5 newest earlier cases (date, equipment, fault
+      code, cause found, solved or not, the technician's real cause, summary) in its state note, as
+      evidence, never as a fact about today's fault.
+- [x] Each case records its workflow versions and the tree version it used (`case_state`, Step 2).
 
 **Step 4: Closing and learning**
 - [ ] At close: experience row (fault, controller, confirmed cause, fix that worked).

@@ -200,7 +200,27 @@ async function loadEquipment() {
   if (list.length === 1) box.firstChild.click();  // only one machine: nothing to choose
 }
 
+// Project names used before: suggestions while typing, and how many earlier cases a project has
+// (the AI sees those cases' results, so the same name should be used every time).
+async function loadProjects() {
+  try {
+    state.projects = await api("/api/projects");
+    $("projectList").innerHTML = state.projects.map((p) => `<option value="${esc(p.name)}">`).join("");
+  } catch (e) { state.projects = []; }
+}
+const projectKey = (s) => s.trim().split(/\s+/).join(" ").toLowerCase();
+$("siteInput").oninput = () => {
+  const p = (state.projects || []).find((x) => projectKey(x.name) === projectKey($("siteInput").value));
+  $("projectNote").hidden = !p;
+  if (p) $("projectNote").textContent = `এই প্রজেক্টে আগের কেস: ${p.cases}টি। MAD AI সেগুলোর ফলাফল দেখবে।`;
+};
+
 $("startBtn").onclick = async () => {
+  if (!$("siteInput").value.trim()) {
+    toast("প্রজেক্টের নাম লিখুন। (Enter the project name.)");
+    $("siteInput").focus();
+    return;
+  }
   try {
     const { case_id } = await api("/api/cases", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -609,6 +629,7 @@ $("feedbackForm").onsubmit = async (ev) => {
 };
 
 $("newCaseBtn").onclick = () => {
+  loadProjects();
   localStorage.removeItem("madai_case");
   $("feedbackForm").reset();
   state.caseId = null;
@@ -751,6 +772,7 @@ async function boot() {
     $("practiceNote").hidden = !cfg.practice;
     state.practice = cfg.practice;
     await loadEquipment();
+    loadProjects();
     const open = localStorage.getItem("madai_case");
     if (open && (await resumeCase(open).catch(() => false))) return;
     show("viewStart");

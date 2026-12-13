@@ -75,7 +75,8 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   (each with answer type, "call me back if" condition, why, cause ids). The app checks the rules (tree
   first, cause before repair; one retry with the rule named), saves the first tree of a fault, shows
   the not-yet-answered opening questions itself in the saved order (same fault, same start), then the
-  asks one at a time. Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
+  asks one at a time. The first note of a case also lists the project's earlier cases (project name =
+  `cases.site`, required; `db.project_key` makes spacing and capitals not matter). Tap answers (Yes/No, number, Done/Problem, can't answer) go to the next ask
   without an AI call unless the condition says so. Reasoning is shown only on "কেন?". No separate
   safety line: the start screen carries the general safety warning; lockout is said inside an ask
   that touches wiring, and the hard safety rules (emergency, no bypass, no live work) still apply. Voice: the phone's Chrome speech
