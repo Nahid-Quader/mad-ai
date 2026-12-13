@@ -9,6 +9,8 @@ on-device AI; that comes much later).
 
 Read `docs/PHASE1_BRIEF.md` for what Phase 1 must do and `docs/BUILD_PLAN.md` for what is done
 and what is next.
+The client's new requirements (version 2, December 2026) are planned in `docs/PLAN_V2.md`:
+workflows, problem trees and cross-controller knowledge (Module 1, being built first).
 
 ## Who you are working with
 - The owner (Nahid) is **not a programmer**. Explain every step in plain language, give exact
@@ -29,9 +31,15 @@ and what is next.
   Turns manual citations into page references.
 - `app/prompts.py`: the AI's instructions (Bangla-first, diagnosis workflow, evidence labels, safety rules).
 - `app/manuals.py`: reads the pluggable `manuals/` folder; keyword page search for the AI's tools.
-- `app/db.py`: SQLite tables `cases`, `messages`, `feedback`, `ratings` (👍/👎 per answer).
+- `app/db.py`: SQLite tables `cases`, `messages`, `feedback`, `ratings` (👍/👎 per answer), `workflows`
+  (every version of every workflow; never changed or deleted, one active per kind).
+- `app/knowledge.py`: loads `workflows/*.vN.md` into the database at start-up; reads the fault code lists.
+- `workflows/`: the owner's workflows (version 2 plan, Module 1). To change one, add the next version file
+  (see `workflows/README.md`). Not shown on the admin page (owner's decision); `/admin/faults` lists the fault codes.
 - `static/`: the phone web app (`index.html`, `app.js`, `style.css`).
 - `manuals/<equipment-id>/equipment.json` + PDF + `.manual.json`: one folder per equipment model.
+  `.faults.json`: the manual's fault codes with causes, solutions and a shared fault name (concept),
+  made by `scripts/extract_fault_codes.py <manual.json> --pages <fault table pages>`.
 - `scripts/make_sample_manual.py`: remakes the fictional sample manual (removed from `manuals/`; only for testing).
 - `scripts/prepare_manual.py`: turns a PDF manual into `<name>.manual.json` (text per page + table of
   contents). Required: equipment without a prepared manual does not appear in the app.

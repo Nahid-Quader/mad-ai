@@ -118,5 +118,8 @@ Voice and video are handled on the phone, for free, before anything reaches the 
 - [ ] Share the link and access code with 5 to 10 experienced technicians.
 - [ ] Download the feedback CSV from /admin every week.
 
+## Version 2 (client's new requirements)
+See `docs/PLAN_V2.md`. Module 1 (workflows, problem trees, one question at a time) comes first.
+
 ## After Phase 1 (only once the pilot shows value)
 PDF case report, simple login, Bangla voice input, equipment history, several problems per visit.

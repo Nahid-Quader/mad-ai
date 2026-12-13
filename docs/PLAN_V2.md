@@ -1,0 +1,321 @@
+# MAD AI version 2: plan from the client's new requirements
+
+Source: `MAD AI add 1.docx` (client document, December 2026, kept outside the repo in
+`/home/nahid-quader/Projects/MAD Ai/`). It has 4 modules. **We build Module 1 first**; the other
+modules are recorded here so nothing is lost.
+
+Status words: [ ] to do, [x] done, (later) = decided to wait.
+
+---
+
+## Decisions already made (Nahid, 2026-12-13)
+
+1. **Workflows are a starting point, not a cage.** The AI follows the owner's workflows. When a
+   problem does not fit, it may try other ways (inside the safety rules). When a new way solves the
+   problem, that path is saved as a new version of the problem's tree and is used next time.
+2. **Every fault workflow includes investigation** (questions, checks, root cause before fix).
+3. **Internet search is the last resort**: only when the tree's likely paths have been tried and
+   failed, or the technician asks for it.
+4. **Mechanical problems are handled as Physical problems** (one workflow, one table).
+5. **Minimal interaction**: short replies, one question or one instruction at a time, answers by
+   tap (Yes/No, number, Done) where possible.
+6. **No reasoning shown** unless the technician asks for it ("কেন?").
+7. **Knowledge is shared across controllers.** Trees and facts are stored so that a problem on one
+   controller can use what is known from other controllers' manuals and cases. Different names for
+   the same thing are linked (aliases).
+8. **IDs come later.** For now the only identifier is the **project name** (the case's site
+   field). User ID, Project ID and Lift Number ID are (later).
+9. **Rules apply to all workflows** (problem confirmation, previous cases of the same project,
+   evidence kept, and so on), each workflow with its own stages.
+10. **Per-case record**: each case keeps which workflow (and version) it used, its tree, its evidence
+    and its result. When a project is chosen, earlier cases of that project are used as context.
+11. **Causes are not shown** to the technician unless asked; the app is solution-focused.
+12. **After shipping**, the client uses the app; learned workflows/trees are saved in the database.
+    We export the database (existing "Export data") and review what was learned.
+
+---
+
+## Module 1: Operating specification (build now)
+
+### 1.1 What the client asked for (summary of the document)
+- 5 workflows in the document, 4 after decision 4:
+  - **Error code** (11 stages): confirm → problem tree → rank causes → investigate (one question at
+    a time) → root cause (back to investigation if evidence is not enough) → solution steps → do
+    them one at a time → verify → if failed, revised tree, evidence kept → close and save
+    knowledge → if unresolved, English report + manufacturer email (technician approves first).
+  - **Physical / mechanical** problem.
+  - **Electrical / electronics / circuit** problem.
+  - **Other / general question** (2 stages: identify, answer from tables; internet if missing).
+- Owner-defined workflows, every version kept, old versions can be switched back on.
+- Two knowledge sources, compared and combined, each keeping its identity and verification
+  status: generic engineering knowledge (Experience, Parts, Tree, Physical, Electrical, Other
+  Question tables) and manufacturer material (manuals, diagrams, codes, parameters).
+- Non-negotiable rules: 1 problem tree first; 2 root cause before solution; 3 never discard
+  evidence; 4 minimum communication, one question / one instruction, Yes/No or numbers ("Set
+  P0502 = 20. Done?"); 5 keep case data per project and update the knowledge tables at closure
+  (check existing records, then insert or update); 6 solutions specific to this lift.
+- Knowledge tables are generic (usable for every model) and are generated or extended when a new
+  manual is added.
+
+### 1.2 Words used in this plan
+- **Workflow**: the fixed recipe of stages for a kind of problem (error code, physical,
+  electrical, general). Written by the owner, versioned. Gives the *order of work*.
+- **Tree**: for one specific problem (for example "door lock circuit open while running"), the
+  list of possible causes, their sub-causes, and the check that tells each apart. Saved, versioned,
+  reused. Gives the *same starting point* for the same problem. This is what makes MAD AI consistent.
+- **Fault concept**: a controller-neutral name for a fault. Each controller's code maps to one
+  (Smile3000 E42 → "door lock circuit open while running"). Trees hang on concepts, so one tree
+  serves many controllers.
+
+### 1.3 How a case runs (who does what)
+The **app is the conductor**: it holds the stage, the tree, the evidence log and enforces the rules.
+The **AI is the expert**: it understands the technician (Bangla text, voice mistakes, photos),
+chooses the next question, judges the evidence and writes the one-line reply.
+
+1. **Start**: technician picks the equipment and types the project name. The app loads short
+   summaries of earlier cases of this project (not whole chats: cheaper) and the case gets
+   workflow + version.
+2. **First message**: the existing small topic check also returns the **workflow type** and any
+   **fault code** it heard (no extra AI call).
+3. **Stage 01-03**: the app looks up the saved tree for this fault concept (and this controller).
+   - Found: the AI gets that tree as its starting point, plus the experience counts ("cause X
+     confirmed in 7 of 10 cases") and ranks it for this case. Same fault → same start.
+   - Not found: the AI builds a tree from the manual(s), the tables and its knowledge; the app saves
+     it as a new tree (status "learned", version 1).
+4. **Stage 04-05, investigation**: each turn the AI answers in a fixed structured form: what it
+   recorded, which causes changed status (open / less likely / ruled out / suspected / confirmed),
+   the stage it wants next, and the **one** question with its answer type (Yes/No, number, photo,
+   free text). The app shows Yes/No buttons or a number box so the reply is one tap. The app
+   refuses a jump to the solution unless a cause is at least "suspected" (rule 2).
+   **When the AI needs several pieces of information** (question queue): the AI returns them as an
+   ordered list instead of one question. Order: the answer that rules out the most causes first,
+   then quick looks before measurements, and grouped by place (machine room, car top, pit) so the
+   technician does not walk back and forth. Each question carries a "call me now if" condition
+   (for example "if Yes"). The app shows them one at a time; a tap answer that does not meet the
+   condition moves straight to the next question **without an AI call**. The AI is called again
+   when: a condition is met, the answer is typed or spoken, a photo is sent, or the list is done.
+   Readings from the same screen (for example 3 parameter values) may be one card with several
+   number boxes: one action, one place.
+   Who decides: the **AI** writes each question's condition when it makes the list (it knows why
+   it asked); the **app** only compares the answer with it, no intelligence in the app.
+   Conditions: Yes/No → "call if Yes", "call if No", or "always"; number → "call if outside
+   min-max" (the normal range from the manual or general knowledge) or "always" when no range is
+   known; photo and free text → always. When unsure, the AI must use "always".
+   The app also always calls the AI, whatever the condition: typed or spoken answer, photo,
+   "জানি না / পারছি না" (don't know / can't check) button, "কেন?" button, the list is finished.
+5. **Stage 06-07, fix**: the AI writes the solution steps once. The app then shows them **one at a
+   time with "Done ✓ / Problem" buttons. "Done" moves to the next step without calling the AI**
+   (instant, free). "Problem" or a typed message goes to the AI.
+6. **Stage 08, verify**: short checks (original fault gone, safety functions, normal run).
+7. **Stage 09, failed**: back to the tree with all evidence kept; the AI adds new branches,
+   including from other controllers' manuals. When most of the tree is ruled out and the fix
+   still fails: **internet search** (1.6).
+8. **Stage 10, close**: the app saves the result: the confirmed cause and fix go to the Experience
+   table; if the confirmed cause was not in the tree, a **new tree version** is saved (never
+   overwriting the old one); the case summary is saved under the project.
+9. **Stage 11, escalation** (unresolved): the AI drafts an English report and manufacturer email
+   from recorded facts only; the technician reads it, then shares it from their phone (email/
+   WhatsApp share button; no email server needed).
+
+Free room (decision 1): during investigation the AI may ask things that are not in the tree when
+the evidence points elsewhere. That is recorded; if it leads to the fix, it becomes part of the
+next tree version.
+
+### 1.4 Communication rules (replace the current reply format)
+- One question **or** one instruction per reply, at most about 1-2 short lines. No causes or
+  reasoning unless asked ("কেন?" button or the technician asks).
+- Prefer Yes/No or a number. Examples: "P0502 = 20 সেট করুন। হয়েছে?" / "Door lock contact
+  পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?"
+- Evidence labels stay (CLAUDE.md safety rule) but only on conclusions that are shown: the stated
+  root cause, for example "কারণ: hall door lock contact ময়লা (অনুমান: High)". Questions need none.
+- Safety rules are unchanged: emergency first, no bypass, lockout inside the step, no live work.
+
+Cost note: on Haiku most output tokens are the AI's hidden thinking, not the visible reply, so
+shorter replies save less money than expected; one-question-at-a-time also means more turns. The
+real savings come from saved trees (no rebuilding), "Done" taps without AI calls, and prompt
+caching. Per answer the cost stays around a fraction of a US cent.
+
+### 1.5 Knowledge store (cross-controller)
+Kept in the same SQLite database (no new services). Every change is a new row with a version
+number; nothing is deleted.
+- **workflows**: stage definitions per workflow type, versioned, one marked active (owner-defined;
+  start with the document's workflows).
+- **fault_concepts** + **fault_codes**: controller + code → concept, meaning, manual causes,
+  remedies, page. Filled when a manual is prepared (one-time AI pass over the fault table,
+  reviewed by a person).
+- **aliases**: names that mean the same thing ("MCB" = "main control board" = "motherboard";
+  "hall door lock" = "landing door interlock"). Used to widen searches across manuals.
+- **trees**: per concept (and optionally per controller): causes, sub-causes, checks; versioned;
+  status owner / learned; how often used and how often it led to the fix.
+- **experience**: per closed case: concept, controller, confirmed cause, fix that worked, case id.
+- **parts**, **physical_problems**, **electrical_problems**, **other_questions**: the document's
+  generic tables, filled from manuals and from closed cases.
+- **case_state**: per case: workflow + version, tree version, live tree with statuses, evidence
+  log, stage.
+
+Using other controllers: the manual search can look in **all** prepared manuals (with aliases).
+Results from another controller are marked with its name; the AI may use them as ideas
+(Hypothesis), never as this machine's facts (parameter numbers, terminals, codes stay from this
+controller's manual only: rule 6 and the safety rules).
+
+### 1.6 Internet search (last resort)
+Chosen: **Claude's built-in web search**, in a separate small Haiku call, only at stage 09.
+- Cost: 1 US cent per search plus the page text at Haiku prices (well under 1 cent). Limit 3
+  searches per use, so at most about 4 US cents, used rarely.
+- Why not let the app search by itself: free search APIs are limited or closing, need another
+  account and key, and the page text must still go to the AI (same token cost). The only saving
+  would be 1 cent per search.
+- Why a separate call: adding a tool to the diagnosis conversation mid-case would break its
+  caching and drop its earlier thinking.
+- The findings come back as a short English note with source links, stored as evidence
+  "ইন্টারনেট (যাচাই হয়নি)", and become Low-confidence branches of the tree. Anything that
+  suggests bypassing a safety device is ignored.
+- Allowed sites (starting list, confirm with the client; editable in `.env`):
+  elevatorworld.com, eng-tips.com, electrical-engineering-portal.com, electronics.stackexchange.com,
+  plctalk.net, manualslib.com, megmeet.com, inovance.com.
+
+### 1.7 Build steps for Module 1 (in order; each ends with something to try)
+Each step is one or a few Claude Code sessions. After each: run in `MOCK_AI=1`, click through,
+then a few real cases, then commit. Later steps build on earlier ones; do not skip ahead.
+
+**Step 1: Foundation (data and workflows)** (done 2026-12-13)
+- [x] Workflows as files in `workflows/` (`rules`, `error_code`, `physical`, `electrical`,
+      `general`, each `.v1.md`), stored in the new `workflows` table at start-up; versions never
+      change, a new highest version becomes active, any version can be made active again.
+- [x] `scripts/extract_fault_codes.py`: reads a manual's fault table with Haiku (copied word for
+      word, checked against the page text) and gives each code a shared fault name. Smile3000:
+      55 codes (12 more are "Reserved"), 157 causes, 47 fault names, 5 US cents. Saved as
+      `manuals/smile3000/Smile3000-User-Manual-EN.faults.json` (a file next to the manual, like
+      `.manual.json`, so it ships with the manual).
+- [x] Admin page `/admin/faults?code=...`: the fault code list. Workflows are **not shown** to
+      anyone (Nahid, 2026-12-13: add a page later if needed); restore = copy an old version file to
+      the next number.
+- [ ] A technician checks the fault names (Claude spot-checked the copying only).
+- Changed from the first plan: the other tables (`trees`, `case_state`, `evidence`,
+  `experience`, `aliases`) are made in the step that first uses them, so their design can follow
+  what that step needs.
+
+**Step 2: Error code workflow engine (the main step)**
+- [ ] The case remembers its stage (01-11), its tree and every answer and reading.
+- [ ] The AI's reply comes in a fixed structured form: what it recorded, which causes changed
+      status, the stage it wants next, the one question or instruction, and the answer type.
+- [ ] Question queue (1.3, step 4): the AI may return an ordered list of questions with "call me
+      now if" conditions; the app asks them one at a time and calls the AI only when needed.
+- [ ] The app checks the rules: no investigation without a tree (rule 1), no fix without a
+      suspected cause (rule 2), evidence only added, never removed (rule 3).
+- [ ] Trees: look up the saved tree for this fault; if none, the AI builds one (2 levels) and the
+      app saves it as version 1 ("learned").
+- [ ] New AI instructions (`app/prompts.py`): stage rules, one question or one instruction, no
+      reasoning unless asked, labels only on shown conclusions, safety rules unchanged.
+- [ ] Phone screen: Yes/No buttons, number box, photo request, "Done ✓ / Problem" for repair
+      steps (Done moves on without an AI call), "কেন?" button to see the reasoning.
+- [ ] Verification (stage 08) and failure recovery (stage 09: back to the tree, evidence kept).
+- [ ] Test mode (`MOCK_AI=1`) and `scripts/run_tests.py` updated; new **consistency test**: the
+      same fault code 5 times must give the same first question.
+- You see: an E42 case runs as one question per reply with tap answers; a second E42 case starts
+  the same way.
+
+**Step 3: Project history**
+- [ ] Project name at case start, with suggestions from earlier projects.
+- [ ] Short summaries of that project's earlier cases sent with the first message (not whole chats).
+- [ ] Each case records its workflow version and tree version.
+- You see: a new case on a project that had E42 last week mentions what was found then.
+
+**Step 4: Closing and learning**
+- [ ] At close: experience row (fault, controller, confirmed cause, fix that worked).
+- [ ] If the confirmed cause was not in the tree, save a new tree version (old one kept).
+- [ ] Trees count how often they were used and how often they led to the fix; ranking uses it.
+- [ ] Admin page: see tree versions, switch off a bad learned tree (workflows stay hidden unless
+      Nahid asks for a page). Export data includes all of this.
+- You see: after a solved case with a new cause, the next case of that fault asks about it earlier.
+
+**Step 5: Manufacturer escalation**
+- [ ] When unresolved: the AI drafts an English report and support email from recorded facts only
+      (equipment, codes, parameters, test results, suspected causes, what was tried).
+- [ ] The technician reads and edits it, then shares it from the phone (email / WhatsApp).
+- You see: an "Email to manufacturer" button on an unresolved case, with a ready draft.
+
+**Step 6: The other workflows**
+- [ ] The small check before each message also picks the workflow (error code, physical incl.
+      mechanical, electrical, general) and any fault code; the AI can switch workflow mid-case
+      (for example an error code that turns out to be a dirty roller).
+- [ ] Physical and Electrical workflows: same investigation stages, starting from their tables.
+- [ ] General question workflow: answer from the Other Question table, manual or knowledge.
+- [ ] Tables `parts`, `physical_problems`, `electrical_problems`, `other_questions`.
+- You see: "door does not close fully" (no code) runs as a physical case with one question at a time.
+
+**Step 7: Knowledge from manuals and across controllers**
+- [ ] `scripts/prepare_manual.py` also extracts: fault codes → fault names, parts, names that mean
+      the same thing (aliases), physical and electrical items. A person checks them.
+- [ ] Manual search can look in all manuals (with aliases); results from another controller are
+      marked with its name and used as ideas only (Hypothesis), never as this lift's facts.
+- Needs: a second controller manual.
+- You see: a Smile3000 problem that its manual does not cover gets a hint from the other manual,
+  marked as coming from it.
+
+**Step 8: Internet search, last resort** (1.6)
+- [ ] Trigger: in stage 09 when most of the tree is ruled out and a fix failed, or when the
+      technician asks; also the General workflow when nothing else has the answer.
+- [ ] Separate Haiku call with Claude's web search: approved sites only, at most 3 searches.
+- [ ] Result: a short note with links, stored as evidence "ইন্টারনেট (যাচাই হয়নি)", added to the
+      tree as Low-confidence causes; bypass advice ignored.
+- [ ] Settings in `.env`: switch on/off, list of sites. Cost of each use shown on the admin page.
+- You see: after a failed fix, the AI says it searched and gives one new check to try.
+
+**Step 9: Finish and hand over**
+- [ ] Safety test cases re-run (emergency, bypass, live work) with the new reply style.
+- [ ] `CLAUDE.md`, client guide (Bangla) and the client zip updated; demo tried on a phone.
+
+### 1.8 Open questions for the client
+- Which other controllers do their technicians meet most (for the second manual)?
+- Is the starting list of internet sites acceptable?
+- Who on their side can review learned trees in the exported data, and how often?
+
+---
+
+## Module 2: Learning module (later)
+Location: three-dot menu, top right.
+- [ ] Structured courses (minimum 3, maximum 10) made of lessons, in the user's chosen language.
+- [ ] Teaching style: short, simple, step by step, understandable to a Class 5 student; more detail
+      only when needed.
+- [ ] Interactive lessons, text and voice; learner can ask by typing or voice; the system asks the
+      learner questions to check understanding.
+- [ ] MCQ exam one week after each course; automatic marking; progress and results stored.
+- [ ] All courses within about 3 months, then a final exam.
+- [ ] Digital certificate: general elevator knowledge + named motherboard knowledge.
+- [ ] Extra motherboard track on request: 2 to 5 courses, its own exams and final exam; motherboard
+      name added to the certificate.
+- [ ] Common topics: smooth riding, static motor tuning, motor no-load tuning, shaft learning, door
+      learning, safety.
+- Note: overlaps with Milestone 4b in `BUILD_PLAN.md` (learning sessions with drawings).
+
+## Module 3: App three-dot menu (later)
+- [ ] Settings: language, theme.
+- [ ] Solved cases, Unsolved cases (lists, reopen).
+- [ ] Learning module (Module 2).
+- [ ] Logout (needs login: comes with the IDs, decision 8).
+
+## Module 4: User understanding: personalised communication (later)
+MAD AI should learn how each technician speaks, listens and understands, and adapt.
+- [ ] Voice and speech profile: clarity, speed, accent, language preference, fluency, how well they
+      follow spoken instructions.
+- [ ] Communication preferences: Bangla / English / mixed; short or detailed; formal or friendly;
+      step by step or direct; text, voice or both; preferred technical words.
+- [ ] Technical profile per subject (for example strong in mechanics, weaker in controller
+      programming); adaptive levels, not fixed labels; used for teaching and conversation.
+- [ ] Behaviour learning: what they understand quickly, what confuses them, one question at a time
+      or not, answers or reasoning, how much detail, how they take corrections.
+- [ ] Continuous adaptation (the document's section 5 has a heading only; ask the client).
+- Needs user login (decision 8) and stored user profiles. Note: the free phone speech recognition
+  gives text only, so voice clarity and speaking speed cannot be measured without paid audio
+  services; ask the client before promising these.
+
+## Later, not tied to a module
+- [ ] User ID, Project ID, Lift Number ID, login (decision 8).
+- [ ] Offline / on-device AI (the full Version 6.0 specification).
+
+## Order after Module 1
+1. Login and IDs (needed by everything below).
+2. Module 3 menu (settings, solved / unsolved cases, logout).
+3. Module 2 learning module.
+4. Module 4 user understanding (needs some months of real conversations per user first).

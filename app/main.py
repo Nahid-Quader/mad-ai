@@ -15,10 +15,12 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, config, db, manuals
+from . import ai, config, db, knowledge, manuals
 
 app = FastAPI(title="MAD AI prototype")
 db.init()
+for _warning in knowledge.load_workflows():  # new workflow files become new versions
+    print(f"WORKFLOW WARNING: {_warning}")
 
 STATIC = config.ROOT / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -266,6 +268,7 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
 <h1>MAD AI cases</h1>
 <p><a class=btn href="/admin/export.zip?code={e(code)}">📦 সব ডেটা এক্সপোর্ট করুন (Export all data)</a>
  one file with the database, the cases and the rated answers as test cases.</p>
+<p><a href="/admin/faults?code={e(code)}">Fault codes from the manuals</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed. Answers rated: {good} 👍, {len(bad)} 👎.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -327,6 +330,41 @@ EXPORT_README = """MAD AI data export
 - new_test_cases.json: only the answers rated bad, ready to add to tests/cases.json
   ("solution" is the technician's right answer, "technician_comment" what was wrong)
 """
+
+
+@app.get("/admin/faults", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_faults(code: str = ""):
+    """Each manual's fault code list, so a person can check it (workflows are not shown)."""
+    import html
+    e = lambda v: html.escape(str(v or ""))
+    fault_html = ""
+    for equipment_id, data in knowledge.fault_files():
+        concepts = len({c.get("concept_id") for c in data["codes"]})
+        flagged = sum(1 for c in data["codes"] if c.get("warnings"))
+        rows = "".join(
+            f"<tr class={'warn' if c.get('warnings') else ''}><td>{e(c['code'])}</td>"
+            f"<td>{e(c['description'])}</td><td>{e(c.get('concept'))}<br><small>{e(c.get('category'))}</small></td>"
+            f"<td>{e(c['level'])}</td><td>{e(c['page'])}</td>"
+            f"<td><details><summary>{len(c['causes'])} causes</summary><ol>"
+            + "".join(f"<li>{'<b>Subcode ' + e(i['subcode']) + ':</b> ' if i['subcode'] else ''}"
+                      f"{e(i['cause'])}<br><i>{e(i['solution'])}</i></li>" for i in c["causes"])
+            + f"</ol></details></td><td>{e('; '.join(c.get('warnings') or []))}</td></tr>"
+            for c in data["codes"]
+        )
+        fault_html += (
+            f"<h3>{e(equipment_id)}: {e(data['manual'])}, pages {e(data['pages'][0])}-{e(data['pages'][1])}</h3>"
+            f"<p>{len(data['codes'])} codes, {concepts} fault names, made {e(data['made_at'])} by {e(data['model'])}. "
+            f"Checked: <b>{e(data['checked']) or 'not yet'}</b>. {flagged} codes need a closer look (yellow).</p>"
+            "<table><tr><th>Code</th><th>Description</th><th>Fault name (shared)</th><th>Level</th>"
+            f"<th>Page</th><th>Causes and solutions</th><th>Check</th></tr>{rows}</table>")
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI fault codes</title>
+<style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}pre{{white-space:pre-wrap;max-width:640px;margin:0}}
+.warn{{background:#fff4c2}}ol{{margin:4px 0;padding-left:20px;max-width:640px}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Fault codes from the manuals</h1>
+{fault_html or "<p>None yet: run scripts/extract_fault_codes.py for a manual.</p>"}"""
 
 
 @app.get("/admin/export.zip", dependencies=[Depends(check_admin)])

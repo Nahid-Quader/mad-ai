@@ -71,6 +71,19 @@ def init():
                 comment TEXT,                -- what was wrong (optional)
                 correct_answer TEXT          -- the right answer, from the technician (optional)
             );
+            -- Every version of every workflow (workflows/*.md). Rows are never changed or
+            -- deleted (client's rule); only which version is active changes.
+            CREATE TABLE IF NOT EXISTS workflows (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,          -- 'rules' | 'error_code' | 'physical' | 'electrical' | 'general'
+                version INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                source TEXT NOT NULL,        -- 'owner' (a file in workflows/) | 'ai' (learned, later)
+                created_at TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (kind, version)
+            );
             """
         )
         # Databases made before the 'hidden' column existed: add it.
@@ -189,6 +202,44 @@ def list_ratings():
             """
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def get_workflow(kind, version):
+    with connect() as c:
+        row = c.execute("SELECT * FROM workflows WHERE kind = ? AND version = ?",
+                        (kind, version)).fetchone()
+    return dict(row) if row else None
+
+
+def add_workflow(kind, version, title, body, source):
+    with connect() as c:
+        c.execute(
+            "INSERT INTO workflows (kind, version, title, body, source, created_at)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (kind, version, title, body, source, _now()),
+        )
+
+
+def list_workflows():
+    with connect() as c:
+        rows = c.execute("SELECT * FROM workflows ORDER BY kind, version DESC").fetchall()
+    return [dict(r) for r in rows]
+
+
+def active_workflow(kind):
+    with connect() as c:
+        row = c.execute("SELECT * FROM workflows WHERE kind = ? AND active = 1", (kind,)).fetchone()
+    return dict(row) if row else None
+
+
+def activate_workflow(workflow_id):
+    """Make one version the active one of its kind (also how an old version is restored)."""
+    with connect() as c:
+        row = c.execute("SELECT kind FROM workflows WHERE id = ?", (workflow_id,)).fetchone()
+        if not row:
+            return False
+        c.execute("UPDATE workflows SET active = (id = ?) WHERE kind = ?", (workflow_id, row["kind"]))
+    return True
 
 
 def backup_to(path):
