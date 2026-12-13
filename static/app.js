@@ -667,15 +667,29 @@ function emailButton() {
   return b;
 }
 
-async function openEmail() {
-  $("typing").hidden = false;
-  toast("ইমেইলের খসড়া তৈরি হচ্ছে… (Drafting the email)");
+// The draft takes 10-20 seconds: the box opens at once with a "writing" note and moving dots,
+// and its buttons stay off until the draft is there.
+async function openEmail(ev) {
+  const btn = ev && ev.currentTarget;
+  const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ ইমেইল তৈরি হচ্ছে… (Drafting)"; }
+  const fields = ["emailTo", "emailSubject", "emailBody", "emailCopy", "emailOpen", "emailShare"];
+  fields.forEach((id) => { $(id).disabled = true; });
+  $("emailTo").value = ""; $("emailSubject").value = ""; $("emailBody").value = "";
+  $("emailWait").hidden = false;
+  $("emailDialog").showModal();
+  $("emailDialog").scrollTop = 0;  // open at the top, with the "writing" note in view
   try {
     const r = await api(`/api/cases/${state.caseId}/escalation`, { method: "POST" });
     $("emailTo").value = r.to || ""; $("emailSubject").value = r.subject; $("emailBody").value = r.body;
-    $("emailDialog").showModal();
-  } catch (e) { toast(e.message); }
-  finally { $("typing").hidden = true; }
+  } catch (e) {
+    $("emailDialog").close();
+    toast(e.message);
+  } finally {
+    $("emailWait").hidden = true;
+    fields.forEach((id) => { $(id).disabled = false; });
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
 }
 
 $("emailOpen").onclick = () => {

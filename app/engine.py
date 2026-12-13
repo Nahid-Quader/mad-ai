@@ -567,8 +567,7 @@ def escalation(case):
     lines = [f"Signature: {config.ESCALATION_SIGNATURE}",
              f"Controller: {eq.get('name', case['equipment_name'])} "
              f"(brand {eq.get('brand', '-')}, model {eq.get('model', '-')})",
-             f"Project / site: {case.get('site') or '-'}",
-             f"Case: {case['id']}, started {case['created_at'][:10]}",
+             f"Date: {case['created_at'][:10]}",
              f"Fault code: {state.get('fault_code') or 'not recorded'}"]
     entry = knowledge.find_fault(case["equipment_id"], state["fault_code"]) if state.get("fault_code") else None
     if entry:

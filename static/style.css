@@ -153,3 +153,9 @@ dialog.emailbox { width: min(680px, 96vw); max-width: 96vw; text-align: left; }
 .histitem .first { font-size: 14px; margin-top: 2px; }
 .pastmsgs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 #pastSummary { margin-bottom: 12px; }
+
+/* While the manufacturer email is being written */
+.emailwait { background: #e3f2fd; color: #0d47a1; border-radius: 8px; padding: 10px 12px; font-weight: 600; text-align: center; }
+.emailwait .dots::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@media (prefers-reduced-motion: reduce) { .emailwait .dots::after { animation: none; content: "..."; } }

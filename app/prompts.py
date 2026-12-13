@@ -319,8 +319,9 @@ parameter, a subcode or a result. Where an important fact is missing, write "[pl
 - Keep fault codes, subcodes, parameter names, terminal names and units exactly as recorded.
 - Translate the technician's Bangla answers into English.
 - subject: "Technical Support Required – <short problem> (<fault code>)".
+- Never write the project or site name or any case number (the owner's decision).
 - body, in this order: "Dear Technical Support Team," / "We are facing the following elevator \
-problem:" / Equipment (controller, model, project or site) / Problem / Error Code / Subcode / \
+problem:" / Equipment (controller and model) / Problem / Error Code / Subcode / \
 Relevant Parameter Values / Tests and results (what was checked or measured, and the result) / \
 Causes checked and ruled out / Suspected causes / Actions already taken / "Please advise:" \
 followed by the three questions "What are the possible causes?", "What should we check?", "What \
