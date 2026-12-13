@@ -274,6 +274,14 @@ def close_case(case_id, summary):
         )
 
 
+def reopen_case(case_id):
+    """Back to the diagnosis after "finish case": the case is open again; the next finish writes a
+    new summary (the old one no longer covers the whole case)."""
+    with connect() as c:
+        c.execute("UPDATE cases SET status = 'open', summary = NULL, closed_at = NULL WHERE id = ?",
+                  (case_id,))
+
+
 def save_feedback(case_id, fixed, real_cause, bad_advice, bad_advice_details, comments):
     with connect() as c:
         c.execute(

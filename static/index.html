@@ -74,6 +74,7 @@
 
 <!-- Summary and feedback -->
 <section id="viewEnd" class="view" hidden>
+  <button id="backToChatBtn" class="secondary" type="button">← ডায়াগনসিসে ফিরে যান (Back to the diagnosis)</button>
   <h2>কেস সারাংশ <span class="en">(Case summary)</span></h2>
   <div id="summary" class="summary"></div>
   <h2>আপনার মতামত <span class="en">(ঐচ্ছিক · Feedback, optional)</span></h2>
@@ -83,6 +84,7 @@
     <label><input type="radio" name="fixed" value="yes" required> হ্যাঁ</label>
     <label><input type="radio" name="fixed" value="partly"> আংশিক</label>
     <label><input type="radio" name="fixed" value="no"> না</label>
+    <button id="formEmailBtn" class="secondary" type="button" hidden>📧 Manufacturer-কে ইমেইল (Email the manufacturer)</button>
     <p><b>আসল কারণ কী ছিল?</b></p>
     <div data-voice="real_cause" data-placeholder="যেমন: landing door lock contact নোংরা ছিল"></div>
     <p><b>অন্য কিছু?</b></p>

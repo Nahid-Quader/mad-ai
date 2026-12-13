@@ -603,6 +603,7 @@ $("finishYes").onclick = async () => {
     const r = await api(`/api/cases/${state.caseId}/close`, { method: "POST" });
     $("summary").innerHTML = renderMarkdown(r.summary);
     $("feedbackForm").hidden = false; $("thanks").hidden = true; $("endEmailBtn").hidden = true;
+    $("formEmailBtn").hidden = true; $("feedbackForm").reset();
     $("newCaseBtn").textContent = "মতামত ছাড়াই নতুন কেস (Skip feedback)";
     show("viewEnd");
   } catch (e) { toast(e.message); }
@@ -673,6 +674,20 @@ $("emailShare").onclick = async () => {
 };
 $("emailClose").onclick = () => $("emailDialog").close();
 $("endEmailBtn").onclick = openEmail;
+$("formEmailBtn").onclick = openEmail;
+// Not solved (or only partly): the manufacturer email is offered at once, before sending feedback.
+$("feedbackForm").addEventListener("change", (ev) => {
+  if (ev.target.name === "fixed") $("formEmailBtn").hidden = ev.target.value === "yes";
+});
+
+// Back to the diagnosis of a finished case: it opens again with the whole conversation.
+$("backToChatBtn").onclick = async () => {
+  try {
+    await api(`/api/cases/${state.caseId}/reopen`, { method: "POST" });
+    localStorage.setItem("madai_case", state.caseId);
+    await resumeCase(state.caseId);
+  } catch (e) { toast(e.message); }
+};
 
 // ---------- Emergency ----------
 $("sosBtn").onclick = () => $("sosDialog").showModal();

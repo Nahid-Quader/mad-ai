@@ -203,6 +203,17 @@ def close_case(case_id: str):
     return {"summary": summary}
 
 
+@app.post("/api/cases/{case_id}/reopen", dependencies=[Depends(check_access)])
+def reopen_case(case_id: str):
+    """Go back to the diagnosis chat of a finished case and continue it."""
+    case = _open_case(case_id)
+    if case["status"] != "open":
+        db.reopen_case(case_id)
+        state = db.get_state(case_id)
+        db.add_evidence(case_id, state["stage"] if state else "", "stage", "case reopened after finish")
+    return {"ok": True}
+
+
 class Feedback(BaseModel):
     fixed: str
     real_cause: str = ""
