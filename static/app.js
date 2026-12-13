@@ -215,7 +215,7 @@ function openCase(caseId, equipmentName, site, equipmentId) {
   state.equipmentId = equipmentId;
   localStorage.setItem("madai_case", caseId);
   $("messages").innerHTML = "";
-  $("caseBar").textContent = `🔧 ${equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
+  $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
   addMessage("assistant",
     "সমস্যাটি বলুন: কী হচ্ছে, display-এ কোনো **fault code** আছে কিনা, কখন থেকে শুরু হয়েছে, আর কী কী চেষ্টা করেছেন। " +
     "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন: 📷 ক্যামেরা, 🖼️ গ্যালারি।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**");
@@ -748,6 +748,8 @@ async function boot() {
   try {
     const cfg = await api("/api/config");
     $("mockNote").hidden = !cfg.mock;
+    $("practiceNote").hidden = !cfg.practice;
+    state.practice = cfg.practice;
     await loadEquipment();
     const open = localStorage.getItem("madai_case");
     if (open && (await resumeCase(open).catch(() => false))) return;

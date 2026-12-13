@@ -45,7 +45,8 @@ def index():
 
 @app.get("/api/config")
 def public_config():
-    return {"access_code_required": bool(config.ACCESS_CODE), "mock": config.MOCK_AI}
+    return {"access_code_required": bool(config.ACCESS_CODE), "mock": config.MOCK_AI,
+            "practice": config.PRACTICE}
 
 
 @app.get("/api/equipment", dependencies=[Depends(check_access)])

@@ -16,9 +16,14 @@ SUMMARY_MODEL = os.getenv("SUMMARY_MODEL", "claude-haiku-5-5")
 # How hard the diagnosis model thinks: low, medium, high. Higher = slower and costlier.
 DIAGNOSIS_EFFORT = os.getenv("DIAGNOSIS_EFFORT", "high")
 
+# PRACTICE=1: the real AI, but every case, answer and saved problem tree goes into a separate
+# practice database (data/practice/). Trying things out then never sets the standard start of a
+# fault in the real database. Delete the data/practice folder to start practice afresh.
+PRACTICE = os.getenv("PRACTICE", "0") == "1"
+
 # Where manuals and the database live.
 MANUALS_DIR = Path(os.getenv("MANUALS_DIR", ROOT / "manuals"))
-DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data"))
+DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data" / "practice" if PRACTICE else ROOT / "data"))
 DB_PATH = DATA_DIR / "mad_ai.sqlite3"
 
 # Optional shared code technicians must type before using the app.

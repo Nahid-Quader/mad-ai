@@ -105,6 +105,8 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   `thinking: {type: "disabled"}` is rejected on Sonnet 5.5; forced `tool_choice` is rejected.
   When unsure about the API, use the `claude-api` skill before writing code.
 - `MOCK_AI=1` answers with canned text and costs nothing. Use it to test screens.
+- `PRACTICE=1`: the real AI with a separate practice database (`data/practice/`), shown on screen as
+  অনুশীলন. Trying things out never sets a fault's saved tree in the real database.
 
 ## Language rules (product)
 - The app and the AI speak **Bangla first**. Technical terms, fault codes, terminal names,
