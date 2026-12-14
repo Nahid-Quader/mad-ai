@@ -18,6 +18,27 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Changed: MAD AI is for any country; the first release is in Bangladesh (Nahid's request, 14 Dec)
+- Two new settings (`app/config.py`, `.env.example`): `COUNTRY` (default `Bangladesh`) and
+  `EMERGENCY_NUMBER` (default `999`). Change them when the app is set up for another country.
+- The AI's instructions (`app/prompts.py`) no longer say "technicians in Bangladesh". The diagnosis
+  instructions say MAD AI is for any country and that this app is set up for `COUNTRY` (the site is
+  assumed to be there unless the technician says otherwise). In an emergency the AI gives
+  `EMERGENCY_NUMBER` instead of a fixed 999. The summary, internet search, manufacturer email,
+  real-cause matching and topic filter instructions no longer name a country. Both values are filled
+  in once at start-up, so prompt caching still works.
+- Internet search (`INTERNET_SYSTEM`): new rule to use sources from any country and never limit the
+  search to one country or region.
+- Workflows: new `workflows/rules.v2.md` (copy of v1): "call 999" became "call the local emergency
+  number". New cases use v2; cases started earlier keep v1.
+- Red emergency button (`static/index.html`, `static/app.js`, `/api/config` in `app/main.py`): the
+  number shown and dialled comes from `EMERGENCY_NUMBER`. The page still has 999 written in it, so
+  the button works even if the server cannot be reached.
+- Not changed: the manufacturer email's signature (`ESCALATION_SIGNATURE`, the client's own company
+  address), Bangla as the app's language, Bangla speech recognition (`bn-BD`).
+- Docs: `CLAUDE.md`, `README.md`; new plan `docs/PLAN_V3_MODULES.md` (modules with Generator next,
+  Bangla / English choice, user profile notes, the global rule for manual and parts research).
+
 ### Fixed: the app froze for everyone while one AI answer was being made (13 Dec)
 - Since version 1.0, a typed or spoken message was answered inside the web server's main loop:
   while the AI worked on it (10-30 s), every other technician waited, even for tap answers and

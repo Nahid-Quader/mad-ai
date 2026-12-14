@@ -1,11 +1,18 @@
 # MAD AI prototype: project notes for the AI coding assistant
 
 ## What this is
-MAD AI (Machine AI Diagnostics) is an AI assistant that helps field technicians in Bangladesh
-diagnose and repair equipment, starting with elevators (lifts). This folder is the **Phase 1
+MAD AI (Machine AI Diagnostics) is an AI assistant that helps field technicians diagnose and
+repair equipment, starting with elevators (lifts). It is for **any country**; the first release is
+in Bangladesh (Nahid, 2026-12-14). Never write Bangladesh-only assumptions into the app: the
+server's country and emergency number are settings (`COUNTRY`, `EMERGENCY_NUMBER`, default
+Bangladesh / 999; later they come from the user's country, see `docs/PLAN_V3_MODULES.md`), and internet searches (the app's, and our own research for manuals and parts)
+use sources from any country. This folder is the **Phase 1
 prototype**: a phone-friendly web app on the Anthropic API. It is a proof of concept, not the
 product described in the full "MAD AI Version 6.0" specification (which wants offline,
 on-device AI; that comes much later).
+
+Modules (Generator next, more later) and the language choice are planned in
+`docs/PLAN_V3_MODULES.md`.
 
 Read `docs/PHASE1_BRIEF.md` for what Phase 1 must do and `docs/BUILD_PLAN.md` for what is done
 and what is next.
@@ -136,7 +143,8 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 - UI text: Bangla, with short English in brackets where it helps.
 
 ## Safety rules (never weaken these)
-- Emergency first (trapped passengers, fire, smoke, shock, injury): stop diagnosis, call 999,
+- Emergency first (trapped passengers, fire, smoke, shock, injury): stop diagnosis, call the
+  emergency number (`EMERGENCY_NUMBER`, 999 in Bangladesh),
   official rescue procedure by trained people only.
 - Never advise bypassing or jumpering any safety circuit or device.
 - No live electrical work advice; lockout/tagout and verify zero voltage first.

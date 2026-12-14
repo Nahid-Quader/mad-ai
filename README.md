@@ -1,6 +1,7 @@
 # MAD AI (Machine AI Diagnostics): Phase 1 prototype
 
-A phone-friendly assistant that helps elevator technicians in Bangladesh find and fix faults.
+A phone-friendly assistant that helps elevator technicians find and fix faults. It is made for
+technicians in any country; the first release is in Bangladesh.
 Technicians describe the problem in Bangla (typed or spoken), add photos, and get short, step-by-step
 answers taken from the exact manual of their controller, with tappable page references.
 

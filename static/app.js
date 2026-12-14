@@ -934,6 +934,12 @@ async function boot() {
     $("mockNote").hidden = !cfg.mock;
     $("practiceNote").hidden = !cfg.practice;
     state.practice = cfg.practice;
+    // The server's emergency number (the page itself says 999, Bangladesh, so the red button
+    // still works if this request fails).
+    if (cfg.emergency_number) {
+      document.querySelectorAll(".sosNumber").forEach((el) => { el.textContent = cfg.emergency_number; });
+      $("sosCall").href = "tel:" + cfg.emergency_number;
+    }
     await loadEquipment();
     loadProjects();
     const open = localStorage.getItem("madai_case");

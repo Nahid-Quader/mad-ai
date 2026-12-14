@@ -21,6 +21,12 @@ DIAGNOSIS_EFFORT = os.getenv("DIAGNOSIS_EFFORT", "high")
 # fault in the real database. Delete the data/practice folder to start practice afresh.
 PRACTICE = os.getenv("PRACTICE", "0") == "1"
 
+# MAD AI is for technicians in any country; the first release is in Bangladesh. The country this
+# server is set up for and its emergency phone number (shown on the red emergency button and given
+# by the AI in an emergency). Change both when the app is set up for another country.
+COUNTRY = os.getenv("COUNTRY", "Bangladesh").strip() or "Bangladesh"
+EMERGENCY_NUMBER = os.getenv("EMERGENCY_NUMBER", "999").strip() or "999"
+
 # Where manuals and the database live.
 MANUALS_DIR = Path(os.getenv("MANUALS_DIR", ROOT / "manuals"))
 DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data" / "practice" if PRACTICE else ROOT / "data"))
