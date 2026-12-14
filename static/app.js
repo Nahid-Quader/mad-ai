@@ -251,7 +251,10 @@ async function loadUnits() {
     const rec = u.record || {};
     const what = [rec.generator_brand, rec.engine_model, rec.prime_kva && rec.prime_kva.value + " kVA"]
       .map((x) => (x && x.value) || x).filter(Boolean).join(" · ");
-    b.innerHTML = `<b>${esc(u.unit_id)}</b> ${esc(u.name || "")}
+    const mt = u.maintenance || {};
+    const badge = mt.overdue ? `<span class="badge overdue">🔧 ${mt.overdue} overdue</span>`
+      : mt.soon ? `<span class="badge soon">🔧 ${mt.soon} due soon</span>` : "";
+    b.innerHTML = `<b>${esc(u.unit_id)}</b> ${esc(u.name || "")} ${badge}
       <div class="meta">${esc(what || "রেকর্ড খালি (record empty)")} · কেস: ${u.cases}${project ? "" : " · " + esc(u.project)}</div>`;
     b.onclick = () => selectUnit(u.unit_id);
     box.appendChild(b);
@@ -328,6 +331,57 @@ $("unitSave").onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 $("unitClose").onclick = () => $("unitDialog").close();
+
+// ---------- Preventive maintenance of the chosen machine (M4) ----------
+const DUE_TEXT = { overdue: "⚠ সময় পার (Overdue)", soon: "শীঘ্রই (Due soon)", ok: "ঠিক আছে (OK)",
+                   never: "আগের সার্ভিসের রেকর্ড নেই (No service recorded)", as_needed: "যখন দরকার (When required)" };
+const unitPath = () => `/api/units/${encodeURIComponent(state.module)}/${encodeURIComponent(state.unit)}`;
+
+function renderMaint(r) {
+  $("maintSchedules").innerHTML = r.schedules.length
+    ? r.schedules.map((s) => `${esc(s.title)}${s.policy ? " · <b>HEMS policy (maker-এর নয়)</b>" : ""}`
+        + (s.status === "verified" ? "" : " · যাচাই বাকি (needs review)") + ` · <i>${esc(s.source || "")}</i>`).join("<br>")
+    : "এই জেনারেটরের ইঞ্জিনের maintenance schedule এখনো নেই। রেকর্ডে engine brand ও model লিখুন; "
+      + "schedule না থাকলে manual থেকে যোগ করতে হবে। (No schedule for this engine yet.)";
+  $("maintDue").innerHTML = r.due.map((d) => `<label class="due ${d.status}">
+      <input type="checkbox" value="${esc(d.task)}">
+      <span class="what"><b>${esc(d.item)}</b> · ${esc(d.operation_text || d.operation)}
+        <span class="when"><br>${d.interval_text ? esc(d.interval_text)
+          : [d.hours ? `প্রতি ${d.hours} h` : "", d.months ? `প্রতি ${d.months} মাস` : "", d.days ? `প্রতি ${d.days} দিন` : ""]
+              .filter(Boolean).join(" বা ") + (d.hours && (d.months || d.days) ? " (যেটা আগে)" : "")} · ${DUE_TEXT[d.status]}
+        ${d.next_hours ? ` · পরের: ${d.next_hours} h` : ""}${d.next_date ? ` · ${esc(d.next_date)}` : ""}
+        ${d.last_date ? ` · শেষ: ${esc(d.last_date)}` : ""}${d.page ? ` · পৃ. ${esc(d.page)}` : ""}</span></span></label>`).join("");
+  $("maintHours").placeholder = r.running_hours ? `এখন রেকর্ডে: ${r.running_hours} h` : "যেমন: 1250";
+  $("maintHistory").innerHTML = r.services.length ? r.services.map((v) =>
+    `<p>${esc(v.date)}${v.hours != null ? ` · ${v.hours} h` : ""} · ${esc(v.tasks.map((t) => (r.due.find((d) => d.task === t) || {}).item || t).join(", "))}
+     ${v.parts ? ` · parts: ${esc(v.parts)}` : ""}${v.notes ? ` · ${esc(v.notes)}` : ""}${v.technician ? ` · ${esc(v.technician)}` : ""}</p>`).join("")
+    : "এখনো কোনো সার্ভিস লেখা হয়নি। (No services yet.)";
+}
+
+$("maintBtn").onclick = async () => {
+  if (!state.unit) return;
+  try {
+    const r = await api(unitPath() + "/maintenance");
+    $("maintId").textContent = state.unit;
+    $("maintDate").value = new Date().toISOString().slice(0, 10);
+    $("maintHours").value = ""; $("maintParts").value = ""; $("maintNotes").value = "";
+    renderMaint(r);
+    $("maintDialog").showModal();
+  } catch (e) { toast(e.message); }
+};
+$("maintSave").onclick = async () => {
+  const tasks = [...$("maintDue").querySelectorAll("input:checked")].map((i) => i.value);
+  try {
+    const r = await api(unitPath() + "/service", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: $("maintDate").value, hours: $("maintHours").value, tasks,
+                             parts: $("maintParts").value, notes: $("maintNotes").value, technician: $("techInput").value }) });
+    renderMaint(r);
+    $("maintHours").value = ""; $("maintParts").value = ""; $("maintNotes").value = "";
+    toast("সার্ভিস সংরক্ষণ হয়েছে। (Saved.)");
+    loadUnits();
+  } catch (e) { toast(e.message); }
+};
+$("maintClose").onclick = () => $("maintDialog").close();
 
 // The red button's text follows the open case's module (or the one chosen on the start screen).
 // The page itself holds the lift text, so the button works even if the server cannot be reached.

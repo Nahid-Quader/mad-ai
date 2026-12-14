@@ -81,6 +81,21 @@ changed, refuses login pages (those are downloaded by hand), and at the end list
 "missing information" from cases: the next documents to look for. Run it now and then (manuals
 rarely change); later an admin button can run it.
 
+## Maintenance schedules (from engine manuals)
+
+An engine's Operation and Maintenance manual has a "Maintenance Interval Schedule" table. Copy it
+into a schedule file (every generator whose record fits then gets its due list):
+
+```
+.venv/bin/python scripts/extract_maintenance.py manuals/gen-engine-perkins-1104d/<file>.manual.json \
+    --pages 50-51 --id perkins-1104d --title "Perkins 1104D: maintenance interval schedule" \
+    --match engine_brand=perkins,engine_model=1104D
+```
+
+Then open `/admin/maintenance`, compare it with the manual page, and approve it. A HEMS service
+policy can be written as its own file with `"policy": true`: it is shown as the client's policy,
+never as the maker's requirement.
+
 ## 4. Check it worked
 
 Open a generator whose record has that model, start a case, and ask about one alarm from the

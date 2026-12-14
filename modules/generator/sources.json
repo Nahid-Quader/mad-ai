@@ -12,8 +12,43 @@
         "brand": "Leroy Somer",
         "model": "R250",
         "component": "avr",
-        "match": [{"avr_model": "R250"}],
+        "match": [
+          {
+            "avr_model": "R250"
+          }
+        ],
         "notes": "Installation and maintenance manual 4067 en, 2009.05. Source: a distributor's public copy (genpowerusa.com); check against the newest Leroy Somer edition."
+      }
+    },
+    {
+      "folder": "gen-engine-perkins-1104d",
+      "url": "https://www.bbapumps.com/content/files/BBA-Pumps/Support/User_manuals/Perkins%20Operation%20and%20Maintenance%20Manual%20-%201104D.pdf",
+      "file": "Perkins-1104D-OMM.pdf",
+      "maintenance_pages": "50-51",
+      "maintenance": {
+        "id": "perkins-1104d",
+        "title": "Perkins 1104D: maintenance interval schedule",
+        "match": [
+          {
+            "engine_brand": "perkins",
+            "engine_model": "1104D"
+          }
+        ]
+      },
+      "equipment": {
+        "name": "Perkins 1104D engine (Operation and Maintenance Manual)",
+        "category": "Engine",
+        "brand": "Perkins",
+        "model": "1104D",
+        "module": "generator",
+        "component": "engine",
+        "match": [
+          {
+            "engine_brand": "perkins",
+            "engine_model": "1104D"
+          }
+        ],
+        "notes": "Perkins 1104D Operation and Maintenance Manual. Source: a public copy on bbapumps.com (pump maker); check the edition against Perkins."
       }
     }
   ]

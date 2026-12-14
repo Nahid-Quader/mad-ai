@@ -14,7 +14,7 @@ The app is the conductor, the AI is the engineer:
 
 import re
 
-from . import ai, config, db, knowledge, manuals, modules, prompts
+from . import ai, config, db, knowledge, maintenance, manuals, modules, prompts
 
 # Which workflows diagnose a fault comes from the case's module (modules.fault_workflows):
 # lift: error_code, physical, electrical.
@@ -188,6 +188,31 @@ def part_manual_lines(case, state):
     return lines
 
 
+def maintenance_lines(case):
+    """M5: this machine's overdue and soon-due maintenance (a clue: an overdue fuel filter, old
+    oil), from its schedule and service log. Only what is due; nothing when there is no schedule."""
+    unit = db.get_unit(module_of(case), case["unit_id"]) if case.get("unit_id") else None
+    if not unit:
+        return []
+    items = maintenance.due_list(module_of(case), unit)
+    if not items:
+        return []
+    late = [i for i in items if i["status"] in ("overdue", "soon")]
+    never = sum(i["status"] == "never" for i in items)
+    src = "; ".join(sorted({f"{i['schedule_title']} [{'client policy' if i['policy'] else 'maker'}, "
+                            f"{'verified' if i['schedule_status'] == 'verified' else 'needs review'}]"
+                            for i in items}))
+    lines = [f"Maintenance of this generator (schedule: {src}):"]
+    lines += [f"  {i['status'].upper()}: {i['item']} ({i['operation']})"
+              + (f", next at {i['next_hours']:g} h" if i["next_hours"] else "")
+              + (f", by {i['next_date']}" if i["next_date"] else "") for i in late]
+    if never:
+        lines.append(f"  No service recorded yet for {never} scheduled tasks.")
+    if not late and not never:
+        lines.append("  Nothing overdue.")
+    return lines
+
+
 def _case_lines(rows):
     lines = []
     for p in rows:
@@ -291,6 +316,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
                          + "; ".join(names.values()))
     if first:
         lines += unit_record_lines(case)
+        lines += maintenance_lines(case)
         if case.get("unit_id"):
             own = unit_history(case)
             lines.append("Earlier cases of this same generator, newest first (repeat faults, earlier "

@@ -71,7 +71,8 @@
       <input id="unitInput" placeholder="Product Number" maxlength="60" autocomplete="off">
       <button id="unitAdd" type="button" class="secondary">যোগ করুন (Add)</button>
     </div>
-    <p id="unitSel" class="muted" hidden><span></span> <button id="unitEdit" type="button" class="linkbtn">রেকর্ড দেখুন / লিখুন (Record)</button></p>
+    <p id="unitSel" class="muted" hidden><span></span> <button id="unitEdit" type="button" class="linkbtn">রেকর্ড দেখুন / লিখুন (Record)</button>
+      · <button id="maintBtn" type="button" class="linkbtn">🔧 রক্ষণাবেক্ষণ (Maintenance)</button></p>
   </div>
   <input id="techInput" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="100">
   <button id="startBtn" class="primary" disabled>▶ কেস শুরু করুন (Start)</button>
@@ -162,6 +163,25 @@
     <button id="unitSave" type="button" class="primary">সংরক্ষণ (Save)</button>
     <button id="unitClose" type="button" class="secondary">বন্ধ (Close)</button>
   </div>
+</dialog>
+
+<!-- Preventive maintenance of the chosen machine (M4): due list, log a service, history -->
+<dialog id="maintDialog" class="unitdlg">
+  <h2>🔧 রক্ষণাবেক্ষণ <span id="maintId" class="en"></span></h2>
+  <div id="maintSchedules" class="muted"></div>
+  <div id="maintDue"></div>
+  <h3>সার্ভিস লিখুন <span class="en">(Log a service)</span></h3>
+  <p class="muted">উপরে যে কাজগুলো হয়েছে টিক দিন, তারপর তারিখ ও running hours লিখুন।</p>
+  <label>তারিখ (Date) <input id="maintDate" type="date"></label>
+  <label>Running hours (h) <input id="maintHours" inputmode="decimal" placeholder="যেমন: 1250"></label>
+  <label>বদলানো parts ও পরিমাণ (Parts) <input id="maintParts" maxlength="300" placeholder="যেমন: oil filter 1, engine oil 9 L"></label>
+  <label>মন্তব্য (Notes) <input id="maintNotes" maxlength="500"></label>
+  <div class="row">
+    <button id="maintSave" type="button" class="primary">সংরক্ষণ (Save)</button>
+    <button id="maintClose" type="button" class="secondary">বন্ধ (Close)</button>
+  </div>
+  <h3>আগের সার্ভিস <span class="en">(History)</span></h3>
+  <div id="maintHistory" class="muted"></div>
 </dialog>
 
 <dialog id="sosDialog">

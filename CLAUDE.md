@@ -50,6 +50,10 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   part manuals matched to the record (`equipment.json` "component" + "match", `manuals.case_ids`,
   `docs/GENERATOR_MANUALS.md`); `missing_info` → `/admin/gaps`; case statuses + "tested after the
   repair" (`feedback.status/verified`); printable report `app/report.py`.
+- Preventive maintenance (M1-M6): schedules `modules/generator/maintenance/*.json` (from manuals by
+  `scripts/extract_maintenance.py`, never invented; review `/admin/maintenance`), `service_log`,
+  due list `app/maintenance.py` ("whichever comes first"), the 🔧 window on the start screen, the
+  AI's first note lists overdue items.
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
 - `app/ai.py`: all AI calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
   `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.

@@ -221,6 +221,13 @@ def init():
         c.execute("CREATE TABLE IF NOT EXISTS field_findings (id INTEGER PRIMARY KEY AUTOINCREMENT,"
                   " module TEXT NOT NULL, case_id TEXT NOT NULL, equipment TEXT NOT NULL DEFAULT '',"
                   " text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL)")
+        # M2: each machine's service log (preventive maintenance, generator spec Part 29.8).
+        # tasks: JSON list of "<schedule id>/<task id>" done in this service.
+        c.execute("CREATE TABLE IF NOT EXISTS service_log (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                  " module TEXT NOT NULL, unit_id TEXT NOT NULL, date TEXT NOT NULL, hours REAL,"
+                  " tasks TEXT NOT NULL DEFAULT '[]', parts TEXT NOT NULL DEFAULT '',"
+                  " technician TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',"
+                  " created_at TEXT NOT NULL)")
         c.execute("CREATE TABLE IF NOT EXISTS component_reviews (module TEXT NOT NULL,"
                   " comp_id TEXT NOT NULL, status TEXT NOT NULL, content_hash TEXT NOT NULL,"
                   " note TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, PRIMARY KEY (module, comp_id))")
@@ -257,6 +264,23 @@ def create_case(equipment_id, equipment_name, site, technician, module="lift", u
 def set_case_language(case_id, language):
     with connect() as c:
         c.execute("UPDATE cases SET language = ? WHERE id = ?", (language, case_id))
+
+
+def add_service(module, unit_id, date, hours, tasks, parts="", technician="", notes=""):
+    with connect() as c:
+        cur = c.execute("INSERT INTO service_log (module, unit_id, date, hours, tasks, parts, technician,"
+                        " notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (module, unit_key(unit_id), date, hours, json.dumps(tasks), parts[:1000],
+                         technician[:100], notes[:2000], _now()))
+        return cur.lastrowid
+
+
+def list_services(module, unit_id):
+    """A machine's services, newest first (by service date, then by when they were logged)."""
+    with connect() as c:
+        rows = c.execute("SELECT * FROM service_log WHERE module = ? AND unit_id = ?"
+                         " ORDER BY date DESC, id DESC", (module, unit_key(unit_id))).fetchall()
+    return [dict(r, tasks=json.loads(r["tasks"] or "[]")) for r in rows]
 
 
 def add_field_finding(module, case_id, equipment, text):

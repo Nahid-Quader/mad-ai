@@ -187,7 +187,7 @@ long jobs)
   needs checking what the API supports.
 - In-app PDF upload, the admin "run update" button, login and roles (see the sections below).
 
-## Preventive maintenance: what is built (started 2026-12-14, after the generator diagnosis)
+## Preventive maintenance: what is built — M1-M6 done 2026-12-14 (more engine schedules: from the manuals)
 - **M1 Schedules as files**: `modules/generator/maintenance/<id>.json`, one per engine family /
   model, with `match` like part manuals (`[{"engine_brand": "perkins", "engine_model": "1104"}]`),
   its source (manual and page) and tasks: item, operation (inspect / clean / adjust / test /

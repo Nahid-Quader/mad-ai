@@ -19,6 +19,8 @@ Usage (from the mad-ai folder):
 sources.json, one entry per document (edit freely):
     {"folder": "gen-avr-leroy-somer-r250", "url": "https://...pdf", "file": "R250.pdf",
      "equipment": {...the folder's equipment.json...}, "fault_pages": "9-9"}
+An engine manual can also give "maintenance_pages": "52-53" and "maintenance": {"id", "title",
+"match"}: its schedule is copied by extract_maintenance.py (M6).
 """
 
 import argparse
@@ -127,6 +129,13 @@ def main():
         if ok and s.get("fault_pages"):
             ok = run([PY, "scripts/extract_fault_codes.py", manual_json, "--pages", s["fault_pages"], "--force"],
                      args.dry_run)
+        if ok and s.get("maintenance_pages") and s.get("maintenance"):  # M6: the maker's schedule
+            m = s["maintenance"]
+            cmd = [PY, "scripts/extract_maintenance.py", manual_json, "--pages", s["maintenance_pages"],
+                   "--id", m["id"], "--title", m["title"], "--force"]
+            for alt in m.get("match", []):
+                cmd += ["--match", ",".join(f"{k}={v}" for k, v in alt.items())]
+            ok = run(cmd, args.dry_run)
         if ok and not args.no_images:
             run([PY, "scripts/prepare_page_images.py", pdf], args.dry_run)
         changed.append(s["folder"] + (" (new edition: compare with the .previous.pdf)" if old.exists() else ""))

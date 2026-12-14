@@ -177,3 +177,11 @@ dialog.unitdlg .row button { margin-top: 0; }
 .langswitch button { background: #eef1f4; border: 1px solid #d5dce3; border-radius: 999px; padding: 4px 14px; font-size: 14px; margin: 0; width: auto; color: #1f2a35; }
 .langswitch button.on { background: #1565c0; border-color: #1565c0; color: #fff; }
 .langbtn { float: right; margin: -4px 0 4px; }
+
+/* Preventive maintenance (M4) */
+.due { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: #f4f6f8; font-size: 14px; }
+.due input { width: auto; margin: 3px 0 0; min-height: 0; }
+.due.overdue { background: #fde2e1; } .due.soon { background: #fff3cd; } .due.ok { background: #e3f4e6; }
+.due .what { flex: 1; } .due .when { color: #44505c; font-size: 12px; }
+.badge { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; margin-left: 4px; }
+.badge.overdue { background: #c62828; color: #fff; } .badge.soon { background: #f0ad00; color: #1f2a35; }

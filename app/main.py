@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, config, db, engine, knowledge, manuals, modules, report
+from . import ai, config, db, engine, knowledge, maintenance, manuals, modules, report
 
 app = FastAPI(title="MAD AI prototype")
 db.init()
@@ -81,8 +81,51 @@ def history(project: str = ""):
 
 @app.get("/api/units", dependencies=[Depends(check_access)])
 def unit_list(module: str, project: str = ""):
-    """The machines (generators by Product Number) of a module, optionally of one project."""
-    return db.list_units(module, project)
+    """The machines (generators by Product Number) of a module, optionally of one project, each
+    with its maintenance counts (M4: overdue / due soon) for the card."""
+    return [dict(u, maintenance=maintenance.summary(module, u)) for u in db.list_units(module, project)]
+
+
+@app.get("/api/units/{module}/{unit_id}/maintenance", dependencies=[Depends(check_access)])
+def unit_maintenance(module: str, unit_id: str):
+    """M3: a machine's due list (from its schedules and service log) and its service history."""
+    unit = db.get_unit(module, unit_id)
+    if not unit:
+        raise HTTPException(404, "not found")
+    fits = maintenance.schedules_for(module, unit["record"])
+    return {"due": maintenance.due_list(module, unit), "services": db.list_services(module, unit_id),
+            "schedules": [{k: x.get(k) for k in ("id", "title", "status", "policy", "source")} for x in fits],
+            "running_hours": (unit["record"].get("running_hours") or {}).get("value", "")}
+
+
+class ServiceIn(BaseModel):
+    date: str
+    hours: str = ""
+    tasks: list[str] = []
+    parts: str = ""
+    technician: str = ""
+    notes: str = ""
+
+
+@app.post("/api/units/{module}/{unit_id}/service", dependencies=[Depends(check_access)])
+def unit_service(module: str, unit_id: str, body: ServiceIn):
+    """M2: log a service (tasks done, running hours, parts). The record's running hours follow."""
+    unit = db.get_unit(module, unit_id)
+    if not unit:
+        raise HTTPException(404, "not found")
+    if not maintenance._date(body.date):
+        raise HTTPException(400, "তারিখ দিন। (Enter the date.)")
+    hours = maintenance._number(body.hours) if body.hours.strip() else None
+    if body.hours.strip() and hours is None:
+        raise HTTPException(400, "Running hours একটি সংখ্যা দিন। (Enter a number.)")
+    if not body.tasks and not body.notes.strip() and not body.parts.strip():
+        raise HTTPException(400, "কী কাজ হয়েছে বাছুন বা লিখুন। (Choose or write what was done.)")
+    db.add_service(module, unit_id, body.date[:10], hours, body.tasks[:100], body.parts.strip(),
+                   body.technician.strip(), body.notes.strip())
+    now = maintenance._number((unit["record"].get("running_hours") or {}).get("value"))
+    if hours is not None and (now is None or hours >= now):
+        db.save_unit(module, unit_id, values={"running_hours": f"{hours:g}"}, source="form")
+    return unit_maintenance(module, unit_id)
 
 
 @app.get("/api/units/{module}/{unit_id}", dependencies=[Depends(check_access)])
@@ -405,7 +448,8 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
  <a href="/admin/tables?code={e(code)}">Knowledge tables</a> ·
  <a href="/admin/components?code={e(code)}">Component records (review)</a> ·
  <a href="/admin/gaps?code={e(code)}">Missing information (manuals to find)</a> ·
- <a href="/admin/findings?code={e(code)}">New checking methods (approve)</a></p>
+ <a href="/admin/findings?code={e(code)}">New checking methods (approve)</a> ·
+ <a href="/admin/maintenance?code={e(code)}">Maintenance schedules (review)</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -726,6 +770,50 @@ def admin_finding_status(finding_id: int, status: str = "approved", code: str = 
         db.save_knowledge("method", f["equipment"] or "field method", "", f["text"], "",
                           f"field:{f['case_id']} (approved)", "", f["module"])
     return RedirectResponse(f"/admin/findings?code={quote(code)}", status_code=303)
+
+
+@app.get("/admin/maintenance", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_maintenance(code: str = "", module: str = "generator"):
+    """M1: the maintenance schedules (files in modules/<module>/maintenance/), each with its tasks,
+    source and review status. Approve or reject; an edited file needs review again."""
+    import html
+    from urllib.parse import quote
+    e = lambda v: html.escape(str(v or ""))
+    blocks = []
+    for s in maintenance.schedules(module):
+        act = lambda st, label: (f"<form method=post action='/admin/maintenance/{quote(module)}/status?code={quote(code)}'"
+                                 f" style='display:inline'><input type=hidden name=schedule_id value='{e(s['id'])}'>"
+                                 f"<input type=hidden name=status value='{st}'><button>{label}</button></form>")
+        rows = "".join(f"<tr><td>{e(t.get('item'))}</td><td>{e(t.get('operation'))}</td><td>{e(t.get('hours'))}</td>"
+                       f"<td>{e(t.get('months'))}</td><td>{e(t.get('materials'))}</td><td>{e(t.get('page'))}</td></tr>"
+                       for t in s.get("tasks", []))
+        blocks.append(f"<h2>{e(s.get('title', s['id']))} · {knowledge.COMPONENT_STATUS[s['status']]}"
+                      f"{' · CLIENT POLICY (not the maker)' if s.get('policy') else ''}</h2>"
+                      f"<p>Fits: {e(json.dumps(s.get('match', [])))} · Source: {e(s.get('source'))} · "
+                      f"file modules/{e(module)}/maintenance/{e(s['id'])}.json</p>"
+                      f"<table><tr><th>Item</th><th>Operation</th><th>Hours</th><th>Months</th><th>Materials</th>"
+                      f"<th>Page</th></tr>{rows}</table>"
+                      f"<p>{act('verified', '✓ Approve')} {act('rejected', '✗ Reject')} {act('needs_review', '↺ Needs review')}</p>")
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI maintenance schedules</title>
+<style>body{{font-family:system-ui;margin:16px;max-width:960px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Maintenance schedules ({e(module)})</h1>
+<p>Each schedule must be copied from the maker's document for that engine (scripts/extract_maintenance.py);
+never a universal interval. Compare it with the manual pages, then approve.</p>
+{"".join(blocks) or "<p>No schedules yet. Add one from an engine manual: python scripts/extract_maintenance.py</p>"}"""
+
+
+@app.post("/admin/maintenance/{module}/status", dependencies=[Depends(check_admin)])
+def admin_maintenance_status(module: str, schedule_id: str = Form(...), status: str = Form(...), code: str = ""):
+    from urllib.parse import quote
+    from fastapi.responses import RedirectResponse
+    s = next((x for x in maintenance.schedules(module) if x["id"] == schedule_id), None)
+    if not s or status not in knowledge.COMPONENT_STATUS:
+        raise HTTPException(404, "schedule not found")
+    db.set_component_review(module, f"maintenance:{schedule_id}", status, s["hash"], f"{status} by admin")
+    return RedirectResponse(f"/admin/maintenance?code={quote(code)}&module={quote(module)}", status_code=303)
 
 
 @app.post("/admin/gaps/{gap_id}", dependencies=[Depends(check_admin)])

@@ -18,6 +18,31 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: preventive maintenance for generators (plan M1-M6, generator spec Part 29.8, 14 Dec)
+- **Schedules as files** (`modules/generator/maintenance/<id>.json`, `app/maintenance.py`): one
+  per engine family / model, with `match` (which records it fits), source (manual and pages) and
+  tasks: item, the operation as printed ("Inspect/Adjust/Replace" stays one task, operation
+  inspect: an inspection is never shown as a replacement), the interval as printed and as hours /
+  months / days ("whichever comes first"), materials, page. "When required" tasks have no due
+  date. `"policy": true` marks a client's own policy (never shown as the maker's). Review on
+  `/admin/maintenance` (NEEDS REVIEW until approved; an edited file needs review again).
+- **Service log** (table `service_log`) per generator: date, running hours, tasks done, parts and
+  quantities, technician, notes. Logging a service also updates the record's running hours.
+- **Due list**: each task's next due from its last logged service: overdue / due soon (50 h or 14
+  days) / OK / no service recorded / when required; worked out when asked (no background job).
+- **Screens**: start screen, chosen generator: "🔧 রক্ষণাবেক্ষণ (Maintenance)": the schedule and
+  its status, the due list (tick what was done), date, running hours, parts, notes, history.
+  Generator cards show "🔧 N overdue" / "due soon".
+- **AI**: the case's first note lists the generator's overdue and soon-due maintenance as a clue.
+- **Extraction** (`scripts/extract_maintenance.py`): copies a manual's maintenance interval
+  schedule into a schedule file (Sonnet, a few US cents; copies, never invents);
+  `update_knowledge.py` runs it when a source gives `maintenance_pages`. First schedule: Perkins
+  1104D (Operation and Maintenance Manual SEBU8325-01, page 50, a public copy from a pump maker's
+  site): 38 tasks, NEEDS REVIEW. A first try split "Inspect/Adjust/Replace" into three tasks
+  ("replace V-belts daily"): fixed before saving.
+- Routes: `/api/units/{module}/{id}/maintenance`, `/api/units/{module}/{id}/service`; the generator
+  list includes each generator's maintenance counts.
+
 ### Fixed: the "Add Product Number" row on the start screen (14 Dec)
 - The Product Number box was squeezed and the "যোগ করুন (Add)" button took the whole width
   (seen on a phone-size screenshot of the start screen). `static/style.css`.
