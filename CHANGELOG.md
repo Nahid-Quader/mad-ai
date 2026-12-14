@@ -18,6 +18,10 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: the "Add Product Number" row on the start screen (14 Dec)
+- The Product Number box was squeezed and the "যোগ করুন (Add)" button took the whole width
+  (seen on a phone-size screenshot of the start screen). `static/style.css`.
+
 ### Fixed: test runner; first generator test run (14 Dec)
 - `scripts/run_tests.py` had a missing bracket since the module change (G1): it did not start.
   Fixed. Two checks made generator-aware: a code like "SPN 100 FMI 1" may come back as code
