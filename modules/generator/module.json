@@ -1,0 +1,46 @@
+{
+  "name": "জেনারেটর",
+  "name_en": "Generator",
+  "icon": "⚡",
+  "order": 2,
+  "word": "generator",
+  "workflows_dir": "modules/generator/workflows",
+  "workflow_kinds": [
+    "rules",
+    "error_code",
+    "engine",
+    "electrical",
+    "control",
+    "general"
+  ],
+  "fault_workflows": [
+    "error_code",
+    "engine",
+    "electrical",
+    "control"
+  ],
+  "site_placeholder": "প্রজেক্টের নাম, যেমন: Gulshan Tower",
+  "internet_sites": [
+    "cummins.com",
+    "perkins.com",
+    "deepseaelectronics.com",
+    "comap-control.com",
+    "woodward.com",
+    "stamford-avk.com",
+    "leroy-somer.com",
+    "meccalte.com",
+    "eng-tips.com",
+    "electrical-engineering-portal.com",
+    "electronics.stackexchange.com",
+    "manualslib.com"
+  ],
+  "off_topic_reply": "দুঃখিত, MAD AI শুধু জেনারেটর (generator), ইঞ্জিন ও বৈদ্যুতিক (electrical) কাজের সমস্যা সমাধান এবং শেখার জন্য। অনুগ্রহ করে যন্ত্রের সমস্যা, alarm বা fault code, পরীক্ষা বা বৈদ্যুতিক বিষয়ে প্রশ্ন করুন।",
+  "notice": "<b>নিরাপত্তা:</b> এটি একটি পরীক্ষামূলক (prototype) সহকারী। AI ভুল করতে পারে। সব কাজ নিরাপত্তা নিয়ম ও প্রশিক্ষণ মেনে করুন। কাজের আগে জেনারেটর বন্ধ করুন, controller-কে OFF / manual mode-এ রাখুন এবং starting battery খুলে নিন (হঠাৎ auto start হতে পারে)। Mains ও load দিক isolate ও lockout করুন, zero voltage নিশ্চিত করুন। চলন্ত ইঞ্জিনের high-pressure fuel pipe কখনো খুলবেন না। গ্যাসের গন্ধ পেলে আগুন বা স্পার্ক নয়। কোনো protection বা interlock bypass করবেন না। সন্দেহ হলে কাজ থামান এবং সিনিয়র ইঞ্জিনিয়ারকে জিজ্ঞেস করুন।",
+  "emergency": [
+    "<b>আগুন, ধোঁয়া, জ্বালানি বা গ্যাস লিক, গ্যাসের গন্ধ:</b> নিরাপদ হলে emergency stop চাপুন, জ্বালানি / গ্যাস সরবরাহ বন্ধ করুন। কোনো সুইচ, আগুন বা স্পার্ক নয়। সবাইকে সরিয়ে দিন এবং <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
+    "<b>বৈদ্যুতিক শক:</b> আক্রান্ত ব্যক্তিকে খালি হাতে ছোঁবেন না। আগে power বন্ধ করুন (generator ও mains), তারপর <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
+    "<b>মাথা ঘোরা, মাথাব্যথা, বমি ভাব (exhaust / carbon monoxide):</b> এখনই খোলা বাতাসে যান, জেনারেটর বন্ধ করুন, ঘর ছেড়ে দিন। গুরুতর হলে <b class=\"sosNumber\">999</b>।",
+    "<b>আহত কেউ (পুড়ে যাওয়া, গরম তেল / fuel, ঘূর্ণায়মান অংশ):</b> মেশিন বন্ধ করুন, <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
+    "কাজের আগে: জেনারেটর বন্ধ, controller OFF, starting battery খোলা, mains ও load isolate এবং lockout/tagout। কোনো protection বা interlock bypass করবেন না।"
+  ]
+}

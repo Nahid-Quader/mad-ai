@@ -106,6 +106,9 @@ function askTools(ask, waiting) {
       `<button type="button" class="${cls}" data-v="${value}">${label}</button>`;
     if (ask.answer_type === "yes_no") row.innerHTML = btn("yes", "হ্যাঁ", "yes") + btn("no", "না", "no");
     else if (ask.answer_type === "done") row.innerHTML = btn("done", "✓ হয়েছে", "yes") + btn("problem", "✗ সমস্যা", "no");
+    // A component test's result (generator): PASS / FAIL / INCONCLUSIVE / NOT APPLICABLE / NOT TESTED
+    else if (ask.answer_type === "test") row.innerHTML = btn("pass", "✓ PASS", "yes") + btn("fail", "✗ FAIL", "no")
+      + btn("inconclusive", "? অনিশ্চিত (Inconclusive)") + btn("na", "প্রযোজ্য নয় (N/A)");
     else if (ask.answer_type === "number") {
       row.innerHTML = `<input type="number" inputmode="decimal" step="any" placeholder="সংখ্যা">
         <span class="unit">${esc(ask.unit || "")}</span><button type="button" class="yes num">পাঠান</button>`;
@@ -116,7 +119,9 @@ function askTools(ask, waiting) {
       row.innerHTML = `<p class="hint">${ask.answer_type === "photo"
         ? "📷 দিয়ে ছবি তুলে পাঠান।" : "নিচে লিখে" + (VOICE_OK ? " বা 🎤 বলে" : "") + " উত্তর দিন।"}</p>`;
     }
-    row.insertAdjacentHTML("beforeend", btn("unknown", "জানি না / পারছি না", "unknown"));
+    row.insertAdjacentHTML("beforeend", ask.answer_type === "test"
+      ? btn("not_tested", "পরীক্ষা করা যায়নি (Not tested)", "unknown")
+      : btn("unknown", "জানি না / পারছি না", "unknown"));
     for (const b of row.querySelectorAll("button[data-v]")) b.onclick = () => answer(b.dataset.v, box);
     box.appendChild(row);
   }
@@ -179,8 +184,52 @@ function retryButton() {
 }
 
 // ---------- Start screen ----------
-async function loadEquipment() {
-  const list = await api("/api/equipment");
+// Modules (Elevator, Generator, ...): each has its own equipment, safety notice and emergency text.
+async function loadModules() {
+  const list = await api("/api/modules");
+  state.modules = Object.fromEntries(list.map((m) => [m.id, m]));
+  const box = $("moduleList");
+  box.innerHTML = "";
+  for (const m of list) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "card"; b.dataset.id = m.id;
+    b.innerHTML = `<b>${esc(m.icon || "")} ${esc(m.name)}</b> <span class="en">(${esc(m.name_en)})</span>`;
+    b.onclick = () => selectModule(m.id);
+    box.appendChild(b);
+  }
+  $("moduleBox").hidden = list.length < 2;  // only one module: nothing to choose
+  const last = localStorage.getItem("madai_module");
+  await selectModule(state.modules[last] ? last : (list[0] || {}).id);
+}
+
+async function selectModule(id) {
+  const m = (state.modules || {})[id];
+  if (!m) return loadEquipment("");
+  state.module = id;
+  localStorage.setItem("madai_module", id);
+  for (const c of $("moduleList").children) c.classList.toggle("selected", c.dataset.id === id);
+  if (m.notice) $("startNotice").innerHTML = m.notice;
+  if (m.site_placeholder) $("siteInput").placeholder = m.site_placeholder;
+  state.equipment = null;
+  $("startBtn").disabled = true;
+  await loadEquipment(id);
+}
+
+// The red button's text follows the open case's module (or the one chosen on the start screen).
+// The page itself holds the lift text, so the button works even if the server cannot be reached.
+function fillEmergency() {
+  const m = (state.modules || {})[state.caseModule || state.module];
+  if (m && m.emergency && m.emergency.length) {
+    $("sosList").innerHTML = m.emergency.map((t) => `<li>${t}</li>`).join("");
+  }
+  if (state.emergencyNumber) {
+    document.querySelectorAll(".sosNumber").forEach((el) => { el.textContent = state.emergencyNumber; });
+    $("sosCall").href = "tel:" + state.emergencyNumber;
+  }
+}
+
+async function loadEquipment(module) {
+  const list = await api("/api/equipment" + (module ? `?module=${encodeURIComponent(module)}` : ""));
   const box = $("equipmentList");
   box.innerHTML = "";
   if (!list.length) box.innerHTML = '<p class="muted">কোনো যন্ত্র পাওয়া যায়নি। manuals/ ফোল্ডারে যোগ করুন।</p>';
@@ -189,7 +238,7 @@ async function loadEquipment() {
     b.type = "button"; b.className = "card";
     b.innerHTML = `<b>${esc(eq.name)}</b> ${eq.is_sample ? '<span class="tag">SAMPLE</span>' : ""}
       <div class="meta">${esc([eq.category, eq.brand, eq.model].filter(Boolean).join(" · "))}</div>
-      <div class="meta">📄 ${esc(eq.manuals.join(", ") || "no manual")}</div>`;
+      <div class="meta">📄 ${esc(eq.manuals.join(", ") || (eq.general ? "যেকোনো মডেল (any model)" : "no manual"))}</div>`;
     b.onclick = () => {
       state.equipment = eq;
       for (const c of box.children) c.classList.remove("selected");
@@ -247,13 +296,14 @@ $("startBtn").onclick = async () => {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ equipment_id: state.equipment.id, site: $("siteInput").value, technician: $("techInput").value }),
     });
-    openCase(case_id, state.equipment.name, $("siteInput").value, state.equipment.id);
+    openCase(case_id, state.equipment.name, $("siteInput").value, state.equipment.id, state.equipment.module);
   } catch (e) { toast(e.message); }
 };
 
-function openCase(caseId, equipmentName, site, equipmentId) {
+function openCase(caseId, equipmentName, site, equipmentId, module) {
   state.caseId = caseId;
   state.equipmentId = equipmentId;
+  state.caseModule = module || "lift";
   localStorage.setItem("madai_case", caseId);
   $("messages").innerHTML = "";
   $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
@@ -654,6 +704,7 @@ $("newCaseBtn").onclick = () => {
   localStorage.removeItem("madai_case");
   $("feedbackForm").reset();
   state.caseId = null;
+  state.caseModule = null;  // the red button follows the start screen's module again
   show("viewStart");
 };
 
@@ -800,7 +851,7 @@ $("pastContinue").onclick = async () => {
 };
 
 // ---------- Emergency ----------
-$("sosBtn").onclick = () => $("sosDialog").showModal();
+$("sosBtn").onclick = () => { fillEmergency(); $("sosDialog").showModal(); };
 $("sosClose").onclick = () => $("sosDialog").close();
 
 // ---------- Access code and start-up ----------
@@ -919,7 +970,7 @@ if (window.speechSynthesis) speechSynthesis.getVoices();  // start loading the v
 async function resumeCase(caseId) {
   const { case: c, messages, waiting, retry } = await api(`/api/cases/${caseId}`);
   if (c.status !== "open") return false;
-  openCase(c.id, c.equipment_name, c.site, c.equipment_id);
+  openCase(c.id, c.equipment_name, c.site, c.equipment_id, c.module);
   messages.forEach((m, i) => addMessage(m.role, m.text, m.citations, m.photo_count, {
     id: m.id, ai: m.ai, ask: m.ask, stage: m.stage,
     waiting: waiting && i === messages.length - 1,  // only the newest question takes answers
@@ -936,11 +987,9 @@ async function boot() {
     state.practice = cfg.practice;
     // The server's emergency number (the page itself says 999, Bangladesh, so the red button
     // still works if this request fails).
-    if (cfg.emergency_number) {
-      document.querySelectorAll(".sosNumber").forEach((el) => { el.textContent = cfg.emergency_number; });
-      $("sosCall").href = "tel:" + cfg.emergency_number;
-    }
-    await loadEquipment();
+    state.emergencyNumber = cfg.emergency_number;
+    fillEmergency();
+    await loadModules();
     loadProjects();
     const open = localStorage.getItem("madai_case");
     if (open && (await resumeCase(open).catch(() => false))) return;

@@ -43,9 +43,11 @@ def list_equipment():
     for folder in sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()):
         meta_file = folder / "equipment.json"
         manuals = sorted(folder.glob("*.manual.json"))
-        if not meta_file.exists() or not manuals:
-            continue  # no manual prepared yet (run scripts/prepare_manual.py)
+        if not meta_file.exists():
+            continue
         meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        if not manuals and not meta.get("general"):
+            continue  # no manual prepared yet (run scripts/prepare_manual.py)
         items.append(
             {
                 "id": folder.name,
@@ -55,6 +57,10 @@ def list_equipment():
                 "model": meta.get("model", ""),
                 "notes": meta.get("notes", ""),
                 "is_sample": bool(meta.get("is_sample", False)),
+                # Which module it belongs to (lift when not given). "general": any make of the
+                # module's equipment, usable without a manual of its own (G1).
+                "module": meta.get("module", "lift"),
+                "general": bool(meta.get("general", False)),
                 "manuals": [m.name.replace(".manual.json", ".pdf") for m in manuals],
             }
         )
@@ -80,6 +86,9 @@ def _section(manual, page):
 def manual_map(equipment_id):
     """Short text the AI always sees: which manuals exist and their table of contents."""
     parts = []
+    if not _manuals(equipment_id):
+        return ("No manual is prepared for this equipment. search_manual with scope \"other\" "
+                "searches the other manuals of this kind of equipment (ideas only).")
     for m in _manuals(equipment_id):
         parts.append(f"Manual: {m['file']} ({len(m['pages'])} pages)")
         if m["contents"]:
@@ -99,13 +108,15 @@ def search_pages(equipment_id, query, limit=8, scope="this"):
     (another manual may cover what this one does not). Names that mean the same thing are
     searched too ("motherboard" also finds "MCB"). Returns [(manual_file, page, section, snippet)]."""
     from . import knowledge  # here: knowledge imports this module's neighbours at start-up
-    query = knowledge.expand_query(query)
+    query = knowledge.expand_query(query, (get_equipment(equipment_id) or {}).get("module"))
     terms = [t for t in dict.fromkeys(_WORD.findall(query.lower())) if t not in _STOP]
     if not terms:
         return []
     patterns = {t: re.compile(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])") for t in terms}
-    if scope == "other":
-        manuals = [m for e in list_equipment() if e["id"] != equipment_id for m in _manuals(e["id"])]
+    if scope == "other":  # the other manuals of the same module only (G1)
+        module = (get_equipment(equipment_id) or {}).get("module", "lift")
+        manuals = [m for e in list_equipment() if e["id"] != equipment_id and e["module"] == module
+                   for m in _manuals(e["id"])]
     else:
         manuals = _manuals(equipment_id)
     all_pages = [(m, i) for m in manuals for i in range(len(m["pages"]))]

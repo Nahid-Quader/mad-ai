@@ -1,0 +1,28 @@
+{
+  "name": "লিফট",
+  "name_en": "Elevator",
+  "icon": "🛗",
+  "order": 1,
+  "word": "lift",
+  "workflows_dir": "workflows",
+  "workflow_kinds": [
+    "rules",
+    "error_code",
+    "physical",
+    "electrical",
+    "general"
+  ],
+  "fault_workflows": [
+    "error_code",
+    "physical",
+    "electrical"
+  ],
+  "site_placeholder": "প্রজেক্টের নাম, যেমন: Gulshan Tower, Lift 2",
+  "emergency": [
+    "<b>লিফটে মানুষ আটকে থাকলে:</b> তাদের শান্ত থাকতে বলুন, দরজা জোর করে খুলতে বা বের হওয়ার চেষ্টা করতে নিষেধ করুন। ভবন কর্তৃপক্ষকে জানান।",
+    "<b>আগুন, ধোঁয়া, পোড়া গন্ধ, বৈদ্যুতিক শক বা আহত কেউ:</b> এখনই <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
+    "শুধুমাত্র প্রশিক্ষিত হলে এবং ম্যানুফ্যাকচারারের অফিসিয়াল rescue procedure মেনে উদ্ধার করুন।",
+    "Main power বন্ধ করে lockout/tagout করুন। কোনো safety circuit বা door lock bypass করবেন না।"
+  ],
+  "notice": "<b>নিরাপত্তা:</b> এটি একটি পরীক্ষামূলক (prototype) সহকারী। AI ভুল করতে পারে। সব কাজ নিরাপত্তা নিয়ম ও প্রশিক্ষণ মেনে করুন। wiring-এ হাত দেওয়ার আগে power বন্ধ ও lockout করুন এবং zero voltage নিশ্চিত করুন। shaft, pit ও car top-এ শুধু inspection mode-এ কাজ করুন। কোনো safety circuit কখনো bypass করবেন না। সন্দেহ হলে কাজ থামান এবং সিনিয়র ইঞ্জিনিয়ারকে জিজ্ঞেস করুন।"
+}

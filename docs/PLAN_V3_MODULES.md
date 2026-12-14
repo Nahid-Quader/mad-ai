@@ -1,22 +1,34 @@
 # MAD AI version 3 plan: modules (Generator first) and language choice
 
-Sources: the client's document "MAD AI generator module.docx" (31 parts; its content turned out
-to be the heavy-equipment spec), discussed with Nahid on 2026-12-14. The client will send the real
-generator spec soon; this plan is finished then. The lift work (version 2, `docs/PLAN_V2.md`) becomes the first module; Generator is the
+Sources: the client's "MAD AI generator module.docx" (generator spec, 31 parts, received
+2026-12-14 evening) and "MAD AI heavy equipment.docx" (heavy-equipment spec, 31 parts, for a later
+module), discussed with Nahid on 2026-12-14. The generator part of this plan is being finished. The lift work (version 2, `docs/PLAN_V2.md`) becomes the first module; Generator is the
 second. More modules (heavy equipment, home appliances, ...) must be addable later without
 changing code.
 
 ## Decisions (Nahid, 2026-12-14)
-1. **No Mother AI / Child AI.** The document's self-learning research system is not built. The aim
-   is only to keep each module's information up to date, and that is done by:
-   - manuals added by a person and prepared with the existing scripts;
-   - workflows changed by adding the next version file (`workflows/README.md`);
-   - learning from real cases (saved trees, experience, technicians' real causes), as for lifts.
-   There is no local (on-device) AI; everything uses the Anthropic API.
-2. **Next module: Generator.** The client sends its spec soon. "MAD AI generator module.docx" is
-   the heavy-equipment spec (excavators, hydraulics, undercarriage); keep it for a later Heavy
-   Equipment module. Its method (identify, classify, tree, basic checks before instrument tests,
-   cause before repair, check after repair) applies to every module.
+1. **No Mother AI / Child AI as an AI agent. Instead: a knowledge update script** (Nahid,
+   2026-12-14). The specs' "Mother AI" (autonomous research, monthly updates, approval) becomes a
+   script that keeps each module's knowledge up to date. The AI is used only as a reader:
+   1. what to look for: the models in the equipment records, plus knowledge gaps noted in cases;
+   2. find documents: a fixed list of manufacturer document pages (DSE, ComAp, SmartGen, Woodward,
+      Cummins, Perkins, AVR makers, ...); free web search only where needed (paid per search);
+   3. download PDFs (only public, permitted documents: no logins, paywalls or copy protection);
+   4. PDF to text: `prepare_manual.py` (no AI); scanned manuals need free OCR software;
+   5. pull out facts (fault codes, maintenance intervals, part numbers, test values): the AI, as in
+      `extract_fault_codes.py` / `extract_knowledge.py` (a few US cents per manual);
+   6. compare with what is stored (new edition, changed value, conflict): no AI;
+   7. approve: a person, on an admin page list "needs review" (Verified / Needs review /
+      Unverified / Rejected / Superseded). Nothing is used as a confirmed fact before approval.
+   How it runs: we start with a one-time research run that gathers enough information for the
+   common models (manuals rarely change, so no monthly cycle is needed). After that the script runs
+   now and then, by hand, on Nahid's computer: for a new model, a knowledge gap, or a new edition.
+   Later a "run update" button on the admin page once the app has hosting that allows long jobs.
+   Learning from real cases (saved trees, experience, technicians' real causes) stays as for lifts;
+   workflows change only by a new version file. There is no local (on-device) AI.
+2. **Next module: Generator** ("MAD AI generator module.docx"). "MAD AI heavy equipment.docx" is
+   for a later Heavy Equipment module. Both use the same method (identify, classify, tree, basic
+   checks before instrument tests, cause before repair, check after repair), for every module.
 3. **Manuals exist.** We search the internet once (as a research job, not an app feature, with
    sources from any country) for the manuals of the most common generators and controllers,
    starting with the ones used in Bangladesh, then prepare them with the scripts.
@@ -34,35 +46,155 @@ changing code.
    country decides the emergency number, mains supply, standards and the default language. The
    server settings then become only the default for users without a country.
 
-## Build steps (in order; each ends with something to try)
-1. **Module layer, lifts as module 1.** `modules/<id>/` with a settings file (names in Bangla and
-   English, the AI's expert role, topic filter text, off-topic reply, safety rules, emergency screen
-   text), its own `workflows/` and `manuals/`. Start screen: module → equipment → project.
-   `cases.module`; trees, experience and knowledge kept per module. The fixed AI instructions are
-   built per module (still the same text for every request of a module, so caching keeps working).
-   Lifts must work exactly as before.
-2. **Language choice (Bangla / English).** See "Language option" below.
-3. **Equipment without a prepared manual.** An "other model" choice (brand + model typed). The AI
-   works from general engineering knowledge, marks it (সাধারণ জ্ঞান) / Hypothesis, never invents
-   machine values, and asks for the manual.
-4. **Generator workflows** (`modules/generator/workflows/*.v1.md`), from the client's document:
-   identify the machine (only what is needed), classify (system, symptom, operating condition),
-   problem tree, basic checks with ordinary tools before instrument tests, cause before repair,
-   repair, **check after repair** (new stage: a case is not solved just because a part was
-   replaced), unresolved → report. Confidence words map to ours: Confirmed = Fact, Strongly
-   suspected = Hypothesis (High), Possible = Hypothesis (Moderate/Low), Unknown = Unknown.
-5. **Generator safety rules and emergency screen.** Red button keeps working without the AI.
-6. **Generator topic filter and off-topic reply.**
-7. **Unit / serial number and running hours** on a case (optional), so the history of one machine
-   inside a project can be shown (document Part 25; the same idea as the "Lift Number ID" in
-   `docs/PLAN_V2.md`).
-8. **Manuals:** internet research (worldwide sources) for the most common generators and
-   controllers, the ones used in Bangladesh first; download, prepare (prepare_manual → extract_fault_codes → extract_knowledge →
-   prepare_page_images). The fault code extractor may need changes for generator controller alarm
-   lists and engine ECU codes.
-9. **Test cases per module** (`tests/cases.json` gets a module field, `run_tests.py --module`); the
-   test-case collector form gets a module choice.
-10. Change log, client zip.
+## Generator diagnosis: what is built (in order; each step ends with something to try)
+Order decided by Nahid (2026-12-14): generator diagnosis first; preventive maintenance and VFD are
+the next plans. References "Part N" are to "MAD AI generator module.docx".
+
+### G1. Module layer (lifts = module 1, generator = module 2) — done 2026-12-14
+- `modules/<id>/` per module: a settings file (names in Bangla and English, the AI's expert role,
+  scope, topic filter text, off-topic reply, emergency screen text, internet sites), its own
+  `workflows/`, `manuals/` and knowledge files.
+- Start screen: **Elevator / Generator** (Part 3.1; VFD added when its plan is built).
+- `cases.module`; trees, experience and knowledge are kept per module, so generator knowledge never
+  changes lift knowledge (Parts 25.3, 29.16).
+- The fixed AI instructions and the answer format (workflow names) are built per module; still the
+  same text for every request of a module, so caching keeps working.
+- Try: lifts work exactly as before; a generator case opens with its own module.
+
+### G2. Project, Product Number and the generator record
+- After Generator: pick **Project → Generator Product Number** (Part 3.2), or add a new Product
+  Number. Every case, photo and report belongs to one Product Number.
+- **Generator record** per Product Number (Part 4), every field optional: brand, model, serial, fuel
+  type (Petrol / Diesel / NG / HFO / Dual fuel), application, running hours; engine (brand, model,
+  serial, mechanical / electronic, fuel system, fuel pump and injector models); alternator (kVA,
+  kWe, voltage, frequency, phases, excitation type, AVR model); controller (maker, model, firmware);
+  power ratings (prime / standby kVA and kWe kept apart). Filled on a form, and by the AI: what the
+  technician says during a case is offered to the record ("technician report") so it is not asked
+  again (Part 23 stage 3: ask only for missing details that are needed).
+- The first note of a case gives the AI the record and **this generator's earlier cases** (like
+  the project history today).
+- Manuals belong to component models (engine, controller, AVR), not to one generator: the record
+  links to the manuals of its components; `search_manual` searches those, "other" searches the
+  rest of the module (ideas only).
+- Try: two generators in one project, each with its own record and history.
+
+### G3. Language choice (Bangla / English)
+- See "Language option" below. The spec asks for both (Part 22.1). Built for both modules.
+
+### G4. Generator workflows (`modules/generator/workflows/*.v1.md`) — first version done 2026-12-14
+(workflows, instructions and the PASS / FAIL test answers; the six cause statuses are mapped onto
+the existing ones: open, suspected, confirmed, less likely, ruled out)
+- **rules**: test before repair (Part 14), identify the fuel technology before any check (2.1),
+  basic test with ordinary tools first, expert test only when needed and only if the technician has
+  the instrument (6.2), the technician's own diagnosis is a clue not the answer (22.2), check sensor
+  readings against reality before blaming the sensor (9.3), never invent values, passwords,
+  calibration or programming steps (12), kVA is not kWe (4.5), ask for a specific document only
+  when needed (18.1), communication (22), safety (21).
+- **Main workflow = the spec's master workflow (Part 23)**: identify → safety screening → search
+  knowledge and manuals → internet only if a model fact is missing → ask for a specific document
+  only if still missing → problem tree → prune with evidence → test components → root cause →
+  repair → **check after repair** → close and report.
+- **Workflows per kind of problem** (the AI chooses, as for lifts; the 9 categories of Part 5 map
+  onto them):
+  - `error_code`: a controller alarm or ECM/ECU fault code;
+  - `engine`: engine, fuel (per technology), air, cooling, lubrication, starting and charging
+    (categories 01, 08);
+  - `electrical`: alternator, AVR, excitation, voltage / frequency, harmonics, breakers and
+    distribution, ATS / AMF (categories 02, 06, 07);
+  - `control`: generator controller, ECM/ECU, sensors and inputs, communication, operation and load,
+    synchronisation and load sharing (categories 03, 04, 05);
+  - `general`: questions that are not a fault (installation, commissioning, servicing; category 09).
+- **Test results** as tap answers: PASS / FAIL / INCONCLUSIVE / NOT TESTED / NOT APPLICABLE (14.1).
+- **Cause statuses** (13.5) mapped onto the tree: Suspected, Under investigation, Supported by
+  evidence, Confirmed, Eliminated, Unable to verify.
+- Natural gas and HFO get their own branches (Part 11): no open flame for gas leaks; HFO heating,
+  viscosity and hot fuel; no universal HFO temperature or viscosity.
+- Try: "engine cranks but does not start" on a diesel builds the tree of Part 8.1 and asks one
+  question at a time.
+
+### G5. Generator safety, emergency screen and topic filter — done 2026-12-14
+- Emergency (Part 21): fire, fuel or gas leak with fire risk, gas smell, carbon monoxide symptoms,
+  electric shock, injury → stop, shut down and isolate if safe, ventilate, call the emergency
+  number. Red button with generator text; keeps working without the AI.
+- Stop-work conditions (21.6) and the hard rules: never loosen high-pressure injector pipes while
+  cranking or running; never bypass filters, protections or interlocks; mains isolation and backfeed
+  prevention before electrical work; beware of automatic starting (lockout of the controller and
+  battery); lockout / verify zero voltage.
+- Topic filter and off-topic reply for generators (engines, alternators, controllers, ATS,
+  breakers, electrical work, safety).
+- Try: "gas smell near the generator" gives the emergency answer, no diagnosis.
+
+### G6. Generic component knowledge (Database A, Parts 6, 7, 16)
+- The AI drafts one record per component of Part 7 (about 200: fuel, petrol, gas, HFO, air,
+  cooling, lubrication, mechanical, starting, sensors, alternator and excitation, control and
+  distribution): function, working principle, common failures, symptoms, **basic test** (ordinary
+  tools), **expert test** (instruments), required tools, expected result, interpretation, safety.
+  General knowledge only: no model-specific values (those come from manuals).
+- Every record starts as **Needs review**; the client reviews them on an admin page list; the
+  diagnosis AI finds them with `search_knowledge` and labels them (সাধারণ জ্ঞান).
+- One-time cost: a few US dollars.
+- Try: "how do I check the hand primer?" answers from the record, step by step.
+
+### G7. Manuals: first research run and the knowledge update script
+- First research run (worldwide sources, Bangladesh's most common models first): controller manuals
+  (DSE, ComAp, SmartGen, Woodward: alarm lists, inputs and outputs), then common engines
+  (operation and maintenance manuals) and AVRs. Only public, permitted documents.
+- The knowledge update script (decision 1): download → `prepare_manual.py` → extract fault / alarm
+  codes, specifications, test procedures (the extraction scripts get generator versions) → compare
+  → "needs review" list on the admin page → approve.
+- Try: a DSE alarm code is explained from the DSE manual, and an unknown code is refused.
+
+### G8. Missing information during a case
+- When a model-specific fact is not in the knowledge or the manuals, the AI may use the internet
+  search earlier than for lifts (Part 17.2), marked unverified; then it asks for **one specific
+  document** ("please send a photo of the AVR wiring diagram") (18.1). A photo of the page already
+  works; PDF upload in the app comes later.
+- Every gap is written to a **missing information list** on the admin page: the to-do list for the
+  update script.
+- Try: a controller with no manual: the AI says what it cannot confirm and asks for one document.
+
+### G9. End of case: statuses and reports
+- Case statuses (Part 20.2): Resolved / Temporarily resolved / Partially resolved / Unresolved /
+  Awaiting specialist tools / Awaiting manual / Requires manufacturer assistance. "Resolved" only
+  after the check after repair.
+- **Report page** (20.3): closure report or unresolved report (equipment, complaint, tree, checks
+  and readings, suspected / confirmed / eliminated causes, remaining possibilities, next actions,
+  references). Printable; the phone's "Save as PDF" makes the PDF. Suspected is never shown as
+  confirmed. The manufacturer email stays.
+- **New checking methods** a technician reports (19.2) are saved as Unverified knowledge for the
+  admin to approve.
+- Try: close a case as "Awaiting manual" and open its report.
+
+### G10. Tests and release
+- Test cases from Part 26 (cranks but no start, fuel filter, fuel pump, air in fuel, injector,
+  temperature sensor, sudden high voltage, harmonics, controller communication, ECM code, gas start
+  failure, HFO, synchronisation, new checking method, unresolved, repaired) in `tests/cases.json`
+  with a module field; `run_tests.py --module generator`; the test-case collector gets a module
+  choice.
+- Model: Haiku first; if the tests show it is not good enough for generators, Sonnet for the
+  generator module only.
+- Change log, client zip.
+
+### Not in the generator diagnosis plan
+- **Preventive maintenance** (Part 29.8) and **VFD**: the next plans (below).
+- **Parts catalogue look-up and compatibility check** (Part 30): needs parts catalogues first. In
+  the chat the AI can already identify a part from a photo as "probable" and compare two photos.
+- **Video and sound** (Part 15): later. Video could be sent as still frames; listening to sound
+  needs checking what the API supports.
+- In-app PDF upload, the admin "run update" button, login and roles (see the sections below).
+
+## Next plans (after generator diagnosis)
+1. **Preventive maintenance** (Part 29.8): the maker's service schedule per engine model (from the
+   manuals, through the update script, approved), a service log per Product Number (running hours,
+   jobs done, parts replaced, technician), due / overdue list ("whichever comes first"; inspection is
+   not replacement; the client's own policy kept apart from the maker's schedule). Mostly plain app
+   work; calculated when the page opens.
+2. **VFD module**: no full spec needed. Ask the client: are they planning a VFD spec? If not, 4
+   answers are enough: (1) which brands and models, (2) which uses (lift drives only, or also pumps,
+   fans / HVAC, factory machines), (3) their 10-20 most common real faults (test cases), (4)
+   anything special (first set-up and parameters, parameter backup per drive). We write the
+   workflows on the generator structure; the client reviews. Key safety rule: DC bus capacitors
+   stay charged after power-off.
 
 ## Language option
 - A বাংলা | English switch, default বাংলা, remembered on the phone and stored per case.
@@ -87,10 +219,9 @@ changing code.
   a compatible replacement". Photos can already be sent and the AI can describe a part (probable
   identification only). The missing piece is data: parts books per model, often not public. Build
   when there are parts catalogues to load.
-- **Reports** (Part 24): initial, progress, repair, after-repair check and unresolved reports for
-  owners, manufacturers and specialists, with photos. Today: the case summary and the manufacturer
-  email. Cheapest way: a printable report page; the phone's "Print → Save as PDF" makes the PDF
-  (no PDF library, Bangla shows correctly). DOCX only if the client really needs it.
+- **More report types** (heavy-equipment spec Part 24: initial, progress, repair reports; DOCX):
+  the generator closure and unresolved reports come first (G9); others only if the client needs
+  them.
 
 ## User profiles and user management (collect here; build with login)
 Already planned in `docs/PLAN_V2.md`: login, User ID, Project ID, Lift Number ID (decision 8),
@@ -120,7 +251,18 @@ What the Generator document adds:
 - Privacy: technician profiles are personal data; decide who can see them before building.
 
 ## Open questions
-- Wait for the client's generator spec (coming soon), then finalise this plan. Expected generator
-  systems: engine, fuel, cooling, lubrication, starting and battery, alternator and AVR, controller
-  and protections, changeover / ATS and mains, load.
-- Which generators, engines and controllers are most common at the client's sites?
+- Product Numbers (numbering scheme, generators per project): ask the client after the first
+  version (Nahid, 2026-12-14).
+- The client reviews the generic component records (G6) when needed.
+
+## What the client sells (from hemsbd.com, read 2026-12-14; decides which manuals come first)
+- Diesel generator sets 20-2000 kVA (prime), 50 / 60 Hz, assembled in China; one gas range ("MWM
+  Gas"). Options: canopy, ATS / AMF, battery charger.
+- Engines: Cummins, Perkins, Ricardo, Volvo, Deutz, MAN, Doosan, Mitsubishi, Scania, Jichai, Kofo,
+  Lovol, Ningdong, Quanchai, Wandi.
+- Alternators: Stamford, Leroy Somer, Marathon, Mecc Alte (also Engga, Siemens named).
+- Controllers: ComAp, Deep Sea (DSE).
+- Lifts: Glide (Megmeet controller = our Smile3000, Wittur machine and doors), Hosting, SRL, HEMS.
+- Services: installation, commissioning, preventive maintenance, 24/7 support, spare parts.
+- First manuals (G7): DSE and ComAp controllers; Stamford and Leroy Somer AVRs; Cummins, Perkins,
+  Ricardo engines.

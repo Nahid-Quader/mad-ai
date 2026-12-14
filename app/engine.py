@@ -14,12 +14,16 @@ The app is the conductor, the AI is the engineer:
 
 import re
 
-from . import ai, config, db, knowledge, manuals, prompts
+from . import ai, config, db, knowledge, manuals, modules, prompts
 
-FAULT_WORKFLOWS = ("error_code", "physical", "electrical")
+# Which workflows diagnose a fault comes from the case's module (modules.fault_workflows):
+# lift: error_code, physical, electrical.
 CAUSE_FOUND = ("suspected", "confirmed")
 ANSWER_TEXT = {"yes": "হ্যাঁ", "no": "না", "unknown": "জানি না / পারছি না",
-               "done": "✓ হয়েছে", "problem": "✗ সমস্যা হয়েছে"}
+               "done": "✓ হয়েছে", "problem": "✗ সমস্যা হয়েছে",
+               # Test results (generator spec Part 14.1; answer_type "test", other modules only)
+               "pass": "✓ PASS", "fail": "✗ FAIL", "inconclusive": "? INCONCLUSIVE",
+               "na": "NOT APPLICABLE", "not_tested": "NOT TESTED (পরীক্ষা করা যায়নি)"}
 
 
 class AnswerError(Exception):
@@ -28,12 +32,18 @@ class AnswerError(Exception):
 
 # ---------- State ----------
 
+def module_of(case):
+    """The case's module id (cases made before modules existed are lift cases)."""
+    return case.get("module") or modules.DEFAULT
+
+
 def get_state(case):
-    """The case's state; a new case gets one with the workflow versions active right now."""
+    """The case's state; a new case gets one with its module's workflow versions active now."""
     state = db.get_state(case["id"])
     if state is None:
-        versions = {k: w["version"] for k in knowledge.WORKFLOW_KINDS
-                    if (w := db.active_workflow(k))}
+        mod = module_of(case)
+        keys = [modules.workflow_key(mod, k) for k in modules.workflow_kinds(mod)]
+        versions = {k: w["version"] for k in keys if (w := db.active_workflow(k))}
         state = {"case_id": case["id"], "versions": versions, "workflow": "", "stage": "confirm",
                  "fault_code": "", "concept_id": "", "tree_id": None, "tree": [],
                  "current": None, "queue": [], "answers": [], "opening_used": 0}
@@ -41,24 +51,25 @@ def get_state(case):
     return state
 
 
-def system_text(state):
-    """The AI's instructions with the workflow versions this case started with."""
+def system_text(case, state):
+    """The AI's instructions (of the case's module) with the workflow versions this case
+    started with."""
     texts = {}
-    for kind, version in (state["versions"] or {}).items():
-        w = db.get_workflow(kind, version)
+    for key, version in (state["versions"] or {}).items():
+        w = db.get_workflow(key, version)
         if w:
-            texts[kind] = w["body"]
-    return prompts.diagnosis_system(texts)
+            texts[key.split("/")[-1]] = w["body"]  # "generator/rules" -> "rules"
+    return prompts.diagnosis_system(texts, module_of(case))
 
 
 def _slug(text):
     return "-".join(re.findall(r"[a-z0-9]+", text.lower()))[:60]
 
 
-def _adopt_problem(state, problem_id, evidence):
+def _adopt_problem(case, state, problem_id, evidence):
     """A known problem without a fault code (recognised by the quick check): start from its
     saved tree, like a fault code. Returns the problem's name for the state note."""
-    names = db.problem_names()
+    names = db.problem_names(modules.problem_prefix(module_of(case)))
     if not problem_id or problem_id not in names or state["tree"] or state["concept_id"]:
         return None
     saved = db.active_tree(problem_id)
@@ -108,7 +119,7 @@ def _ask_line(a):
 def project_history(case):
     """Short lines about the project's earlier cases (client's stage 01: check previous cases)."""
     lines = []
-    for p in db.project_cases(case.get("site"), exclude_case_id=case["id"]):
+    for p in db.project_cases(case.get("site"), exclude_case_id=case["id"], module=module_of(case)):
         st = db.get_state(p["id"]) or {}
         found = [c["cause"] for c in st.get("tree") or [] if c.get("status") in CAUSE_FOUND]
         result = {"yes": "solved", "partly": "partly solved", "no": "not solved"}.get(
@@ -124,7 +135,7 @@ def project_history(case):
     return lines
 
 
-def experience_lines(concept_id):
+def experience_lines(concept_id, word="lift"):
     """What earlier finished cases of this fault found (Experience table), for ranking causes."""
     rows = db.list_experience(concept_id) if concept_id else []
     if not rows:
@@ -136,7 +147,7 @@ def experience_lines(concept_id):
             n = found.setdefault(c["cause"], [0, 0])
             n[0] += 1
             n[1] += r["result"] == "yes"
-    lines = [f"Experience: {len(rows)} finished cases of this fault on any lift ({solved} solved)."]
+    lines = [f"Experience: {len(rows)} finished cases of this fault on any {word} ({solved} solved)."]
     if found:
         top = sorted(found.items(), key=lambda kv: (-kv[1][1], -kv[1][0]))[:6]
         lines.append("  Causes found: " + "; ".join(f"{k} ({n} cases, {s} solved)" for k, (n, s) in top))
@@ -179,7 +190,7 @@ def _internet_handler(case, state, last_text):
         context = (f"Equipment: {case['equipment_name']}\n"
                    f"Problem: {state['fault_code'] or state['concept_id'] or 'see query'}\n"
                    f"Already ruled out: {'; '.join(ruled_out) or '-'}")
-        text, urls, searches = ai.internet_research(args.get("query", ""), context)
+        text, urls, searches = ai.internet_research(args.get("query", ""), context, module_of(case))
         db.add_evidence(case["id"], state["stage"], "internet",
                         f"{args.get('query', '')} ({searches} searches, about {searches} US cents): {text[:1500]}")
         return ("UNVERIFIED (internet, last resort):\n" + text
@@ -193,7 +204,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
     if problem:
         lines.append(f"Known problem (no fault code): {problem}. Use this exact name in problem_name.")
     elif first and not state["fault_code"] and not state["tree"]:
-        names = db.problem_names()
+        names = db.problem_names(modules.problem_prefix(module_of(case)))
         if names:
             lines.append("Known problems without a fault code that have a saved tree (if this is "
                          "one of them, use its exact name in problem_name): "
@@ -221,7 +232,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
         lines.append(f"Fault code: {state['fault_code']}.")
 
     if (first or fault_entry) and state["concept_id"]:
-        lines += experience_lines(state["concept_id"])
+        lines += experience_lines(state["concept_id"], modules.word(module_of(case)))
     saved = db.get_tree(state["tree_id"]) if state["tree_id"] else None
     if saved and not state["opening_used"]:
         lines.append(f"Saved tree for this fault or problem: version {saved['version']} (made on "
@@ -232,7 +243,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
     if state["tree"]:
         lines.append("Problem tree now:")
         lines.append(_tree_lines(state["tree"]))
-    elif state["workflow"] in FAULT_WORKFLOWS or state["fault_code"]:
+    elif state["workflow"] in modules.fault_workflows(module_of(case)) or state["fault_code"]:
         lines.append("Problem tree: none yet. Build it in this reply (tree_new) with its general "
                      "opening questions (opening) before asking investigation questions.")
 
@@ -288,9 +299,11 @@ def unknown_codes(equipment_id, state, reply):
     return sorted(named - valid - reported)
 
 
-def rule_problems(state, reply, equipment_id=""):
+def rule_problems(state, reply, equipment_id="", module=None):
     """The owner's rules the reply breaks (an empty list when it is fine)."""
     problems = []
+    module = module or (knowledge.equipment_module(equipment_id) if equipment_id else modules.DEFAULT)
+    fault_wfs, problem_wfs = modules.fault_workflows(module), modules.problem_workflows(module)
     asks = final_asks(state, reply)
     bad_codes = unknown_codes(equipment_id, state, reply) if equipment_id else []
     if bad_codes:
@@ -300,7 +313,7 @@ def rule_problems(state, reply, equipment_id=""):
     ids = {c["id"] for c in state["tree"]} | {c["id"] for c in reply["tree_new"]}
     status = {c["id"]: c.get("status", "open") for c in state["tree"]}
     status.update({c["id"]: c["status"] for c in reply["tree_status"]})
-    if (reply["workflow"] in FAULT_WORKFLOWS and asks and not ids
+    if (reply["workflow"] in fault_wfs and asks and not ids
             and reply["stage"] not in ("emergency", "answer", "escalate")):
         problems.append("Rule 1, problem tree first: the case has no tree. Build it in tree_new "
                         "in this reply, then ask.")
@@ -311,7 +324,7 @@ def rule_problems(state, reply, equipment_id=""):
     if (state["concept_id"] and not state["tree"] and reply["tree_new"] and not reply["opening"]
             and reply["stage"] != "emergency"):
         problems.append("A new tree for this fault needs its general opening questions (opening).")
-    if (reply["workflow"] in ("physical", "electrical") and not state["concept_id"]
+    if (reply["workflow"] in problem_wfs and not state["concept_id"]
             and not state["fault_code"] and not state["tree"] and reply["tree_new"]):
         if not reply["problem_name"].strip():
             problems.append("A new tree for a problem without a fault code needs problem_name "
@@ -320,7 +333,7 @@ def rule_problems(state, reply, equipment_id=""):
             problems.append("A new tree needs its general opening questions (opening).")
     if not reply["say"].strip() and not asks:
         problems.append("The reply gives the technician nothing: add an ask or a short say.")
-    elif not asks and reply["workflow"] in FAULT_WORKFLOWS and reply["stage"] in (
+    elif not asks and reply["workflow"] in fault_wfs and reply["stage"] in (
             "confirm", "investigate", "root_cause", "repair", "recovery"):
         # A case must never stall: in the middle of a diagnosis there is always a next step.
         problems.append(f"Stage {reply['stage']} needs the next ask (the next check, question or "
@@ -363,10 +376,11 @@ def _apply(case, state, reply):
     # A problem without a fault code is named by the AI; known names reuse their saved tree.
     title = ""
     if (not state["concept_id"] and not state["fault_code"] and reply["problem_name"].strip()
-            and reply["workflow"] in ("physical", "electrical")):
+            and reply["workflow"] in modules.problem_workflows(module_of(case))):
         title = reply["problem_name"].strip()
-        known = {v.lower(): k for k, v in db.problem_names().items()}
-        state["concept_id"] = known.get(title.lower()) or "p-" + _slug(title)
+        prefix = modules.problem_prefix(module_of(case))
+        known = {v.lower(): k for k, v in db.problem_names(prefix).items()}
+        state["concept_id"] = known.get(title.lower()) or prefix + _slug(title)
         saved = db.active_tree(state["concept_id"])
         if saved:
             state["tree_id"] = saved["id"]  # this problem already has its standard start
@@ -410,11 +424,11 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
     note = {"role": "system", "display_text": "", "hidden": True, "api_content": [{
         "type": "text", "text": state_note(case, state, fault_entry, first, problem, last_text)}]}
     sent = new_msgs + [note]
-    system = system_text(state)
+    system = system_text(case, state)
     handlers = {"search_internet": _internet_handler(case, state, last_text)}
     turn, reply, model, usage = ai.diagnose(case, history + sent, system, handlers)
 
-    problems = rule_problems(state, reply, case["equipment_id"])
+    problems = rule_problems(state, reply, case["equipment_id"], module_of(case))
     if problems:
         # One more try with the broken rule named. The first answer and this note stay in the
         # history (hidden): the conversation is only ever added to.
@@ -427,7 +441,7 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
         turn, reply, model, usage2 = ai.diagnose(case, history + sent, system, handlers)
         if usage and usage2:
             usage = {k: usage[k] + usage2[k] for k in usage}
-        for p in rule_problems(state, reply, case["equipment_id"]):
+        for p in rule_problems(state, reply, case["equipment_id"], module_of(case)):
             db.add_evidence(case["id"], state["stage"], "rule", "still broken after a retry: " + p)
 
     shown = []
@@ -503,7 +517,7 @@ def on_close(case):
                         "equipment_id": case["equipment_id"], "fault_code": state["fault_code"],
                         "tree_id": state["tree_id"], "causes": found, "fix": "\n".join(done),
                         "result": old.get("result", ""), "real_cause": old.get("real_cause", ""),
-                        "real_cause_id": old.get("real_cause_id", "")})
+                        "real_cause_id": old.get("real_cause_id", ""), "module": module_of(case)})
     if state["concept_id"] and state["tree_id"]:
         saved = {c["cause"].strip().lower() for c in (db.get_tree(state["tree_id"]) or {}).get("causes", [])}
         new = [c for c in state["tree"] if c.get("status") in CAUSE_FOUND
@@ -524,7 +538,7 @@ def on_feedback(case, fixed, real_cause):
         exp = db.get_experience(case["id"]) or {}
     exp.update(result=fixed, real_cause=real_cause, real_cause_id="")
     tree = (db.active_tree(state["concept_id"]) or {}).get("causes") if state["concept_id"] else None
-    match = ai.match_real_cause(tree or state["tree"], real_cause) if (tree or state["tree"]) else None
+    match = ai.match_real_cause(tree or state["tree"], real_cause, module_of(case)) if (tree or state["tree"]) else None
     if match:
         ids = {c["id"] for c in (tree or state["tree"])}
         if match["match_id"] in ids:
@@ -543,20 +557,21 @@ def _learn_knowledge(case, state, exp):
     """A solved case adds what it learned to the client's knowledge tables: a physical or
     electrical problem row (cause, how it was checked, what fixed it), or an Other Question row."""
     source = f"case:{case['id']}"
-    if state["workflow"] in ("physical", "electrical"):
+    if state["workflow"] in modules.problem_workflows(module_of(case)):
         name = next((t["title"] for t in db.list_trees() if t["concept_id"] == state["concept_id"]
                      and t["title"]), "") or state["concept_id"]
         found = [c for c in state["tree"] if c.get("status") in CAUSE_FOUND]
         cause = exp["real_cause"] or "; ".join(c["cause"] for c in found)
         if name and cause:
             db.save_knowledge(state["workflow"], name, cause, "; ".join(c.get("check", "") for c in found),
-                              " / ".join(exp["fix"].splitlines()), source)
+                              " / ".join(exp["fix"].splitlines()), source, "", module_of(case))
     elif state["workflow"] == "general":
         msgs = [m for m in db.get_messages(case["id"]) if not m["hidden"] and not m["local"]]
         question = next((m["display_text"] for m in msgs if m["role"] == "user"), "")
         answer = next((m["display_text"] for m in msgs if m["role"] == "assistant"), "")
         if question and answer:
-            db.save_knowledge("question", question[:300], "", "", answer[:1500], source)
+            db.save_knowledge("question", question[:300], "", "", answer[:1500], source, "",
+                              module_of(case))
 
 
 def escalation(case):
@@ -565,7 +580,8 @@ def escalation(case):
     state = db.get_state(case["id"]) or {"tree": [], "fault_code": "", "versions": {}}
     eq = manuals.get_equipment(case["equipment_id"]) or {}
     lines = [f"Signature: {config.ESCALATION_SIGNATURE}",
-             f"Controller: {eq.get('name', case['equipment_name'])} "
+             f"{'Controller' if module_of(case) == modules.DEFAULT else 'Equipment'}: "
+             f"{eq.get('name', case['equipment_name'])} "
              f"(brand {eq.get('brand', '-')}, model {eq.get('model', '-')})",
              f"Date: {case['created_at'][:10]}",
              f"Fault code: {state.get('fault_code') or 'not recorded'}"]
@@ -588,7 +604,7 @@ def escalation(case):
         lines.append(f"\nTechnician's feedback: solved = {fb['fixed']}; real cause: "
                      f"{fb.get('real_cause') or '-'}; comments: {fb.get('comments') or '-'}")
     record = "\n".join(lines)
-    email = ai.escalation_email(record)
+    email = ai.escalation_email(record, module_of(case))
     db.add_evidence(case["id"], state.get("stage", "escalate"), "escalation",
                     f"Manufacturer email drafted: {email['subject']}")
     return dict(email, to=eq.get("support_email", ""))
@@ -607,10 +623,12 @@ def handle_message(case, text, photo_blocks):
     history = db.get_messages(case["id"])
     last_reply = next((m["display_text"] for m in reversed(history)
                        if m["role"] == "assistant" and not m["hidden"]), "")
-    known = db.problem_names() if not state["tree"] and not state["fault_code"] else {}
-    relevant, code, problem_id = ai.check_message(last_reply, text, known)
+    mod = module_of(case)
+    known = (db.problem_names(modules.problem_prefix(mod))
+             if not state["tree"] and not state["fault_code"] else {})
+    relevant, code, problem_id = ai.check_message(last_reply, text, known, mod)
     if not relevant:
-        return [{"role": "assistant", "text": ai.OFF_TOPIC_REPLY, "citations": []}], True
+        return [{"role": "assistant", "text": ai.off_topic_reply(mod), "citations": []}], True
 
     content = list(photo_blocks)
     if state["answers"]:
@@ -619,7 +637,7 @@ def handle_message(case, text, photo_blocks):
     evidence = [("message", (text or "(photo)")
                  + (f" [{len(photo_blocks)} photo(s)]" if photo_blocks else ""))]
     fault_entry = _adopt_fault(case, state, code, evidence)
-    problem = None if code else _adopt_problem(state, problem_id, evidence)
+    problem = None if code else _adopt_problem(case, state, problem_id, evidence)
     msg = {"role": "user", "api_content": content, "display_text": text,
            "photo_count": len(photo_blocks)}
     return _ai_turn(case, state, history, [msg], fault_entry, evidence, problem), False
@@ -627,9 +645,11 @@ def handle_message(case, text, photo_blocks):
 
 def _should_call(ask, value, queue_left):
     """Must the AI see this answer now, or can the app ask the next question itself?"""
-    if value in ("unknown", "problem") or not queue_left:
+    if value in ("unknown", "problem", "not_tested", "inconclusive", "na") or not queue_left:
         return True
     rule, kind = ask["call_if"], ask["answer_type"]
+    if kind == "test":  # if_yes = come back on PASS, if_no = come back on FAIL
+        return rule == "always" or (rule == "if_yes" and value == "pass") or (rule == "if_no" and value == "fail")
     if kind == "yes_no":
         return rule == "always" or (rule == "if_yes" and value == "yes") or (rule == "if_no" and value == "no")
     if kind == "number":
@@ -650,7 +670,8 @@ def handle_answer(case, value):
     if not ask:
         raise AnswerError("এখন কোনো প্রশ্নের উত্তর বাকি নেই। (No question is waiting.)")
     value = str(value).strip().lower()
-    allowed = {"yes_no": ("yes", "no", "unknown"), "done": ("done", "problem", "unknown")}
+    allowed = {"yes_no": ("yes", "no", "unknown"), "done": ("done", "problem", "unknown"),
+               "test": ("pass", "fail", "inconclusive", "na", "not_tested")}
     if ask["answer_type"] == "number" and value != "unknown":
         try:
             value = str(float(value.replace(",", ".")))

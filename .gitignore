@@ -6,6 +6,8 @@ __pycache__/
 venv/
 # Real manuals are copyrighted by their makers: keep them out of git.
 manuals/*
+# ...except the module entries that hold no manual ("any make" of a module).
+!manuals/generator-any/
 
 # Demo page with manual excerpts: share the published artifact, do not commit.
 docs/demo/

@@ -180,15 +180,22 @@ def init():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(trees)")]
         if "title" not in cols:
             c.execute("ALTER TABLE trees ADD COLUMN title TEXT NOT NULL DEFAULT ''")
+        # Modules (version 3 plan, G1): which module a case and its learned knowledge belong to.
+        # Everything made before modules existed is lift data. (Saved trees need no column: a
+        # generator fault's id starts with "generator:", see modules.concept_id.)
+        for table in ("cases", "experience", "knowledge"):
+            cols = [r["name"] for r in c.execute(f"PRAGMA table_info({table})")]
+            if "module" not in cols:
+                c.execute(f"ALTER TABLE {table} ADD COLUMN module TEXT NOT NULL DEFAULT 'lift'")
 
 
-def create_case(equipment_id, equipment_name, site, technician) -> str:
+def create_case(equipment_id, equipment_name, site, technician, module="lift") -> str:
     case_id = uuid.uuid4().hex[:12]
     with connect() as c:
         c.execute(
-            "INSERT INTO cases (id, created_at, equipment_id, equipment_name, site, technician)"
-            " VALUES (?, ?, ?, ?, ?, ?)",
-            (case_id, _now(), equipment_id, equipment_name, site, technician),
+            "INSERT INTO cases (id, created_at, equipment_id, equipment_name, site, technician, module)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (case_id, _now(), equipment_id, equipment_name, site, technician, module),
         )
     return case_id
 
@@ -211,8 +218,9 @@ def list_projects():
     return list(out.values())
 
 
-def project_cases(site, exclude_case_id=None, limit=5):
-    """The newest earlier cases of the same project, with their feedback."""
+def project_cases(site, exclude_case_id=None, limit=5, module=None):
+    """The newest earlier cases of the same project (of one module, if given), with their
+    feedback."""
     key = project_key(site)
     if not key:
         return []
@@ -222,7 +230,8 @@ def project_cases(site, exclude_case_id=None, limit=5):
             " LEFT JOIN feedback ON feedback.case_id = cases.id ORDER BY cases.created_at DESC"
         ).fetchall()
     return [dict(r) for r in rows
-            if project_key(r["site"]) == key and r["id"] != exclude_case_id][:limit]
+            if project_key(r["site"]) == key and r["id"] != exclude_case_id
+            and (module is None or r["module"] == module)][:limit]
 
 
 def list_cases_brief(project="", limit=200):
@@ -233,6 +242,7 @@ def list_cases_brief(project="", limit=200):
         rows = c.execute(
             """
             SELECT cases.id, cases.created_at, cases.site, cases.equipment_name, cases.status,
+                   cases.module,
                    feedback.fixed, case_state.fault_code,
                    (SELECT display_text FROM messages m WHERE m.case_id = cases.id AND m.role = 'user'
                       AND m.hidden = 0 AND m.local = 0 ORDER BY m.id LIMIT 1) AS first_message,
@@ -450,8 +460,9 @@ def save_experience(row):
     """Insert or update the experience row of one case (the client's 'check existing records,
     then insert or update')."""
     d = dict(row, updated_at=_now(), causes=json.dumps(row["causes"], ensure_ascii=False))
+    d.setdefault("module", "lift")
     cols = ("case_id", "concept_id", "equipment_id", "fault_code", "tree_id", "causes", "fix",
-            "result", "real_cause", "real_cause_id", "updated_at")
+            "result", "real_cause", "real_cause_id", "updated_at", "module")
     with connect() as c:
         c.execute(f"INSERT OR REPLACE INTO experience ({', '.join(cols)})"
                   f" VALUES ({', '.join('?' for _ in cols)})", [d.get(k, "") for k in cols])
@@ -467,11 +478,17 @@ def get_experience(case_id):
     return d
 
 
-def list_experience(concept_id=None):
+def list_experience(concept_id=None, module=None):
+    """Finished cases of one fault (concept ids are unique per module), or of one module."""
     with connect() as c:
-        rows = (c.execute("SELECT * FROM experience WHERE concept_id = ? ORDER BY updated_at DESC",
-                          (concept_id,)) if concept_id else
-                c.execute("SELECT * FROM experience ORDER BY updated_at DESC")).fetchall()
+        if concept_id:
+            rows = c.execute("SELECT * FROM experience WHERE concept_id = ? ORDER BY updated_at DESC",
+                             (concept_id,)).fetchall()
+        elif module:
+            rows = c.execute("SELECT * FROM experience WHERE module = ? ORDER BY updated_at DESC",
+                             (module,)).fetchall()
+        else:
+            rows = c.execute("SELECT * FROM experience ORDER BY updated_at DESC").fetchall()
     out = []
     for r in rows:
         d = dict(r)
@@ -500,34 +517,37 @@ def set_tree_active(tree_id, active):
         return c.execute("UPDATE trees SET active = ? WHERE id = ?", (int(active), tree_id)).rowcount
 
 
-def problem_names():
-    """{concept_id: title} of the saved trees for problems without a fault code ("p-..." ids)."""
+def problem_names(prefix="p-"):
+    """{concept_id: title} of the saved trees for problems without a fault code, of one module
+    ("p-..." ids for lifts, "generator:p-..." for generators: modules.problem_prefix)."""
     with connect() as c:
-        rows = c.execute("SELECT concept_id, MAX(title) AS title FROM trees WHERE concept_id LIKE 'p-%'"
-                         " AND active = 1 GROUP BY concept_id ORDER BY concept_id").fetchall()
+        rows = c.execute("SELECT concept_id, MAX(title) AS title FROM trees WHERE"
+                         " substr(concept_id, 1, ?) = ? AND active = 1 GROUP BY concept_id"
+                         " ORDER BY concept_id", (len(prefix), prefix)).fetchall()
     return {r["concept_id"]: r["title"] for r in rows}
 
 
-def save_knowledge(kind, subject, problem, check_how, solution, source, equipment_id=""):
+def save_knowledge(kind, subject, problem, check_how, solution, source, equipment_id="",
+                   module="lift"):
     """Insert a knowledge row, or update the one with the same kind, subject and problem
     (the client's rule: check existing records, then insert or update)."""
     now = _now()
     with connect() as c:
         c.execute(
             "INSERT INTO knowledge (kind, subject, problem, check_how, solution, equipment_id, source,"
-            " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            " created_at, updated_at, module) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             " ON CONFLICT (kind, subject, problem, equipment_id) DO UPDATE SET"
             " check_how = excluded.check_how, solution = excluded.solution,"
             " source = excluded.source, updated_at = excluded.updated_at",
             (kind, subject.strip(), problem.strip(), check_how.strip(), solution.strip(),
-             equipment_id, source, now, now))
+             equipment_id, source, now, now, module))
 
 
-def list_knowledge(kind=None):
+def list_knowledge(kind=None, module=None):
     with connect() as c:
         rows = (c.execute("SELECT * FROM knowledge WHERE kind = ? ORDER BY subject", (kind,)) if kind
                 else c.execute("SELECT * FROM knowledge ORDER BY kind, subject")).fetchall()
-    return [dict(r) for r in rows]
+    return [dict(r) for r in rows if module is None or r["module"] == module]
 
 
 def backup_to(path):

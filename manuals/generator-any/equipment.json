@@ -1,0 +1,9 @@
+{
+  "name": "জেনারেটর (যেকোনো মডেল) · Generator, any make",
+  "category": "Generator set",
+  "brand": "",
+  "model": "",
+  "module": "generator",
+  "general": true,
+  "notes": "Any generator make and model. The AI asks for the details it needs (fuel, engine, alternator / AVR, controller) and uses the generator manuals that are prepared."
+}

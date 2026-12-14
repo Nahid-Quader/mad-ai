@@ -18,6 +18,50 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: modules (Elevator, Generator) and the first Generator module (Nahid's request, 14 Dec)
+Plan: `docs/PLAN_V3_MODULES.md`, steps G1 (module layer), G4 (generator workflows) and G5
+(generator safety and topic filter); the client's "MAD AI generator module" specification.
+- **Module layer** (`app/modules.py`, `modules/<id>/module.json`): every kind of equipment is a
+  module with its own AI instructions, workflows, manuals and learned knowledge. A generator case
+  never uses lift knowledge and the other way round. New modules (VFD, heavy equipment, ...) are
+  added as a folder, without code changes.
+- **Lifts unchanged**: the lift keeps its instructions in `app/prompts.py` word for word (checked
+  against the previous version), the same tools, the same answer format, its workflows in
+  `workflows/`. Old cases and data count as lift data.
+- **Start screen**: "যন্ত্রের ধরন বাছুন (Type)": Elevator / Generator (shown when more than one
+  module has equipment; the choice is remembered on the phone). The safety notice, the project
+  placeholder and the red emergency button's text follow the chosen module (or the open case's
+  module). The page still holds the lift text, so the red button works without the server.
+- **Database** (`app/db.py`): a `module` column on cases, experience and knowledge (old rows:
+  lift). Saved trees of other modules get the module in front of the fault id
+  ("generator:p-engine-cranks-but-does-not-start"), so a generator fault never shares a tree with
+  a lift fault. Project history, experience, known problems and knowledge search are per module.
+- **Workflows**: stored per module; lift kinds keep their names ("rules"), others get the module
+  in front ("generator/rules"). `knowledge.load_workflows` reads every module's folder.
+- **Manuals**: `equipment.json` gets `"module"` (lift when missing) and `"general": true` for an
+  "any make" entry that needs no manual of its own. `search_manual` scope "other" and the name
+  groups only use manuals of the same module. New `manuals/generator-any/` ("জেনারেটর (যেকোনো
+  মডেল)"), kept in git (`.gitignore` exception).
+- **Generator module** (`modules/generator/`): `module.json` (workflow kinds rules, error_code,
+  engine, electrical, control, general; internet sites of generator, engine, alternator and
+  controller makers; off-topic reply; safety notice; emergency text for fire, fuel or gas leak,
+  shock, carbon monoxide and injury); `prompt.md` (a generator engineer's instructions with the
+  same answer format: know the fuel technology first, test before repair, basic tests before
+  expert tests, sensor readings checked against reality, never invent values, passwords or
+  programming steps, kVA is not kWe, ask for one specific document; generator safety: no loosening
+  of high-pressure fuel lines on a running engine, no flame for gas leaks, no bypassing
+  protections, isolation against auto start and backfeed); `topic.md`, `internet.md`, `summary.md`,
+  `escalation.md`, `match_cause.md`; six workflows in `modules/generator/workflows/`.
+- **Test results** (generator spec Part 14.1): new answer type `test` for generator cases: buttons
+  PASS / FAIL / অনিশ্চিত (Inconclusive) / প্রযোজ্য নয় (N/A) / পরীক্ষা করা যায়নি (Not tested).
+  PASS or FAIL can go on to the next question without the AI (call_if); the others always go back
+  to the AI. Lift cases do not have it.
+- Admin knowledge tables page: one section per module. Manufacturer email record: "Equipment"
+  instead of "Controller" for generators. `scripts/run_tests.py` uses the equipment's module.
+- Tested: lift and generator cases in test mode (start, message, tap answers, PASS / FAIL, email,
+  admin page); one real AI turn on a generator case ("cranks but does not start", Haiku, about 5 US
+  cents): engine workflow, a 9-cause tree, first question the engine model and injection type.
+
 ### Changed: MAD AI is for any country; the first release is in Bangladesh (Nahid's request, 14 Dec)
 - Two new settings (`app/config.py`, `.env.example`): `COUNTRY` (default `Bangladesh`) and
   `EMERGENCY_NUMBER` (default `999`). Change them when the app is set up for another country.

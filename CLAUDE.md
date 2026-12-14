@@ -33,6 +33,14 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
 - Settings come from `.env` (see `.env.example`). Never hard-code or commit API keys.
 
 ## Layout
+- Modules (version 3 plan, `docs/PLAN_V3_MODULES.md`): Elevator (lift) and Generator. `app/modules.py`
+  reads `modules/<id>/module.json` (names, workflow kinds, emergency text, internet sites) and the
+  module's own instruction files (`prompt.md`, `topic.md`, `internet.md`, `summary.md`,
+  `escalation.md`, `match_cause.md`). The lift keeps its instructions in `app/prompts.py` and its
+  workflows in `workflows/` (keep them word for word unless a lift change is wanted); other modules
+  have `modules/<id>/workflows/`. `cases`, `experience`, `knowledge` have a `module` column; other
+  modules' fault ids start with `<module>:`. `equipment.json` `"module"` (lift if missing),
+  `"general": true` = an "any make" entry without its own manual (`manuals/generator-any/`).
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
 - `app/ai.py`: all AI calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
   `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.

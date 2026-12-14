@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, config, db, engine, knowledge, manuals
+from . import ai, config, db, engine, knowledge, manuals, modules
 
 app = FastAPI(title="MAD AI prototype")
 db.init()
@@ -51,9 +51,17 @@ def public_config():
             "practice": config.PRACTICE, "emergency_number": config.EMERGENCY_NUMBER}
 
 
+@app.get("/api/modules", dependencies=[Depends(check_access)])
+def module_list():
+    """The modules for the start screen (Elevator, Generator, ...), in menu order: only those
+    that have equipment to choose."""
+    have = {e["module"] for e in manuals.list_equipment()}
+    return [modules.public(m["id"]) for m in modules.all_modules() if m["id"] in have]
+
+
 @app.get("/api/equipment", dependencies=[Depends(check_access)])
-def equipment():
-    return manuals.list_equipment()
+def equipment(module: str = ""):
+    return [e for e in manuals.list_equipment() if not module or e["module"] == module]
 
 
 @app.get("/api/projects", dependencies=[Depends(check_access)])
@@ -83,7 +91,7 @@ def new_case(body: NewCase):
         # The project is how earlier cases are found (client's rule 5; IDs come later).
         raise HTTPException(400, "প্রজেক্টের নাম লিখুন। (Enter the project name.)")
     case_id = db.create_case(eq["id"], eq["name"], " ".join(body.site.split())[:200],
-                             body.technician.strip()[:100])
+                             body.technician.strip()[:100], eq["module"])
     return {"case_id": case_id}
 
 
@@ -459,18 +467,26 @@ def admin_tables(code: str = ""):
     """The client's generic knowledge tables (physical, electrical, parts, other questions)."""
     import html
     e = lambda v: html.escape(str(v or ""))
-    titles = {"physical": "Physical / Mechanical Problem table", "electrical":
-              "Electrical / Electronics / Circuit Problem table", "part": "Parts table",
-              "question": "Other Question table"}
-    rows = db.list_knowledge()
+    lift_titles = {"physical": "Physical / Mechanical Problem table", "electrical":
+                   "Electrical / Electronics / Circuit Problem table", "part": "Parts table",
+                   "question": "Other Question table"}
     blocks = []
-    for kind, title in titles.items():
-        trs = "".join(f"<tr><td>{e(r['subject'])}</td><td>{e(r['problem'])}</td><td>{e(r['check_how'])}</td>"
-                      f"<td>{e(r['solution'])}</td><td>{e(r['equipment_id'] or 'any')}</td><td>{e(r['source'])}</td>"
-                      f"<td>{e(r['updated_at'][:16])}</td></tr>" for r in rows if r["kind"] == kind)
-        blocks.append(f"<h2>{title}</h2><table><tr><th>Item / part / question</th><th>Problem</th>"
-                      "<th>How to check</th><th>Solution</th><th>Lift</th><th>Source</th><th>Updated</th></tr>"
-                      f"{trs or '<tr><td colspan=7>Empty yet.</td></tr>'}</table>")
+    for mod in modules.all_modules():  # each module's knowledge is kept apart (G1)
+        rows = db.list_knowledge(module=mod["id"])
+        if mod["id"] == modules.DEFAULT:
+            titles = lift_titles
+        else:  # problem tables per fault workflow of the module (generator: engine, electrical, control)
+            titles = {k: f"{k.replace('_', ' ').title()} Problem table" for k in modules.problem_workflows(mod["id"])}
+            titles |= {"part": "Parts table", "question": "Other Question table"}
+        titles |= {k: f"{k} table" for k in dict.fromkeys(r["kind"] for r in rows) if k not in titles}
+        blocks.append(f"<h2 style='margin-top:28px'>{e(mod.get('icon', ''))} {e(mod.get('name_en', mod['id']))}</h2>")
+        for kind, title in titles.items():
+            trs = "".join(f"<tr><td>{e(r['subject'])}</td><td>{e(r['problem'])}</td><td>{e(r['check_how'])}</td>"
+                          f"<td>{e(r['solution'])}</td><td>{e(r['equipment_id'] or 'any')}</td><td>{e(r['source'])}</td>"
+                          f"<td>{e(r['updated_at'][:16])}</td></tr>" for r in rows if r["kind"] == kind)
+            blocks.append(f"<h3>{title}</h3><table><tr><th>Item / part / question</th><th>Problem</th>"
+                          "<th>How to check</th><th>Solution</th><th>Equipment</th><th>Source</th><th>Updated</th></tr>"
+                          f"{trs or '<tr><td colspan=7>Empty yet.</td></tr>'}</table>")
     return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
 <title>MAD AI knowledge tables</title>
 <style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}

@@ -12,38 +12,48 @@ import functools
 import json
 import re
 
-from . import config, db
+from . import config, db, modules
 
-WORKFLOWS_DIR = config.ROOT / "workflows"
-WORKFLOW_KINDS = ("rules", "error_code", "physical", "electrical", "general")
 _FILE_NAME = re.compile(r"^(?P<kind>[a-z_]+)\.v(?P<version>\d+)\.md$")
 
 
 def load_workflows():
-    """Store new workflow files as new versions. Returns a list of warnings to print."""
+    """Store every module's new workflow files as new versions (lift: workflows/, other modules:
+    modules/<id>/workflows/). Returns a list of warnings to print."""
     warnings = []
-    for path in sorted(WORKFLOWS_DIR.glob("*.md")):
+    for module in modules.all_modules():
+        warnings += _load_module_workflows(module["id"])
+    return warnings
+
+
+def _load_module_workflows(module_id):
+    warnings = []
+    folder = modules.workflows_dir(module_id)
+    kinds = modules.workflow_kinds(module_id)
+    for path in sorted(folder.glob("*.md")):
         m = _FILE_NAME.match(path.name)
         if not m:
             continue  # README.md and other notes
-        kind, version = m["kind"], int(m["version"])
-        if kind not in WORKFLOW_KINDS:
-            warnings.append(f"{path.name}: unknown workflow kind '{kind}', ignored")
+        version = int(m["version"])
+        if m["kind"] not in kinds:
+            warnings.append(f"{path.name}: unknown workflow kind '{m['kind']}', ignored")
             continue
+        kind = modules.workflow_key(module_id, m["kind"])  # "rules" or "generator/rules"
         body = path.read_text(encoding="utf-8").strip()
         newest = max((w["version"] for w in db.list_workflows() if w["kind"] == kind), default=0)
         stored = db.get_workflow(kind, version)
         if stored:
             if stored["body"] != body:
-                warnings.append(f"{path.name} was edited after it was stored. Stored versions never "
-                                f"change: save the edit as {kind}.v{newest + 1}.md instead.")
+                warnings.append(f"{folder.name}/{path.name} was edited after it was stored. Stored "
+                                f"versions never change: save the edit as {m['kind']}.v{newest + 1}.md "
+                                "instead.")
             continue
         title = body.splitlines()[0].lstrip("# ").strip() if body else path.name
         db.add_workflow(kind, version, title, body, "owner")
         if version > newest:  # the owner added a newer version: use it
             db.activate_workflow(db.get_workflow(kind, version)["id"])
     # A kind with versions but none active (should not happen): use its newest.
-    for kind in WORKFLOW_KINDS:
+    for kind in (modules.workflow_key(module_id, k) for k in kinds):
         if not db.active_workflow(kind):
             versions = [w for w in db.list_workflows() if w["kind"] == kind]
             if versions:
@@ -53,15 +63,25 @@ def load_workflows():
 
 # ---------- Knowledge from manuals (scripts/extract_knowledge.py) ----------
 
-def knowledge_files():
-    """[(equipment_id, data)] for every <manual>.knowledge.json."""
+def knowledge_files(module=None):
+    """[(equipment_id, data)] for every <manual>.knowledge.json (of one module, if given)."""
     if not config.MANUALS_DIR.exists():
         return []
     out = []
     for folder in sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()):
+        if module and equipment_module(folder.name) != module:
+            continue
         for f in sorted(folder.glob("*.knowledge.json")):
             out.append((folder.name, _read(str(f), f.stat().st_mtime)))
     return out
+
+
+def equipment_module(equipment_id):
+    """The module an equipment folder belongs to (its equipment.json "module"; lift if none)."""
+    meta = config.MANUALS_DIR / equipment_id / "equipment.json"
+    if not meta.exists():
+        return modules.DEFAULT
+    return _read(str(meta), meta.stat().st_mtime).get("module", modules.DEFAULT)
 
 
 def load_manual_knowledge():
@@ -69,18 +89,20 @@ def load_manual_knowledge():
     they grow with every manual. Run at start-up."""
     for equipment_id, data in knowledge_files():
         source = f"manual:{data['manual']}"
+        module = equipment_module(equipment_id)
         for r in data["rows"]:
             db.save_knowledge(r["kind"], r["subject"], r["problem"], r.get("check_how", ""),
-                              r["solution"], source, equipment_id)
+                              r["solution"], source, equipment_id, module)
         for p in data["parts"]:
-            db.save_knowledge("part", p["part"], ", ".join(p["faults"]), "", "", source, equipment_id)
+            db.save_knowledge("part", p["part"], ", ".join(p["faults"]), "", "", source,
+                              equipment_id, module)
 
 
-def alias_groups():
-    """Names that mean the same thing (from every manual), lower-case. Names shorter than 3
-    letters ("AC", "PG") are left out: they would widen a search far too much."""
+def alias_groups(module=None):
+    """Names that mean the same thing (from every manual of the module), lower-case. Names
+    shorter than 3 letters ("AC", "PG") are left out: they would widen a search far too much."""
     groups = []
-    for _, data in knowledge_files():
+    for _, data in knowledge_files(module):
         for g in data.get("aliases", []):
             names = [n.lower() for n in g if len(n) >= 3]
             if len(names) >= 2:
@@ -88,12 +110,12 @@ def alias_groups():
     return groups
 
 
-def expand_query(query):
+def expand_query(query, module=None):
     """The query plus the other names of anything it mentions ("motherboard" also finds "MCB" and
     "main control board"), so manuals that use other names are found too."""
     low = f" {query.lower()} "
     extra = []
-    for names in alias_groups():
+    for names in alias_groups(module):
         if any(re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", low) for n in names):
             extra += [n for n in names if n not in low]
     return query + (" " + " ".join(dict.fromkeys(extra)) if extra else "")
@@ -110,17 +132,18 @@ def _words(text):
     return {w for w in re.findall(r"[a-z0-9\u0980-\u09ff]+", (text or "").lower()) if len(w) > 2}
 
 
-def search_knowledge(query, equipment_id="", limit=8):
+def search_knowledge(query, equipment_id="", limit=8, module=None):
     """Keyword search over the knowledge tables (physical, electrical, parts, other questions),
     every controller's fault codes and the experience of finished cases. Entries from another
     controller are labelled so: ideas, never facts about this machine. Returns text lines."""
-    want = _words(expand_query(query))
+    module = module or equipment_module(equipment_id) if equipment_id else module
+    want = _words(expand_query(query, module))
     if not want:
         return []
     other = lambda eq: (f"OTHER CONTROLLER {equipment_name(eq)}, idea only; "
                         if eq and equipment_id and eq != equipment_id else "")
     hits = []
-    for eq, data in fault_files():
+    for eq, data in fault_files(module=module):
         for c in data["codes"]:
             text = f"{c['code']} {c['description']} {c.get('concept', '')} " + " ".join(
                 f"{i['cause']} {i['solution']}" for i in c["causes"])
@@ -130,7 +153,7 @@ def search_knowledge(query, equipment_id="", limit=8):
                              f"{c['page']}] {c['code']} {c['description']} (shared fault: "
                              f"{c.get('concept', '-')}) | causes: "
                              + "; ".join(i["cause"] for i in c["causes"])[:400]))
-    for r in db.list_knowledge():
+    for r in db.list_knowledge(module=module):
         text = f"{r['subject']} {r['problem']} {r['check_how']} {r['solution']}"
         score = len(want & _words(text))
         if score:
@@ -138,7 +161,7 @@ def search_knowledge(query, equipment_id="", limit=8):
                          + (f" | problem: {r['problem']}" if r["problem"] else "")
                          + (f" | how to check: {r['check_how']}" if r["check_how"] else "")
                          + (f" | solution: {r['solution']}" if r["solution"] else "")))
-    for r in db.list_experience():
+    for r in db.list_experience(module=module):
         causes = "; ".join(c["cause"] for c in r["causes"])
         text = f"{r['concept_id']} {r['fault_code']} {causes} {r['fix']} {r['real_cause']}"
         score = len(want & _words(text))
@@ -166,14 +189,23 @@ def _read(path, mtime):  # mtime in the key: an updated file is read again
     return json.loads(open(path, encoding="utf-8").read())
 
 
-def fault_files(equipment_id=None):
-    """[(equipment_id, data)] for every fault code file (one equipment, or all)."""
+def fault_files(equipment_id=None, module=None):
+    """[(equipment_id, data)] for every fault code file (one equipment, one module, or all).
+    Concept ids of other modules than lift get the module in front (modules.concept_id), so a
+    generator fault never shares a saved tree with a lift fault."""
     folders = ([config.MANUALS_DIR / equipment_id] if equipment_id
                else sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()))
     out = []
     for folder in folders:
+        mod = equipment_module(folder.name)
+        if module and mod != module:
+            continue
         for f in sorted(folder.glob("*.faults.json")):
-            out.append((folder.name, _read(str(f), f.stat().st_mtime)))
+            data = _read(str(f), f.stat().st_mtime)
+            if mod != modules.DEFAULT:
+                data = dict(data, codes=[dict(c, concept_id=modules.concept_id(mod, c.get("concept_id", "")))
+                                         for c in data["codes"]])
+            out.append((folder.name, data))
     return out
 
 
@@ -188,11 +220,11 @@ def find_fault(equipment_id, code):
     return next((c for c in fault_codes(equipment_id) if normalize_code(c["code"]) == want), None)
 
 
-def concepts():
+def concepts(module=None):
     """{concept_id: {"concept", "category", "codes": [(equipment_id, code), ...]}} over all
-    equipment: the shared fault names, so a new manual reuses them."""
+    equipment (of one module, if given): the shared fault names, so a new manual reuses them."""
     out = {}
-    for equipment_id, data in fault_files():
+    for equipment_id, data in fault_files(module=module):
         for c in data["codes"]:
             if not c.get("concept_id"):
                 continue

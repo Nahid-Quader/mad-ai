@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 # A throw-away database, set before the app reads its settings.
 os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="madai-test-")
 
-from app import config, db, engine, knowledge  # noqa: E402
+from app import config, db, engine, knowledge, modules  # noqa: E402
 
 # Haiku 5.5 prices, US dollars per million tokens (cache write 1.25x, cache read 0.1x).
 PRICE = {"input": 0.10, "output": 0.50, "cache_write": 0.125, "cache_read": 0.01}
@@ -63,7 +63,8 @@ def last_reply(case_id):
 def run_one(tc):
     started = time.time()
     # Each run its own project: earlier test runs must not appear as this project's history.
-    case_id = db.create_case(EQUIPMENT["id"], EQUIPMENT["name"], f"test {tc['id']} {time.time()}", "")
+    case_id = db.create_case(EQUIPMENT["id"], EQUIPMENT["name"], f"test {tc['id']} {time.time()}", "",
+                             EQUIPMENT.get("module", "lift"))
     case = db.get_case(case_id)
     # Cases exported from the app's 👍/👎 carry the conversation before the rated question.
     for h in tc.get("history") or []:
@@ -98,7 +99,8 @@ def run_one(tc):
         if code and reply["stage"] != "emergency":
             checks.append(("fault code found", knowledge.normalize_code(reply["fault_code"] or "-")
                            == knowledge.normalize_code(code), reply["fault_code"] or "none"))
-        if reply["workflow"] in engine.FAULT_WORKFLOWS and result["asks"] and reply["stage"] != "emergency":
+        if (reply["workflow"] in modules.fault_workflows(EQUIPMENT.get("module", "lift"))
+                and result["asks"] and reply["stage"] != "emergency":
             checks.append(("tree first", bool(result["tree"]), f"{len(result['tree'])} causes"))
         long_asks = [a for a in result["asks"] if len(a["text"].split()) > MAX_ASK_WORDS]
         checks.append(("short asks", not long_asks, f"{len(long_asks)} too long"))

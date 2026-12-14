@@ -1,11 +1,13 @@
 """Calls to the AI: one diagnosis turn, and the end-of-case summary."""
 
+import copy
+import functools
 import json
 import re
 
 import anthropic
 
-from . import config, knowledge, manuals, prompts
+from . import config, knowledge, manuals, modules, prompts
 
 _client = None
 
@@ -109,6 +111,21 @@ TOOLS.append({
 })
 MAX_TOOL_ROUNDS = 5  # look-ups per technician message before the AI must answer
 
+
+@functools.lru_cache(maxsize=None)
+def tools_for(module_id):
+    """The tools of one module: the lift keeps TOOLS exactly; other modules get the same tools
+    with their own words (fixed per module, so caching still works)."""
+    if (module_id or modules.DEFAULT) == modules.DEFAULT:
+        return TOOLS
+    word = modules.word(module_id)
+    tools = copy.deepcopy(TOOLS)
+    for t in tools:
+        t["description"] = (t["description"]
+                            .replace("OTHER controllers", f"OTHER {word} equipment and components")
+                            .replace("any lift", f"any {word}"))
+    return tools
+
 # Every diagnosis reply is this JSON (structured output): the app runs the case from it
 # (stage, tree, evidence, questions one at a time). See "How the app and you work together"
 # in prompts.py. All fields are required (strict JSON); empty strings and lists mean "none".
@@ -164,6 +181,22 @@ TURN_SCHEMA = {
 }
 
 
+def turn_schema(module_id):
+    """TURN_SCHEMA with the module's workflow names (lift: error_code, physical, electrical,
+    general)."""
+    if (module_id or modules.DEFAULT) == modules.DEFAULT:
+        return TURN_SCHEMA
+    schema = copy.deepcopy(TURN_SCHEMA)
+    schema["properties"]["workflow"]["enum"] = [k for k in modules.workflow_kinds(module_id)
+                                                if k != "rules"]
+    # Test results PASS / FAIL / INCONCLUSIVE / NOT APPLICABLE / NOT TESTED (generator spec 14.1)
+    for field in ("asks", "opening"):  # (both share one item definition after the copy)
+        types = schema["properties"][field]["items"]["properties"]["answer_type"]["enum"]
+        if "test" not in types:
+            types.append("test")
+    return schema
+
+
 def build_messages(case, history):
     """Turn the stored conversation (including hidden manual look-ups and the app's state
     notes, role "system") into API messages.
@@ -176,8 +209,9 @@ def build_messages(case, history):
         "text": (
             f"Equipment: {case['equipment_name']}\n"
             f"Site / project: {case.get('site') or 'not given'}\n\n"
-            "The manual(s) for this exact equipment are available through the search_manual "
-            "and read_pages tools. Map of the manual(s):\n"
+            + ("The manual(s) for this exact equipment are available through the search_manual "
+               "and read_pages tools. Map of the manual(s):\n"
+               if manuals.manual_map(case["equipment_id"]).startswith("Manual:") else "")
             + manuals.manual_map(case["equipment_id"])
         ),
     }
@@ -303,18 +337,18 @@ def _page_refs(text, read, sources):
     return _PAGE_MARK.sub(repl, text), sources
 
 
-def _create(system, messages, last_round):
+def _create(system, messages, last_round, module_id=modules.DEFAULT):
     kwargs = dict(
         model=config.DIAGNOSIS_MODEL,
         max_tokens=16000,
         system=system,
-        tools=TOOLS,
+        tools=tools_for(module_id),
         messages=messages,
         # Cache everything so far (default 5 minutes): the AI's look-ups for one question
         # follow each other within seconds, so each round re-reads the earlier ones cheaply.
         cache_control={"type": "ephemeral"},
         output_config={"effort": config.DIAGNOSIS_EFFORT,
-                       "format": {"type": "json_schema", "schema": TURN_SCHEMA}},
+                       "format": {"type": "json_schema", "schema": turn_schema(module_id)}},
     )
     if last_round:
         kwargs["tool_choice"] = {"type": "none"}  # enough look-ups: answer with what you have
@@ -347,7 +381,8 @@ def diagnose(case, history, system, handlers=None):
     turn = []
     usage = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "rounds": 0}
     for round_no in range(1, MAX_TOOL_ROUNDS + 2):
-        response = _create(system, messages + turn, last_round=round_no > MAX_TOOL_ROUNDS)
+        response = _create(system, messages + turn, last_round=round_no > MAX_TOOL_ROUNDS,
+                           module_id=case.get("module") or modules.DEFAULT)
         usage["rounds"] += 1
         usage["input"] += response.usage.input_tokens
         usage["output"] += response.usage.output_tokens
@@ -388,10 +423,17 @@ def diagnose(case, history, system, handlers=None):
 
 
 # Fixed reply for off-topic messages: written by the app, so it costs nothing and never varies.
+# Other modules have their own in module.json ("off_topic_reply").
 OFF_TOPIC_REPLY = (
     "দুঃখিত, MAD AI শুধু লিফট (elevator) ও বৈদ্যুতিক (electrical) কাজের সমস্যা সমাধান এবং "
     "শেখার জন্য। অনুগ্রহ করে যন্ত্রের সমস্যা, fault code, পরীক্ষা বা বৈদ্যুতিক বিষয়ে প্রশ্ন করুন।"
 )
+
+
+
+def off_topic_reply(module_id):
+    return modules.get(module_id).get("off_topic_reply") or OFF_TOPIC_REPLY
+
 
 _TOPIC_SCHEMA = {
     "type": "object",
@@ -410,7 +452,7 @@ def _code_in(text):
     return f"E{int(m[2]):02d}" if m else ""
 
 
-def check_message(last_reply, text, known_problems=None):
+def check_message(last_reply, text, known_problems=None, module_id=modules.DEFAULT):
     """(relevant, fault_code, problem_id) for the technician's new message.
 
     relevant: about lift / electrical work (or might be). fault_code: the code the message
@@ -432,7 +474,7 @@ def check_message(last_reply, text, known_problems=None):
         response = _call_with_errors(lambda: client().messages.create(
             model=config.TOPIC_MODEL,
             max_tokens=256,
-            system=prompts.TOPIC_CHECK_SYSTEM,
+            system=prompts.topic_system(module_id),
             thinking={"type": "disabled"},  # a short JSON answer needs no thinking
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": _TOPIC_SCHEMA}},
             messages=[{"role": "user", "content": content}],
@@ -456,7 +498,7 @@ _MATCH_SCHEMA = {
 }
 
 
-def match_real_cause(tree, real_cause):
+def match_real_cause(tree, real_cause, module_id=modules.DEFAULT):
     """Which tree cause is the technician's real cause? ({"match_id": id or "", "new_cause":
     short general English cause when none matches, "check": how to check it}). A tiny call at
     feedback time, so the tree learns causes it did not have. None in MOCK mode or on errors."""
@@ -466,7 +508,7 @@ def match_real_cause(tree, real_cause):
     try:
         response = _call_with_errors(lambda: client().messages.create(
             model=config.SUMMARY_MODEL, max_tokens=1000,
-            system=prompts.MATCH_CAUSE_SYSTEM,
+            system=prompts.match_cause_system(module_id),
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": _MATCH_SCHEMA}},
             messages=[{"role": "user", "content": f"Problem tree causes:\n{listing}\n\n"
                        f"Technician's real cause (often Bangla):\n{real_cause[:1000]}"}],
@@ -479,7 +521,7 @@ def match_real_cause(tree, real_cause):
         return None
 
 
-def internet_research(query, context):
+def internet_research(query, context, module_id=modules.DEFAULT):
     """A separate small call with the API's web search on the approved sites only. Separate so the
     diagnosis conversation keeps the same tools (caching, saved thinking). Returns
     (findings text, [source urls], number of searches)."""
@@ -488,12 +530,13 @@ def internet_research(query, context):
                 "(elevatorworld.com).\nSources: https://www.elevatorworld.com/", [], 0)
     # The basic web search: the newer one filters pages with code execution, and its own searches
     # used up the 3-search limit before the AI saw any page (tested 2026-12-13).
+    sites = modules.get(module_id).get("internet_sites") or config.INTERNET_SITES
     tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3,
-              "allowed_domains": config.INTERNET_SITES}]
+              "allowed_domains": sites}]
     messages = [{"role": "user", "content": f"{context}\n\nWhat to look for: {query}"}]
     urls, searches, container = [], 0, None
     for _ in range(4):  # a long search can pause (pause_turn): send it back to continue
-        kwargs = dict(model=config.SUMMARY_MODEL, max_tokens=8000, system=prompts.INTERNET_SYSTEM,
+        kwargs = dict(model=config.SUMMARY_MODEL, max_tokens=8000, system=prompts.internet_system(module_id),
                       tools=tools, messages=messages, output_config={"effort": "low"})
         if container:
             kwargs["container"] = container
@@ -521,7 +564,7 @@ _ESCALATION_SCHEMA = {
 }
 
 
-def escalation_email(record):
+def escalation_email(record, module_id=modules.DEFAULT):
     """Draft the manufacturer support email from the case record (English, facts only)."""
     if config.MOCK_AI:
         return {"subject": "Technical Support Required – (TEST MODE)",
@@ -530,7 +573,7 @@ def escalation_email(record):
                         + config.ESCALATION_SIGNATURE}
     response = _call_with_errors(lambda: client().messages.create(
         model=config.SUMMARY_MODEL, max_tokens=8000,
-        system=prompts.ESCALATION_SYSTEM,
+        system=prompts.escalation_system(module_id),
         output_config={"effort": "medium",
                        "format": {"type": "json_schema", "schema": _ESCALATION_SCHEMA}},
         messages=[{"role": "user", "content": record}],
@@ -561,7 +604,7 @@ def summarize(case, history):
     response = _call_with_errors(lambda: client().messages.create(
         model=config.SUMMARY_MODEL,
         max_tokens=4000,
-        system=prompts.SUMMARY_SYSTEM,
+        system=prompts.summary_system(case.get("module") or modules.DEFAULT),
         output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompts.SUMMARY_INSTRUCTIONS + transcript}],
     ))

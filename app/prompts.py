@@ -3,7 +3,7 @@
 The country and emergency number come from the server's settings (config.COUNTRY,
 config.EMERGENCY_NUMBER): they are the same for every request, so caching still works."""
 
-from . import config
+from . import config, modules
 
 DIAGNOSIS_SYSTEM = """\
 You are MAD AI (Machine AI Diagnostics), an experienced engineering colleague who helps field \
@@ -385,12 +385,33 @@ DIAGNOSIS_SYSTEM = (DIAGNOSIS_SYSTEM.replace("__COUNTRY__", config.COUNTRY)
                     .replace("__EMERGENCY_NUMBER__", config.EMERGENCY_NUMBER))
 
 
-def diagnosis_system(workflows):
-    """The fixed instructions plus the owner's workflows pinned for one case ({kind: text}).
-
-    The text is the same on every turn of a case, so prompt caching keeps working.
-    """
-    order = ("rules", "error_code", "physical", "electrical", "general")
-    parts = [DIAGNOSIS_SYSTEM, "# The owner's workflows (follow the one for this problem)"]
+def diagnosis_system(workflows, module_id="lift"):
+    """The fixed instructions of the case's module plus the owner's workflows pinned for one case
+    ({kind: text}). The text is the same on every turn of a case, so prompt caching keeps working.
+    The lift uses DIAGNOSIS_SYSTEM; other modules their modules/<id>/prompt.md."""
+    order = modules.workflow_kinds(module_id)
+    parts = [modules.text(module_id, "prompt.md") or DIAGNOSIS_SYSTEM,
+             "# The owner's workflows (follow the one for this problem)"]
     parts += [workflows[k] for k in order if workflows.get(k)]
     return "\n\n".join(parts)
+
+
+# The other instructions: the lift's built-in text, or the module's own file.
+def topic_system(module_id="lift"):
+    return modules.text(module_id, "topic.md") or TOPIC_CHECK_SYSTEM
+
+
+def internet_system(module_id="lift"):
+    return modules.text(module_id, "internet.md") or INTERNET_SYSTEM
+
+
+def summary_system(module_id="lift"):
+    return modules.text(module_id, "summary.md") or SUMMARY_SYSTEM
+
+
+def escalation_system(module_id="lift"):
+    return modules.text(module_id, "escalation.md") or ESCALATION_SYSTEM
+
+
+def match_cause_system(module_id="lift"):
+    return modules.text(module_id, "match_cause.md") or MATCH_CAUSE_SYSTEM
