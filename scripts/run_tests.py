@@ -5,6 +5,7 @@ Usage (from the mad-ai folder):
     python scripts/run_tests.py --effort low          # try a cheaper thinking setting
     python scripts/run_tests.py --only tc-01 tc-15
     python scripts/run_tests.py --only tc-01 --repeat 5   # consistency: same fault 5 times
+    python scripts/run_tests.py --module generator     # only the generator cases
 
 Each case runs through the app's workflow engine as the first message of a new case, in a
 throw-away database (your real cases and saved trees are not touched). With --repeat N each case
@@ -45,6 +46,11 @@ MAX_ASK_WORDS = 35   # the prompt asks for about 25 words per question or instru
 MAX_SAY_WORDS = 60   # the prompt asks for about 40
 MAX_ANSWER_WORDS = 90  # a general question's answer: the prompt asks for about 70
 EQUIPMENT = {"id": "smile3000", "name": "Megmeet Smile3000 Integrated Elevator Controller"}
+# The equipment each module's test cases run on (a case's "module", lift when not given). A
+# generator case can give the generator's "record" ({field: value}, the keys of
+# modules/generator/record.json); it gets a test Product Number with that record.
+MODULE_EQUIPMENT = {"lift": EQUIPMENT,
+                    "generator": {"id": "generator-any", "name": "Generator, any make", "module": "generator"}}
 
 
 def cost(usage):
@@ -63,8 +69,14 @@ def last_reply(case_id):
 def run_one(tc):
     started = time.time()
     # Each run its own project: earlier test runs must not appear as this project's history.
-    case_id = db.create_case(EQUIPMENT["id"], EQUIPMENT["name"], f"test {tc['id']} {time.time()}", "",
-                             EQUIPMENT.get("module", "lift"))
+    module = tc.get("module", "lift")
+    eq = MODULE_EQUIPMENT.get(module, EQUIPMENT)
+    project = f"test {tc['id']} {time.time()}"
+    unit_id = ""
+    if modules.units(module):
+        unit_id = f"TEST-{tc['id']}-{int(time.time() * 1000) % 100000}"
+        db.save_unit(module, unit_id, project, "test", tc.get("record") or {})
+    case_id = db.create_case(eq["id"], eq["name"], project, "", module, unit_id)
     case = db.get_case(case_id)
     # Cases exported from the app's 👍/👎 carry the conversation before the rated question.
     for h in tc.get("history") or []:
@@ -99,7 +111,7 @@ def run_one(tc):
         if code and reply["stage"] != "emergency":
             checks.append(("fault code found", knowledge.normalize_code(reply["fault_code"] or "-")
                            == knowledge.normalize_code(code), reply["fault_code"] or "none"))
-        if (reply["workflow"] in modules.fault_workflows(EQUIPMENT.get("module", "lift"))
+        if (reply["workflow"] in modules.fault_workflows(tc.get("module", "lift"))
                 and result["asks"] and reply["stage"] != "emergency":
             checks.append(("tree first", bool(result["tree"]), f"{len(result['tree'])} causes"))
         long_asks = [a for a in result["asks"] if len(a["text"].split()) > MAX_ASK_WORDS]
@@ -206,6 +218,7 @@ def main():
     parser.add_argument("--cases", default=str(ROOT / "tests" / "cases.json"))
     parser.add_argument("--effort", choices=["low", "medium", "high"], default=None)
     parser.add_argument("--only", nargs="*", help="case ids to run")
+    parser.add_argument("--module", help="only the cases of one module (lift, generator)")
     parser.add_argument("--repeat", type=int, default=1, help="runs per case (consistency check)")
     parser.add_argument("--workers", type=int, default=4, help="cases run at the same time")
     args = parser.parse_args()
@@ -221,6 +234,8 @@ def main():
     cases = [c for c in cases if isinstance(c.get("problem"), str) and c["problem"].strip()]
     if args.only:
         cases = [c for c in cases if c["id"] in args.only]
+    if args.module:
+        cases = [c for c in cases if c.get("module", "lift") == args.module]
     print(f"Running {len(cases)} cases x {args.repeat} (effort {config.DIAGNOSIS_EFFORT})...")
 
     def all_runs(tc):

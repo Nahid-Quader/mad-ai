@@ -124,7 +124,7 @@ the existing ones: open, suspected, confirmed, less likely, ruled out)
   breakers, electrical work, safety).
 - Try: "gas smell near the generator" gives the emergency answer, no diagnosis.
 
-### G6. Generic component knowledge (Database A, Parts 6, 7, 16)
+### G6. Generic component knowledge (Database A, Parts 6, 7, 16) — done 2026-12-14
 - The AI drafts one record per component of Part 7 (about 200: fuel, petrol, gas, HFO, air,
   cooling, lubrication, mechanical, starting, sensors, alternator and excitation, control and
   distribution): function, working principle, common failures, symptoms, **basic test** (ordinary
@@ -135,7 +135,10 @@ the existing ones: open, suspected, confirmed, less likely, ruled out)
 - One-time cost: a few US dollars.
 - Try: "how do I check the hand primer?" answers from the record, step by step.
 
-### G7. Manuals: first research run and the knowledge update script
+### G7. Manuals: first research run and the knowledge update script — code done 2026-12-14
+(part manuals matched to the record, generator fault extraction, `docs/GENERATOR_MANUALS.md`; the
+DSE / ComAp manuals need a free account: Nahid downloads them; the automatic update script is
+still to do)
 - First research run (worldwide sources, Bangladesh's most common models first): controller manuals
   (DSE, ComAp, SmartGen, Woodward: alarm lists, inputs and outputs), then common engines
   (operation and maintenance manuals) and AVRs. Only public, permitted documents.
@@ -144,7 +147,7 @@ the existing ones: open, suspected, confirmed, less likely, ruled out)
   → "needs review" list on the admin page → approve.
 - Try: a DSE alarm code is explained from the DSE manual, and an unknown code is refused.
 
-### G8. Missing information during a case
+### G8. Missing information during a case — done 2026-12-14
 - When a model-specific fact is not in the knowledge or the manuals, the AI may use the internet
   search earlier than for lifts (Part 17.2), marked unverified; then it asks for **one specific
   document** ("please send a photo of the AVR wiring diagram") (18.1). A photo of the page already
@@ -153,7 +156,7 @@ the existing ones: open, suspected, confirmed, less likely, ruled out)
   update script.
 - Try: a controller with no manual: the AI says what it cannot confirm and asks for one document.
 
-### G9. End of case: statuses and reports
+### G9. End of case: statuses and reports — done 2026-12-14
 - Case statuses (Part 20.2): Resolved / Temporarily resolved / Partially resolved / Unresolved /
   Awaiting specialist tools / Awaiting manual / Requires manufacturer assistance. "Resolved" only
   after the check after repair.
@@ -165,7 +168,7 @@ the existing ones: open, suspected, confirmed, less likely, ruled out)
   admin to approve.
 - Try: close a case as "Awaiting manual" and open its report.
 
-### G10. Tests and release
+### G10. Tests and release — test cases done 2026-12-14
 - Test cases from Part 26 (cranks but no start, fuel filter, fuel pump, air in fuel, injector,
   temperature sensor, sudden high voltage, harmonics, controller communication, ECM code, gas start
   failure, HFO, synchronisation, new checking method, unresolved, repaired) in `tests/cases.json`

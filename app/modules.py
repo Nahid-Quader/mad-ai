@@ -139,4 +139,5 @@ def public(module_id):
     return {"id": m["id"], "name": m.get("name", m["id"]), "name_en": m.get("name_en", ""),
             "icon": m.get("icon", ""), "site_placeholder": m.get("site_placeholder", ""),
             "notice": m.get("notice", ""), "emergency": m.get("emergency", []),
-            "units": m.get("units"), "record": record_fields(module_id) if m.get("units") else []}
+            "units": m.get("units"), "record": record_fields(module_id) if m.get("units") else [],
+            "case_statuses": m.get("case_statuses", []), "verify_question": m.get("verify_question", "")}

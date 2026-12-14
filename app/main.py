@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, config, db, engine, knowledge, manuals, modules
+from . import ai, config, db, engine, knowledge, manuals, modules, report
 
 app = FastAPI(title="MAD AI prototype")
 db.init()
@@ -61,7 +61,10 @@ def module_list():
 
 @app.get("/api/equipment", dependencies=[Depends(check_access)])
 def equipment(module: str = ""):
-    return [e for e in manuals.list_equipment() if not module or e["module"] == module]
+    # Part manuals (G7: a controller's, an AVR's, ...) are not chosen on the start screen: a
+    # generator case uses those that fit its record.
+    return [e for e in manuals.list_equipment()
+            if (not module or e["module"] == module) and not e.get("component")]
 
 
 @app.get("/api/projects", dependencies=[Depends(check_access)])
@@ -293,7 +296,9 @@ def reopen_case(case_id: str):
 
 
 class Feedback(BaseModel):
-    fixed: str
+    fixed: str = ""
+    status: str = ""     # G9: the module's case status (generator: resolved, awaiting_manual, ...)
+    verified: str = ""   # G9: "yes" / "no": tested after the repair
     real_cause: str = ""
     # The form no longer asks about wrong/unsafe advice (Nahid's decision). Kept optional so the
     # database and older feedback rows stay as they are.
@@ -305,15 +310,31 @@ class Feedback(BaseModel):
 @app.post("/api/cases/{case_id}/feedback", dependencies=[Depends(check_access)])
 def feedback(case_id: str, body: Feedback):
     case = _open_case(case_id)
-    if body.fixed not in ("yes", "partly", "no") or body.bad_advice not in ("", "no", "wrong", "unsafe"):
+    fixed = body.fixed
+    statuses = {s["value"]: s for s in modules.get(case.get("module")).get("case_statuses", [])}
+    if statuses:  # G9: the module's own statuses; "fixed" (yes / partly / no) follows from them
+        if body.status not in statuses:
+            raise HTTPException(400, "invalid status")
+        fixed = statuses[body.status].get("fixed", "no")
+        if fixed == "yes" and body.verified != "yes":
+            fixed = "partly"  # not tested after the repair: not counted as solved for learning
+    if fixed not in ("yes", "partly", "no") or body.bad_advice not in ("", "no", "wrong", "unsafe"):
         raise HTTPException(400, "invalid answer")
-    db.save_feedback(case_id, body.fixed, body.real_cause.strip()[:2000], body.bad_advice,
-                     body.bad_advice_details.strip()[:2000], body.comments.strip()[:2000])
+    db.save_feedback(case_id, fixed, body.real_cause.strip()[:2000], body.bad_advice,
+                     body.bad_advice_details.strip()[:2000], body.comments.strip()[:2000],
+                     body.status if statuses else "", body.verified if body.verified in ("yes", "no") else "")
     try:
-        engine.on_feedback(case, body.fixed, body.real_cause.strip()[:2000])
+        engine.on_feedback(case, fixed, body.real_cause.strip()[:2000])
     except Exception as e:  # noqa: BLE001: the feedback itself is saved; learning can wait
         print(f"learning from feedback failed: {e}")
     return {"ok": True}
+
+
+@app.get("/api/cases/{case_id}/report", dependencies=[Depends(check_access)])
+def case_report(case_id: str):
+    """G9: the printable case report (closure or unresolved problem report), made from the case
+    record without an AI call. The phone shows it in a new window: Print → Save as PDF."""
+    return {"html": report.case_report(_open_case(case_id))}
 
 
 # ---------- Manual pages for technicians: tap a reference to check the manual ----------
@@ -377,7 +398,9 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
  one file with the database, the cases, and the unsolved cases as test cases.</p>
 <p><a href="/admin/faults?code={e(code)}">Fault codes from the manuals</a> ·
  <a href="/admin/trees?code={e(code)}">Saved problem trees and experience</a> ·
- <a href="/admin/tables?code={e(code)}">Knowledge tables</a></p>
+ <a href="/admin/tables?code={e(code)}">Knowledge tables</a> ·
+ <a href="/admin/components?code={e(code)}">Component records (review)</a> ·
+ <a href="/admin/gaps?code={e(code)}">Missing information (manuals to find)</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -560,6 +583,113 @@ the manual. The Experience and Tree tables are on the <a href="/admin/trees?code
 {"".join(blocks)}"""
 
 
+@app.get("/admin/components", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_components(code: str = "", module: str = "generator", status: str = ""):
+    """The component records (G6): how each part works and how to test it, drafted by the AI as
+    general knowledge. A person approves (VERIFIED) or rejects each one; the diagnosis AI sees the
+    status. Editing a record's file makes it NEEDS REVIEW again."""
+    import html
+    from urllib.parse import quote
+    e = lambda v: html.escape(str(v or ""))
+    records = knowledge.components(module)
+    counts = {k: sum(1 for r in records if r["status"] == k) for k in knowledge.COMPONENT_STATUS}
+    shown = [r for r in records if not status or r["status"] == status]
+    colour = {"needs_review": "#fff3cd", "verified": "#d4edda", "rejected": "#f8d7da"}
+
+    def test(t, title):
+        return (f"<p><b>{title}</b> ({e(', '.join(t.get('tools', t.get('instruments', []))) or '-')})</p><ol>"
+                + "".join(f"<li>{e(x)}</li>" for x in t.get("steps", []))
+                + f"</ol><p>✓ PASS: {e(t.get('pass'))}<br>✗ FAIL means: {e(t.get('fail_means'))}</p>")
+
+    blocks, system = [], None
+    for r in shown:
+        if r["system_title"] != system:
+            system = r["system_title"]
+            blocks.append(f"<h2>{e(system)}</h2>")
+        act = lambda st, label: (f"<form method=post action='/admin/components/{quote(module)}/status?code={quote(code)}'"
+                                 f" style='display:inline'><input type=hidden name=comp_id value='{e(r['id'])}'>"
+                                 f"<input type=hidden name=status value='{st}'><button>{label}</button></form>")
+        note = r["review"]["note"] if r["review"] and r["status"] != "needs_review" else ""
+        blocks.append(
+            f"<details style='background:{colour[r['status']]};margin:6px 0;padding:6px 10px;border-radius:8px'>"
+            f"<summary><b>{e(r['name'])}</b> · {knowledge.COMPONENT_STATUS[r['status']]}"
+            f"{' · ' + e(note) if note else ''}</summary>"
+            f"<p><i>{e(', '.join(r.get('aliases', [])))}</i></p>"
+            f"<p><b>Function:</b> {e(r.get('function'))}</p><p><b>How it works:</b> {e(r.get('how_it_works'))}</p>"
+            f"<p><b>Failure modes:</b> {e('; '.join(r.get('failure_modes', [])))}</p>"
+            f"<p><b>Symptoms:</b> {e('; '.join(r.get('symptoms', [])))}</p>"
+            f"<p><b>Not the part when:</b> {e(r.get('not_the_part'))}</p>"
+            + test(r.get("basic_test", {}), "Basic test, ordinary tools")
+            + test(r.get("expert_test", {}), "Expert test, instruments")
+            + f"<p><b>Applies to:</b> {e(r.get('applies_to'))}</p>"
+            f"<p><b>Safety:</b> {e('; '.join(r.get('safety', [])))}</p>"
+            f"<p class=small>{e(r.get('source'))} · file modules/{e(module)}/components/{e(r['system'])}.json</p>"
+            f"<p>{act('verified', '✓ Approve')} {act('rejected', '✗ Reject')} {act('needs_review', '↺ Needs review')}</p>"
+            "</details>")
+    filters = " · ".join(f"<a href='/admin/components?code={quote(code)}&module={quote(module)}&status={k}'>"
+                         f"{v} ({counts[k]})</a>" for k, v in knowledge.COMPONENT_STATUS.items())
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI component records</title>
+<style>body{{font-family:system-ui;margin:16px;max-width:900px}} .small{{color:#666;font-size:12px}}
+details p,details ol{{margin:4px 0}} button{{margin:2px}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Component records ({e(module)})</h1>
+<p>How each part works and how to test it (basic test with ordinary tools, expert test with instruments),
+drafted by the AI as general engineering knowledge. The diagnosis AI uses them with their status;
+model-specific values always come from the manuals. Approve what is right, reject what is wrong.
+To change a record, edit its file and restart the app: it becomes NEEDS REVIEW again.</p>
+<p>{len(records)} records: {filters} · <a href='/admin/components?code={quote(code)}&module={quote(module)}'>all</a></p>
+{"".join(blocks) or "<p>No records yet: run python scripts/draft_components.py " + e(module) + "</p>"}"""
+
+
+@app.post("/admin/components/{module}/status", dependencies=[Depends(check_admin)])
+def admin_component_status(module: str, comp_id: str = Form(...), status: str = Form(...),
+                           note: str = Form(""), code: str = ""):
+    from urllib.parse import quote
+    from fastapi.responses import RedirectResponse
+    record = next((r for r in knowledge.components(module) if r["id"] == comp_id), None)
+    if not record or status not in knowledge.COMPONENT_STATUS:
+        raise HTTPException(404, "record not found")
+    db.set_component_review(module, comp_id, status, record["hash"], note or f"{status} by admin")
+    return RedirectResponse(f"/admin/components?code={quote(code)}&module={quote(module)}", status_code=303)
+
+
+@app.get("/admin/gaps", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_gaps(code: str = "", status: str = "open"):
+    """G8: facts about a machine the AI needed and could not find (the spec's knowledge gaps):
+    the to-do list for the next manual research (docs/GENERATOR_MANUALS.md)."""
+    import html
+    from urllib.parse import quote
+    e = lambda v: html.escape(str(v or ""))
+    rows = db.list_knowledge_gaps(status=status or None)
+    act = lambda g, st, label: (f"<form method=post action='/admin/gaps/{g['id']}?code={quote(code)}&status={st}'"
+                                f" style='display:inline'><button>{label}</button></form>")
+    trs = "".join(f"<tr><td>{e(g['created_at'][:16])}</td><td>{e(g['module'])}</td><td>{e(g['equipment'])}</td>"
+                  f"<td>{e(g['item'])}</td><td>{e(g['case_id'])}</td><td>{e(g['status'])}</td>"
+                  f"<td>{act(g, 'done', '✓ Found')} {act(g, 'ignored', 'Ignore')} {act(g, 'open', 'Open')}</td></tr>"
+                  for g in rows)
+    tabs = " · ".join(f"<a href='/admin/gaps?code={quote(code)}&status={st}'>{st}</a>" for st in ("open", "done", "ignored", ""))
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI missing information</title>
+<style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top;max-width:420px}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Missing information</h1>
+<p>Facts about a machine that MAD AI needed in a case and could not find in its manuals or knowledge.
+Find the document (docs/GENERATOR_MANUALS.md), add it, then mark the line as found. {tabs}</p>
+<table><tr><th>When</th><th>Module</th><th>Machine</th><th>Missing</th><th>Case</th><th>Status</th><th></th></tr>
+{trs or '<tr><td colspan=7>Nothing here.</td></tr>'}</table>"""
+
+
+@app.post("/admin/gaps/{gap_id}", dependencies=[Depends(check_admin)])
+def admin_gap_status(gap_id: int, status: str = "done", code: str = ""):
+    from urllib.parse import quote
+    from fastapi.responses import RedirectResponse
+    if status not in ("open", "done", "ignored") or not db.set_knowledge_gap(gap_id, status):
+        raise HTTPException(404, "not found")
+    return RedirectResponse(f"/admin/gaps?code={quote(code)}", status_code=303)
+
+
 @app.post("/admin/trees/{tree_id}/active", dependencies=[Depends(check_admin)])
 def admin_tree_active(tree_id: int, on: int = 0, code: str = ""):
     from urllib.parse import quote
@@ -584,6 +714,9 @@ def admin_export():
         z.writestr("experience.json", json.dumps(db.list_experience(), ensure_ascii=False, indent=1))
         z.writestr("knowledge.json", json.dumps(db.list_knowledge(), ensure_ascii=False, indent=1))
         # Every module's numbered machines (generators by Product Number) with their records (G2)
+        z.writestr("component_reviews.json", json.dumps(
+            {m["id"]: db.component_reviews(m["id"]) for m in modules.all_modules()}, ensure_ascii=False, indent=1))
+        z.writestr("knowledge_gaps.json", json.dumps(db.list_knowledge_gaps(), ensure_ascii=False, indent=1))
         z.writestr("units.json", json.dumps({m["id"]: db.list_units(m["id"]) for m in modules.all_modules()
                                              if modules.units(m["id"])}, ensure_ascii=False, indent=1))
         z.writestr("README.txt", EXPORT_README)

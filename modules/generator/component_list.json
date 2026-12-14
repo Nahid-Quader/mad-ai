@@ -1,0 +1,53 @@
+{
+  "_note": "The generator components that get a knowledge record (client's specification Parts 7 and 9). Add names to a system, or add a system, then run: python scripts/draft_components.py generator. Only components without a record are drafted; existing records are kept.",
+  "systems": {
+    "fuel": {
+      "title": "Fuel system (diesel and common parts)",
+      "components": ["Fuel tank", "Fuel cap and tank vent", "Fuel supply pipe", "Fuel return pipe", "Fuel strainer", "Fuel filter", "Water separator", "Fuel hand primer", "Lift pump", "Fuel transfer pump", "Mechanical injection pump", "Electronic injection pump", "High-pressure pump", "Common rail", "Fuel pressure regulator", "Pressure relief valve", "Fuel metering valve", "Fuel shutoff solenoid", "Fuel control actuator", "Fuel injector", "Injector seals", "Fuel lines and fittings", "Fuel cooler"]
+    },
+    "petrol": {
+      "title": "Petrol / gasoline engine parts",
+      "components": ["Carburettor", "Carburettor jets", "Float assembly", "EFI injector", "Throttle body", "Petrol fuel pump", "Ignition coil", "Spark plug", "Magneto", "Ignition module"]
+    },
+    "gas": {
+      "title": "Natural gas engine parts",
+      "components": ["Gas inlet valve", "Gas filter", "Gas pressure regulator", "Gas solenoid valve", "Gas shutoff valve", "Gas pressure switch", "Gas mixer", "Gas metering valve", "Air-fuel ratio controller", "Gas detection equipment", "Gas train safety system"]
+    },
+    "hfo": {
+      "title": "Heavy fuel oil (HFO) system",
+      "components": ["HFO settling tank", "HFO service tank", "HFO separator", "Fuel preheater", "Viscosity controller", "Fuel booster pump", "Fuel circulation pump", "Duplex filter", "Fine filter", "Automatic fuel changeover system", "HFO heating pipes and insulation"]
+    },
+    "air": {
+      "title": "Air intake and exhaust",
+      "components": ["Air filter", "Air filter restriction indicator", "Intake pipes and hoses", "Intake manifold", "Turbocharger", "Intercooler / charge-air cooler", "Wastegate", "Variable geometry turbo actuator", "Exhaust manifold", "Silencer", "Exhaust flexible connection"]
+    },
+    "cooling": {
+      "title": "Cooling system",
+      "components": ["Radiator", "Water pump", "Thermostat", "Cooling fan", "Fan belt", "Coolant hoses", "Coolant reservoir", "Radiator cap", "Heat exchanger", "Jacket-water heater"]
+    },
+    "lubrication": {
+      "title": "Lubrication system",
+      "components": ["Oil pump", "Oil filter", "Oil cooler", "Oil pressure relief valve", "Oil sump", "Oil seals", "Crankcase ventilation (breather)"]
+    },
+    "mechanical": {
+      "title": "Mechanical engine",
+      "components": ["Cylinder head and head gasket", "Cylinder liner", "Piston and piston rings", "Connecting rod and bearings", "Crankshaft and main bearings", "Camshaft", "Valves and valve springs", "Rocker arms, push rods and tappets (valve clearance)", "Timing gears, chain or belt", "Flywheel", "Engine mounts and anti-vibration mounts", "Vibration damper"]
+    },
+    "starting": {
+      "title": "Starting and charging",
+      "components": ["Starting battery", "Battery cables and ground cables", "Battery isolator", "Starter motor", "Starter solenoid", "Starter relay", "Charging alternator", "Battery charger"]
+    },
+    "sensors": {
+      "title": "Engine sensors and electronics",
+      "components": ["Engine ECM / ECU", "Engine wiring harness and connectors", "Crankshaft position sensor", "Camshaft position sensor", "Magnetic pickup (speed sensor)", "Coolant temperature sensor", "Oil pressure sensor or switch", "Fuel pressure sensor", "Fuel temperature sensor", "Intake air temperature sensor", "Boost pressure sensor", "Fuel level sensor", "Coolant level sensor", "Exhaust temperature sensor", "Lambda sensor", "Knock sensor", "Gas pressure sensor", "Relays and fuses"]
+    },
+    "alternator": {
+      "title": "Alternator and excitation",
+      "components": ["Main stator winding", "Main rotor (field) winding", "Exciter stator (field)", "Exciter rotor", "Rotating diodes / rectifier", "Surge suppressor (varistor)", "AVR (automatic voltage regulator)", "PMG (permanent magnet generator)", "Auxiliary winding", "Alternator bearing", "Alternator coupling", "Alternator cooling fan", "Alternator terminal box and connections", "Voltage sensing circuit", "Residual magnetism"]
+    },
+    "control": {
+      "title": "Control, protection and distribution",
+      "components": ["Generator controller", "Emergency stop button and circuit", "Synchronising controller", "Load-sharing module", "Governor (electronic speed control)", "Current transformer (CT)", "Potential transformer (PT)", "ACB (air circuit breaker)", "MCCB", "MCB", "Contactors", "Auxiliary relays", "Protection relay", "Shunt trip coil", "Closing coil", "Undervoltage release", "Spring charging motor", "Busbar", "Cable terminations", "ATS (automatic transfer switch)", "AMF controller", "Earthing system"]
+    }
+  }
+}

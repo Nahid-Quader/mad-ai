@@ -201,6 +201,24 @@ def init():
             c.execute("ALTER TABLE trees ADD COLUMN lang TEXT NOT NULL DEFAULT 'bn'")
         c.execute("CREATE TABLE IF NOT EXISTS translations (lang TEXT NOT NULL, source TEXT NOT NULL,"
                   " text TEXT NOT NULL, PRIMARY KEY (lang, source))")
+        # G6: a person's review of each component record (the records are files in
+        # modules/<id>/components/). content_hash: the record as it was approved; an edited
+        # record no longer matches and is "needs review" again.
+        # G8: facts about a machine the AI needed but could not find (the spec's knowledge gaps):
+        # the to-do list for the next manual research. status: open | done | ignored.
+        c.execute("CREATE TABLE IF NOT EXISTS knowledge_gaps (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                  " module TEXT NOT NULL, item TEXT NOT NULL, equipment TEXT NOT NULL DEFAULT '',"
+                  " case_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL)")
+        # G9: the module's detailed case status (generator spec Part 20.2) and whether the repair
+        # was tested afterwards (a part replaced is not a fault solved, Part 25.7).
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(feedback)")]
+        if "status" not in cols:
+            c.execute("ALTER TABLE feedback ADD COLUMN status TEXT NOT NULL DEFAULT ''")
+        if "verified" not in cols:
+            c.execute("ALTER TABLE feedback ADD COLUMN verified TEXT NOT NULL DEFAULT ''")
+        c.execute("CREATE TABLE IF NOT EXISTS component_reviews (module TEXT NOT NULL,"
+                  " comp_id TEXT NOT NULL, status TEXT NOT NULL, content_hash TEXT NOT NULL,"
+                  " note TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, PRIMARY KEY (module, comp_id))")
         c.executescript(
             """
             -- One row per machine (generator spec Part 3.2 and 4: every generator has its own
@@ -234,6 +252,43 @@ def create_case(equipment_id, equipment_name, site, technician, module="lift", u
 def set_case_language(case_id, language):
     with connect() as c:
         c.execute("UPDATE cases SET language = ? WHERE id = ?", (language, case_id))
+
+
+def add_knowledge_gap(module, item, equipment, case_id):
+    """Record a missing fact once per case (the same gap in the same case is not repeated)."""
+    item = " ".join(item.split())[:300]
+    with connect() as c:
+        if c.execute("SELECT 1 FROM knowledge_gaps WHERE case_id = ? AND lower(item) = lower(?)",
+                     (case_id, item)).fetchone():
+            return
+        c.execute("INSERT INTO knowledge_gaps (module, item, equipment, case_id, created_at)"
+                  " VALUES (?, ?, ?, ?, ?)", (module, item, " ".join(equipment.split())[:200], case_id, _now()))
+
+
+def list_knowledge_gaps(module=None, status=None):
+    with connect() as c:
+        rows = c.execute("SELECT * FROM knowledge_gaps ORDER BY created_at DESC").fetchall()
+    return [dict(r) for r in rows if (module is None or r["module"] == module)
+            and (status is None or r["status"] == status)]
+
+
+def set_knowledge_gap(gap_id, status):
+    with connect() as c:
+        return c.execute("UPDATE knowledge_gaps SET status = ? WHERE id = ?", (status, gap_id)).rowcount
+
+
+def component_reviews(module):
+    """{comp_id: review row} of one module's component records."""
+    with connect() as c:
+        rows = c.execute("SELECT * FROM component_reviews WHERE module = ?", (module,)).fetchall()
+    return {r["comp_id"]: dict(r) for r in rows}
+
+
+def set_component_review(module, comp_id, status, content_hash, note=""):
+    with connect() as c:
+        c.execute("INSERT OR REPLACE INTO component_reviews (module, comp_id, status, content_hash,"
+                  " note, at) VALUES (?, ?, ?, ?, ?, ?)",
+                  (module, comp_id, status, content_hash, note[:500], _now()))
 
 
 def get_translations(lang, sources):
@@ -437,13 +492,21 @@ def reopen_case(case_id):
                   (case_id,))
 
 
-def save_feedback(case_id, fixed, real_cause, bad_advice, bad_advice_details, comments):
+def save_feedback(case_id, fixed, real_cause, bad_advice, bad_advice_details, comments,
+                  status="", verified=""):
     with connect() as c:
         c.execute(
             "INSERT OR REPLACE INTO feedback (case_id, created_at, fixed, real_cause, bad_advice,"
-            " bad_advice_details, comments) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (case_id, _now(), fixed, real_cause, bad_advice, bad_advice_details, comments),
+            " bad_advice_details, comments, status, verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (case_id, _now(), fixed, real_cause, bad_advice, bad_advice_details, comments, status,
+             verified),
         )
+
+
+def get_feedback(case_id):
+    with connect() as c:
+        row = c.execute("SELECT * FROM feedback WHERE case_id = ?", (case_id,)).fetchone()
+    return dict(row) if row else None
 
 
 def list_cases_with_feedback():

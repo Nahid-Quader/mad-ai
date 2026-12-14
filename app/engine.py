@@ -98,7 +98,7 @@ def _adopt_fault(case, state, code, evidence):
     if not code or state["fault_code"]:
         return None
     state["fault_code"] = knowledge.normalize_code(code)
-    entry = knowledge.find_fault(case["equipment_id"], code)
+    entry = knowledge.find_fault(manuals.case_ids(case), code)
     if not entry:
         return {"code": state["fault_code"], "missing": True}
     state["concept_id"] = entry.get("concept_id") or ""
@@ -165,6 +165,29 @@ def unit_record_lines(case):
     return lines
 
 
+def part_manual_lines(case, state):
+    """G7: the manuals of this machine's parts (they follow its record). Each one is announced
+    once, with its table of contents, when it becomes available (from the record at the start or
+    after the technician names a part's model); evidence remembers what was announced."""
+    parts = manuals.case_ids(case)[1:]
+    if not parts:
+        return []
+    # Announced = in a note the AI already answered (notes are stored only after a reply).
+    sent = " ".join(b.get("text", "") for m in db.get_messages(case["id"]) if m["role"] == "system"
+                    for b in m["api_content"] if isinstance(b, dict))
+    new = [i for i in parts if f"[part manual {i}]" not in sent]
+    lines = []
+    for i in new:
+        eq = manuals.get_equipment(i) or {}
+        lines.append(f"[part manual {i}] Manual for this machine's {eq.get('component', 'part')} "
+                     f"({eq.get('name', i)}), searched by search_manual scope \"this\":")
+        lines += ["  " + line for line in manuals.manual_map(i).splitlines()]
+    if parts and not new:
+        lines.append("Manuals of this machine's parts: "
+                     + "; ".join((manuals.get_equipment(i) or {}).get("name", i) for i in parts) + ".")
+    return lines
+
+
 def _case_lines(rows):
     lines = []
     for p in rows:
@@ -226,6 +249,9 @@ def internet_allowed(case, state, last_text=""):
         return True, f"a fix failed and {len(out)} of {len(main)} main causes are ruled out"
     if state["workflow"] == "general" or state["stage"] == "answer":
         return True, "a general question: use it only if the manual and knowledge tables have no answer"
+    if modules.get(module_of(case)).get("internet_early"):  # G8, generator spec Part 17.2
+        return True, ("only for a fact about this exact machine that its manuals and the knowledge do "
+                      "not give, before asking the technician for a document")
     return False, "the last resort: first finish the tree (a failed fix and most causes ruled out)"
 
 
@@ -279,6 +305,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
             "is history, not a fact about today's fault):" if history
             else "No earlier cases of this project."))
         lines += history
+    lines += part_manual_lines(case, state)
     if fault_entry and fault_entry.get("missing"):
         lines.append(f"Fault code {fault_entry['code']} is not in this controller's fault list: "
                      "check the manual, and ask the technician to confirm the code if needed.")
@@ -371,7 +398,8 @@ def unknown_codes(equipment_id, state, reply):
 def rule_problems(state, reply, equipment_id="", module=None):
     """The owner's rules the reply breaks (an empty list when it is fine)."""
     problems = []
-    module = module or (knowledge.equipment_module(equipment_id) if equipment_id else modules.DEFAULT)
+    first_id = equipment_id if isinstance(equipment_id, str) else (equipment_id or [""])[0]
+    module = module or (knowledge.equipment_module(first_id) if first_id else modules.DEFAULT)
     fault_wfs, problem_wfs = modules.fault_workflows(module), modules.problem_workflows(module)
     asks = final_asks(state, reply)
     bad_codes = unknown_codes(equipment_id, state, reply) if equipment_id else []
@@ -422,6 +450,10 @@ def _apply(case, state, reply):
     for item in reply["recorded"]:
         db.add_evidence(cid, state["stage"], "recorded", item)
     _save_record_updates(case, state, reply.get("record_updates") or [])
+    for item in reply.get("missing_info") or []:  # G8: the to-do list for manual research
+        if item.strip():
+            db.add_knowledge_gap(module_of(case), item, _machine_name(case), cid)
+            db.add_evidence(cid, state["stage"], "gap", item)
 
     ids = {c["id"] for c in state["tree"]}
     known = {c["cause"].strip().lower() for c in state["tree"]}
@@ -455,7 +487,7 @@ def _apply(case, state, reply):
         if saved:
             state["tree_id"] = saved["id"]  # this problem already has its standard start
     elif state["fault_code"]:
-        title = (knowledge.find_fault(case["equipment_id"], state["fault_code"]) or {}).get("concept", "")
+        title = (knowledge.find_fault(manuals.case_ids(case), state["fault_code"]) or {}).get("concept", "")
 
     # The first tree for a fault is saved, so the next case of that fault starts the same way.
     if added and state["concept_id"] and not state["tree_id"]:
@@ -499,7 +531,7 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
     handlers = {"search_internet": _internet_handler(case, state, last_text)}
     turn, reply, model, usage = ai.diagnose(case, history + sent, system, handlers)
 
-    problems = rule_problems(state, reply, case["equipment_id"], module_of(case))
+    problems = rule_problems(state, reply, manuals.case_ids(case), module_of(case))
     if problems:
         # One more try with the broken rule named. The first answer and this note stay in the
         # history (hidden): the conversation is only ever added to.
@@ -512,7 +544,7 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
         turn, reply, model, usage2 = ai.diagnose(case, history + sent, system, handlers)
         if usage and usage2:
             usage = {k: usage[k] + usage2[k] for k in usage}
-        for p in rule_problems(state, reply, case["equipment_id"], module_of(case)):
+        for p in rule_problems(state, reply, manuals.case_ids(case), module_of(case)):
             db.add_evidence(case["id"], state["stage"], "rule", "still broken after a retry: " + p)
 
     shown = []
@@ -625,6 +657,17 @@ def on_feedback(case, fixed, real_cause):
         _learn_knowledge(case, state, exp)
 
 
+def _machine_name(case):
+    """Short make / model text of the case's machine, for the missing information list."""
+    unit = db.get_unit(module_of(case), case["unit_id"]) if case.get("unit_id") else None
+    if not unit:
+        return case["equipment_name"]
+    rec = {k: v["value"] for k, v in unit["record"].items()}
+    parts = [rec.get(k) for k in ("generator_brand", "engine_brand", "engine_model", "controller_brand",
+                                  "controller_model", "avr_model") if rec.get(k)]
+    return f"{unit['unit_id']}: " + (" / ".join(parts) or "record empty")
+
+
 def _save_record_updates(case, state, updates):
     """Facts the technician gave about the machine go into its record as "technician report"
     (G2). A value from the office record form is never overwritten; a different value is kept as
@@ -683,7 +726,7 @@ def escalation(case):
              f"(brand {eq.get('brand', '-')}, model {eq.get('model', '-')})",
              f"Date: {case['created_at'][:10]}",
              f"Fault code: {state.get('fault_code') or 'not recorded'}"]
-    entry = knowledge.find_fault(case["equipment_id"], state["fault_code"]) if state.get("fault_code") else None
+    entry = knowledge.find_fault(manuals.case_ids(case), state["fault_code"]) if state.get("fault_code") else None
     if entry:
         lines.append(f"Manual description of the code: {entry['description']} (level {entry['level']})")
     lines.append("\nWhat the technician reported and answered, in order:")

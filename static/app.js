@@ -839,6 +839,7 @@ $("finishYes").onclick = async () => {
     $("summary").innerHTML = renderMarkdown(r.summary);
     $("feedbackForm").hidden = false; $("thanks").hidden = true; $("feedbackForm").reset();
     $("newCaseBtn").textContent = "মতামত ছাড়াই নতুন কেস (Skip feedback)";
+    setupFeedbackForm();
     show("viewEnd");
   } catch (e) { toast(e.message); }
   finally { $("finishBtn").disabled = false; $("typing").hidden = true; }
@@ -862,6 +863,29 @@ $("feedbackForm").onsubmit = async (ev) => {
     $("newCaseBtn").textContent = "নতুন কেস (New case)";
     localStorage.removeItem("madai_case");
   } catch (e) { toast(e.message); }
+};
+
+// G9: a module with its own case statuses (generator) asks for one of them and whether the
+// repair was tested afterwards, instead of Yes / Partly / No.
+function setupFeedbackForm() {
+  const m = (state.modules || {})[state.caseModule] || {};
+  const statuses = m.case_statuses || [];
+  $("fixedBox").hidden = !!statuses.length;
+  for (const i of $("fixedBox").querySelectorAll("input")) i.required = !statuses.length;
+  $("statusBox").hidden = !statuses.length;
+  $("statusList").innerHTML = statuses.map((s, i) =>
+    `<label><input type="radio" name="status" value="${esc(s.value)}" ${i === 0 ? "required" : ""}> ${esc(s.label)}</label>`).join("");
+  $("verifyQuestion").textContent = m.verify_question || "";
+}
+
+// G9: the printable case report, made by the server from the case record (no AI call).
+$("reportBtn").onclick = async () => {
+  const win = window.open("", "_blank");  // opened now, while the tap still counts (pop-up rules)
+  try {
+    const r = await api(`/api/cases/${state.caseId}/report`);
+    if (win) { win.document.open(); win.document.write(r.html); win.document.close(); }
+    else toast("Pop-up বন্ধ: ব্রাউজারে pop-up চালু করুন। (Allow pop-ups.)");
+  } catch (e) { if (win) win.close(); toast(e.message); }
 };
 
 $("newCaseBtn").onclick = () => {

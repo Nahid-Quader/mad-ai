@@ -107,6 +107,54 @@ CONCEPT_SCHEMA = {
     "additionalProperties": False,
 }
 
+# Generator manuals (version 3 plan, G7): controllers (DSE, ComAp, SmartGen, ...), engine ECMs and
+# AVRs list alarms, shutdowns and faults, often by name ("Low Oil Pressure") instead of a number,
+# and often without separate cause and solution columns. Chosen by the manual folder's
+# equipment.json "module": "generator".
+GEN_CATEGORIES = ["engine_start", "fuel", "air_exhaust", "cooling", "lubrication", "speed_governor",
+                  "battery_charging", "sensor_input", "ecm_communication", "alternator_voltage",
+                  "frequency", "excitation_avr", "load_current", "protection_breaker", "mains_ats",
+                  "synchronising", "controller_config", "maintenance", "other"]
+
+GEN_EXTRACT_SYSTEM = """\
+You copy the alarm, shutdown and fault lists of generator manuals (generator controllers such as \
+DSE, ComAp, SmartGen or Woodward, engine ECMs, AVRs and alternators) into data, exactly. The \
+page text comes from a PDF with the table columns kept by spacing; wrapped lines of one cell are \
+spread over several lines.
+
+Rules:
+- code: the alarm or fault code exactly as the controller or the manual shows it: a number or \
+code ("E042", "SPN 100 FMI 1", "LED 3 flashing") or, when the manual only gives a name, the \
+alarm name as displayed ("Low Oil Pressure", "Fail to Start").
+- description: what the alarm means, copied from the manual. level: warning, electrical trip, \
+shutdown, indication, ... as printed ("" when not printed).
+- causes: each possible cause with the action / solution printed next to it. When the manual \
+only describes the alarm (no separate causes), give one item with cause = the condition that \
+triggers it as the manual says, and solution = the action the manual gives, or "".
+- Copy the words exactly (English). Only join wrapped lines of the same cell. Keep values, \
+parameter names and terminal names unchanged. Never summarise, translate, correct or add.
+- subcode: "" unless the manual gives a subcode or a failure mode number for the code.
+- Skip rows that are only headings or "Reserved".
+- "page" is the page where the code or alarm name is printed.
+"""
+
+GEN_CONCEPT_SYSTEM = """\
+You give each generator alarm or fault code a brand-neutral fault name (a "concept"), so that \
+the same fault on generators, controllers and engines from different makers can share one \
+diagnostic tree.
+
+Rules:
+- The concept names the fault as a technician sees it, not its cause, in short plain English \
+(for example "Low oil pressure shutdown", "Engine fails to start", "Generator over voltage", \
+"Charge alternator failure"). No maker names, code numbers or parameter numbers.
+- Codes that need essentially the same investigation share one concept; codes that need \
+different investigation get different concepts.
+- If an existing concept (from other generator manuals) means the same fault, reuse its \
+concept_id and name exactly.
+- concept_id: lowercase words joined by hyphens, from the concept name.
+- category: the system the fault belongs to.
+"""
+
 usage_total = {"input": 0, "output": 0}
 
 
@@ -129,7 +177,7 @@ def words(text):
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 
 
-def extract_chunk(client, model, pages, first, last):
+def extract_chunk(client, model, pages, first, last, system=EXTRACT_SYSTEM):
     """Codes whose label is printed on pages first..last (neighbour pages for rows that run over)."""
     parts = []
     for n in range(max(first - 1, 1), min(last + 1, len(pages)) + 1):
@@ -138,7 +186,7 @@ def extract_chunk(client, model, pages, first, last):
     text = (f"Extract every fault code whose code label is printed on pages {first} to {last}. "
             "The neighbouring pages are only there to finish rows that run over a page break.\n\n"
             + "\n\n".join(parts))
-    codes = ask(client, model, EXTRACT_SYSTEM, text, EXTRACT_SCHEMA)["codes"]
+    codes = ask(client, model, system, text, EXTRACT_SCHEMA)["codes"]
     # Check the copy: every word of a cause or solution should be on these pages.
     source = words("\n".join(parts))
     for c in codes:
@@ -172,6 +220,16 @@ def main():
     pages = manual["pages"]
     first, last = (int(x) for x in args.pages.split("-"))
     equipment_id = manual_path.parent.name
+    meta_file = manual_path.parent / "equipment.json"
+    module = (json.loads(meta_file.read_text(encoding="utf-8")).get("module", "lift")
+              if meta_file.exists() else "lift")
+    generator = module == "generator"
+    extract_system = GEN_EXTRACT_SYSTEM if generator else EXTRACT_SYSTEM
+    concept_system = GEN_CONCEPT_SYSTEM if generator else CONCEPT_SYSTEM
+    concept_schema = CONCEPT_SCHEMA
+    if generator:
+        concept_schema = json.loads(json.dumps(CONCEPT_SCHEMA))
+        concept_schema["properties"]["faults"]["items"]["properties"]["category"]["enum"] = GEN_CATEGORIES
     client = anthropic.Anthropic()
     started = time.time()
 
@@ -179,7 +237,8 @@ def main():
     chunks = [(a, min(a + CHUNK - 1, last)) for a in range(first, last + 1, CHUNK)]
     print(f"Reading pages {first}-{last} in {len(chunks)} parts...")
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        results = list(pool.map(lambda ch: extract_chunk(client, args.model, pages, *ch), chunks))
+        results = list(pool.map(lambda ch: extract_chunk(client, args.model, pages, *ch, extract_system),
+                                chunks))
     by_code = {}
     for codes in results:
         for c in codes:
@@ -192,7 +251,7 @@ def main():
     print(f"Found {len(codes)} fault codes.")
 
     # 2. Shared fault names, reusing those of other controllers.
-    existing = {cid: e for cid, e in knowledge.concepts().items()
+    existing = {cid: e for cid, e in knowledge.concepts(module).items()
                 if any(eq != equipment_id for eq, _ in e["codes"])}
     listing = "\n".join(f"{c['code']}: {c['description']} | causes: "
                         + "; ".join(i["cause"] for i in c["causes"])[:400] for c in codes)
@@ -200,7 +259,7 @@ def main():
     text = ("Existing concepts from other controllers:\n" + (known or "(none yet)")
             + f"\n\nFault codes of {equipment_id}:\n{listing}")
     names = {knowledge.normalize_code(f["code"]): f
-             for f in ask(client, args.model, CONCEPT_SYSTEM, text, CONCEPT_SCHEMA)["faults"]}
+             for f in ask(client, args.model, concept_system, text, concept_schema)["faults"]}
     for c in codes:
         f = names.get(knowledge.normalize_code(c["code"]))
         if f:

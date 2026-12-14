@@ -94,6 +94,7 @@ details summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px
       <select id="equipment">
         <option value="Megmeet Smile3000">Megmeet Smile3000 (integrated controller)</option>
         <option value="other-lift">অন্য লিফট / কন্ট্রোলার (Other lift)</option>
+        <option value="generator">জেনারেটর (Generator)</option>
         <option value="general-electrical">সাধারণ বৈদ্যুতিক (General electrical)</option>
       </select>
       <input id="model" type="text" placeholder="ব্র্যান্ড ও মডেল লিখুন (Brand and model)" hidden style="margin-top:8px" maxlength="120">
@@ -157,7 +158,9 @@ function chips(boxId, name, list, first) {
 chips("types", "type", TYPES, true);
 chips("sources", "source", SOURCES, true);
 $("ft").insertAdjacentHTML("beforeend", TYPES.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join(""));
-$("equipment").onchange = () => { $("model").hidden = $("equipment").value !== "other-lift"; };
+// Other lifts and generators: the brand and model are written in (generator: engine, controller, AVR).
+const needsModel = (v) => v === "other-lift" || v === "generator";
+$("equipment").onchange = () => { $("model").hidden = !needsModel($("equipment").value); };
 
 // ---- state ----
 let db = null, assets = null, dict = null, me = "", canEditAll = false, cases = [], editingId = null, photos = [];
@@ -268,7 +271,8 @@ $("form").onsubmit = async (e) => {
 // ---- list ----
 function card(c) {
   const mine = canEditAll || (me && c.author === me);
-  const eq = c.equipment === "other-lift" ? (c.model || "অন্য লিফট") : c.equipment === "general-electrical" ? "সাধারণ বৈদ্যুতিক" : c.equipment;
+  const eq = c.equipment === "other-lift" ? (c.model || "অন্য লিফট") : c.equipment === "general-electrical" ? "সাধারণ বৈদ্যুতিক"
+    : c.equipment === "generator" ? "জেনারেটর" + (c.model ? " · " + c.model : "") : c.equipment;
   const pics = (c.photos || []).filter((p) => p && p.id).map((p) =>
     `<div class="pic"><img alt="" loading="lazy" src="${esc("/_blob/" + p.id)}"></div>`).join("");
   const dd = (t, v) => v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : "";
@@ -301,7 +305,7 @@ $("list").onclick = async (e) => {
   const id = b.closest(".case").dataset.id, c = cases.find((x) => x.id === id); if (!c) return;
   if (b.dataset.act === "edit") {
     editingId = id; photos = (c.photos || []).slice(); renderPics();
-    $("equipment").value = c.equipment; $("model").value = c.model || ""; $("model").hidden = c.equipment !== "other-lift";
+    $("equipment").value = c.equipment; $("model").value = c.model || ""; $("model").hidden = !needsModel(c.equipment);
     setRadio("type", c.type); setRadio("source", c.source);
     $("fault").value = c.fault_code || ""; $("problem").value = c.problem; $("solution").value = c.solution || "";
     $("cause").value = c.root_cause || ""; $("mustnot").value = c.must_not || "";
@@ -313,7 +317,8 @@ $("list").onclick = async (e) => {
   }
 };
 $("copyJson").onclick = async () => {
-  const json = JSON.stringify(cases, null, 2);
+  // "module" tells scripts/run_tests.py which module a case is for (generator or lift).
+  const json = JSON.stringify(cases.map((c) => Object.assign({ module: c.equipment === "generator" ? "generator" : "lift" }, c)), null, 2);
   try { await navigator.clipboard.writeText(json); $("copyJson").textContent = "✓ কপি হয়েছে (Copied)"; }
   catch (e) { $("jsonBox").hidden = false; $("jsonBox").value = json; $("jsonBox").select(); }
 };

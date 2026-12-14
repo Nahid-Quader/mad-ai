@@ -119,10 +119,20 @@
   <h2>আপনার মতামত <span class="en">(ঐচ্ছিক · Feedback, optional)</span></h2>
   <p class="muted">কেসটি শেষ ও সংরক্ষিত হয়েছে। মতামত দিলে MAD AI আরও ভালো হবে, না দিলেও চলবে।</p>
   <form id="feedbackForm">
-    <p><b>সমস্যার সমাধান হয়েছে?</b></p>
-    <label><input type="radio" name="fixed" value="yes" required> হ্যাঁ</label>
-    <label><input type="radio" name="fixed" value="partly"> আংশিক</label>
-    <label><input type="radio" name="fixed" value="no"> না</label>
+    <div id="fixedBox">
+      <p><b>সমস্যার সমাধান হয়েছে?</b></p>
+      <label><input type="radio" name="fixed" value="yes" required> হ্যাঁ</label>
+      <label><input type="radio" name="fixed" value="partly"> আংশিক</label>
+      <label><input type="radio" name="fixed" value="no"> না</label>
+    </div>
+    <!-- G9: the module's own case statuses (generator spec Part 20.2), filled by app.js -->
+    <div id="statusBox" hidden>
+      <p><b>কেসের অবস্থা <span class="en">(Case status)</span></b></p>
+      <div id="statusList"></div>
+      <p><b id="verifyQuestion"></b></p>
+      <label><input type="radio" name="verified" value="yes"> হ্যাঁ (Yes)</label>
+      <label><input type="radio" name="verified" value="no"> না (No)</label>
+    </div>
     <p><b>আসল কারণ কী ছিল?</b></p>
     <div data-voice="real_cause" data-placeholder="যেমন: landing door lock contact নোংরা ছিল"></div>
     <p><b>অন্য কিছু?</b></p>
@@ -134,6 +144,7 @@
   <div class="emailend">
     <p class="muted">সমাধান না হলে manufacturer-এর সাহায্য নিন: MAD AI এই কেসের তথ্য দিয়ে ইংরেজিতে ইমেইল লিখে দেবে।</p>
     <button id="endEmailBtn" class="primary" type="button">📧 Manufacturer-এর জন্য ইমেইল তৈরি করুন (English email)</button>
+    <button id="reportBtn" class="secondary" type="button">📄 রিপোর্ট দেখুন / PDF (Case report)</button>
   </div>
 </section>
 

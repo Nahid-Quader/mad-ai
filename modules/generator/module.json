@@ -48,5 +48,45 @@
     "label_bn": "জেনারেটর (Product Number)",
     "placeholder": "Product Number, যেমন: HEMS-G-0123",
     "required": true
-  }
+  },
+  "internet_early": true,
+  "knowledge_gaps": true,
+  "case_statuses": [
+    {
+      "value": "resolved",
+      "label": "সমাধান হয়েছে (Resolved)",
+      "fixed": "yes"
+    },
+    {
+      "value": "temporarily_resolved",
+      "label": "সাময়িক সমাধান (Temporarily resolved)",
+      "fixed": "partly"
+    },
+    {
+      "value": "partially_resolved",
+      "label": "আংশিক সমাধান (Partially resolved)",
+      "fixed": "partly"
+    },
+    {
+      "value": "unresolved",
+      "label": "সমাধান হয়নি (Unresolved)",
+      "fixed": "no"
+    },
+    {
+      "value": "awaiting_tools",
+      "label": "বিশেষ যন্ত্রের অপেক্ষায় (Awaiting specialist tools)",
+      "fixed": "no"
+    },
+    {
+      "value": "awaiting_manual",
+      "label": "ম্যানুয়াল / তথ্যের অপেক্ষায় (Awaiting manual)",
+      "fixed": "no"
+    },
+    {
+      "value": "needs_manufacturer",
+      "label": "Manufacturer-এর সাহায্য দরকার (Requires manufacturer assistance)",
+      "fixed": "no"
+    }
+  ],
+  "verify_question": "মেরামতের পর জেনারেটর চালিয়ে ও load দিয়ে পরীক্ষা করা হয়েছে? (Tested after the repair, running and on load?)"
 }

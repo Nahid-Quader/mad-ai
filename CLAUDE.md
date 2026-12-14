@@ -45,6 +45,11 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   (record JSON, each field with its source form / technician), `cases.unit_id`. Record fields in
   `modules/<id>/record.json`, brand suggestions in `catalog.json` (edit freely). The AI gets the
   record and the machine's earlier cases; it saves facts with `record_updates` (never over the form).
+- Generator knowledge (G6-G9): component records `modules/generator/components/*.json` (drafted by
+  `scripts/draft_components.py`, reviewed on `/admin/components`, found by `search_knowledge`);
+  part manuals matched to the record (`equipment.json` "component" + "match", `manuals.case_ids`,
+  `docs/GENERATOR_MANUALS.md`); `missing_info` → `/admin/gaps`; case statuses + "tested after the
+  repair" (`feedback.status/verified`); printable report `app/report.py`.
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
 - `app/ai.py`: all AI calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
   `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.

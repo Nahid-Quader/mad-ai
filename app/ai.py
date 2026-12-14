@@ -197,6 +197,10 @@ def turn_schema(module_id):
             "properties": {"field": {"type": "string", "enum": keys}, "value": _STR},
             "required": ["field", "value"], "additionalProperties": False}}
         schema["required"] = schema["required"] + ["record_updates"]
+    # Facts the AI needed but could not find (G8, the spec's knowledge gaps).
+    if modules.get(module_id).get("knowledge_gaps"):
+        schema["properties"]["missing_info"] = {"type": "array", "items": _STR}
+        schema["required"] = schema["required"] + ["missing_info"]
     # Test results PASS / FAIL / INCONCLUSIVE / NOT APPLICABLE / NOT TESTED (generator spec 14.1)
     for field in ("asks", "opening"):  # (both share one item definition after the copy)
         types = schema["properties"][field]["items"]["properties"]["answer_type"]["enum"]
@@ -245,7 +249,7 @@ def _run_tool(case, block, handlers=None):
             content = [{"type": "text", "text": handlers[block.name](args)}]
         elif block.name == "search_manual":
             scope = "other" if args.get("scope") == "other" else "this"
-            hits = manuals.search_pages(case["equipment_id"], args.get("query", ""), scope=scope)
+            hits = manuals.search_pages(manuals.case_ids(case), args.get("query", ""), scope=scope)
             if not hits:
                 text = ("No pages matched. Try other English words, synonyms or the table of contents."
                         if scope == "this" else "No other controller's manual matched.")
@@ -256,11 +260,11 @@ def _run_tool(case, block, handlers=None):
                                  for f, p, s, snip in hits)
             content = [{"type": "text", "text": text}]
         elif block.name == "search_knowledge":
-            hits = knowledge.search_knowledge(args.get("query", ""), case["equipment_id"])
+            hits = knowledge.search_knowledge(args.get("query", ""), manuals.case_ids(case))
             content = [{"type": "text", "text": "\n".join(hits) if hits else
                         "Nothing found in the knowledge tables or earlier cases for these words."}]
         elif block.name == "read_pages":
-            content = manuals.page_blocks(case["equipment_id"], args.get("manual", ""),
+            content = manuals.page_blocks(manuals.case_ids(case), args.get("manual", ""),
                                           args.get("pages") or [])
             if not content:
                 raise ValueError("no pages given")
@@ -306,7 +310,7 @@ def _pages_read(case, messages):
             continue
         for b in m["content"]:
             if b.get("type") == "tool_use" and b.get("name") == "read_pages":
-                doc = manuals.resolve_manual(case["equipment_id"], (b.get("input") or {}).get("manual", ""))
+                doc = manuals.resolve_manual(manuals.case_ids(case), (b.get("input") or {}).get("manual", ""))
                 for p in (b.get("input") or {}).get("pages") or []:
                     if doc and isinstance(p, int):
                         read.setdefault(p, doc)

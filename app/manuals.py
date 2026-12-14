@@ -31,9 +31,52 @@ def _load(path_str: str, mtime: float) -> dict:
     return m
 
 
+def _ids(equipment_id):
+    """One equipment id, or a list of them (a generator case: its own entry plus the manuals of
+    its parts, G7)."""
+    return [equipment_id] if isinstance(equipment_id, str) else list(equipment_id or [])
+
+
 def _manuals(equipment_id):
-    folder = config.MANUALS_DIR / equipment_id
-    return [_load(str(p), p.stat().st_mtime) for p in sorted(folder.glob("*.manual.json"))]
+    out = []
+    for eid in _ids(equipment_id):
+        folder = config.MANUALS_DIR / eid
+        out += [_load(str(p), p.stat().st_mtime) for p in sorted(folder.glob("*.manual.json"))]
+    return out
+
+
+def _norm(text):
+    return re.sub(r"[^a-z0-9]+", "", str(text or "").lower())
+
+
+def component_matches(module, record):
+    """Equipment folders of part manuals (G7) that fit this machine's record. A part manual's
+    equipment.json has "component" (controller, engine, avr, alternator, ats, ...) and "match":
+    a list of alternatives, each {record field: text}; an alternative fits when every field's value
+    contains its text (spaces, dashes and capitals ignored). Example for a DSE7320 manual:
+    "match": [{"controller_model": "7320"}, {"controller_model": "7310"}]."""
+    values = {k: _norm(v.get("value") if isinstance(v, dict) else v) for k, v in (record or {}).items()}
+    out = []
+    for e in list_equipment():
+        if e["module"] != module or not e.get("component"):
+            continue
+        for alt in e.get("match") or []:
+            if alt and all(_norm(t) and _norm(t) in values.get(f, "") for f, t in alt.items()):
+                out.append(e["id"])
+                break
+    return out
+
+
+def case_ids(case):
+    """The equipment ids whose manuals are "this machine's" for a case: the case's equipment, plus
+    for a numbered machine (a generator) the manuals of its parts that fit its record (G7)."""
+    ids = [case["equipment_id"]]
+    if case.get("unit_id"):
+        from . import db  # here: db is only needed for cases with a machine record
+        unit = db.get_unit(case.get("module") or "lift", case["unit_id"])
+        if unit:
+            ids += [i for i in component_matches(case.get("module"), unit["record"]) if i not in ids]
+    return ids
 
 
 def list_equipment():
@@ -61,6 +104,9 @@ def list_equipment():
                 # module's equipment, usable without a manual of its own (G1).
                 "module": meta.get("module", "lift"),
                 "general": bool(meta.get("general", False)),
+                # A part manual (G7): which part it is for and which records it fits.
+                "component": meta.get("component", ""),
+                "match": meta.get("match", []),
                 "manuals": [m.name.replace(".manual.json", ".pdf") for m in manuals],
             }
         )
@@ -87,6 +133,10 @@ def manual_map(equipment_id):
     """Short text the AI always sees: which manuals exist and their table of contents."""
     parts = []
     if not _manuals(equipment_id):
+        if isinstance(equipment_id, str) and (get_equipment(equipment_id) or {}).get("general"):
+            return ("This is a general entry for any make. The app note lists the manuals prepared "
+                    "for this machine's parts (search_manual scope \"this\" searches them); scope "
+                    "\"other\" searches the other manuals of this kind of equipment (ideas only).")
         return ("No manual is prepared for this equipment. search_manual with scope \"other\" "
                 "searches the other manuals of this kind of equipment (ideas only).")
     for m in _manuals(equipment_id):
@@ -108,14 +158,15 @@ def search_pages(equipment_id, query, limit=8, scope="this"):
     (another manual may cover what this one does not). Names that mean the same thing are
     searched too ("motherboard" also finds "MCB"). Returns [(manual_file, page, section, snippet)]."""
     from . import knowledge  # here: knowledge imports this module's neighbours at start-up
-    query = knowledge.expand_query(query, (get_equipment(equipment_id) or {}).get("module"))
+    query = knowledge.expand_query(query, (get_equipment(_ids(equipment_id)[0]) or {}).get("module"))
     terms = [t for t in dict.fromkeys(_WORD.findall(query.lower())) if t not in _STOP]
     if not terms:
         return []
     patterns = {t: re.compile(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])") for t in terms}
+    ids = _ids(equipment_id)
     if scope == "other":  # the other manuals of the same module only (G1)
-        module = (get_equipment(equipment_id) or {}).get("module", "lift")
-        manuals = [m for e in list_equipment() if e["id"] != equipment_id and e["module"] == module
+        module = (get_equipment(ids[0]) or {}).get("module", "lift")
+        manuals = [m for e in list_equipment() if e["id"] not in ids and e["module"] == module
                    for m in _manuals(e["id"])]
     else:
         manuals = _manuals(equipment_id)
@@ -254,7 +305,7 @@ def page_blocks(equipment_id, manual_file, pages):
     other = None
     if m is None:
         owner = manual_owner(manual_file)
-        if owner and owner != equipment_id:
+        if owner and owner not in _ids(equipment_id):
             other = get_equipment(owner)["name"]
             m = next(x for x in _manuals(owner) if x["file"] == manual_file)
     if m is None and len(manuals) == 1:

@@ -18,6 +18,77 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: generator test cases (plan G10, 14 Dec)
+- `tests/cases.json`: 17 generator cases tg-01 to tg-17 from the client's acceptance list
+  (spec Part 26): cranks but no start, fuel filter, fuel pump, air in fuel, injector, implausible
+  temperature reading, sudden high voltage, harmonics, CAN ECU alarm, SPN/FMI code, gas engine,
+  HFO, synchronisation, the technician's own diagnosis (AVR), an emergency (fuel on hot exhaust),
+  an oil change interval question and off-topic. A case can give `"module"` and the generator's
+  `"record"`.
+- `scripts/run_tests.py`: runs each case on its module's equipment (a generator case gets a test
+  Product Number with the case's record); `--module generator` runs only those.
+- Test-case collector form (`docs/testcase-collector/index.html`): "জেনারেটর (Generator)" as
+  equipment with brand / model; "Copy all as JSON" adds `module`. (The hosted form must be
+  published again to show it.)
+
+### Added: case statuses and the case report (plan G9, 14 Dec)
+- Generator cases end with the spec's statuses (Part 20.2): Resolved / Temporarily resolved /
+  Partially resolved / Unresolved / Awaiting specialist tools / Awaiting manual / Requires
+  manufacturer assistance (`module.json` "case_statuses"), plus "Tested after the repair, running
+  and on load?" (Part 25.7). Resolved without that test counts as partly solved for learning
+  (experience), so a replaced part alone never teaches that the fault was solved. Lift feedback
+  is unchanged (Yes / Partly / No). Database: `feedback.status`, `feedback.verified`.
+- "📄 রিপোর্ট দেখুন / PDF (Case report)" on the end screen (`app/report.py`,
+  `/api/cases/{id}/report`): a printable closure report or unresolved problem report made from the
+  case record, without an AI call: case and status, the machine's record, the complaint, the
+  problem tree grouped as confirmed / suspected / eliminated / not checked yet (a suspected cause
+  is never shown as confirmed), checks, readings and test results in order, repairs, the
+  technician's real cause, missing information, unverified internet findings, the manual pages
+  read, the summary. "Print → Save as PDF" on the phone makes the PDF.
+
+### Added: missing information list and earlier internet search for generators (plan G8, 14 Dec)
+- New answer field `missing_info` (generator only): facts about this exact machine the AI needed
+  and could not find. They go on a list (table `knowledge_gaps`, admin page `/admin/gaps`:
+  "Missing information (manuals to find)", mark found / ignore) with the generator's make and
+  model: the to-do list for the next manual research. In the report and the export
+  (`knowledge_gaps.json`).
+- Generator cases may use the internet search for a missing fact about the exact machine before
+  asking the technician for a document (spec Part 17.2), still at most twice per case and always
+  marked unverified (`module.json` "internet_early"). Lifts keep the last-resort rule.
+
+### Added: manuals per generator part, matched to the generator's record (plan G7, 14 Dec)
+- A part manual (controller, AVR, engine, alternator, ...) is a folder in `manuals/` whose
+  `equipment.json` has `"component"` and `"match"` (for example `[{"controller_model": "7320"}]`).
+  A generator case automatically uses every part manual that fits its record (`manuals.case_ids`):
+  `search_manual` scope "this", `read_pages`, the fault codes and the report use them. When a
+  manual becomes available (record filled before or during the case) the AI's note announces it
+  once with its table of contents. Part manuals are not shown on the start screen.
+- `scripts/extract_fault_codes.py` reads the folder's module: generator manuals get generator
+  wording (alarms by name such as "Low Oil Pressure", SPN / FMI codes, AVR fault tables) and
+  generator fault categories; shared fault names are reused only within the module.
+- `docs/GENERATOR_MANUALS.md`: how to get, place and prepare a generator manual, with the list of
+  first documents (DSE and ComAp need a free account on their sites; nothing is downloaded around
+  a login).
+- Tested with the Leroy Somer R250 AVR manual (4067 en, a distributor's public copy; kept locally,
+  not in git): 6 fault entries; a real AI turn on "480 V on a 400 V generator" searched and read
+  the R250 fault and settings pages, built a tree with AVR, speed, rotating diodes, sensing wire
+  and display error, and told the technician to take the load off and not bypass the protection
+  (about 0.6 US cents).
+
+### Added: component knowledge records (plan G6, 14 Dec)
+- The spec's "most important development task" (Parts 6-7): one record per generator component
+  (about 180, list in `modules/generator/component_list.json`, editable): function, how it works,
+  failure modes, symptoms, how to tell it is not this part, a **basic test** with ordinary tools,
+  an **expert test** with instruments (steps, PASS, what FAIL means), what it applies to, safety.
+  Drafted once by `scripts/draft_components.py generator` (Sonnet 5.5, about 2 US dollars) as
+  general engineering knowledge without model-specific values; saved as editable files
+  `modules/generator/components/<system>.json`.
+- Every record starts as NEEDS REVIEW. Admin page `/admin/components` ("Component records
+  (review)"): each record in full with ✓ Approve / ✗ Reject / ↺ Needs review (table
+  `component_reviews`, in the export). A record edited after approval is NEEDS REVIEW again.
+- The diagnosis AI finds the records with `search_knowledge` (generator only; rejected ones
+  left out), labelled with their status and "general knowledge".
+
 ### Added: answer language Bangla or English (plan G3, Nahid's request, 14 Dec)
 - Start screen: "উত্তরের ভাষা (Answer language): বাংলা | English" (default বাংলা, remembered on
   the phone). The case keeps its language (`cases.language`); in a case, "Answer in English?" /
@@ -104,8 +175,8 @@ Plan: `docs/PLAN_V3_MODULES.md`, steps G1 (module layer), G4 (generator workflow
 - Admin knowledge tables page: one section per module. Manufacturer email record: "Equipment"
   instead of "Controller" for generators. `scripts/run_tests.py` uses the equipment's module.
 - Tested: lift and generator cases in test mode (start, message, tap answers, PASS / FAIL, email,
-  admin page); one real AI turn on a generator case ("cranks but does not start", Haiku, about 5 US
-  cents): engine workflow, a 9-cause tree, first question the engine model and injection type.
+  admin page); one real AI turn on a generator case ("cranks but does not start", Haiku, about half a US
+  cent): engine workflow, a 9-cause tree, first question the engine model and injection type.
 
 ### Changed: MAD AI is for any country; the first release is in Bangladesh (Nahid's request, 14 Dec)
 - Two new settings (`app/config.py`, `.env.example`): `COUNTRY` (default `Bangladesh`) and

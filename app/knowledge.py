@@ -126,6 +126,52 @@ def equipment_name(equipment_id):
     return (manuals.get_equipment(equipment_id) or {}).get("name", equipment_id)
 
 
+# ---------- Component records (G6: how each part works and how to test it) ----------
+
+COMPONENT_STATUS = {"needs_review": "NEEDS REVIEW", "verified": "VERIFIED", "rejected": "REJECTED"}
+
+
+def record_hash(record):
+    """A fingerprint of a record's content: an approval holds only for the text that was read."""
+    import hashlib
+    body = {k: v for k, v in record.items() if k not in ("status", "review")}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def components(module):
+    """Every component record of a module (modules/<id>/components/*.json), each with its review
+    status: "verified" or "rejected" when a person decided and the record is unchanged since,
+    else "needs_review"."""
+    folder = modules.MODULES_DIR / module / "components"
+    if not folder.exists():
+        return []
+    reviews = db.component_reviews(module)
+    out = []
+    for f in sorted(folder.glob("*.json")):
+        data = _read(str(f), f.stat().st_mtime)
+        for r in data.get("records", []):
+            rev = reviews.get(r.get("id", ""))
+            h = record_hash(r)
+            status = rev["status"] if rev and rev["content_hash"] == h else "needs_review"
+            out.append(dict(r, status=status, review=rev, hash=h, system_title=data.get("title", "")))
+    return out
+
+
+def _component_line(r):
+    """One component record as a short text for the diagnosis AI."""
+    bt, et = r.get("basic_test", {}), r.get("expert_test", {})
+    steps = lambda t: " ".join(f"{i}) {s}" for i, s in enumerate(t.get("steps", []), 1))
+    return (f"[component record, {COMPONENT_STATUS.get(r['status'], r['status'])}, general knowledge] "
+            f"{r['name']}" + (f" (also: {', '.join(r['aliases'])})" if r.get("aliases") else "")
+            + f" | function: {r.get('function', '')} | fails: {'; '.join(r.get('failure_modes', []))}"
+            + f" | not the part when: {r.get('not_the_part', '')}"
+            + f" | BASIC TEST (tools: {', '.join(bt.get('tools', [])) or 'none'}): {steps(bt)} PASS: {bt.get('pass', '')}"
+            + f" FAIL means: {bt.get('fail_means', '')}"
+            + f" | EXPERT TEST ({', '.join(et.get('instruments', et.get('tools', [])))}): {steps(et)} PASS: {et.get('pass', '')}"
+            + f" FAIL means: {et.get('fail_means', '')}"
+            + f" | applies to: {r.get('applies_to', '')} | safety: {'; '.join(r.get('safety', []))}")[:2200]
+
+
 # ---------- Generic knowledge tables and experience (the client's Source 1) ----------
 
 def _words(text):
@@ -136,13 +182,24 @@ def search_knowledge(query, equipment_id="", limit=8, module=None):
     """Keyword search over the knowledge tables (physical, electrical, parts, other questions),
     every controller's fault codes and the experience of finished cases. Entries from another
     controller are labelled so: ideas, never facts about this machine. Returns text lines."""
-    module = module or equipment_module(equipment_id) if equipment_id else module
+    ids = [equipment_id] if isinstance(equipment_id, str) else list(equipment_id or [])
+    module = (module or equipment_module(ids[0])) if ids else module
     want = _words(expand_query(query, module))
     if not want:
         return []
-    other = lambda eq: (f"OTHER CONTROLLER {equipment_name(eq)}, idea only; "
-                        if eq and equipment_id and eq != equipment_id else "")
+    other = lambda eq: (f"OTHER {'CONTROLLER' if module in (None, modules.DEFAULT) else 'EQUIPMENT'} "
+                        f"{equipment_name(eq)}, idea only; " if eq and ids and eq not in ids else "")
     hits = []
+    for r in components(module) if module else []:  # G6: how parts work and how to test them
+        if r["status"] == "rejected":
+            continue
+        text = f"{r['name']} {' '.join(r.get('aliases', []))} {r.get('function', '')} " \
+               f"{' '.join(r.get('failure_modes', []))} {' '.join(r.get('symptoms', []))}"
+        score = len(want & _words(text))
+        if score:
+            # The part's own name counts double: "fuel filter test" should find the filter first.
+            score += 2 * len(want & _words(r["name"] + " " + " ".join(r.get("aliases", []))))
+            hits.append((score, _component_line(r)))
     for eq, data in fault_files(module=module):
         for c in data["codes"]:
             text = f"{c['code']} {c['description']} {c.get('concept', '')} " + " ".join(
@@ -193,7 +250,8 @@ def fault_files(equipment_id=None, module=None):
     """[(equipment_id, data)] for every fault code file (one equipment, one module, or all).
     Concept ids of other modules than lift get the module in front (modules.concept_id), so a
     generator fault never shares a saved tree with a lift fault."""
-    folders = ([config.MANUALS_DIR / equipment_id] if equipment_id
+    ids = [equipment_id] if isinstance(equipment_id, str) else list(equipment_id or [])
+    folders = ([config.MANUALS_DIR / i for i in ids] if ids
                else sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()))
     out = []
     for folder in folders:
