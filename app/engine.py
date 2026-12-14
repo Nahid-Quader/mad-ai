@@ -24,6 +24,15 @@ ANSWER_TEXT = {"yes": "হ্যাঁ", "no": "না", "unknown": "জান�
                # Test results (generator spec Part 14.1; answer_type "test", other modules only)
                "pass": "✓ PASS", "fail": "✗ FAIL", "inconclusive": "? INCONCLUSIVE",
                "na": "NOT APPLICABLE", "not_tested": "NOT TESTED (পরীক্ষা করা যায়নি)"}
+# The same answers in an English case (G3).
+ANSWER_TEXT_EN = {"yes": "Yes", "no": "No", "unknown": "Don't know / can't check",
+                  "done": "✓ Done", "problem": "✗ Problem", "pass": "✓ PASS", "fail": "✗ FAIL",
+                  "inconclusive": "? INCONCLUSIVE", "na": "NOT APPLICABLE", "not_tested": "NOT TESTED"}
+
+
+def case_lang(case):
+    """The case's language: "bn" (Bangla, the default) or "en" (English)."""
+    return "en" if (case or {}).get("language") == "en" else "bn"
 
 
 class AnswerError(Exception):
@@ -240,6 +249,12 @@ def _internet_handler(case, state, last_text):
 def state_note(case, state, fault_entry, first=False, problem=None, last_text=""):
     lines = ["[App state]",
              f"Workflow: {state['workflow'] or 'not chosen yet'}. Stage: {state['stage']}."]
+    if case_lang(case) == "en":  # G3: the technician chose English in the app
+        lines.append("Language: the technician chose English. Write say, text and why in English "
+                     "(simple words, short sentences). The problem tree stays short English.")
+    elif any(e["kind"] == "language" for e in db.list_evidence(case["id"])):
+        lines.append("Language: the technician switched back to Bangla. Write say, text and why in "
+                     "Bangla again.")
     if problem:
         lines.append(f"Known problem (no fault code): {problem}. Use this exact name in problem_name.")
     elif first and not state["fault_code"] and not state["tree"]:
@@ -309,23 +324,29 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
 
 # ---------- Checking and applying the AI's reply ----------
 
-def _opening(state, reply):
-    """The fault's standard opening questions, if this reply is where they start; else []."""
+def _opening(state, reply, lang=None):
+    """The fault's standard opening questions, if this reply is where they start; else [].
+    lang: the case's language; saved questions written in the other language are translated
+    (once; the translation is kept), in the same order."""
     if state["opening_used"] or reply["stage"] in ("emergency", "answer", "escalate"):
         return []  # an emergency gets no questions; a plain question waits until the fault is real
     if not state["tree"] and reply["tree_new"]:
         return reply["opening"]  # a new tree: its opening questions are new too
     saved = db.get_tree(state["tree_id"]) if state["tree_id"] else None
-    return saved["opening"] if saved else []
+    if not saved:
+        return []
+    if lang and saved.get("lang", "bn") != lang:
+        return ai.translate_asks(saved["opening"], lang)
+    return saved["opening"]
 
 
-def final_asks(state, reply):
+def final_asks(state, reply, lang=None):
     """What the technician will be asked, in order: the opening questions not answered yet (shown
     by the app in the saved order, so every case of a fault starts the same way), then the AI's
     own asks."""
     if reply["stage"] == "emergency":
         return []  # emergency instructions only (safety rule): nothing else to answer
-    opening = _opening(state, reply)
+    opening = _opening(state, reply, lang)
     done = set(reply["opening_answered"])
     known = {a["text"].strip() for a in opening}
     rest = [a for a in reply["asks"] if a["text"].strip() not in known]  # no question twice
@@ -392,7 +413,7 @@ def rule_problems(state, reply, equipment_id="", module=None):
 def _apply(case, state, reply):
     """Update the state and the evidence from the AI's reply."""
     cid = case["id"]
-    asks = final_asks(state, reply)  # before the tree changes: it decides about the opening
+    asks = final_asks(state, reply, case_lang(case))  # before the tree changes: it decides about the opening
     if _opening(state, reply):
         state["opening_used"] = 1
     if reply["stage"] != state["stage"]:
@@ -440,7 +461,8 @@ def _apply(case, state, reply):
     if added and state["concept_id"] and not state["tree_id"]:
         causes = [{k: c[k] for k in ("id", "parent", "cause", "source", "check")} for c in state["tree"]]
         state["tree_id"] = db.add_tree(state["concept_id"], case["equipment_id"], "learned",
-                                       causes, reply["opening"] or reply["asks"], cid, title)
+                                       causes, reply["opening"] or reply["asks"], cid, title,
+                                       case_lang(case))
         if not state["tree_id"]:  # another case saved one at the same moment: use theirs later
             state["tree_id"] = (db.active_tree(state["concept_id"]) or {}).get("id")
 
@@ -545,7 +567,8 @@ def _new_tree_version(case, state, extra):
         added.append(new)
     if not added:
         return None
-    db.add_tree(state["concept_id"], case["equipment_id"], "learned", causes, base["opening"], case["id"])
+    db.add_tree(state["concept_id"], case["equipment_id"], "learned", causes, base["opening"], case["id"],
+                lang=base.get("lang", "bn"))
     db.add_evidence(case["id"], state["stage"], "cause", "new tree version with: "
                     + "; ".join(c["cause"] for c in added))
     return added
@@ -560,7 +583,7 @@ def on_close(case):
     found = [{"id": c["id"], "cause": c["cause"], "status": c["status"]}
              for c in state["tree"] if c.get("status") in CAUSE_FOUND]
     done = [e["text"].rsplit(" → ", 1)[0] for e in db.list_evidence(case["id"])
-            if e["kind"] == "answer" and e["text"].endswith(ANSWER_TEXT["done"])]
+            if e["kind"] == "answer" and e["text"].endswith((ANSWER_TEXT["done"], ANSWER_TEXT_EN["done"]))]
     old = db.get_experience(case["id"]) or {}
     db.save_experience({"case_id": case["id"], "concept_id": state["concept_id"],
                         "equipment_id": case["equipment_id"], "fault_code": state["fault_code"],
@@ -703,7 +726,7 @@ def handle_message(case, text, photo_blocks):
              if not state["tree"] and not state["fault_code"] else {})
     relevant, code, problem_id = ai.check_message(last_reply, text, known, mod)
     if not relevant:
-        return [{"role": "assistant", "text": ai.off_topic_reply(mod), "citations": []}], True
+        return [{"role": "assistant", "text": ai.off_topic_reply(mod, case_lang(case)), "citations": []}], True
 
     content = list(photo_blocks)
     if state["answers"]:
@@ -755,7 +778,7 @@ def handle_answer(case, value):
             raise AnswerError("একটি সংখ্যা লিখুন। (Enter a number.)")
         shown = f"{value} {ask['unit']}".strip()
     elif value in allowed.get(ask["answer_type"], ("unknown",)):
-        shown = ANSWER_TEXT[value]
+        shown = (ANSWER_TEXT_EN if case_lang(case) == "en" else ANSWER_TEXT)[value]
     else:
         raise AnswerError("এই উত্তরটি এই প্রশ্নের জন্য নয়। (Wrong answer type.)")
 

@@ -171,3 +171,9 @@ dialog.unitdlg label input { margin: 2px 0 0; }
 dialog.unitdlg .src { background: #fff3cd; color: #6b5300; border-radius: 6px; padding: 0 6px; font-size: 12px; }
 dialog.unitdlg .row { display: flex; gap: 8px; position: sticky; bottom: 0; background: #fff; padding-top: 8px; }
 dialog.unitdlg .row button { margin-top: 0; }
+
+/* Answer language (G3) */
+.langswitch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.langswitch button { background: #eef1f4; border: 1px solid #d5dce3; border-radius: 999px; padding: 4px 14px; font-size: 14px; margin: 0; width: auto; color: #1f2a35; }
+.langswitch button.on { background: #1565c0; border-color: #1565c0; color: #fff; }
+.langbtn { float: right; margin: -4px 0 4px; }

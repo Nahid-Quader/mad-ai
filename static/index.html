@@ -40,6 +40,11 @@
 
 <!-- Step 1-2: equipment and site -->
 <section id="viewStart" class="view" hidden>
+  <!-- G3: the language MAD AI answers in (the screen labels stay Bangla with English) -->
+  <div class="langswitch" role="group" aria-label="Language">
+    <span class="muted">উত্তরের ভাষা (Answer language):</span>
+    <button type="button" data-lang="bn">বাংলা</button><button type="button" data-lang="en">English</button>
+  </div>
   <div id="startNotice" class="notice">
     <b>নিরাপত্তা:</b> এটি একটি পরীক্ষামূলক (prototype) সহকারী। AI ভুল করতে পারে।
     সব কাজ নিরাপত্তা নিয়ম ও প্রশিক্ষণ মেনে করুন। wiring-এ হাত দেওয়ার আগে power বন্ধ ও lockout করুন
@@ -78,6 +83,7 @@
 <!-- Step 3: conversation -->
 <section id="viewChat" class="view" hidden>
   <div id="caseBar" class="casebar"></div>
+  <button id="langBtn" class="linkbtn langbtn" type="button"></button>
   <div id="messages"></div>
   <div id="typing" class="typing" hidden>MAD AI ভাবছে…</div>
   <!-- Bottom dock: photos ready to send, voice status, the message box and Finish case stay together -->

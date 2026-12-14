@@ -149,7 +149,8 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   অনুশীলন. Trying things out never sets a fault's saved tree in the real database.
 
 ## Language rules (product)
-- The app and the AI speak **Bangla first**. Technical terms, fault codes, terminal names,
+- The app and the AI speak **Bangla first**; English is an option per case (G3: `cases.language`,
+  the app note tells the AI; saved opening questions are translated once into `translations`). Technical terms, fault codes, terminal names,
   part names and units stay in **English, exactly as in the manual**.
 - Manuals are in English.
 - UI text: Bangla, with short English in brackets where it helps.

@@ -18,6 +18,26 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: answer language Bangla or English (plan G3, Nahid's request, 14 Dec)
+- Start screen: "উত্তরের ভাষা (Answer language): বাংলা | English" (default বাংলা, remembered on
+  the phone). The case keeps its language (`cases.language`); in a case, "Answer in English?" /
+  "বাংলায় উত্তর চান?" switches it from the next reply on (`POST /api/cases/{id}/language`).
+- The AI: the per-turn app note says "Language: the technician chose English" (or that the
+  technician switched back to Bangla); the fixed instructions are unchanged, so caching keeps
+  working. The problem tree stays short English in both.
+- Saved opening questions of a fault are shown in the case's language: a tree written in the
+  other language is translated once by a small AI call (Haiku) and the translation is kept
+  (table `translations`), so every case of the fault still starts with the same questions in the
+  same order. New trees remember their language (`trees.lang`).
+- English versions of the app's own texts: answer buttons (Yes / No / Done / Problem / PASS ...),
+  the shown tap answer, the welcome message, "Why?", "Listen", the off-topic reply, the case
+  summary (written in English for an English case).
+- Voice: speech recognition and read-aloud in English (en-US) for English cases; English voice
+  input also works on iPhone, so the 🎤 is shown there in English mode.
+- Screen labels stay Bangla with English in brackets (a full English screen comes with the
+  settings menu). The manufacturer email stays English.
+- Files: `app/db.py`, `app/engine.py`, `app/ai.py`, `app/main.py`, `static/`.
+
 ### Added: every generator has its own Product Number, record and history (plan G2, 14 Dec)
 - Start screen, Generator: "৩. জেনারেটর (Product Number)": the project's generators as cards (brand,
   engine model, kVA, number of cases); type a Product Number and "যোগ করুন (Add)" to add one. A

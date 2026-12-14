@@ -1,6 +1,10 @@
 // MAD AI prototype front end: plain JavaScript, no build step.
 const $ = (id) => document.getElementById(id);
-const state = { code: localStorage.getItem("madai_code") || "", equipment: null, caseId: null, photos: [] };
+const state = { code: localStorage.getItem("madai_code") || "", equipment: null, caseId: null, photos: [],
+                lang: localStorage.getItem("madai_lang") === "en" ? "en" : "bn", caseLang: null };
+// G3: the language of the open case (or of the start screen): Bangla by default, or English.
+const lang = () => state.caseLang || state.lang;
+const L = (bn, en) => (lang() === "en" ? en : bn);
 
 function show(view) {
   for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== view;
@@ -75,7 +79,7 @@ function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
     }
     if (window.speechSynthesis) {
       const say = document.createElement("button");
-      say.type = "button"; say.className = "saybtn"; say.textContent = "🔊 শুনুন";
+      say.type = "button"; say.className = "saybtn"; say.textContent = L("🔊 শুনুন", "🔊 Listen");
       say.onclick = () => speak(text, say);
       div.appendChild(say);
     }
@@ -104,30 +108,32 @@ function askTools(ask, waiting) {
     row.className = "answer";
     const btn = (value, label, cls = "") =>
       `<button type="button" class="${cls}" data-v="${value}">${label}</button>`;
-    if (ask.answer_type === "yes_no") row.innerHTML = btn("yes", "হ্যাঁ", "yes") + btn("no", "না", "no");
-    else if (ask.answer_type === "done") row.innerHTML = btn("done", "✓ হয়েছে", "yes") + btn("problem", "✗ সমস্যা", "no");
+    if (ask.answer_type === "yes_no") row.innerHTML = btn("yes", L("হ্যাঁ", "Yes"), "yes") + btn("no", L("না", "No"), "no");
+    else if (ask.answer_type === "done") row.innerHTML = btn("done", L("✓ হয়েছে", "✓ Done"), "yes") + btn("problem", L("✗ সমস্যা", "✗ Problem"), "no");
     // A component test's result (generator): PASS / FAIL / INCONCLUSIVE / NOT APPLICABLE / NOT TESTED
     else if (ask.answer_type === "test") row.innerHTML = btn("pass", "✓ PASS", "yes") + btn("fail", "✗ FAIL", "no")
-      + btn("inconclusive", "? অনিশ্চিত (Inconclusive)") + btn("na", "প্রযোজ্য নয় (N/A)");
+      + btn("inconclusive", L("? অনিশ্চিত (Inconclusive)", "? Inconclusive")) + btn("na", L("প্রযোজ্য নয় (N/A)", "Not applicable"));
     else if (ask.answer_type === "number") {
-      row.innerHTML = `<input type="number" inputmode="decimal" step="any" placeholder="সংখ্যা">
-        <span class="unit">${esc(ask.unit || "")}</span><button type="button" class="yes num">পাঠান</button>`;
+      row.innerHTML = `<input type="number" inputmode="decimal" step="any" placeholder="${L("সংখ্যা", "Number")}">
+        <span class="unit">${esc(ask.unit || "")}</span><button type="button" class="yes num">${L("পাঠান", "Send")}</button>`;
       const input = row.querySelector("input");
       row.querySelector(".num").onclick = () => { if (input.value.trim()) answer(input.value.trim(), box); };
       input.onkeydown = (e) => { if (e.key === "Enter") row.querySelector(".num").click(); };
     } else {
       row.innerHTML = `<p class="hint">${ask.answer_type === "photo"
-        ? "📷 দিয়ে ছবি তুলে পাঠান।" : "নিচে লিখে" + (VOICE_OK ? " বা 🎤 বলে" : "") + " উত্তর দিন।"}</p>`;
+        ? L("📷 দিয়ে ছবি তুলে পাঠান।", "Take a photo with 📷 and send it.")
+        : L("নিচে লিখে" + (voiceOk() ? " বা 🎤 বলে" : "") + " উত্তর দিন।",
+            "Type" + (voiceOk() ? " or 🎤 speak" : "") + " your answer below.")}</p>`;
     }
     row.insertAdjacentHTML("beforeend", ask.answer_type === "test"
-      ? btn("not_tested", "পরীক্ষা করা যায়নি (Not tested)", "unknown")
-      : btn("unknown", "জানি না / পারছি না", "unknown"));
+      ? btn("not_tested", L("পরীক্ষা করা যায়নি (Not tested)", "Not tested"), "unknown")
+      : btn("unknown", L("জানি না / পারছি না", "Don't know / can't check"), "unknown"));
     for (const b of row.querySelectorAll("button[data-v]")) b.onclick = () => answer(b.dataset.v, box);
     box.appendChild(row);
   }
   if (ask.why) {
     const why = document.createElement("button");
-    why.type = "button"; why.className = "why"; why.textContent = "কেন?";
+    why.type = "button"; why.className = "why"; why.textContent = L("কেন?", "Why?");
     const text = document.createElement("p");
     text.className = "whytext"; text.hidden = true; text.textContent = ask.why;
     why.onclick = () => { text.hidden = !text.hidden; };
@@ -412,26 +418,59 @@ $("startBtn").onclick = async () => {
     const { case_id } = await api("/api/cases", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ equipment_id: state.equipment.id, site: $("siteInput").value,
-                             technician: $("techInput").value, unit_id: mod && mod.units ? state.unit || "" : "" }),
+                             technician: $("techInput").value, unit_id: mod && mod.units ? state.unit || "" : "",
+                             language: state.lang }),
     });
     openCase(case_id, state.equipment.name, $("siteInput").value, state.equipment.id, state.equipment.module,
-             mod && mod.units ? state.unit : "");
+             mod && mod.units ? state.unit : "", state.lang);
   } catch (e) { toast(e.message); }
 };
 
-function openCase(caseId, equipmentName, site, equipmentId, module, unitId) {
+function openCase(caseId, equipmentName, site, equipmentId, module, unitId, language) {
+  state.caseLang = language === "en" ? "en" : "bn";
+  updateVoiceUI(); updateLangBtn();
   state.caseId = caseId;
   state.equipmentId = equipmentId;
   state.caseModule = module || "lift";
   localStorage.setItem("madai_case", caseId);
   $("messages").innerHTML = "";
   $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${unitId ? unitId + " · " : equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
-  addMessage("assistant",
+  addMessage("assistant", L(
     "সমস্যাটি বলুন: কী হচ্ছে, display-এ কোনো **fault code** আছে কিনা, কখন থেকে শুরু হয়েছে, আর কী কী চেষ্টা করেছেন। " +
-    "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন: 📷 ক্যামেরা, 🖼️ গ্যালারি।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**");
+    "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন: 📷 ক্যামেরা, 🖼️ গ্যালারি।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**",
+    "Describe the problem: what happens, whether a **fault code** is shown, since when, and what you have tried. " +
+    "You can also send a photo of the nameplate or the fault display: 📷 camera, 🖼️ gallery.\n\n**Make sure the area is safe before you start.**"));
   show("viewChat");
   $("textInput").focus();
 }
+
+// ---------- Answer language (G3) ----------
+function updateLangSwitch() {
+  for (const b of document.querySelectorAll(".langswitch button")) b.classList.toggle("on", b.dataset.lang === state.lang);
+}
+for (const b of document.querySelectorAll(".langswitch button")) {
+  b.onclick = () => {
+    state.lang = b.dataset.lang === "en" ? "en" : "bn";
+    localStorage.setItem("madai_lang", state.lang);
+    updateLangSwitch(); updateVoiceUI();
+  };
+}
+updateLangSwitch();
+
+// In a case: switch the language MAD AI answers in from the next reply on.
+function updateLangBtn() {
+  $("langBtn").textContent = state.caseLang === "en" ? "বাংলায় উত্তর চান?" : "Answer in English?";
+}
+$("langBtn").onclick = async () => {
+  const want = state.caseLang === "en" ? "bn" : "en";
+  try {
+    await api(`/api/cases/${state.caseId}/language`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language: want }) });
+    state.caseLang = want;
+    updateLangBtn(); updateVoiceUI();
+    toast(want === "en" ? "MAD AI will answer in English from the next reply." : "পরের উত্তর থেকে MAD AI বাংলায় লিখবে।");
+  } catch (e) { toast(e.message); }
+};
 
 // ---------- Photos: shrink on the phone before upload (saves data and AI cost) ----------
 function shrinkImage(file, maxSide = 1568) {
@@ -516,8 +555,17 @@ $("photoClose").onclick = () => $("photoDialog").close();
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 // iPhone: every browser there uses Apple's speech recognition, and Apple does not offer Bangla
 // (not even in the keyboard's dictation). The 🎤 could only fail there, so it is not shown.
-const VOICE_OK = !!Speech && !micDevice().startsWith("ios");
-if (!VOICE_OK) $("textInput").placeholder = "সমস্যা লিখুন: fault code, কী হচ্ছে…";
+// English (G3) works on iPhone too.
+const voiceOk = () => !!Speech && (lang() === "en" || !micDevice().startsWith("ios"));
+function updateVoiceUI() {
+  $("micBtn").hidden = !voiceOk();
+  $("micBtn").title = $("micBtn").ariaLabel = L("বাংলায় বলুন (Speak in Bangla)", "Speak in English");
+  $("textInput").placeholder = voiceOk()
+    ? L("সমস্যা লিখুন বা 🎤 চেপে বলুন: fault code, কী হচ্ছে…", "Type or press 🎤 and speak: fault code, what happens…")
+    : L("সমস্যা লিখুন: fault code, কী হচ্ছে…", "Type the problem: fault code, what happens…");
+  $("micStatus").textContent = L("🔴 শুনছি… বাংলায় বলুন। একটু থামলেও শুনতে থাকবে; শেষ হলে 🎤 আবার চাপুন। (Listening)",
+    "🔴 Listening… speak in English. Press 🎤 again when you are done.");
+}
 const voice = { rec: null, before: "" };
 
 // discard=true (used when sending): throw away words that arrive late, so the text that was just
@@ -640,10 +688,10 @@ function voiceField(placeholder) {
   box.rows = 2; box.placeholder = placeholder;
   box.spellcheck = false;  // Chrome checks spelling as English and marks every Bangla word
   wrap.appendChild(box);
-  if (VOICE_OK) {
+  if (voiceOk()) {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "iconbtn mic"; btn.textContent = "🎤";
-    btn.title = btn.ariaLabel = "বাংলায় বলুন (Speak in Bangla)";
+    btn.title = btn.ariaLabel = L("বাংলায় বলুন (Speak in Bangla)", "Speak in English");
     btn.onclick = () => toggleVoice(box, btn);
     wrap.appendChild(btn);
   }
@@ -708,7 +756,7 @@ const MAX_LISTEN_MS = 120000;
 function listen() {
   const box = voice.box;
   const rec = new Speech();
-  rec.lang = "bn-BD";          // Bangla (Bangladesh)
+  rec.lang = lang() === "en" ? "en-US" : "bn-BD";  // Bangla (Bangladesh), or English (G3)
   rec.interimResults = true;   // show words while the technician is still speaking
   rec.continuous = false;
   voice.before = box.value.trim() ? box.value.trimEnd() + " " : "";
@@ -748,10 +796,8 @@ function listen() {
   voice.rec = rec;
 }
 
-if (VOICE_OK) {
-  $("micBtn").hidden = false;
-  $("micBtn").onclick = () => toggleVoice($("textInput"), $("micBtn"));
-}
+$("micBtn").onclick = () => toggleVoice($("textInput"), $("micBtn"));
+updateVoiceUI();
 
 // ---------- Chat ----------
 $("composer").onsubmit = async (ev) => {
@@ -824,6 +870,7 @@ $("newCaseBtn").onclick = () => {
   $("feedbackForm").reset();
   state.caseId = null;
   state.caseModule = null;  // the red button follows the start screen's module again
+  state.caseLang = null; updateVoiceUI();
   show("viewStart");
 };
 
@@ -1059,7 +1106,7 @@ const reading = { btn: null, timer: null };
 function stopSpeaking() {
   window.speechSynthesis.cancel();
   clearInterval(reading.timer);
-  if (reading.btn) reading.btn.textContent = "🔊 শুনুন";
+  if (reading.btn) reading.btn.textContent = L("🔊 শুনুন", "🔊 Listen");
   reading.btn = null;
 }
 
@@ -1071,13 +1118,14 @@ function speak(text, btn) {
   const clean = text.replace(/\*\*/g, "").replace(/\[\d+\]/g, "").replace(/^\s*[-•]\s+/gm, "");
   // Short pieces: phones stop reading long texts in one go.
   const parts = clean.split(/(?<=[।?!])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
-  const voice = synth.getVoices().find((v) => v.lang.toLowerCase().replace("_", "-").startsWith("bn"));
-  if (!voice) toast("বাংলা ভয়েস না থাকলে: Settings → Text-to-speech → Google → Bangla ইনস্টল করুন।");
+  const want = lang() === "en" ? "en" : "bn";
+  const voice = synth.getVoices().find((v) => v.lang.toLowerCase().replace("_", "-").startsWith(want));
+  if (!voice && want === "bn") toast("বাংলা ভয়েস না থাকলে: Settings → Text-to-speech → Google → Bangla ইনস্টল করুন।");
   reading.btn = btn;
-  btn.textContent = "⏹ থামান";
+  btn.textContent = L("⏹ থামান", "⏹ Stop");
   for (const part of parts) {
     const u = new SpeechSynthesisUtterance(part);
-    u.lang = "bn-BD";
+    u.lang = want === "en" ? "en-US" : "bn-BD";
     if (voice) u.voice = voice;
     synth.speak(u);
   }
@@ -1089,7 +1137,7 @@ if (window.speechSynthesis) speechSynthesis.getVoices();  // start loading the v
 async function resumeCase(caseId) {
   const { case: c, messages, waiting, retry } = await api(`/api/cases/${caseId}`);
   if (c.status !== "open") return false;
-  openCase(c.id, c.equipment_name, c.site, c.equipment_id, c.module, c.unit_id);
+  openCase(c.id, c.equipment_name, c.site, c.equipment_id, c.module, c.unit_id, c.language);
   messages.forEach((m, i) => addMessage(m.role, m.text, m.citations, m.photo_count, {
     id: m.id, ai: m.ai, ask: m.ask, stage: m.stage,
     waiting: waiting && i === messages.length - 1,  // only the newest question takes answers

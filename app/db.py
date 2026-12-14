@@ -191,6 +191,16 @@ def init():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(cases)")]
         if "unit_id" not in cols:
             c.execute("ALTER TABLE cases ADD COLUMN unit_id TEXT NOT NULL DEFAULT ''")
+        # G3: the case's language (bn = Bangla, en = English) and the language a tree's opening
+        # questions were written in; translations of the app's own texts are kept, made once.
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(cases)")]
+        if "language" not in cols:
+            c.execute("ALTER TABLE cases ADD COLUMN language TEXT NOT NULL DEFAULT 'bn'")
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(trees)")]
+        if "lang" not in cols:
+            c.execute("ALTER TABLE trees ADD COLUMN lang TEXT NOT NULL DEFAULT 'bn'")
+        c.execute("CREATE TABLE IF NOT EXISTS translations (lang TEXT NOT NULL, source TEXT NOT NULL,"
+                  " text TEXT NOT NULL, PRIMARY KEY (lang, source))")
         c.executescript(
             """
             -- One row per machine (generator spec Part 3.2 and 4: every generator has its own
@@ -209,15 +219,37 @@ def init():
         )
 
 
-def create_case(equipment_id, equipment_name, site, technician, module="lift", unit_id="") -> str:
+def create_case(equipment_id, equipment_name, site, technician, module="lift", unit_id="",
+                language="bn") -> str:
     case_id = uuid.uuid4().hex[:12]
     with connect() as c:
         c.execute(
             "INSERT INTO cases (id, created_at, equipment_id, equipment_name, site, technician, module,"
-            " unit_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (case_id, _now(), equipment_id, equipment_name, site, technician, module, unit_id),
+            " unit_id, language) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (case_id, _now(), equipment_id, equipment_name, site, technician, module, unit_id, language),
         )
     return case_id
+
+
+def set_case_language(case_id, language):
+    with connect() as c:
+        c.execute("UPDATE cases SET language = ? WHERE id = ?", (language, case_id))
+
+
+def get_translations(lang, sources):
+    """{source text: translation} of the ones already made."""
+    if not sources:
+        return {}
+    with connect() as c:
+        rows = c.execute(f"SELECT source, text FROM translations WHERE lang = ? AND source IN"
+                         f" ({', '.join('?' for _ in sources)})", (lang, *sources)).fetchall()
+    return {r["source"]: r["text"] for r in rows}
+
+
+def save_translations(lang, pairs):
+    with connect() as c:
+        c.executemany("INSERT OR REPLACE INTO translations (lang, source, text) VALUES (?, ?, ?)",
+                      [(lang, s, t) for s, t in pairs.items()])
 
 
 # ---------- Machines (units): a generator's Product Number and its record (G2) ----------
@@ -528,7 +560,7 @@ def get_tree(tree_id):
         return _tree(c.execute("SELECT * FROM trees WHERE id = ?", (tree_id,)).fetchone())
 
 
-def add_tree(concept_id, equipment_id, source, causes, opening, case_id, title=""):
+def add_tree(concept_id, equipment_id, source, causes, opening, case_id, title="", lang="bn"):
     """Save a new tree version and return its id (None if another case saved one just now)."""
     with connect() as c:
         version = c.execute("SELECT COALESCE(MAX(version), 0) + 1 FROM trees WHERE concept_id = ?",
@@ -540,9 +572,9 @@ def add_tree(concept_id, equipment_id, source, causes, opening, case_id, title="
         try:
             cur = c.execute(
                 "INSERT INTO trees (concept_id, version, equipment_id, source, causes, opening,"
-                " case_id, created_at, title) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " case_id, created_at, title, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (concept_id, version, equipment_id, source, json.dumps(causes, ensure_ascii=False),
-                 json.dumps(opening, ensure_ascii=False), case_id, _now(), title))
+                 json.dumps(opening, ensure_ascii=False), case_id, _now(), title, lang))
         except sqlite3.IntegrityError:
             return None
         return cur.lastrowid

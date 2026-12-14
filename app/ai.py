@@ -441,8 +441,74 @@ OFF_TOPIC_REPLY = (
 
 
 
-def off_topic_reply(module_id):
-    return modules.get(module_id).get("off_topic_reply") or OFF_TOPIC_REPLY
+OFF_TOPIC_REPLY_EN = (
+    "Sorry, MAD AI only helps with solving and learning about equipment problems and electrical "
+    "work. Please ask about the machine's problem, a fault code, a test or an electrical topic."
+)
+
+
+def off_topic_reply(module_id, lang="bn"):
+    m = modules.get(module_id)
+    if lang == "en":
+        return m.get("off_topic_reply_en") or OFF_TOPIC_REPLY_EN
+    return m.get("off_topic_reply") or OFF_TOPIC_REPLY
+
+
+_TRANSLATE_SCHEMA = {
+    "type": "object",
+    "properties": {"texts": {"type": "array", "items": {"type": "string"}}},
+    "required": ["texts"],
+    "additionalProperties": False,
+}
+_LANG_NAMES = {"en": "English", "bn": "Bangla (বাংলা)"}
+
+
+def translate_texts(texts, lang):
+    """Translate short app texts (saved opening questions) into the case's language, keeping
+    technical terms, codes and units in English. Each text is translated once and kept (G3).
+    On an error the original texts are used: a question in the other language is better than
+    no question."""
+    todo = [t for t in dict.fromkeys(texts) if t]
+    done = db_translations(lang, todo)
+    missing = [t for t in todo if t not in done]
+    if missing and not config.MOCK_AI:
+        try:
+            response = _call_with_errors(lambda: client().messages.create(
+                model=config.SUMMARY_MODEL, max_tokens=4000,
+                system=("You translate short questions and notes of a technical assistant app for "
+                        f"equipment technicians into {_LANG_NAMES.get(lang, lang)}. Simple everyday "
+                        "words, short sentences. Keep technical terms, part names, fault codes, "
+                        "terminal names, parameter names and units exactly as they are, in English. "
+                        "Keep the meaning, the question form and the answer it expects (a Yes/No "
+                        "question stays a Yes/No question). Return the texts in the same order."),
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": _TRANSLATE_SCHEMA}},
+                messages=[{"role": "user", "content": json.dumps({"texts": missing}, ensure_ascii=False)}],
+            ))
+            out = json.loads(next(b.text for b in response.content if b.type == "text"))["texts"]
+            if len(out) == len(missing):
+                pairs = dict(zip(missing, out))
+                save_translations(lang, pairs)
+                done |= pairs
+        except Exception as e:  # noqa: BLE001: a missing translation must never stop a case
+            print(f"translation failed: {e}")
+    return [done.get(t, t) for t in texts]
+
+
+def translate_asks(asks, lang):
+    """The asks with their text and why in the case's language (same order, same answer types)."""
+    texts = translate_texts([a["text"] for a in asks] + [a.get("why", "") for a in asks], lang)
+    n = len(asks)
+    return [dict(a, text=texts[i], why=texts[n + i] if a.get("why") else "") for i, a in enumerate(asks)]
+
+
+def db_translations(lang, texts):
+    from . import db  # here: db is imported only when a translation is needed
+    return db.get_translations(lang, texts)
+
+
+def save_translations(lang, pairs):
+    from . import db
+    db.save_translations(lang, pairs)
 
 
 _TOPIC_SCHEMA = {
@@ -607,6 +673,9 @@ def summarize(case, history):
         for c in m.get("citations") or []:
             lines.append(f"   [{c['n']}] {c['document']} page {c['pages']}")
     transcript = "\n".join(lines)
+    # G3: an English case gets an English summary (the request, not the fixed instructions)
+    lang_note = ("Write the whole summary in English (use only the English part of each heading).\n\n"
+                 if case.get("language") == "en" else "")
 
     if config.MOCK_AI:
         return "**যন্ত্র (Equipment):** " + case["equipment_name"] + "\n\n(MOCK summary)"
@@ -616,7 +685,7 @@ def summarize(case, history):
         max_tokens=4000,
         system=prompts.summary_system(case.get("module") or modules.DEFAULT),
         output_config={"effort": "low"},
-        messages=[{"role": "user", "content": prompts.SUMMARY_INSTRUCTIONS + transcript}],
+        messages=[{"role": "user", "content": lang_note + prompts.SUMMARY_INSTRUCTIONS + transcript}],
     ))
     if response.stop_reason == "refusal":
         raise AIError("The AI declined to write the summary.")

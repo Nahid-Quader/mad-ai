@@ -78,7 +78,7 @@ the next plans. References "Part N" are to "MAD AI generator module.docx".
   rest of the module (ideas only).
 - Try: two generators in one project, each with its own record and history.
 
-### G3. Language choice (Bangla / English)
+### G3. Language choice (Bangla / English) — done 2026-12-14
 - See "Language option" below. The spec asks for both (Part 22.1). Built for both modules.
 
 ### G4. Generator workflows (`modules/generator/workflows/*.v1.md`) — first version done 2026-12-14

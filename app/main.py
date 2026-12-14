@@ -115,6 +115,7 @@ class NewCase(BaseModel):
     site: str = ""
     technician: str = ""
     unit_id: str = ""
+    language: str = "bn"  # G3: "bn" (Bangla, default) or "en" (English)
 
 
 @app.post("/api/cases", dependencies=[Depends(check_access)])
@@ -134,8 +135,25 @@ def new_case(body: NewCase):
     if unit_id and not db.get_unit(eq["module"], unit_id):
         db.save_unit(eq["module"], unit_id, site)  # a new machine: its record is filled later
     case_id = db.create_case(eq["id"], eq["name"], site, body.technician.strip()[:100],
-                             eq["module"], unit_id)
+                             eq["module"], unit_id, "en" if body.language == "en" else "bn")
     return {"case_id": case_id}
+
+
+class LanguageIn(BaseModel):
+    language: str
+
+
+@app.post("/api/cases/{case_id}/language", dependencies=[Depends(check_access)])
+def case_language(case_id: str, body: LanguageIn):
+    """Switch an open case between Bangla and English (G3): the AI writes in it from the next
+    reply on; the conversation so far stays as it was."""
+    case = _open_case(case_id)
+    lang = "en" if body.language == "en" else "bn"
+    if engine.case_lang(case) != lang:
+        db.set_case_language(case_id, lang)
+        db.add_evidence(case_id, (db.get_state(case_id) or {}).get("stage", "confirm"), "language",
+                        f"language -> {lang}")
+    return {"language": lang}
 
 
 @app.get("/api/cases/{case_id}", dependencies=[Depends(check_access)])
