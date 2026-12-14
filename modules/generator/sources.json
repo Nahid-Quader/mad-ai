@@ -1,0 +1,20 @@
+{
+  "_note": "Public documents for the generator module, used by scripts/update_knowledge.py generator. One entry per document; equipment = the folder's equipment.json (match = which generator records it fits); fault_pages = pages of the alarm / fault list (optional). Documents behind a login (DSE, ComAp) are downloaded by hand: docs/GENERATOR_MANUALS.md.",
+  "documents": [
+    {
+      "folder": "gen-avr-leroy-somer-r250",
+      "url": "https://www.genpowerusa.com/content/files/MANUAL-LEROY-SOMER-AVR-R250.pdf",
+      "file": "LeroySomer-R250-AVR-4067en.pdf",
+      "fault_pages": "9-9",
+      "equipment": {
+        "name": "Leroy Somer R250 AVR",
+        "category": "AVR (automatic voltage regulator)",
+        "brand": "Leroy Somer",
+        "model": "R250",
+        "component": "avr",
+        "match": [{"avr_model": "R250"}],
+        "notes": "Installation and maintenance manual 4067 en, 2009.05. Source: a distributor's public copy (genpowerusa.com); check against the newest Leroy Somer edition."
+      }
+    }
+  ]
+}

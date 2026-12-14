@@ -136,9 +136,10 @@ the existing ones: open, suspected, confirmed, less likely, ruled out)
 - Try: "how do I check the hand primer?" answers from the record, step by step.
 
 ### G7. Manuals: first research run and the knowledge update script — code done 2026-12-14
-(part manuals matched to the record, generator fault extraction, `docs/GENERATOR_MANUALS.md`; the
-DSE / ComAp manuals need a free account: Nahid downloads them; the automatic update script is
-still to do)
+(part manuals matched to the record, generator fault extraction, `docs/GENERATOR_MANUALS.md`,
+`scripts/update_knowledge.py` with `modules/generator/sources.json`; the DSE / ComAp manuals need a
+free account: Nahid downloads them by hand; an admin "run update" button needs hosting that allows
+long jobs)
 - First research run (worldwide sources, Bangladesh's most common models first): controller manuals
   (DSE, ComAp, SmartGen, Woodward: alarm lists, inputs and outputs), then common engines
   (operation and maintenance manuals) and AVRs. Only public, permitted documents.

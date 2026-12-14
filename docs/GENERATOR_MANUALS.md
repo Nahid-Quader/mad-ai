@@ -65,6 +65,22 @@ One folder per part model in `manuals/`, named `gen-<part>-<brand>-<model>`, for
 - It prints entries that need a closer look; open `/admin/faults` to check the list.
 - Restart the app. Every generator whose record fits now uses the manual.
 
+## Or let the update script do steps 1-3 (public documents)
+
+For a document that can be downloaded without a login, add an entry to
+`modules/generator/sources.json` (its address, folder, file name, `equipment` with `match`, and
+`fault_pages`), then run:
+
+```
+.venv/bin/python scripts/update_knowledge.py generator            # new documents
+.venv/bin/python scripts/update_knowledge.py generator --check    # also changed files on the sites
+```
+
+It downloads, prepares and extracts, keeps the earlier edition as `.previous.pdf` when a file
+changed, refuses login pages (those are downloaded by hand), and at the end lists the open
+"missing information" from cases: the next documents to look for. Run it now and then (manuals
+rarely change); later an admin button can run it.
+
 ## 4. Check it worked
 
 Open a generator whose record has that model, start a case, and ask about one alarm from the

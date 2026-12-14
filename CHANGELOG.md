@@ -18,6 +18,15 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: the knowledge update script (decision 1: the "Mother AI" as a script, 14 Dec)
+- `scripts/update_knowledge.py <module>` with the editable source list
+  `modules/<module>/sources.json`: downloads new public documents (and with `--check` files that
+  changed on the site, keeping the earlier edition as `.previous.pdf`), puts each in its folder
+  with its `equipment.json`, runs `prepare_manual.py`, the fault list extraction (when the source
+  names the alarm pages) and the page pictures, and lists the open missing information from cases.
+  It refuses anything that is not a PDF (login or error pages): documents behind a login are
+  downloaded by hand. `--dry-run` shows what it would do. First source: the Leroy Somer R250 AVR.
+
 ### Added: new checking methods from technicians, approved by a person (plan G9b, 14 Dec)
 - Generator feedback form: "নতুন কোনো পরীক্ষার পদ্ধতি পেয়েছেন?" (optional, with 🎤): a way
   to check a part the technician found (spec Part 19.2). It goes to the admin page
