@@ -187,8 +187,31 @@ long jobs)
   needs checking what the API supports.
 - In-app PDF upload, the admin "run update" button, login and roles (see the sections below).
 
-## Next plans (after generator diagnosis)
-1. **Preventive maintenance** (Part 29.8): the maker's service schedule per engine model (from the
+## Preventive maintenance: what is built (started 2026-12-14, after the generator diagnosis)
+- **M1 Schedules as files**: `modules/generator/maintenance/<id>.json`, one per engine family /
+  model, with `match` like part manuals (`[{"engine_brand": "perkins", "engine_model": "1104"}]`),
+  its source (manual and page) and tasks: item, operation (inspect / clean / adjust / test /
+  replace), interval in running hours and / or months ("whichever comes first"), materials and
+  quantities, procedure, safety, page. Status NEEDS REVIEW / VERIFIED like the component records
+  (review on the admin page). A client policy schedule is marked `"policy": true` and never shown
+  as the maker's requirement. Never an invented interval: no schedule = "not available".
+- **M2 Service log per generator**: table `service_log` (Product Number, date, running hours,
+  tasks done, parts and quantities, technician, notes); logging a service also updates the
+  record's running hours.
+- **M3 Due list**: for each generator its matching schedule and every task's next due (hours and
+  date, whichever first) from the last logged service: OK / due soon / overdue / never recorded.
+  Calculated when the page opens (no background job).
+- **M4 Screens**: on the start screen a generator card shows "🔧 service due / overdue"; a
+  "রক্ষণাবেক্ষণ (Maintenance)" view per generator: due list, "log a service" form (tick the tasks,
+  hours, parts, notes), history. A project overview of all its generators' due items.
+- **M5 AI**: the case's first note lists overdue items of this generator (a clue for diagnosis,
+  for example an overdue fuel filter), labelled from the schedule's status.
+- **M6 Extraction**: `scripts/extract_maintenance.py <manual.json> --pages a-b` reads a manual's
+  maintenance schedule table into a schedule file (AI copies, never invents; NEEDS REVIEW);
+  `update_knowledge.py` runs it when a source names `maintenance_pages`.
+
+## Next plans
+1. **Preventive maintenance** (Part 29.8), designed above: the maker's service schedule per engine model (from the
    manuals, through the update script, approved), a service log per Product Number (running hours,
    jobs done, parts replaced, technician), due / overdue list ("whichever comes first"; inspection is
    not replacement; the client's own policy kept apart from the maker's schedule). Mostly plain app
