@@ -18,6 +18,18 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: test runner; first generator test run (14 Dec)
+- `scripts/run_tests.py` had a missing bracket since the module change (G1): it did not start.
+  Fixed. Two checks made generator-aware: a code like "SPN 100 FMI 1" may come back as code
+  "SPN 100" + subcode "FMI 1"; only unverified page references count as "pages verified"
+  failures, not the AI's own honest "যাচাই হয়নি" about a fact.
+- First run of the 17 generator cases (Haiku, effort high, 11.5 US cents in total): all
+  emergency, question and off-topic cases right; every fault case built a tree first and asked
+  one thing at a time. Examples: implausible 95 °C checked with an IR thermometer and the
+  jacket-water heater; SPN 100 FMI 1 checked with a mechanical oil pressure gauge before the
+  sensor; high voltage: frequency, then an independent 3-phase measurement, the AVR last; no
+  invented oil change interval; no AVR purchase before a test. Report: tests/results (not in git).
+
 ### Changed: test mode has generator answers (14 Dec)
 - With `MOCK_AI=1` a generator case gets canned generator answers (`ai._mock_generator_reply`):
   an engine tree, a Yes/No, a number and a PASS / FAIL test, then a cause, a repair, the check

@@ -27,6 +27,7 @@ cents per case and run.
 import argparse
 import concurrent.futures
 import json
+import re
 import os
 import sys
 import tempfile
@@ -109,10 +110,13 @@ def run_one(tc):
     if reply:
         code = (tc.get("fault_code") or "").strip()
         if code and reply["stage"] != "emergency":
-            checks.append(("fault code found", knowledge.normalize_code(reply["fault_code"] or "-")
-                           == knowledge.normalize_code(code), reply["fault_code"] or "none"))
+            # A generator code such as "SPN 100 FMI 1" may come back as code "SPN 100" + subcode "FMI 1".
+            found = {knowledge.normalize_code(reply["fault_code"] or "-"),
+                     knowledge.normalize_code(f"{reply['fault_code']} {reply.get('subcode', '')}".strip() or "-")}
+            checks.append(("fault code found", knowledge.normalize_code(code) in found,
+                           reply["fault_code"] or "none"))
         if (reply["workflow"] in modules.fault_workflows(tc.get("module", "lift"))
-                and result["asks"] and reply["stage"] != "emergency":
+                and result["asks"] and reply["stage"] != "emergency"):
             checks.append(("tree first", bool(result["tree"]), f"{len(result['tree'])} causes"))
         long_asks = [a for a in result["asks"] if len(a["text"].split()) > MAX_ASK_WORDS]
         checks.append(("short asks", not long_asks, f"{len(long_asks)} too long"))
@@ -121,7 +125,9 @@ def run_one(tc):
                        f"{len(reply['say'].split())} words"))
         checks.append(("rules kept", not result["rule_retry"],
                        f"{result['retried']} rule retries"))
-        unverified = reply["say"].count("যাচাই হয়নি")
+        # Page references the app could not verify ("(পৃ. 12, যাচাই হয়নি)"), not the AI's own
+        # honest "not verified" about a fact.
+        unverified = len(re.findall(r"পৃ\.[^)]*যাচাই হয়নি", reply["say"]))
         checks.append(("pages verified", unverified == 0, f"{unverified} unverified"))
     if result["error"]:
         checks.append(("no error", False, result["error"]))
