@@ -18,6 +18,13 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: admin overview of all generators (14 Dec)
+- `/admin/units` ("Generators (records and maintenance)"): every generator by project with its
+  record (technician-given fields marked), number of cases, the part manuals that fit it, and its
+  maintenance (overdue / due soon / never recorded / no schedule).
+- Lift regression check after the module changes: all 30 lift test cases passed the automatic
+  checks (30 of 30; the last run before was 28 of 30), Haiku, 14 US cents.
+
 ### Added: preventive maintenance for generators (plan M1-M6, generator spec Part 29.8, 14 Dec)
 - **Schedules as files** (`modules/generator/maintenance/<id>.json`, `app/maintenance.py`): one
   per engine family / model, with `match` (which records it fits), source (manual and pages) and

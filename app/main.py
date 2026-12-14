@@ -449,7 +449,8 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
  <a href="/admin/components?code={e(code)}">Component records (review)</a> ·
  <a href="/admin/gaps?code={e(code)}">Missing information (manuals to find)</a> ·
  <a href="/admin/findings?code={e(code)}">New checking methods (approve)</a> ·
- <a href="/admin/maintenance?code={e(code)}">Maintenance schedules (review)</a></p>
+ <a href="/admin/maintenance?code={e(code)}">Maintenance schedules (review)</a> ·
+ <a href="/admin/units?code={e(code)}">Generators (records and maintenance)</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -770,6 +771,43 @@ def admin_finding_status(finding_id: int, status: str = "approved", code: str = 
         db.save_knowledge("method", f["equipment"] or "field method", "", f["text"], "",
                           f"field:{f['case_id']} (approved)", "", f["module"])
     return RedirectResponse(f"/admin/findings?code={quote(code)}", status_code=303)
+
+
+@app.get("/admin/units", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_units(code: str = "", module: str = "generator"):
+    """Every machine of a module by project (the office's overview): its record, number of
+    cases, the part manuals that fit it, and its maintenance (overdue / due soon / no record)."""
+    import html
+    e = lambda v: html.escape(str(v or ""))
+    units = db.list_units(module)
+    by_project = {}
+    for u in units:
+        by_project.setdefault(u["project"] or "-", []).append(u)
+    blocks = []
+    for project, rows in sorted(by_project.items()):
+        trs = ""
+        for u in rows:
+            m = maintenance.summary(module, u)
+            rec = "; ".join(f"{k} = {v['value']}" + ("" if v.get("source") == "form" else " (technician)")
+                            for k, v in u["record"].items())
+            parts = ", ".join((manuals.get_equipment(i) or {}).get("name", i)
+                              for i in manuals.component_matches(module, u["record"]))
+            maint = (f"<b style='color:#c62828'>{m['overdue']} overdue</b> · " if m["overdue"] else "") + \
+                    (f"{m['soon']} due soon · " if m["soon"] else "") + \
+                    (f"{m['never']} never recorded" if m["schedules"] else "no schedule for this engine")
+            trs += (f"<tr><td><b>{e(u['unit_id'])}</b><br>{e(u['name'])}</td><td>{u['cases']}</td>"
+                    f"<td>{e(rec) or '<i>empty</i>'}</td><td>{e(parts) or '-'}</td><td>{maint}</td></tr>")
+        blocks.append(f"<h2>{e(project)}</h2><table><tr><th>Product Number</th><th>Cases</th><th>Record</th>"
+                      f"<th>Part manuals that fit</th><th>Maintenance</th></tr>{trs}</table>")
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI generators</title>
+<style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top;max-width:420px}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>Generators ({len(units)})</h1>
+<p>Every generator by project: its record (filled in the app's record form, or from what technicians said),
+the manuals that fit its parts, and its maintenance. Records are edited in the app (start screen → Product Number → Record).</p>
+{"".join(blocks) or "<p>No generators yet.</p>"}"""
 
 
 @app.get("/admin/maintenance", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
