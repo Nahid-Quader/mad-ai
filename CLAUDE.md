@@ -41,6 +41,10 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   have `modules/<id>/workflows/`. `cases`, `experience`, `knowledge` have a `module` column; other
   modules' fault ids start with `<module>:`. `equipment.json` `"module"` (lift if missing),
   `"general": true` = an "any make" entry without its own manual (`manuals/generator-any/`).
+- Numbered machines (G2): `module.json` `"units"` (generator: Product Number, required). Table `units`
+  (record JSON, each field with its source form / technician), `cases.unit_id`. Record fields in
+  `modules/<id>/record.json`, brand suggestions in `catalog.json` (edit freely). The AI gets the
+  record and the machine's earlier cases; it saves facts with `record_updates` (never over the form).
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
 - `app/ai.py`: all AI calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
   `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.

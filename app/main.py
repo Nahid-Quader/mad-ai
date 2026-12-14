@@ -76,10 +76,45 @@ def history(project: str = ""):
     return db.list_cases_brief(project)
 
 
+@app.get("/api/units", dependencies=[Depends(check_access)])
+def unit_list(module: str, project: str = ""):
+    """The machines (generators by Product Number) of a module, optionally of one project."""
+    return db.list_units(module, project)
+
+
+@app.get("/api/units/{module}/{unit_id}", dependencies=[Depends(check_access)])
+def unit_get(module: str, unit_id: str):
+    unit = db.get_unit(module, unit_id)
+    if not unit:
+        raise HTTPException(404, "not found")
+    return unit
+
+
+class UnitIn(BaseModel):
+    module: str
+    unit_id: str
+    project: str = ""
+    name: str = ""
+    values: dict[str, str] = {}
+
+
+@app.post("/api/units", dependencies=[Depends(check_access)])
+def unit_save(body: UnitIn):
+    """Add a machine or change its record (the form on the start screen)."""
+    if not modules.units(body.module):
+        raise HTTPException(400, "this module has no numbered machines")
+    if not db.unit_key(body.unit_id):
+        raise HTTPException(400, "Product Number লিখুন। (Enter the Product Number.)")
+    known = set(modules.field_labels(body.module))
+    values = {k: v for k, v in body.values.items() if k in known}
+    return db.save_unit(body.module, body.unit_id, body.project, body.name.strip(), values, "form")
+
+
 class NewCase(BaseModel):
     equipment_id: str
     site: str = ""
     technician: str = ""
+    unit_id: str = ""
 
 
 @app.post("/api/cases", dependencies=[Depends(check_access)])
@@ -90,8 +125,16 @@ def new_case(body: NewCase):
     if not body.site.strip():
         # The project is how earlier cases are found (client's rule 5; IDs come later).
         raise HTTPException(400, "প্রজেক্টের নাম লিখুন। (Enter the project name.)")
-    case_id = db.create_case(eq["id"], eq["name"], " ".join(body.site.split())[:200],
-                             body.technician.strip()[:100], eq["module"])
+    site = " ".join(body.site.split())[:200]
+    unit_id = db.unit_key(body.unit_id)
+    units = modules.units(eq["module"])
+    if units and units.get("required") and not unit_id:
+        raise HTTPException(400, f"{units.get('label_bn', 'Product Number')} বাছুন বা যোগ করুন। "
+                                 f"(Choose or add the {units.get('label', 'Product Number')}.)")
+    if unit_id and not db.get_unit(eq["module"], unit_id):
+        db.save_unit(eq["module"], unit_id, site)  # a new machine: its record is filled later
+    case_id = db.create_case(eq["id"], eq["name"], site, body.technician.strip()[:100],
+                             eq["module"], unit_id)
     return {"case_id": case_id}
 
 
@@ -373,6 +416,7 @@ EXPORT_README = """MAD AI data export
 - trees.json: every saved problem tree version (where the cases of a fault start)
 - experience.json: what each finished case found, did, and whether it was solved
 - knowledge.json: the knowledge tables (physical, electrical, parts, other questions)
+- units.json: every generator (Product Number) with its record
 """
 
 
@@ -521,6 +565,9 @@ def admin_export():
         z.writestr("trees.json", json.dumps(db.list_trees(), ensure_ascii=False, indent=1))
         z.writestr("experience.json", json.dumps(db.list_experience(), ensure_ascii=False, indent=1))
         z.writestr("knowledge.json", json.dumps(db.list_knowledge(), ensure_ascii=False, indent=1))
+        # Every module's numbered machines (generators by Product Number) with their records (G2)
+        z.writestr("units.json", json.dumps({m["id"]: db.list_units(m["id"]) for m in modules.all_modules()
+                                             if modules.units(m["id"])}, ensure_ascii=False, indent=1))
         z.writestr("README.txt", EXPORT_README)
     name = time.strftime("mad-ai-export-%Y%m%d-%H%M.zip")
     return Response(buf.getvalue(), media_type="application/zip",

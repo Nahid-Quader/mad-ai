@@ -18,6 +18,31 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: every generator has its own Product Number, record and history (plan G2, 14 Dec)
+- Start screen, Generator: "৩. জেনারেটর (Product Number)": the project's generators as cards (brand,
+  engine model, kVA, number of cases); type a Product Number and "যোগ করুন (Add)" to add one. A
+  generator case needs a Product Number (the client's spec Part 3.2). Spaces and capitals do not
+  matter ("hems-g-0123" = "HEMS-G-0123").
+- **Record form** ("রেকর্ড দেখুন / লিখুন"): the fields of spec Part 4 (fuel type, generator,
+  engine, fuel system, alternator, AVR, controller, ATS, ratings with kVA and kWe apart), with
+  suggestions from the brand lists. Every field is optional. Fields a technician gave in a case
+  are marked "টেকনিশিয়ান".
+- **Easy to update** (Nahid's request): the fields are in `modules/generator/record.json` and the
+  brand lists (engines, alternators, AVRs, controllers, fuel systems, ...) in
+  `modules/generator/catalog.json`; adding a make or a field needs no code change. The form accepts
+  any value, not only the listed ones.
+- **The AI** gets the record and this generator's own earlier cases in the case's first note
+  (other machines of the project are listed apart), with the important fields still unknown. It
+  never asks for a known field. New answer field `record_updates` (generator only): facts the
+  technician states (engine model, fuel type, ...) are saved to the record as "technician report";
+  a value from the office form is never overwritten, a different answer is kept as evidence.
+- Database: new table `units` (module, Product Number, project, name, record with the source of
+  every field); `cases.unit_id`. History list and case bar show the Product Number. "Export data"
+  has `units.json`.
+- Files: `app/db.py`, `app/main.py` (`/api/units`), `app/modules.py`, `app/engine.py`, `app/ai.py`,
+  `modules/generator/` (`module.json` "units", `record.json`, `catalog.json`, `prompt.md`),
+  `static/`.
+
 ### Added: modules (Elevator, Generator) and the first Generator module (Nahid's request, 14 Dec)
 Plan: `docs/PLAN_V3_MODULES.md`, steps G1 (module layer), G4 (generator workflows) and G5
 (generator safety and topic filter); the client's "MAD AI generator module" specification.

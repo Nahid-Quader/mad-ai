@@ -189,6 +189,14 @@ def turn_schema(module_id):
     schema = copy.deepcopy(TURN_SCHEMA)
     schema["properties"]["workflow"]["enum"] = [k for k in modules.workflow_kinds(module_id)
                                                 if k != "rules"]
+    # Facts about the machine for its record (G2): only for modules with numbered machines.
+    keys = list(modules.field_labels(module_id)) if modules.units(module_id) else []
+    if keys:
+        schema["properties"]["record_updates"] = {"type": "array", "items": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": keys}, "value": _STR},
+            "required": ["field", "value"], "additionalProperties": False}}
+        schema["required"] = schema["required"] + ["record_updates"]
     # Test results PASS / FAIL / INCONCLUSIVE / NOT APPLICABLE / NOT TESTED (generator spec 14.1)
     for field in ("asks", "opening"):  # (both share one item definition after the copy)
         types = schema["properties"][field]["items"]["properties"]["answer_type"]["enum"]
@@ -208,7 +216,9 @@ def build_messages(case, history):
         "type": "text",
         "text": (
             f"Equipment: {case['equipment_name']}\n"
-            f"Site / project: {case.get('site') or 'not given'}\n\n"
+            + (f"{(modules.units(case.get('module')) or {}).get('label', 'Machine')}: {case['unit_id']}\n"
+               if case.get("unit_id") else "")
+            + f"Site / project: {case.get('site') or 'not given'}\n\n"
             + ("The manual(s) for this exact equipment are available through the search_manual "
                "and read_pages tools. Map of the manual(s):\n"
                if manuals.manual_map(case["equipment_id"]).startswith("Manual:") else "")

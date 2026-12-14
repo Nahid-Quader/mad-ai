@@ -58,8 +58,18 @@
   <input id="siteInput" placeholder="প্রজেক্টের নাম, যেমন: Gulshan Tower, Lift 2" maxlength="200" autocomplete="off">
   <div id="projectSuggest" class="suggest" hidden></div>
   <p id="projectNote" class="muted" hidden><span></span> <button id="projectHistory" type="button" class="linkbtn">আগের কেস দেখুন (See them)</button></p>
+  <!-- Generators (and later other numbered machines): which machine, by Product Number (G2) -->
+  <div id="unitBox" hidden>
+    <h2>৩. <span id="unitTitle">জেনারেটর (Product Number)</span></h2>
+    <div id="unitList" class="cards"></div>
+    <div class="unitnew">
+      <input id="unitInput" placeholder="Product Number" maxlength="60" autocomplete="off">
+      <button id="unitAdd" type="button" class="secondary">যোগ করুন (Add)</button>
+    </div>
+    <p id="unitSel" class="muted" hidden><span></span> <button id="unitEdit" type="button" class="linkbtn">রেকর্ড দেখুন / লিখুন (Record)</button></p>
+  </div>
   <input id="techInput" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="100">
-  <button id="startBtn" class="primary" disabled>৩. কেস শুরু করুন</button>
+  <button id="startBtn" class="primary" disabled>▶ কেস শুরু করুন (Start)</button>
   <p id="mockNote" class="muted" hidden>TEST MODE: AI উত্তরগুলো নকল (MOCK_AI=1)।</p>
   <p id="practiceNote" class="notice" hidden><b>অনুশীলন (PRACTICE):</b> আসল AI উত্তর দেবে, কিন্তু সব কেস
     আলাদা অনুশীলন ডেটায় থাকবে। আসল কেস বা আসল fault tree-তে কিছু যোগ হবে না।</p>
@@ -122,6 +132,19 @@
 </section>
 
 <!-- Emergency guidance (works without the AI) -->
+<!-- A machine's record (generator spec Part 4): fields from modules/<id>/record.json -->
+<dialog id="unitDialog" class="unitdlg">
+  <h2>রেকর্ড <span id="unitDlgId" class="en"></span></h2>
+  <p class="muted">যা জানা আছে লিখুন; বাকিটা খালি রাখুন। MAD AI দরকার হলে জিজ্ঞেস করবে।
+    <span class="src">টেকনিশিয়ান</span> = কেসে টেকনিশিয়ান বলেছেন (এখনো যাচাই হয়নি)।</p>
+  <label>নাম / বিবরণ (ঐচ্ছিক) <input id="unitName" maxlength="100" placeholder="যেমন: Basement DG-1"></label>
+  <div id="unitFields"></div>
+  <div class="row">
+    <button id="unitSave" type="button" class="primary">সংরক্ষণ (Save)</button>
+    <button id="unitClose" type="button" class="secondary">বন্ধ (Close)</button>
+  </div>
+</dialog>
+
 <dialog id="sosDialog">
   <h2>⚠ জরুরি অবস্থা</h2>
   <ol id="sosList">

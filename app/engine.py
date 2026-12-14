@@ -118,8 +118,47 @@ def _ask_line(a):
 
 def project_history(case):
     """Short lines about the project's earlier cases (client's stage 01: check previous cases)."""
+    rows = db.project_cases(case.get("site"), exclude_case_id=case["id"], module=module_of(case))
+    if case.get("unit_id"):  # this machine's own cases are listed separately (unit_history)
+        rows = [r for r in rows if r.get("unit_id") != case["unit_id"]]
+    return _case_lines(rows)
+
+
+def unit_history(case):
+    """Short lines about this machine's earlier cases (generator spec Part 3.2: every generator
+    has its own technical history)."""
+    if not case.get("unit_id"):
+        return []
+    return _case_lines(db.unit_cases(module_of(case), case["unit_id"], exclude_case_id=case["id"]))
+
+
+def unit_record_lines(case):
+    """The machine's record for the AI: what is known (form or technician report) and which
+    important fields are still empty."""
+    unit = db.get_unit(module_of(case), case["unit_id"]) if case.get("unit_id") else None
+    if not unit:
+        return []
+    labels = modules.field_labels(module_of(case))
+    label = (modules.units(module_of(case)) or {}).get("label", "Machine")
+    lines = [f"Record of this generator ({label} {unit['unit_id']}"
+             + (f", {unit['name']}" if unit["name"] else "") + "), field key = value:"]
+    for key, item in unit["record"].items():
+        src = "office record" if item.get("source") == "form" else "technician report"
+        lines.append(f"  {key} ({labels.get(key, key)}) = {item['value']} [{src}]")
+    if not unit["record"]:
+        lines.append("  (empty)")
+    important = [f"{k} ({labels[k]})" for g in modules.record_fields(module_of(case)) for f in g["fields"]
+                 if f.get("important") and (k := f["key"]) not in unit["record"]]
+    if important:
+        lines.append("Not known yet (ask only when this problem needs it): " + "; ".join(important))
+    lines.append("When the technician states a fact for an empty field (or a photo of a nameplate "
+                 "clearly shows it), put it in record_updates with the field key.")
+    return lines
+
+
+def _case_lines(rows):
     lines = []
-    for p in db.project_cases(case.get("site"), exclude_case_id=case["id"], module=module_of(case)):
+    for p in rows:
         st = db.get_state(p["id"]) or {}
         found = [c["cause"] for c in st.get("tree") or [] if c.get("status") in CAUSE_FOUND]
         result = {"yes": "solved", "partly": "partly solved", "no": "not solved"}.get(
@@ -210,9 +249,18 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
                          "one of them, use its exact name in problem_name): "
                          + "; ".join(names.values()))
     if first:
+        lines += unit_record_lines(case)
+        if case.get("unit_id"):
+            own = unit_history(case)
+            lines.append("Earlier cases of this same generator, newest first (repeat faults, earlier "
+                         "repairs; history, not a fact about today's fault):" if own
+                         else "No earlier cases of this generator.")
+            lines += own
         history = project_history(case)
         lines.append(f"Project: {case.get('site') or '-'}. " + (
-            "Earlier cases of this project, newest first (use them as evidence; what they found "
+            ("Earlier cases of other machines of this project" if case.get("unit_id") else
+             "Earlier cases of this project")
+            + ", newest first (use them as evidence; what they found "
             "is history, not a fact about today's fault):" if history
             else "No earlier cases of this project."))
         lines += history
@@ -352,6 +400,7 @@ def _apply(case, state, reply):
     state["workflow"], state["stage"] = reply["workflow"], reply["stage"]
     for item in reply["recorded"]:
         db.add_evidence(cid, state["stage"], "recorded", item)
+    _save_record_updates(case, state, reply.get("record_updates") or [])
 
     ids = {c["id"] for c in state["tree"]}
     known = {c["cause"].strip().lower() for c in state["tree"]}
@@ -551,6 +600,32 @@ def on_feedback(case, fixed, real_cause):
     db.save_experience(exp)
     if fixed == "yes":
         _learn_knowledge(case, state, exp)
+
+
+def _save_record_updates(case, state, updates):
+    """Facts the technician gave about the machine go into its record as "technician report"
+    (G2). A value from the office record form is never overwritten; a different value is kept as
+    evidence so a person can check it."""
+    unit = db.get_unit(module_of(case), case["unit_id"]) if case.get("unit_id") else None
+    if not unit or not updates:
+        return
+    labels = modules.field_labels(module_of(case))
+    new = {}
+    for u in updates:
+        field, value = u.get("field", ""), " ".join(str(u.get("value", "")).split())
+        if field not in labels or not value:
+            continue
+        old = unit["record"].get(field)
+        if old and old.get("source") == "form":
+            if old["value"].lower() != value.lower():
+                db.add_evidence(case["id"], state["stage"], "recorded",
+                                f"Technician says {labels[field]} = {value}, record says {old['value']}")
+            continue
+        new[field] = value
+    if new:
+        db.save_unit(module_of(case), unit["unit_id"], values=new, source="technician")
+        db.add_evidence(case["id"], state["stage"], "recorded",
+                        "Generator record: " + "; ".join(f"{labels[k]} = {v}" for k, v in new.items()))
 
 
 def _learn_knowledge(case, state, exp):

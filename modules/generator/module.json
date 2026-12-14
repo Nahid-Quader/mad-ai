@@ -42,5 +42,11 @@
     "<b>মাথা ঘোরা, মাথাব্যথা, বমি ভাব (exhaust / carbon monoxide):</b> এখনই খোলা বাতাসে যান, জেনারেটর বন্ধ করুন, ঘর ছেড়ে দিন। গুরুতর হলে <b class=\"sosNumber\">999</b>।",
     "<b>আহত কেউ (পুড়ে যাওয়া, গরম তেল / fuel, ঘূর্ণায়মান অংশ):</b> মেশিন বন্ধ করুন, <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
     "কাজের আগে: জেনারেটর বন্ধ, controller OFF, starting battery খোলা, mains ও load isolate এবং lockout/tagout। কোনো protection বা interlock bypass করবেন না।"
-  ]
+  ],
+  "units": {
+    "label": "Product Number",
+    "label_bn": "জেনারেটর (Product Number)",
+    "placeholder": "Product Number, যেমন: HEMS-G-0123",
+    "required": true
+  }
 }

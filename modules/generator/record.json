@@ -1,0 +1,60 @@
+{
+  "_note": "The fields of a generator's record (client's generator specification Part 4). Add, remove or rename fields freely; 'list' takes its suggestions from catalog.json. 'key' is what the AI uses: keep it short English without spaces. Restart the app after a change.",
+  "groups": [
+    {"title": "সাধারণ (General)", "fields": [
+      {"key": "fuel_type", "label": "Fuel type", "list": "fuel_type", "important": true},
+      {"key": "generator_brand", "label": "Generator brand", "list": "generator_brand"},
+      {"key": "generator_model", "label": "Generator model"},
+      {"key": "generator_serial", "label": "Generator serial number"},
+      {"key": "application", "label": "Application", "list": "application"},
+      {"key": "manufacturing_year", "label": "Manufacturing year"},
+      {"key": "installation_date", "label": "Installation date"},
+      {"key": "location", "label": "Location / room"},
+      {"key": "running_hours", "label": "Running hours", "unit": "h"}
+    ]},
+    {"title": "ইঞ্জিন (Engine)", "fields": [
+      {"key": "engine_brand", "label": "Engine brand", "list": "engine_brand", "important": true},
+      {"key": "engine_model", "label": "Engine model", "important": true},
+      {"key": "engine_serial", "label": "Engine serial number"},
+      {"key": "engine_type", "label": "Engine type", "list": "engine_type"},
+      {"key": "fuel_system", "label": "Fuel system / injection type", "list": "fuel_system"},
+      {"key": "fuel_pump_model", "label": "Fuel pump brand and model"},
+      {"key": "fuel_pump_part_number", "label": "Fuel pump part number"},
+      {"key": "injector_model", "label": "Injector model / part number"},
+      {"key": "rated_rpm", "label": "Rated speed", "unit": "rpm"},
+      {"key": "cylinders", "label": "Number of cylinders"},
+      {"key": "aspiration", "label": "Aspiration", "list": "aspiration"},
+      {"key": "cooling", "label": "Cooling", "list": "cooling"}
+    ]},
+    {"title": "অল্টারনেটর ও AVR (Alternator and AVR)", "fields": [
+      {"key": "alternator_brand", "label": "Alternator brand", "list": "alternator_brand", "important": true},
+      {"key": "alternator_model", "label": "Alternator model"},
+      {"key": "alternator_serial", "label": "Alternator serial number"},
+      {"key": "voltage", "label": "Rated voltage", "unit": "V"},
+      {"key": "frequency", "label": "Frequency", "list": "frequency"},
+      {"key": "phases", "label": "Phases", "list": "phases"},
+      {"key": "winding_connection", "label": "Winding connection", "list": "winding_connection"},
+      {"key": "power_factor", "label": "Rated power factor"},
+      {"key": "excitation_type", "label": "Excitation type", "list": "excitation_type"},
+      {"key": "avr_brand", "label": "AVR brand", "list": "avr_brand"},
+      {"key": "avr_model", "label": "AVR model", "important": true},
+      {"key": "avr_part_number", "label": "AVR part number"}
+    ]},
+    {"title": "Controller", "fields": [
+      {"key": "controller_brand", "label": "Controller brand", "list": "controller_brand", "important": true},
+      {"key": "controller_model", "label": "Controller model", "important": true},
+      {"key": "controller_firmware", "label": "Controller firmware version"},
+      {"key": "ecm_model", "label": "Engine ECM / ECU model"},
+      {"key": "ats", "label": "ATS / AMF", "list": "ats"},
+      {"key": "ats_model", "label": "ATS / AMF controller model"},
+      {"key": "parallel", "label": "Single or parallel", "list": "parallel"}
+    ]},
+    {"title": "Rating (kVA and kWe are different)", "fields": [
+      {"key": "prime_kva", "label": "Prime power", "unit": "kVA"},
+      {"key": "prime_kwe", "label": "Prime power", "unit": "kWe"},
+      {"key": "standby_kva", "label": "Standby power", "unit": "kVA"},
+      {"key": "standby_kwe", "label": "Standby power", "unit": "kWe"},
+      {"key": "rated_current", "label": "Rated current", "unit": "A"}
+    ]}
+  ]
+}

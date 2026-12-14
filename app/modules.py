@@ -107,9 +107,36 @@ def word(module_id):
     return get(module_id).get("word", "equipment")
 
 
+def _json_file(module_id, name):
+    path = MODULES_DIR / (module_id or DEFAULT) / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def record_fields(module_id):
+    """The fields of a machine's record (modules/<id>/record.json), each with its suggestions
+    from catalog.json: [{"title", "fields": [{"key", "label", "unit", "important", "options"}]}]."""
+    catalog = _json_file(module_id, "catalog.json")
+    groups = _json_file(module_id, "record.json").get("groups", [])
+    return [{"title": g["title"], "fields": [dict(f, options=catalog.get(f.get("list", ""), []))
+                                            for f in g["fields"]]} for g in groups]
+
+
+def field_labels(module_id):
+    """{key: "label (unit)"} of every record field."""
+    return {f["key"]: f["label"] + (f" ({f['unit']})" if f.get("unit") else "")
+            for g in record_fields(module_id) for f in g["fields"]}
+
+
+def units(module_id):
+    """How the module names its machines ({"label", "label_bn", "placeholder", "required"}), or
+    None when cases are not about one numbered machine (lifts for now)."""
+    return get(module_id).get("units")
+
+
 def public(module_id):
     """What the phone app needs to know about a module."""
     m = get(module_id)
     return {"id": m["id"], "name": m.get("name", m["id"]), "name_en": m.get("name_en", ""),
             "icon": m.get("icon", ""), "site_placeholder": m.get("site_placeholder", ""),
-            "notice": m.get("notice", ""), "emergency": m.get("emergency", [])}
+            "notice": m.get("notice", ""), "emergency": m.get("emergency", []),
+            "units": m.get("units"), "record": record_fields(module_id) if m.get("units") else []}

@@ -187,17 +187,109 @@ def init():
             cols = [r["name"] for r in c.execute(f"PRAGMA table_info({table})")]
             if "module" not in cols:
                 c.execute(f"ALTER TABLE {table} ADD COLUMN module TEXT NOT NULL DEFAULT 'lift'")
+        # G2: the machine a case is about (a generator's Product Number), and the machines.
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(cases)")]
+        if "unit_id" not in cols:
+            c.execute("ALTER TABLE cases ADD COLUMN unit_id TEXT NOT NULL DEFAULT ''")
+        c.executescript(
+            """
+            -- One row per machine (generator spec Part 3.2 and 4: every generator has its own
+            -- identity, record and history). unit_id = the client's Product Number.
+            CREATE TABLE IF NOT EXISTS units (
+                module TEXT NOT NULL,
+                unit_id TEXT NOT NULL,
+                project TEXT NOT NULL DEFAULT '',
+                name TEXT NOT NULL DEFAULT '',
+                record TEXT NOT NULL DEFAULT '{}',  -- JSON {field: {"value", "source", "at"}}
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (module, unit_id)
+            );
+            """
+        )
 
 
-def create_case(equipment_id, equipment_name, site, technician, module="lift") -> str:
+def create_case(equipment_id, equipment_name, site, technician, module="lift", unit_id="") -> str:
     case_id = uuid.uuid4().hex[:12]
     with connect() as c:
         c.execute(
-            "INSERT INTO cases (id, created_at, equipment_id, equipment_name, site, technician, module)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (case_id, _now(), equipment_id, equipment_name, site, technician, module),
+            "INSERT INTO cases (id, created_at, equipment_id, equipment_name, site, technician, module,"
+            " unit_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (case_id, _now(), equipment_id, equipment_name, site, technician, module, unit_id),
         )
     return case_id
+
+
+# ---------- Machines (units): a generator's Product Number and its record (G2) ----------
+
+def unit_key(unit_id):
+    """' p-012 ' and 'P-012' are the same Product Number."""
+    return " ".join((unit_id or "").split()).upper()
+
+
+def _unit(row):
+    if not row:
+        return None
+    d = dict(row)
+    d["record"] = json.loads(d["record"] or "{}")
+    return d
+
+
+def get_unit(module, unit_id):
+    with connect() as c:
+        return _unit(c.execute("SELECT * FROM units WHERE module = ? AND unit_id = ?",
+                               (module, unit_key(unit_id))).fetchone())
+
+
+def list_units(module, project=""):
+    """The machines of a module (of one project, if given), newest first, with their case count."""
+    with connect() as c:
+        rows = c.execute(
+            "SELECT units.*, (SELECT COUNT(*) FROM cases WHERE cases.module = units.module"
+            " AND cases.unit_id = units.unit_id) AS cases FROM units WHERE module = ?"
+            " ORDER BY updated_at DESC", (module,)).fetchall()
+    key = project_key(project)
+    return [_unit(r) | {"cases": r["cases"]} for r in rows if not key or project_key(r["project"]) == key]
+
+
+def save_unit(module, unit_id, project="", name="", values=None, source="form"):
+    """Create a machine or update it. values {field: text}: an empty text clears the field.
+    Every field remembers where it came from ("form", or "technician" when the AI recorded what
+    the technician said) and when. Returns the unit."""
+    uid = unit_key(unit_id)
+    now = _now()
+    old = get_unit(module, uid)
+    record = dict(old["record"]) if old else {}
+    for field, value in (values or {}).items():
+        value = " ".join(str(value or "").split())[:200]
+        if value:
+            record[field] = {"value": value, "source": source, "at": now}
+        else:
+            record.pop(field, None)
+    with connect() as c:
+        if old:
+            c.execute("UPDATE units SET project = ?, name = ?, record = ?, updated_at = ?"
+                      " WHERE module = ? AND unit_id = ?",
+                      (" ".join((project or old["project"]).split())[:200], (name or old["name"])[:100],
+                       json.dumps(record, ensure_ascii=False), now, module, uid))
+        else:
+            c.execute("INSERT INTO units (module, unit_id, project, name, record, created_at, updated_at)"
+                      " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                      (module, uid, " ".join((project or "").split())[:200], (name or "")[:100],
+                       json.dumps(record, ensure_ascii=False), now, now))
+    return get_unit(module, uid)
+
+
+def unit_cases(module, unit_id, exclude_case_id=None, limit=5):
+    """The newest earlier cases of one machine, with their feedback."""
+    with connect() as c:
+        rows = c.execute(
+            "SELECT cases.*, feedback.fixed, feedback.real_cause FROM cases"
+            " LEFT JOIN feedback ON feedback.case_id = cases.id"
+            " WHERE cases.module = ? AND cases.unit_id = ? AND cases.id != ?"
+            " ORDER BY cases.created_at DESC LIMIT ?",
+            (module, unit_key(unit_id), exclude_case_id or "", limit)).fetchall()
+    return [dict(r) for r in rows]
 
 
 def project_key(name):
@@ -242,7 +334,7 @@ def list_cases_brief(project="", limit=200):
         rows = c.execute(
             """
             SELECT cases.id, cases.created_at, cases.site, cases.equipment_name, cases.status,
-                   cases.module,
+                   cases.module, cases.unit_id,
                    feedback.fixed, case_state.fault_code,
                    (SELECT display_text FROM messages m WHERE m.case_id = cases.id AND m.role = 'user'
                       AND m.hidden = 0 AND m.local = 0 ORDER BY m.id LIMIT 1) AS first_message,

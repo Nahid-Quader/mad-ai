@@ -159,3 +159,15 @@ dialog.emailbox { width: min(680px, 96vw); max-width: 96vw; text-align: left; }
 .emailwait .dots::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 @media (prefers-reduced-motion: reduce) { .emailwait .dots::after { animation: none; content: "..."; } }
+
+/* Generator Product Number and record (G2) */
+.unitnew { display: flex; gap: 8px; margin: 8px 0; }
+.unitnew input { flex: 1; margin: 0; }
+.unitnew button { margin: 0; flex: 0 0 auto; }
+dialog.unitdlg { max-height: 90svh; overflow-y: auto; }
+dialog.unitdlg h3 { margin: 16px 0 6px; font-size: 15px; }
+dialog.unitdlg label { display: block; font-size: 13px; color: #44505c; margin: 6px 0; }
+dialog.unitdlg label input { margin: 2px 0 0; }
+dialog.unitdlg .src { background: #fff3cd; color: #6b5300; border-radius: 6px; padding: 0 6px; font-size: 12px; }
+dialog.unitdlg .row { display: flex; gap: 8px; position: sticky; bottom: 0; background: #fff; padding-top: 8px; }
+dialog.unitdlg .row button { margin-top: 0; }

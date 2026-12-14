@@ -212,8 +212,116 @@ async function selectModule(id) {
   if (m.site_placeholder) $("siteInput").placeholder = m.site_placeholder;
   state.equipment = null;
   $("startBtn").disabled = true;
+  // Numbered machines (generators: Product Number)
+  state.unit = null;
+  $("unitBox").hidden = !m.units;
+  if (m.units) {
+    $("unitTitle").textContent = m.units.label_bn || m.units.label;
+    $("unitInput").placeholder = m.units.placeholder || m.units.label;
+    loadUnits();
+  }
   await loadEquipment(id);
 }
+
+// ---------- Machines (generators by Product Number) and their record (G2) ----------
+const unitKey = (s) => s.trim().split(/\s+/).join(" ").toUpperCase();
+
+async function loadUnits() {
+  const m = state.modules[state.module];
+  if (!m || !m.units) return;
+  const project = $("siteInput").value.trim();
+  let list = [];
+  try {
+    list = await api(`/api/units?module=${encodeURIComponent(state.module)}&project=${encodeURIComponent(project)}`);
+  } catch (e) { toast(e.message); }
+  state.units = list;
+  const box = $("unitList");
+  box.innerHTML = list.length ? "" : `<p class="muted">${project
+    ? "এই প্রজেক্টে এখনো কোনো জেনারেটর নেই। নিচে Product Number লিখে যোগ করুন।"
+    : "প্রজেক্টের নাম লিখুন, অথবা নিচে Product Number লিখুন।"}</p>`;
+  for (const u of list.slice(0, 12)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "card"; b.dataset.id = u.unit_id;
+    const rec = u.record || {};
+    const what = [rec.generator_brand, rec.engine_model, rec.prime_kva && rec.prime_kva.value + " kVA"]
+      .map((x) => (x && x.value) || x).filter(Boolean).join(" · ");
+    b.innerHTML = `<b>${esc(u.unit_id)}</b> ${esc(u.name || "")}
+      <div class="meta">${esc(what || "রেকর্ড খালি (record empty)")} · কেস: ${u.cases}${project ? "" : " · " + esc(u.project)}</div>`;
+    b.onclick = () => selectUnit(u.unit_id);
+    box.appendChild(b);
+  }
+  if (state.unit) markUnit();
+}
+
+function markUnit() {
+  for (const c of $("unitList").children) c.classList && c.classList.toggle("selected", c.dataset.id === state.unit);
+  $("unitSel").hidden = !state.unit;
+  if (state.unit) $("unitSel").querySelector("span").textContent = `বাছাই: ${state.unit}`;
+}
+
+function selectUnit(id) {
+  state.unit = unitKey(id);
+  const u = (state.units || []).find((x) => x.unit_id === state.unit);
+  if (u && u.project && !$("siteInput").value.trim()) { $("siteInput").value = u.project; showProjectNote(); }
+  markUnit();
+}
+
+$("unitAdd").onclick = async () => {
+  const id = unitKey($("unitInput").value);
+  if (!id) { toast("Product Number লিখুন। (Enter the Product Number.)"); $("unitInput").focus(); return; }
+  try {
+    const exists = await api(`/api/units/${encodeURIComponent(state.module)}/${encodeURIComponent(id)}`).catch(() => null);
+    if (!exists) {
+      await api("/api/units", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ module: state.module, unit_id: id, project: $("siteInput").value }) });
+    }
+    $("unitInput").value = "";
+    await loadUnits();
+    selectUnit(id);
+    if (!exists) openUnitRecord();  // a new generator: fill in what is known
+  } catch (e) { toast(e.message); }
+};
+$("unitInput").onkeydown = (e) => { if (e.key === "Enter") $("unitAdd").click(); };
+$("unitEdit").onclick = () => openUnitRecord();
+
+async function openUnitRecord() {
+  const m = state.modules[state.module];
+  if (!state.unit || !m) return;
+  let unit;
+  try {
+    unit = await api(`/api/units/${encodeURIComponent(state.module)}/${encodeURIComponent(state.unit)}`);
+  } catch (e) { toast(e.message); return; }
+  $("unitDlgId").textContent = unit.unit_id;
+  $("unitName").value = unit.name || "";
+  const box = $("unitFields");
+  box.innerHTML = "";
+  for (const g of m.record || []) {
+    box.insertAdjacentHTML("beforeend", `<h3>${esc(g.title)}</h3>`);
+    for (const f of g.fields) {
+      const item = unit.record[f.key] || {};
+      const list = f.options && f.options.length ? `dl-${f.key}` : "";
+      box.insertAdjacentHTML("beforeend", `<label>${esc(f.label)}${f.unit ? " (" + esc(f.unit) + ")" : ""}
+        ${item.source === "technician" ? '<span class="src">টেকনিশিয়ান</span>' : ""}
+        <input data-key="${esc(f.key)}" value="${esc(item.value || "")}" maxlength="200" ${list ? `list="${list}"` : ""} autocomplete="off">
+        ${list ? `<datalist id="${list}">${f.options.map((o) => `<option value="${esc(o)}">`).join("")}</datalist>` : ""}</label>`);
+    }
+  }
+  $("unitDialog").showModal();
+}
+
+$("unitSave").onclick = async () => {
+  const values = {};
+  for (const i of $("unitFields").querySelectorAll("input[data-key]")) values[i.dataset.key] = i.value;
+  try {
+    await api("/api/units", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ module: state.module, unit_id: state.unit, project: $("siteInput").value,
+                             name: $("unitName").value, values }) });
+    $("unitDialog").close();
+    toast("রেকর্ড সংরক্ষণ হয়েছে। (Saved.)");
+    loadUnits();
+  } catch (e) { toast(e.message); }
+};
+$("unitClose").onclick = () => $("unitDialog").close();
 
 // The red button's text follows the open case's module (or the one chosen on the start screen).
 // The page itself holds the lift text, so the button works even if the server cannot be reached.
@@ -271,7 +379,7 @@ function showProjectSuggestions() {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = p.name;
     b.onpointerdown = (e) => e.preventDefault();  // keep the box focused until the tap is done
-    b.onclick = () => { $("siteInput").value = p.name; showProjectNote(); box.hidden = true; };
+    b.onclick = () => { $("siteInput").value = p.name; showProjectNote(); box.hidden = true; loadUnits(); };
     box.appendChild(b);
   }
   box.hidden = !list.length;
@@ -281,7 +389,10 @@ function showProjectNote() {
   $("projectNote").hidden = !p;
   if (p) $("projectNote").querySelector("span").textContent = `এই প্রজেক্টে আগের কেস: ${p.cases}টি। MAD AI সেগুলোর ফলাফল দেখবে।`;
 }
-$("siteInput").oninput = () => { showProjectNote(); showProjectSuggestions(); };
+$("siteInput").oninput = () => {
+  showProjectNote(); showProjectSuggestions();
+  clearTimeout(loadUnits.t); loadUnits.t = setTimeout(loadUnits, 400);  // this project's generators
+};
 $("siteInput").onfocus = showProjectSuggestions;
 $("siteInput").onblur = () => setTimeout(() => { $("projectSuggest").hidden = true; }, 150);
 
@@ -291,22 +402,30 @@ $("startBtn").onclick = async () => {
     $("siteInput").focus();
     return;
   }
+  const mod = (state.modules || {})[state.equipment.module];
+  if (mod && mod.units && mod.units.required && !state.unit) {
+    toast(`${mod.units.label_bn || mod.units.label} বাছুন বা যোগ করুন। (Choose or add the ${mod.units.label}.)`);
+    $("unitInput").focus();
+    return;
+  }
   try {
     const { case_id } = await api("/api/cases", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ equipment_id: state.equipment.id, site: $("siteInput").value, technician: $("techInput").value }),
+      body: JSON.stringify({ equipment_id: state.equipment.id, site: $("siteInput").value,
+                             technician: $("techInput").value, unit_id: mod && mod.units ? state.unit || "" : "" }),
     });
-    openCase(case_id, state.equipment.name, $("siteInput").value, state.equipment.id, state.equipment.module);
+    openCase(case_id, state.equipment.name, $("siteInput").value, state.equipment.id, state.equipment.module,
+             mod && mod.units ? state.unit : "");
   } catch (e) { toast(e.message); }
 };
 
-function openCase(caseId, equipmentName, site, equipmentId, module) {
+function openCase(caseId, equipmentName, site, equipmentId, module, unitId) {
   state.caseId = caseId;
   state.equipmentId = equipmentId;
   state.caseModule = module || "lift";
   localStorage.setItem("madai_case", caseId);
   $("messages").innerHTML = "";
-  $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
+  $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${unitId ? unitId + " · " : equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
   addMessage("assistant",
     "সমস্যাটি বলুন: কী হচ্ছে, display-এ কোনো **fault code** আছে কিনা, কখন থেকে শুরু হয়েছে, আর কী কী চেষ্টা করেছেন। " +
     "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন: 📷 ক্যামেরা, 🖼️ গ্যালারি।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**");
@@ -804,7 +923,7 @@ async function loadHistory() {
       b.type = "button"; b.className = "histitem";
       const status = c.status === "open" ? "🟢 চলছে (open)" : (RESULT[c.fixed] || "শেষ (finished)");
       b.innerHTML = `<div class="top"><b>${esc(c.site || "-")}</b><span>${esc(c.created_at.slice(0, 16).replace("T", " "))}</span></div>
-        <div class="meta">${esc(c.equipment_name)}${c.fault_code ? " · " + esc(c.fault_code) : ""} · ${status} · ${c.message_count} বার্তা</div>
+        <div class="meta">${c.unit_id ? "⚡ " + esc(c.unit_id) : esc(c.equipment_name)}${c.fault_code ? " · " + esc(c.fault_code) : ""} · ${status} · ${c.message_count} বার্তা</div>
         <div class="first">${esc((c.first_message || "(কোনো বার্তা নেই)").slice(0, 120))}</div>`;
       b.onclick = () => openPast(c.id);
       box.appendChild(b);
@@ -815,7 +934,7 @@ async function loadHistory() {
 async function openPast(caseId) {
   hist.caseId = caseId;
   const { case: c, messages } = await api(`/api/cases/${caseId}`);
-  $("pastBar").textContent = `🔧 ${c.equipment_name} · ${c.site || "-"} · ${c.created_at.slice(0, 10)} · `
+  $("pastBar").textContent = `🔧 ${c.unit_id || c.equipment_name} · ${c.site || "-"} · ${c.created_at.slice(0, 10)} · `
     + (c.status === "open" ? "চলছে (open)" : "শেষ (finished)");
   const box = $("pastMessages");
   box.innerHTML = "";
@@ -970,7 +1089,7 @@ if (window.speechSynthesis) speechSynthesis.getVoices();  // start loading the v
 async function resumeCase(caseId) {
   const { case: c, messages, waiting, retry } = await api(`/api/cases/${caseId}`);
   if (c.status !== "open") return false;
-  openCase(c.id, c.equipment_name, c.site, c.equipment_id, c.module);
+  openCase(c.id, c.equipment_name, c.site, c.equipment_id, c.module, c.unit_id);
   messages.forEach((m, i) => addMessage(m.role, m.text, m.citations, m.photo_count, {
     id: m.id, ai: m.ai, ask: m.ask, stage: m.stage,
     waiting: waiting && i === messages.length - 1,  // only the newest question takes answers

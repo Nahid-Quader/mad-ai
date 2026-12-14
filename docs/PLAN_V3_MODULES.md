@@ -61,7 +61,7 @@ the next plans. References "Part N" are to "MAD AI generator module.docx".
   same text for every request of a module, so caching keeps working.
 - Try: lifts work exactly as before; a generator case opens with its own module.
 
-### G2. Project, Product Number and the generator record
+### G2. Project, Product Number and the generator record — done 2026-12-14
 - After Generator: pick **Project → Generator Product Number** (Part 3.2), or add a new Product
   Number. Every case, photo and report belongs to one Product Number.
 - **Generator record** per Product Number (Part 4), every field optional: brand, model, serial, fuel
