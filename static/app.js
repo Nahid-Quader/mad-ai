@@ -434,7 +434,7 @@ function openCase(caseId, equipmentName, site, equipmentId, module, unitId, lang
   state.caseModule = module || "lift";
   localStorage.setItem("madai_case", caseId);
   $("messages").innerHTML = "";
-  $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${unitId ? unitId + " · " : equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
+  $("caseBar").textContent = `${state.practice ? "🧪 অনুশীলন · " : ""}🔧 ${unitId || equipmentName}${site ? " · " + site : ""} · কেস ${caseId}`;
   addMessage("assistant", L(
     "সমস্যাটি বলুন: কী হচ্ছে, display-এ কোনো **fault code** আছে কিনা, কখন থেকে শুরু হয়েছে, আর কী কী চেষ্টা করেছেন। " +
     "Nameplate বা fault display-এর ছবিও পাঠাতে পারেন: 📷 ক্যামেরা, 🖼️ গ্যালারি।\n\n**কাজ শুরুর আগে নিশ্চিত করুন যে এলাকা নিরাপদ।**",
