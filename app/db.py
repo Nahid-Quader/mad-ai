@@ -216,6 +216,11 @@ def init():
             c.execute("ALTER TABLE feedback ADD COLUMN status TEXT NOT NULL DEFAULT ''")
         if "verified" not in cols:
             c.execute("ALTER TABLE feedback ADD COLUMN verified TEXT NOT NULL DEFAULT ''")
+        # G9b: checking methods technicians found in the field (spec Part 19.2): a person approves
+        # them before they become knowledge the AI uses. status: open | approved | rejected.
+        c.execute("CREATE TABLE IF NOT EXISTS field_findings (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                  " module TEXT NOT NULL, case_id TEXT NOT NULL, equipment TEXT NOT NULL DEFAULT '',"
+                  " text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL)")
         c.execute("CREATE TABLE IF NOT EXISTS component_reviews (module TEXT NOT NULL,"
                   " comp_id TEXT NOT NULL, status TEXT NOT NULL, content_hash TEXT NOT NULL,"
                   " note TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, PRIMARY KEY (module, comp_id))")
@@ -252,6 +257,25 @@ def create_case(equipment_id, equipment_name, site, technician, module="lift", u
 def set_case_language(case_id, language):
     with connect() as c:
         c.execute("UPDATE cases SET language = ? WHERE id = ?", (language, case_id))
+
+
+def add_field_finding(module, case_id, equipment, text):
+    with connect() as c:
+        c.execute("INSERT INTO field_findings (module, case_id, equipment, text, created_at)"
+                  " VALUES (?, ?, ?, ?, ?)", (module, case_id, equipment[:200], text[:2000], _now()))
+
+
+def list_field_findings(status=None):
+    with connect() as c:
+        rows = c.execute("SELECT * FROM field_findings ORDER BY created_at DESC").fetchall()
+    return [dict(r) for r in rows if status is None or r["status"] == status]
+
+
+def set_field_finding(finding_id, status):
+    with connect() as c:
+        c.execute("UPDATE field_findings SET status = ? WHERE id = ?", (status, finding_id))
+        row = c.execute("SELECT * FROM field_findings WHERE id = ?", (finding_id,)).fetchone()
+    return dict(row) if row else None
 
 
 def add_knowledge_gap(module, item, equipment, case_id):

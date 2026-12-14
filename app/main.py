@@ -299,6 +299,7 @@ class Feedback(BaseModel):
     fixed: str = ""
     status: str = ""     # G9: the module's case status (generator: resolved, awaiting_manual, ...)
     verified: str = ""   # G9: "yes" / "no": tested after the repair
+    new_method: str = ""  # G9b: a new way to check a part the technician found (for approval)
     real_cause: str = ""
     # The form no longer asks about wrong/unsafe advice (Nahid's decision). Kept optional so the
     # database and older feedback rows stay as they are.
@@ -323,6 +324,9 @@ def feedback(case_id: str, body: Feedback):
     db.save_feedback(case_id, fixed, body.real_cause.strip()[:2000], body.bad_advice,
                      body.bad_advice_details.strip()[:2000], body.comments.strip()[:2000],
                      body.status if statuses else "", body.verified if body.verified in ("yes", "no") else "")
+    if body.new_method.strip():  # G9b: waits for a person's approval on /admin/findings
+        db.add_field_finding(case.get("module") or "lift", case_id, engine._machine_name(case),
+                             body.new_method.strip())
     try:
         engine.on_feedback(case, fixed, body.real_cause.strip()[:2000])
     except Exception as e:  # noqa: BLE001: the feedback itself is saved; learning can wait
@@ -400,7 +404,8 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
  <a href="/admin/trees?code={e(code)}">Saved problem trees and experience</a> ·
  <a href="/admin/tables?code={e(code)}">Knowledge tables</a> ·
  <a href="/admin/components?code={e(code)}">Component records (review)</a> ·
- <a href="/admin/gaps?code={e(code)}">Missing information (manuals to find)</a></p>
+ <a href="/admin/gaps?code={e(code)}">Missing information (manuals to find)</a> ·
+ <a href="/admin/findings?code={e(code)}">New checking methods (approve)</a></p>
 <p>{len(rows)} cases, {rated} with feedback: {fixed} fixed.
  <a href="/admin/cases.csv?code={e(code)}">Download CSV</a></p>
 <table><tr><th>Started (UTC)</th><th>Equipment</th><th>Site</th><th>Technician</th><th>Msgs</th>
@@ -681,6 +686,48 @@ Find the document (docs/GENERATOR_MANUALS.md), add it, then mark the line as fou
 {trs or '<tr><td colspan=7>Nothing here.</td></tr>'}</table>"""
 
 
+@app.get("/admin/findings", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+def admin_findings(code: str = "", status: str = "open"):
+    """G9b: checking methods technicians found (spec Part 19.2). Approved ones become knowledge
+    ("method" rows) that the AI finds with search_knowledge, marked as field experience."""
+    import html
+    from urllib.parse import quote
+    e = lambda v: html.escape(str(v or ""))
+    rows = db.list_field_findings(status or None)
+    act = lambda f, st, label: (f"<form method=post action='/admin/findings/{f['id']}?code={quote(code)}&status={st}'"
+                                f" style='display:inline'><button>{label}</button></form>")
+    trs = "".join(f"<tr><td>{e(f['created_at'][:16])}</td><td>{e(f['module'])}</td><td>{e(f['equipment'])}</td>"
+                  f"<td>{e(f['text'])}</td><td>{e(f['case_id'])}</td><td>{e(f['status'])}</td>"
+                  f"<td>{act(f, 'approved', '✓ Approve')} {act(f, 'rejected', '✗ Reject')}</td></tr>" for f in rows)
+    tabs = " · ".join(f"<a href='/admin/findings?code={quote(code)}&status={st}'>{st or 'all'}</a>"
+                      for st in ("open", "approved", "rejected", ""))
+    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>MAD AI new checking methods</title>
+<style>body{{font-family:system-ui;margin:16px}}table{{border-collapse:collapse;font-size:13px}}
+td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top;max-width:460px}}</style>
+<p><a href="/admin?code={e(code)}">← Cases</a></p>
+<h1>New checking methods from technicians</h1>
+<p>Field experience is not verified knowledge until a person checks it (safe? applies to which
+models?). Approved methods are used by the AI as field experience, never as manufacturer facts. {tabs}</p>
+<table><tr><th>When</th><th>Module</th><th>Machine</th><th>Method</th><th>Case</th><th>Status</th><th></th></tr>
+{trs or '<tr><td colspan=7>Nothing here.</td></tr>'}</table>"""
+
+
+@app.post("/admin/findings/{finding_id}", dependencies=[Depends(check_admin)])
+def admin_finding_status(finding_id: int, status: str = "approved", code: str = ""):
+    from urllib.parse import quote
+    from fastapi.responses import RedirectResponse
+    if status not in ("open", "approved", "rejected"):
+        raise HTTPException(400, "invalid status")
+    f = db.set_field_finding(finding_id, status)
+    if not f:
+        raise HTTPException(404, "not found")
+    if status == "approved":  # becomes knowledge the AI can find (field experience)
+        db.save_knowledge("method", f["equipment"] or "field method", "", f["text"], "",
+                          f"field:{f['case_id']} (approved)", "", f["module"])
+    return RedirectResponse(f"/admin/findings?code={quote(code)}", status_code=303)
+
+
 @app.post("/admin/gaps/{gap_id}", dependencies=[Depends(check_admin)])
 def admin_gap_status(gap_id: int, status: str = "done", code: str = ""):
     from urllib.parse import quote
@@ -716,6 +763,7 @@ def admin_export():
         # Every module's numbered machines (generators by Product Number) with their records (G2)
         z.writestr("component_reviews.json", json.dumps(
             {m["id"]: db.component_reviews(m["id"]) for m in modules.all_modules()}, ensure_ascii=False, indent=1))
+        z.writestr("field_findings.json", json.dumps(db.list_field_findings(), ensure_ascii=False, indent=1))
         z.writestr("knowledge_gaps.json", json.dumps(db.list_knowledge_gaps(), ensure_ascii=False, indent=1))
         z.writestr("units.json", json.dumps({m["id"]: db.list_units(m["id"]) for m in modules.all_modules()
                                              if modules.units(m["id"])}, ensure_ascii=False, indent=1))

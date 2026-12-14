@@ -88,5 +88,6 @@
       "fixed": "no"
     }
   ],
-  "verify_question": "মেরামতের পর জেনারেটর চালিয়ে ও load দিয়ে পরীক্ষা করা হয়েছে? (Tested after the repair, running and on load?)"
+  "verify_question": "মেরামতের পর জেনারেটর চালিয়ে ও load দিয়ে পরীক্ষা করা হয়েছে? (Tested after the repair, running and on load?)",
+  "new_method_question": "নতুন কোনো পরীক্ষার পদ্ধতি পেয়েছেন? কোন অংশ, কীভাবে পরীক্ষা, কী ফল (ঐচ্ছিক) (A new way to check a part? Which part, how, what result)"
 }

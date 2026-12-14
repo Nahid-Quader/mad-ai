@@ -876,6 +876,7 @@ function setupFeedbackForm() {
   $("statusList").innerHTML = statuses.map((s, i) =>
     `<label><input type="radio" name="status" value="${esc(s.value)}" ${i === 0 ? "required" : ""}> ${esc(s.label)}</label>`).join("");
   $("verifyQuestion").textContent = m.verify_question || "";
+  $("newMethodQuestion").textContent = m.new_method_question || "";
 }
 
 // G9: the printable case report, made by the server from the case record (no AI call).

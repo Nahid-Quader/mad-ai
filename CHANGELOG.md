@@ -18,6 +18,13 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: new checking methods from technicians, approved by a person (plan G9b, 14 Dec)
+- Generator feedback form: "নতুন কোনো পরীক্ষার পদ্ধতি পেয়েছেন?" (optional, with 🎤): a way
+  to check a part the technician found (spec Part 19.2). It goes to the admin page
+  `/admin/findings` ("New checking methods (approve)"); approved methods become knowledge rows
+  (kind "method", source "field:<case> (approved)") that the AI finds with `search_knowledge`
+  as field experience, never as a manufacturer fact. Table `field_findings`, in the export.
+
 ### Added: generator test cases (plan G10, 14 Dec)
 - `tests/cases.json`: 17 generator cases tg-01 to tg-17 from the client's acceptance list
   (spec Part 26): cranks but no start, fuel filter, fuel pump, air in fuel, injector, implausible
