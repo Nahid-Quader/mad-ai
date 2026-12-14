@@ -389,6 +389,8 @@ def diagnose(case, history, system, handlers=None):
     answer's JSON as a dict (TURN_SCHEMA).
     """
     if config.MOCK_AI:
+        if (case.get("module") or modules.DEFAULT) != modules.DEFAULT:
+            return _mock_generator_reply(history)
         return _mock_reply(history)
 
     messages = build_messages(case, history)
@@ -697,6 +699,49 @@ def summarize(case, history):
 
 
 _MOCK_ASK = {"unit": "", "min": "", "max": "", "why": "(TEST MODE)", "cause_ids": []}
+
+
+def _mock_generator_reply(history):
+    """Canned generator reply for MOCK_AI=1: an engine tree with a Yes/No, a number and a PASS /
+    FAIL test, then a cause, a repair, the check after the repair, the end. TEST MODE only."""
+    answers = " ".join(b.get("text", "") for m in history if m["role"] == "user" and not m.get("local")
+                       for b in m["api_content"] if b.get("type") == "text")
+    replies = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
+                  and not m.get("hidden"))
+    base = {"workflow": "engine", "fault_code": "", "subcode": "", "recorded": [], "tree_new": [],
+            "tree_status": [], "say": "", "problem_name": "Engine cranks but does not start",
+            "opening": [], "opening_answered": [], "asks": [], "record_updates": [], "missing_info": []}
+    if replies == 0:
+        reply = dict(base, stage="confirm", recorded=["Cranks, does not start"], tree_new=[
+            {"id": "c1", "parent": "", "cause": "Air in the fuel system", "source": "general",
+             "check": "Hand primer firm; bubbles at the bleed point"},
+            {"id": "c2", "parent": "", "cause": "Fuel shutoff solenoid not opening", "source": "general",
+             "check": "Solenoid click and supply during cranking"},
+            {"id": "c3", "parent": "", "cause": "Cranking speed too low", "source": "general",
+             "check": "Battery voltage while cranking"}], opening=[
+            dict(_MOCK_ASK, text="Fuel tank-এ যথেষ্ট জ্বালানি আছে?", answer_type="yes_no",
+                 call_if="if_no", cause_ids=["c1"]),
+            dict(_MOCK_ASK, text="Crank করার সময় battery voltage কত?", answer_type="number",
+                 unit="V", min="9.5", max="14", call_if="if_outside", cause_ids=["c3"]),
+            dict(_MOCK_ASK, text="Hand primer ২০-৩০ বার চাপুন: শক্ত হয়ে গেলে PASS।", answer_type="test",
+                 call_if="always", cause_ids=["c1"])])
+    elif replies == 1:
+        failed = "FAIL" in answers
+        reply = dict(base, stage="root_cause" if failed else "investigate",
+                     tree_status=[{"id": "c1", "status": "suspected" if failed else "less_likely",
+                                   "reason": "TEST MODE"}],
+                     say="(TEST MODE) কারণ: fuel system-এ বাতাস (অনুমান: High)" if failed else "",
+                     asks=[dict(_MOCK_ASK, text="Maker-এর নিয়মে low-pressure bleed point দিয়ে bleed "
+                                "করুন (ইঞ্জিন বন্ধ রেখে)। হয়েছে?", answer_type="done", call_if="if_no",
+                                cause_ids=["c1"]),
+                           dict(_MOCK_ASK, text="এখন start করুন। Start হয়ে load নিচ্ছে?",
+                                answer_type="test", call_if="always", cause_ids=["c1"])])
+    elif replies == 2:
+        reply = dict(base, stage="verify", say="(TEST MODE) ঠিক আছে। কেস শেষ করুন এবং অবস্থা বাছুন।")
+    else:
+        reply = dict(base, stage="escalate", say="(TEST MODE) নকল উত্তরের তালিকা এখানে শেষ।")
+    turn = [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}]
+    return turn, reply, "mock", None
 
 
 def _mock_reply(history):

@@ -18,6 +18,12 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Changed: test mode has generator answers (14 Dec)
+- With `MOCK_AI=1` a generator case gets canned generator answers (`ai._mock_generator_reply`):
+  an engine tree, a Yes/No, a number and a PASS / FAIL test, then a cause, a repair, the check
+  after the repair and the end, so every new generator screen can be clicked through for free.
+  Lift cases keep their canned E42 answers.
+
 ### Added: the knowledge update script (decision 1: the "Mother AI" as a script, 14 Dec)
 - `scripts/update_knowledge.py <module>` with the editable source list
   `modules/<module>/sources.json`: downloads new public documents (and with `--check` files that
