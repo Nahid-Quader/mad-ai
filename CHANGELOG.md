@@ -102,7 +102,8 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
   (about 180, list in `modules/generator/component_list.json`, editable): function, how it works,
   failure modes, symptoms, how to tell it is not this part, a **basic test** with ordinary tools,
   an **expert test** with instruments (steps, PASS, what FAIL means), what it applies to, safety.
-  Drafted once by `scripts/draft_components.py generator` (Sonnet 5.5, about 2 US dollars) as
+  Drafted once by `scripts/draft_components.py generator` (Sonnet 5.5: 158 records in 27 minutes,
+  2.36 US dollars) as
   general engineering knowledge without model-specific values; saved as editable files
   `modules/generator/components/<system>.json`.
 - Every record starts as NEEDS REVIEW. Admin page `/admin/components` ("Component records

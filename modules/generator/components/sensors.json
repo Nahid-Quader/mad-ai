@@ -1,0 +1,1386 @@
+{
+ "system": "sensors",
+ "title": "Engine sensors and electronics",
+ "records": [
+  {
+   "name": "Engine ECM / ECU",
+   "aliases": [
+    "ECM",
+    "ECU",
+    "engine control module",
+    "engine controller",
+    "EDC unit"
+   ],
+   "function": "The electronic control unit reads engine sensors and controls fuelling, injection timing, speed governing and engine protection. It also reports faults and data to the genset controller and diagnostic tools.",
+   "how_it_works": "It needs a stable battery supply, good ground connections and ignition or key-on signal. It reads sensors (speed, temperature, pressure) and speed demand from the genset controller or throttle input. It drives injectors, fuel metering or rail pressure control, and sends data over CAN or similar. Software and calibration set its behaviour. Engine start, running and protections depend on it.",
+   "failure_modes": [
+    "Internal driver or processor failure",
+    "Water ingress or corrosion in the unit or connector",
+    "Overheating or vibration damage",
+    "Supply or ground fault causing resets",
+    "Wrong or corrupt software or calibration",
+    "Damage from reversed battery polarity, welding on the set, or jump-start spikes"
+   ],
+   "symptoms": [
+    "No communication with diagnostic tool",
+    "Engine cranks but will not start",
+    "Random stalls or power loss",
+    "Fault codes that point to many unrelated sensors or circuits",
+    "Engine in limp mode or shut down with no clear cause",
+    "No data on controller display"
+   ],
+   "not_the_part": "ECM faults are rare compared with supply, ground, harness, connector and sensor faults. Many sensor codes at once usually mean a shared 5 V supply, ground or connector problem. Check battery voltage under load, fuses, relays, grounds and connectors before blaming the ECM. Also check for a genuine mechanical or fuel fault that the ECM is correctly reporting.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "Look at the ECM, its connectors and the wiring for water, corrosion, heat damage or loose pins.",
+     "Check the battery is charged and its terminals are tight and clean.",
+     "Check the ECM fuses and the power relay are fitted and intact.",
+     "With the battery connected and key on, measure battery voltage at the ECM supply pin as shown in the wiring diagram, using back-probing without damaging the pins.",
+     "Check the ECM ground by measuring voltage drop between the ECM ground pin and battery negative with key on.",
+     "Note whether the controller display shows engine data or communication loss."
+    ],
+    "pass": "Supply voltage close to battery voltage, very small voltage drop on the ground, no visible damage or moisture, and the unit powers up.",
+    "fail_means": "Low supply or high ground drop means a wiring, fuse, relay or battery fault, so repair that first. If supply and ground are good and the unit stays dead, move to the expert test. Do not condemn the ECM from this check alone."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software with the correct adapter",
+     "Multimeter",
+     "Oscilloscope (optional)",
+     "Wiring diagram"
+    ],
+    "steps": [
+     "Connect the diagnostic tool and try to communicate with the ECM.",
+     "Read active and stored fault codes and freeze-frame data, then note them before clearing anything.",
+     "Check supply, ground and key-on signals at the ECM connector against the wiring diagram, with the engine stopped and then during cranking to see voltage dips.",
+     "Check the sensor 5 V reference and sensor ground outputs for correct level and for shorts.",
+     "Check the CAN network resistance and signal quality with the power off for resistance and with an oscilloscope for signal.",
+     "Use the tool's output or actuator tests (where the manufacturer allows) to check injector or actuator driver response.",
+     "Confirm the software and calibration version match the manufacturer's requirements for this engine."
+    ],
+    "pass": "Communication is stable, supplies and grounds are within the manufacturer's values for this model, reference voltages are correct, outputs respond to tests, and no unexplained internal faults are logged.",
+    "fail_means": "If supplies, grounds, harness and sensors are proven good and the ECM still does not communicate or drive outputs, the ECM is likely faulty. Repair or replace it only with the correct part, and have it programmed to the manufacturer's procedure for this engine."
+   },
+   "applies_to": "Diesel, petrol, natural gas and HFO engines with electronic control. Common rail ECMs also control rail pressure and injector drivers. Gas engines also control ignition, air-fuel ratio and throttle. Mechanically governed engines have no ECM, only a simple speed controller or actuator driver.",
+   "safety": [
+    "Disconnect the battery before unplugging connectors or removing the ECM, unless a live test is needed",
+    "Never weld on the set without disconnecting the battery and the ECM connectors",
+    "Do not probe connectors in a way that spreads or damages the pins",
+    "Prevent accidental starting while working near moving parts",
+    "Use correct battery polarity at all times",
+    "Common rail and high-pressure systems must not be tested by loosening lines while cranking or running"
+   ],
+   "id": "sensors/engine-ecm-ecu",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Engine wiring harness and connectors",
+   "aliases": [
+    "engine harness",
+    "loom",
+    "wiring loom",
+    "sensor harness",
+    "plugs and sockets"
+   ],
+   "function": "The harness carries power, ground and signals between the ECM, sensors, actuators and the genset controller. Connectors allow the harness to be separated from components.",
+   "how_it_works": "Copper conductors, insulated and bundled, run along the engine. Connectors join them with metal pins and seals. Good contact needs clean, tight pins and intact seals. Vibration, heat, oil and moisture can wear them. Every electronic sensor and actuator on the engine relies on it.",
+   "failure_modes": [
+    "Chafed insulation causing short to ground or between wires",
+    "Broken conductor inside intact insulation (open circuit)",
+    "Corroded or pushed-back connector pins",
+    "Loose or spread terminals giving poor contact",
+    "Water or oil ingress into connectors",
+    "Heat damage near exhaust or turbo",
+    "Rodent damage",
+    "Poor repairs with unsealed joints"
+   ],
+   "symptoms": [
+    "Intermittent faults that change with vibration or temperature",
+    "Sensor fault codes showing open or short circuit",
+    "Engine stalls or loses power when touched or when it is moving",
+    "Several unrelated codes at once",
+    "Warning lights flickering",
+    "Hard starting that comes and goes"
+   ],
+   "not_the_part": "If the sensor fault moves when the harness is wiggled, the wiring or connector is at fault, not the sensor. If a sensor reads wrong but wiring tests good and swapping in a known good sensor fixes it, the sensor is bad. A shared supply or ground fault will show on many sensors.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Small pick or contact cleaner (as appropriate)"
+    ],
+    "steps": [
+     "Stop the engine, switch off, and disconnect the battery.",
+     "Follow the harness and look for chafing, melted or cracked insulation, loose clips and rubbing points.",
+     "Unplug the suspect connector and look for corrosion, water, bent or pushed-back pins and damaged seals.",
+     "Check that the connector locks and fits fully.",
+     "Using a multimeter on continuity or resistance, check the wire between its two ends with both ends disconnected, while gently flexing the harness.",
+     "Check each signal wire for continuity to ground with one end disconnected (it should not show continuity)."
+    ],
+    "pass": "Wires show continuity end to end, steady reading while flexed, no continuity to ground or to other wires, and clean, dry connectors.",
+    "fail_means": "A reading that jumps or opens when flexed means a broken wire. Continuity to ground or to another wire means a short. Repair or replace the damaged section with proper sealed joints, then retest."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Insulation tester (low voltage as allowed for electronics, or avoid on electronics)",
+     "Wiring diagram",
+     "Terminal test probes",
+     "Oscilloscope (optional)"
+    ],
+    "steps": [
+     "Disconnect the battery and the ECM connectors to protect the electronics.",
+     "Measure the resistance of each circuit end to end and compare it with the wiring diagram and the manufacturer's value for this model.",
+     "Measure resistance between each wire and ground and between neighbouring wires to find leakage.",
+     "Check pin retention and fit with the correct terminal test probes, not ordinary meter leads.",
+     "Reconnect and do a voltage drop test on supply and ground circuits while the circuit is under load.",
+     "Watch the live signal on a scope or diagnostic tool while wiggling the harness to find intermittent faults."
+    ],
+    "pass": "Circuit resistance is low and consistent, there is no leakage, voltage drop under load is small, and signals stay steady when the harness is moved.",
+    "fail_means": "High resistance or high voltage drop means a poor joint, corroded terminal or damaged wire. Leakage means insulation damage or moisture. Repair at the fault and recheck the circuit before replacing any sensor or ECM."
+   },
+   "applies_to": "All engines with electrical or electronic systems. Electronically controlled engines have far more circuits and are more sensitive to poor connections and noise. Shielded sensor and CAN wiring must keep its shield and twist when repaired.",
+   "safety": [
+    "Disconnect the battery before working on harnesses",
+    "Do not use high-voltage insulation testers on circuits connected to the ECM or sensors",
+    "Keep harnesses away from hot exhaust and moving belts when re-routing",
+    "Use correct fuses and never replace a fuse with a larger rating or a wire link",
+    "Repair with proper sealed connectors, not twisted and taped joints"
+   ],
+   "id": "sensors/engine-wiring-harness-and-connectors",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Crankshaft position sensor",
+   "aliases": [
+    "CKP",
+    "crank sensor",
+    "engine speed sensor",
+    "RPM sensor",
+    "crank angle sensor"
+   ],
+   "function": "It tells the ECM the speed and exact angular position of the crankshaft. The ECM uses it to time injection or ignition and to calculate engine speed.",
+   "how_it_works": "A sensor reads teeth or notches on a trigger wheel on the crankshaft or flywheel. Inductive types generate their own AC signal; Hall effect types need a supply and give a square wave. The ECM compares the signal with the camshaft sensor to find cycle position. The signal frequency rises with speed. Correct air gap and a clean wheel are needed.",
+   "failure_modes": [
+    "Internal coil open or short circuit",
+    "Hall element failure",
+    "Cracked body or damaged cable",
+    "Metal debris or oil on the sensor tip",
+    "Incorrect air gap or loose mounting",
+    "Damaged or loose trigger wheel teeth",
+    "Heat damage",
+    "Connector or wiring fault"
+   ],
+   "symptoms": [
+    "Engine cranks but will not start",
+    "Stalls suddenly, often when hot",
+    "Rough running or misfire",
+    "Tachometer reads zero or erratic",
+    "Fault code for crank signal loss or implausible signal",
+    "Engine may run on camshaft signal only (reduced performance or hard start)"
+   ],
+   "not_the_part": "No crank signal may come from wiring, connector, ECM supply or a damaged trigger wheel. Check the wiring and wheel first. If the engine does not start but fuel and the ECM supply are good, a crank sensor is a common cause but only after the wiring is proven good. A gap or mounting fault is not the sensor itself.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Spanner or socket set"
+    ],
+    "steps": [
+     "Stop the engine, switch off and disconnect the battery.",
+     "Look at the sensor, its cable and connector for damage, oil or corrosion.",
+     "Remove the sensor (if accessible) and check the tip for metal debris, damage or cracks.",
+     "Look at the trigger wheel through the sensor hole for missing, bent or damaged teeth.",
+     "For an inductive sensor, unplug it and measure the coil resistance across its two pins.",
+     "Compare it with the manufacturer's value for this model and check there is no continuity to ground."
+    ],
+    "pass": "Sensor is clean and undamaged, trigger wheel teeth are intact, the resistance is within the manufacturer's value and there is no short to ground.",
+    "fail_means": "An open circuit, very low resistance or a short to ground suggests a faulty sensor if the harness is good. A good resistance reading does not prove the sensor is good; run the expert test. Hall effect sensors cannot be reliably checked by resistance."
+   },
+   "expert_test": {
+    "tools": [
+     "Oscilloscope",
+     "Multimeter",
+     "Diagnostic software",
+     "Feeler gauge or depth gauge (non-magnetic)"
+    ],
+    "steps": [
+     "Check the sensor air gap and mounting against the manufacturer's value for this model.",
+     "With the sensor connected, back-probe the signal and ground and view the waveform on an oscilloscope while cranking.",
+     "For a Hall sensor, also check the supply voltage and ground at the connector.",
+     "Check the signal has a steady amplitude, clean shape and the correct pattern, including the missing-tooth gap.",
+     "Compare the crank and cam signals for correct timing relationship using a two-channel scope.",
+     "Read live engine speed on the diagnostic tool while cranking to confirm the ECM sees the signal."
+    ],
+    "pass": "A clean, steady signal with correct pattern and amplitude from the first turn of cranking, supply and ground good, and ECM engine speed reading matches the true speed.",
+    "fail_means": "A weak, missing or noisy signal with good wiring, supply and air gap points to a faulty sensor or a damaged trigger wheel. Replace the sensor and retest; if the signal is still bad, inspect the wheel and ECM input."
+   },
+   "applies_to": "Electronically controlled diesel, petrol and gas engines. Inductive sensors are common on diesel and larger engines; Hall effect on many others. Some engines can run on the camshaft sensor alone, others cannot. Mechanically governed diesels do not use one, although a magnetic pickup may be fitted for the controller.",
+   "safety": [
+    "Stop the engine and prevent starting before removing the sensor",
+    "Beware of hot engine parts and of rotating flywheel or belts when cranking for scope tests",
+    "Keep hands and leads clear of moving parts",
+    "Disconnect the battery for resistance tests",
+    "Use non-magnetic tools to avoid contaminating the sensor tip"
+   ],
+   "id": "sensors/crankshaft-position-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Camshaft position sensor",
+   "aliases": [
+    "CMP",
+    "cam sensor",
+    "phase sensor",
+    "cylinder identification sensor",
+    "TDC sensor"
+   ],
+   "function": "It tells the ECM where the camshaft is in its rotation, so the ECM knows which cylinder is on which stroke. It is used for sequential injection or ignition and for starting synchronisation.",
+   "how_it_works": "The sensor reads a pattern on a camshaft wheel or the cam itself. Hall or inductive types send a signal that the ECM compares with the crankshaft signal to identify the cycle position. Hall types need a supply and ground from the ECM. If the signal is lost, many engines still run but with reduced performance or longer starting.",
+   "failure_modes": [
+    "Internal sensor failure",
+    "Open or short circuit in cable or connector",
+    "Oil contamination or damaged tip",
+    "Wrong air gap or loose mounting",
+    "Damaged or loose cam target wheel",
+    "Timing misalignment between cam and crank",
+    "Heat damage"
+   ],
+   "symptoms": [
+    "Longer cranking before starting",
+    "Engine starts then stalls, or will not start",
+    "Reduced power or limp mode",
+    "Rough running or misfire",
+    "Fault code for cam signal or cam/crank correlation",
+    "Engine may start but run poorly"
+   ],
+   "not_the_part": "A correlation fault between cam and crank may be from a timing belt or chain slipping or a wrongly fitted gear, not the sensor. Check mechanical timing as well as wiring. Wiring, connector or supply faults give the same codes as a failed sensor.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Spanner or socket set"
+    ],
+    "steps": [
+     "Stop the engine, switch off and disconnect the battery.",
+     "Inspect the sensor, cable and connector for damage, oil or corrosion.",
+     "Remove the sensor if accessible and check the tip and body for damage or debris.",
+     "For an inductive sensor, measure resistance across its pins and compare with the manufacturer's value for this model.",
+     "Check for no continuity from the pins to ground.",
+     "Check the wiring between the sensor and ECM for continuity and for shorts."
+    ],
+    "pass": "Sensor and connector are clean and intact, the resistance is within the manufacturer's value and wiring is good.",
+    "fail_means": "An open circuit, short or damage points to a bad sensor or wiring. If the readings are fine but codes persist, do the expert test and check mechanical timing."
+   },
+   "expert_test": {
+    "tools": [
+     "Oscilloscope",
+     "Multimeter",
+     "Diagnostic software",
+     "Wiring diagram"
+    ],
+    "steps": [
+     "Check supply and ground at the sensor connector for a Hall type with key on.",
+     "Back-probe the signal and view it on a scope while cranking.",
+     "Check amplitude, shape and a clean transition at each target edge.",
+     "Display crank and cam signals together and compare their timing with the manufacturer's reference pattern.",
+     "Check the air gap and mounting.",
+     "Read live data on the diagnostic tool for cam signal status and any correlation errors."
+    ],
+    "pass": "Clean steady signal with correct pattern and the correct relationship to the crank signal, supply and ground good.",
+    "fail_means": "A missing or distorted signal with good supply and wiring means a faulty sensor or target wheel. A wrong crank/cam relationship with a good sensor means a mechanical timing problem to be corrected."
+   },
+   "applies_to": "Electronically controlled four-stroke engines with sequential or phased injection or ignition. Not used on mechanically governed engines. Some engines use the cam signal only for start synchronisation, others continuously.",
+   "safety": [
+    "Prevent accidental starting before removal",
+    "Disconnect the battery for resistance tests",
+    "Beware of hot parts and moving belts during scope tests while cranking",
+    "Do not rotate the engine by hand or tool without isolating starting",
+    "Keep hands clear of timing drives"
+   ],
+   "id": "sensors/camshaft-position-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Magnetic pickup (speed sensor)",
+   "aliases": [
+    "MPU",
+    "magnetic speed sensor",
+    "flywheel pickup",
+    "speed pickup",
+    "engine speed pickup"
+   ],
+   "function": "It senses flywheel gear teeth passing and sends an AC signal to the genset controller or speed governor. The controller uses it for engine speed display, overspeed protection, crank disconnect and speed control.",
+   "how_it_works": "A permanent magnet and coil sit close to the ring gear teeth. Each tooth that passes changes the magnetic field and induces a voltage pulse. Frequency rises with speed, and the amplitude rises with speed and with a smaller air gap. It needs no supply. The controller counts pulses to calculate speed.",
+   "failure_modes": [
+    "Open or short coil",
+    "Wrong or changed air gap",
+    "Metal debris on the magnet tip",
+    "Cracked housing or damaged cable",
+    "Loose mounting",
+    "Damaged ring gear teeth",
+    "Broken shield or poor shield grounding causing noise",
+    "Water in the connector"
+   ],
+   "symptoms": [
+    "Controller shows zero or erratic speed",
+    "Engine starts but shuts down on loss of speed signal",
+    "False overspeed shutdown or underspeed alarm",
+    "Starter does not disengage (crank disconnect problem)",
+    "Unstable speed control or hunting",
+    "Fails to crank in some controllers that require a speed signal"
+   ],
+   "not_the_part": "Faulty controller settings (wrong number of teeth or wrong speed input configuration) give the same symptoms. Electrical noise from poor shield grounding or routing near power cables also gives false readings. Check wiring, shield, settings and air gap before replacing the pickup.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Spanner",
+     "Feeler gauge (non-magnetic if possible)"
+    ],
+    "steps": [
+     "Stop the engine, isolate starting and disconnect the battery.",
+     "Inspect the pickup, cable and connector for damage and moisture.",
+     "Unplug the pickup and measure the coil resistance across its two wires.",
+     "Compare the reading with the manufacturer's value for this model.",
+     "Check for no continuity between each wire and the body.",
+     "Remove the pickup if accessible, clean the tip and check the ring gear teeth for damage.",
+     "Refit it and set the air gap to the manufacturer's value for this model."
+    ],
+    "pass": "Resistance within the manufacturer's value, no short to the body, clean tip, intact teeth and the correct air gap.",
+    "fail_means": "Open circuit or a short means a faulty pickup if the cable is good. A good resistance does not prove the sensor works, so do the expert test."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter set to AC volts",
+     "Oscilloscope or frequency meter",
+     "Wiring diagram",
+     "Controller configuration software"
+    ],
+    "steps": [
+     "With the pickup connected and the engine safely cranking, measure the AC voltage at the controller input or use an oscilloscope.",
+     "Compare the amplitude with the controller's minimum input requirement and the manufacturer's value for this model.",
+     "Check the waveform is clean and steady without noise or missing pulses.",
+     "Check the frequency matches expected value: speed (rpm) times teeth count divided by 60.",
+     "Check the controller's configured teeth count and speed input type.",
+     "Check the shield is grounded at one end only, as the manufacturer specifies, and cables are routed away from power cables."
+    ],
+    "pass": "Signal amplitude is above the controller's minimum, the waveform is clean, frequency matches the speed and teeth count, and the controller reads the correct speed.",
+    "fail_means": "A weak or missing signal with correct gap and good wiring means a faulty pickup. A noisy signal means a shielding or routing fault. A correct signal but wrong speed reading means wrong controller settings."
+   },
+   "applies_to": "Gensets with a ring gear and a controller or governor that takes an MPU input, mostly diesel and gas sets. Some sets use Hall or ECM speed signals via CAN instead, so check which is fitted. Inductive types need no supply.",
+   "safety": [
+    "Isolate starting and disconnect the battery before removal",
+    "Keep hands, leads and tools away from the ring gear when the engine could turn",
+    "Be careful of hot engine surfaces",
+    "Never touch the pickup tip to the ring gear when refitting; set the gap properly",
+    "Beware of the AC signal on the wiring during cranking tests, which is low but use insulated probes"
+   ],
+   "id": "sensors/magnetic-pickup-speed-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Coolant temperature sensor",
+   "aliases": [
+    "ECT sensor",
+    "CTS",
+    "water temperature sensor",
+    "coolant temp sender",
+    "engine temperature sensor"
+   ],
+   "function": "It measures engine coolant temperature and sends it to the ECM or controller. This is used for fuelling corrections, cooling fan control, gauges and high-temperature protection.",
+   "how_it_works": "Most are NTC thermistors: resistance drops as temperature rises. The ECM supplies a reference voltage (often 5 V) through a fixed resistor and reads the voltage across the sensor. Some are simple senders for a gauge or a switch for an alarm. It needs a good ground and a clean connection.",
+   "failure_modes": [
+    "Sensor drift giving wrong readings",
+    "Open circuit (reads very cold)",
+    "Short circuit (reads very hot)",
+    "Corroded connector or terminals",
+    "Coolant leak at the sensor seal",
+    "Sensor not in contact with coolant due to low coolant level or air pocket",
+    "Cable damage"
+   ],
+   "symptoms": [
+    "Temperature gauge reads zero or maximum",
+    "False high temperature alarm or shutdown",
+    "Hard starting or white smoke when cold due to wrong cold fuelling",
+    "Cooling fan runs all the time or not at all",
+    "Fault code for coolant temperature circuit",
+    "Over-fuelling or black smoke"
+   ],
+   "not_the_part": "A high temperature alarm can be real overheating from low coolant, blocked radiator, a faulty thermostat or fan failure. Confirm the true engine temperature before blaming the sensor. A fault code for open or short circuit often points to wiring or the connector rather than the sensor.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Spanner",
+     "Separate thermometer or infrared thermometer"
+    ],
+    "steps": [
+     "Stop the engine and let it cool, and disconnect the battery.",
+     "Inspect the sensor, connector and wiring for damage, corrosion and coolant leaks.",
+     "Unplug the sensor and measure its resistance across the pins with the engine cold.",
+     "Compare it with the manufacturer's resistance-temperature table for this model.",
+     "Measure the coolant or engine temperature with a separate thermometer for comparison.",
+     "Reconnect and run the engine to warm it up, then compare the gauge with the thermometer."
+    ],
+    "pass": "Resistance matches the manufacturer's table for the measured temperature and the gauge or ECM reading agrees with the thermometer.",
+    "fail_means": "An open or very low resistance, or a clear mismatch with the true temperature, points to a faulty sensor if the wiring is good. Check the wiring and connector before replacing it."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Diagnostic software",
+     "Thermometer",
+     "Wiring diagram",
+     "Heat source and water bath (bench test)"
+    ],
+    "steps": [
+     "With key on, measure the reference voltage at the unplugged sensor connector and compare it with the manufacturer's value for this model.",
+     "Check the sensor ground circuit for low resistance.",
+     "Reconnect and measure the signal voltage, then compare it with the sensor's expected value at the current temperature.",
+     "Read the live coolant temperature on the diagnostic tool and compare it with a separate thermometer.",
+     "Remove the sensor if needed and check its resistance in a heated water bath at several temperatures against the manufacturer's table.",
+     "Check the reading changes smoothly as the engine warms up."
+    ],
+    "pass": "Reference voltage and ground are good, signal voltage and resistance follow the manufacturer's curve, and live data matches the true temperature, changing smoothly.",
+    "fail_means": "If the reference and wiring are good but the sensor resistance or signal does not follow the curve, replace the sensor. If the sensor is right but the engine is really hot, find the cooling system cause."
+   },
+   "applies_to": "All engines with electronic gauges, ECMs or temperature protection. NTC sensors feed ECMs; simple senders feed analogue gauges; switches give on/off alarms. Some engines have separate sensors for ECM and for the genset controller.",
+   "safety": [
+    "Do not open the radiator or remove a coolant sensor from a hot, pressurised system; scalding coolant can cause serious burns",
+    "Let the engine cool first, then release pressure slowly",
+    "Disconnect the battery before resistance tests",
+    "Catch spilled coolant, which is toxic",
+    "Hot engine surfaces and fan belts: keep clear when running"
+   ],
+   "id": "sensors/coolant-temperature-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Oil pressure sensor or switch",
+   "aliases": [
+    "oil pressure sender",
+    "oil pressure transducer",
+    "low oil pressure switch",
+    "oil pressure transmitter",
+    "OPS"
+   ],
+   "function": "It monitors engine lubricating oil pressure and sends a signal to the ECM, controller or gauge. It triggers a low oil pressure alarm or shutdown to protect the engine.",
+   "how_it_works": "A switch closes or opens at a set pressure to give an on/off alarm. A sender or transducer changes its resistance or voltage with pressure and feeds a gauge or the ECM. Some need a reference supply and ground. It is fitted to the oil gallery or filter housing. The controller compares the reading with its alarm and shutdown settings.",
+   "failure_modes": [
+    "Internal diaphragm failure or drift",
+    "Switch contacts stuck open or closed",
+    "Blocked port by sludge",
+    "Oil leak at the thread or seal",
+    "Open or short circuit in wiring",
+    "Corroded connector",
+    "Wrong sensor type fitted"
+   ],
+   "symptoms": [
+    "Low oil pressure alarm or shutdown with normal oil level",
+    "Gauge reads zero, maximum or erratic",
+    "Engine will not start because of a start-inhibit on low pressure input",
+    "Fault code for oil pressure circuit",
+    "Alarm that comes and goes with vibration",
+    "Oil leak at the sensor"
+   ],
+   "not_the_part": "A low pressure signal may be real: low oil level, wrong or diluted oil, a blocked filter, a worn pump or worn bearings. Always confirm actual pressure with a mechanical gauge before replacing the sensor or ignoring the alarm. Wiring shorts or opens give false readings too.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Spanner",
+     "Dipstick"
+    ],
+    "steps": [
+     "Check the oil level and oil condition with the dipstick before anything else.",
+     "Stop the engine and disconnect the battery.",
+     "Inspect the sensor, connector and wiring for leaks, damage and corrosion.",
+     "For a switch, unplug the wire and check continuity across it with the engine stopped (it should match its normally open or closed state).",
+     "Start the engine and see whether the switch changes state once oil pressure builds, using the multimeter on the disconnected wire carefully.",
+     "Compare the alarm behaviour with the true oil pressure shown on a mechanical gauge if one is available."
+    ],
+    "pass": "Oil level is correct, the sensor is not leaking, a switch changes state as expected and the gauge or controller reading agrees with a known true pressure.",
+    "fail_means": "A switch that does not change state, or a reading that disagrees with a mechanical gauge, points to a faulty sensor if the wiring is good. If the true pressure is low, stop and find the engine fault; do not run the engine."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated mechanical pressure gauge with the right adaptor",
+     "Multimeter",
+     "Diagnostic software",
+     "Wiring diagram",
+     "Hand pressure pump (bench test)"
+    ],
+    "steps": [
+     "With the engine stopped and cool, fit a calibrated mechanical gauge at the oil gallery test port or in place of the sensor.",
+     "Start the engine and read the true oil pressure at idle and at rated speed, hot if safe.",
+     "Compare it with the manufacturer's value for this model.",
+     "Read the sensor's live value on the diagnostic tool and compare it with the gauge.",
+     "Check supply voltage, ground and signal voltage at the transducer connector.",
+     "Bench-test the sensor with a pressure source and compare the output with the manufacturer's curve."
+    ],
+    "pass": "The mechanical gauge reading is within the manufacturer's value and the sensor reading matches it throughout the range.",
+    "fail_means": "If the gauge shows good pressure but the sensor reads low, the sensor or wiring is at fault. If the gauge shows low pressure, the engine has a real lubrication problem: check the oil level, filter, relief valve, pump and bearings."
+   },
+   "applies_to": "All engines with oil pressure protection. Switches give simple on/off alarms; transducers give a continuous value to ECMs. Some engines have both a switch for the controller and a transducer for the ECM.",
+   "safety": [
+    "Hot oil under pressure can cause burns and injection injuries; stop the engine before removing the sensor or fitting a gauge",
+    "Let the engine cool before removal",
+    "Never defeat or bridge the low oil pressure protection",
+    "Clean spilled oil to avoid slips and fire",
+    "Keep hands clear of belts when running the engine with a gauge fitted, and secure the gauge hose"
+   ],
+   "id": "sensors/oil-pressure-sensor-or-switch",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel pressure sensor",
+   "aliases": [
+    "rail pressure sensor",
+    "fuel rail pressure sensor",
+    "FRP sensor",
+    "fuel pressure transducer",
+    "fuel pressure sender"
+   ],
+   "function": "It measures fuel pressure and sends the value to the ECM. The ECM uses it to control the fuel pump or rail pressure regulator and to protect the engine.",
+   "how_it_works": "A pressure-sensitive element changes its electrical output with pressure. It is usually powered from a 5 V reference and ground supplied by the ECM, and returns a voltage signal that rises with pressure. The ECM compares actual pressure with the target and adjusts the pump or valve. On common rail, the sensor is on the rail and works at very high pressure; on lower pressure systems, it measures supply or feed pressure.",
+   "failure_modes": [
+    "Sensor drift or offset",
+    "Internal failure giving a fixed or erratic signal",
+    "Open or short circuit in the wiring",
+    "Corroded connector",
+    "Fuel leak at the sensor seal",
+    "Reference voltage or ground fault",
+    "Damage from over-pressure or contamination"
+   ],
+   "symptoms": [
+    "Hard starting or no start",
+    "Low power or limp mode",
+    "Engine surges or runs rough",
+    "Fault code for fuel or rail pressure signal, implausible or out of range",
+    "Engine shuts down on high or low rail pressure",
+    "Rail pressure reading does not change on cranking"
+   ],
+   "not_the_part": "A low pressure reading may be real, from a weak pump, blocked filter, air in the fuel, leaks, worn injectors or a faulty pressure control valve. Check the fuel system and its filters before blaming the sensor. Wiring, supply and ground faults give the same fault codes as a failed sensor.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Diagnostic software if available"
+    ],
+    "steps": [
+     "Stop the engine and make sure the system is depressurised, waiting the time the manufacturer specifies.",
+     "Inspect the sensor, seal and connector for fuel leaks, damage and corrosion.",
+     "Check the fuel filter condition and the fuel level.",
+     "With the sensor unplugged and the key on, measure the reference voltage and ground at the connector.",
+     "Compare them with the manufacturer's value for this model.",
+     "With the engine cranking or running, observe the sensor reading on the controller or tool if one is available."
+    ],
+    "pass": "No leaks or damage, reference voltage and ground are correct, and the pressure reading is plausible and changes on cranking.",
+    "fail_means": "A missing reference or ground means a wiring or ECM supply fault, so repair that first. If the supply is good but the reading stays fixed or implausible, do the expert test. Do not loosen high-pressure fuel lines on a cranking or running engine to check pressure."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Multimeter",
+     "Calibrated pressure gauge rated for the system (low pressure systems only)",
+     "Oscilloscope (optional)",
+     "Wiring diagram"
+    ],
+    "steps": [
+     "Read the live fuel or rail pressure on the diagnostic tool with the key on and engine off; it should read near zero or atmospheric.",
+     "Crank and run the engine and watch the pressure rise and follow the target value.",
+     "Measure the reference voltage, ground and signal voltage at the sensor and compare with the manufacturer's value for this model.",
+     "On low pressure systems, compare the sensor reading with a calibrated mechanical gauge fitted by the proper procedure.",
+     "On common rail, do not fit a gauge to the rail; use the diagnostic tool and the manufacturer's rail pressure tests only.",
+     "Check the signal for noise or dropouts on an oscilloscope.",
+     "Check the pressure control valve and pump response using the tool's actuator tests."
+    ],
+    "pass": "Key-on reading near zero, pressure follows the target in the manufacturer's tests, signal is smooth and clean, and the sensor agrees with a reference gauge where one can be fitted.",
+    "fail_means": "If the supply and wiring are good and the sensor disagrees with a reference reading or is erratic, replace the sensor. If the sensor is correct and pressure is truly wrong, test the pump, filters, regulator or valve and injectors."
+   },
+   "applies_to": "Electronically controlled diesel engines, especially common rail, and gas and petrol engines with fuel pressure monitoring. Common rail sensors work at very high pressure and must only be handled by trained staff. Low pressure sensors on feed lines are simpler. Mechanical injection pumps do not use one.",
+   "safety": [
+    "High-pressure fuel can penetrate skin and cause severe injury; never loosen lines or the sensor on a cranking or running engine",
+    "Depressurise the system and wait the manufacturer's time before removing the sensor",
+    "No flames, sparks or smoking near fuel; ventilate well, especially for gas",
+    "Never test for fuel or gas leaks with a flame",
+    "Clean around the sensor before removal to keep dirt out of the system",
+    "Catch spilled fuel and dispose of it properly"
+   ],
+   "id": "sensors/fuel-pressure-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel temperature sensor",
+   "aliases": [
+    "FTS",
+    "Fuel temp sensor",
+    "Diesel fuel temperature sensor"
+   ],
+   "function": "Measures the temperature of the fuel so the engine control unit (ECU) can correct fuel quantity and injection timing for fuel density and viscosity. It may also be used for fuel heater control or derate on hot fuel.",
+   "how_it_works": "Usually an NTC thermistor: resistance falls as temperature rises. The ECU supplies a regulated reference voltage (typically 5 V) through a fixed resistor and reads the voltage drop as the signal. It needs a good sensor ground and an intact signal wire. The ECU uses the reading for fuel correction, hot fuel derate and fault logging. A faulty signal usually sets a fault code and the ECU falls back to a default value.",
+   "failure_modes": [
+    "Internal open circuit (signal reads out of range high)",
+    "Internal short or leakage (signal reads out of range low)",
+    "Drift giving a wrong but plausible reading",
+    "Corroded or loose connector pins",
+    "Chafed wiring shorting to ground or supply",
+    "Cracked body or fuel seepage into the connector"
+   ],
+   "symptoms": [
+    "Fault code for fuel temperature circuit or implausible value",
+    "Reduced power or derate on hot fuel",
+    "Hard starting or rough running if the ECU uses a wrong default",
+    "Fuel temperature display stuck or showing an impossible value",
+    "Warning lamp on"
+   ],
+   "not_the_part": "A fault code for a circuit out of range points to the sensor, its wiring, connector or the ECU supply, not always the sensor. Unplug the sensor and bridge the pins with a resistor or check the signal: if the reading changes as expected, the wiring and ECU are good. If the temperature is really high (hot return fuel, low tank level, hot ambient), the sensor is correct and the problem is the fuel system. A wrong reading on only one engine side check ground and the shared 5 V supply, since other sensors on the same supply may also be faulted.",
+   "basic_test": {
+    "tools": [
+     "Multimeter (resistance range)",
+     "Thermometer or a known ambient temperature",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the engine, switch off and let the engine cool to near ambient.",
+     "Inspect the sensor, connector and wiring for fuel, damage, corrosion and chafing.",
+     "Unplug the connector and check pins are clean and tight.",
+     "Measure resistance across the two sensor terminals with the multimeter.",
+     "Compare with the manufacturer's resistance-temperature table for this model at the measured temperature.",
+     "Wiggle the harness while watching the reading for jumps."
+    ],
+    "pass": "Resistance is steady, not open or shorted, and matches the manufacturer's table for the measured temperature.",
+    "fail_means": "Open, short or a reading far from the table means a faulty sensor, but first rule out a dirty connector and a wet or damaged sensor plug. If the sensor is good, check the harness and ECU supply."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Diagnostic software",
+     "Breakout lead",
+     "Heat source or temperature bath with reference thermometer"
+    ],
+    "steps": [
+     "Read live fuel temperature in the diagnostic software and compare with a reference thermometer at the fuel line.",
+     "With key on, engine off, back-probe the signal pin and measure voltage against sensor ground; compare with the manufacturer's value for this model.",
+     "Check the reference supply (typically 5 V) and ground at the connector.",
+     "Unplug the sensor and measure harness continuity and insulation to ground and to supply from the connector to the ECU.",
+     "Measure sensor resistance at two or three known temperatures and compare with the manufacturer's table.",
+     "Substitute a known resistor at the harness and confirm the software reading follows the expected value."
+    ],
+    "pass": "Reference supply and ground are present, wiring is continuous and insulated, sensor resistance follows the table across temperatures and the software reading matches the reference.",
+    "fail_means": "Sensor resistance off the curve means replace the sensor. Correct sensor but wrong reading means wiring or ECU input fault. Missing reference voltage points to ECU or supply fault."
+   },
+   "applies_to": "Diesel and other electronically controlled engines with an ECU, mainly common rail and electronic unit injection. Mechanically governed engines normally have no fuel temperature sensor. On some engines the sensor is in the return line, on others in the supply or the high-pressure pump.",
+   "safety": [
+    "Let the engine and fuel cool before touching the sensor; hot fuel can burn and spray.",
+    "Do not remove the sensor from a fuel line with the engine running or under pressure; stop the engine and wait for pressure to drop.",
+    "Catch spilled fuel and clean it up; keep ignition sources away.",
+    "Switch off and isolate the battery before unplugging connectors on the ECU harness.",
+    "Do not pierce wire insulation with probes."
+   ],
+   "id": "sensors/fuel-temperature-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Intake air temperature sensor",
+   "aliases": [
+    "IAT sensor",
+    "Charge air temperature sensor",
+    "Manifold air temperature sensor",
+    "MAT sensor",
+    "Inlet air temperature sensor"
+   ],
+   "function": "Measures the temperature of the air entering the engine so the ECU can correct fuelling, boost and timing for air density, and protect against overheating or derate when charge air is too hot.",
+   "how_it_works": "Usually an NTC thermistor in the intake pipe or manifold, sometimes combined with the boost pressure sensor in one housing. The ECU feeds a reference voltage (typically 5 V) through a fixed resistor and reads the voltage change as resistance varies with temperature. It needs a ground and a signal wire. The ECU uses it for air mass calculation, boost control, smoke limiting and high intake temperature derate.",
+   "failure_modes": [
+    "Open or short circuit inside the sensor",
+    "Drift giving a wrong temperature",
+    "Corroded or loose connector",
+    "Damaged wiring from heat or chafing",
+    "Oil or coolant contamination on the sensing tip",
+    "Cracked sensor housing letting in air"
+   ],
+   "symptoms": [
+    "Fault code for intake air temperature circuit or range",
+    "Black smoke or poor power if the ECU thinks the air is hotter or colder than it is",
+    "Hard starting in cold weather if the reading is wrong",
+    "Derate or warning for high charge air temperature",
+    "Unrealistic temperature display"
+   ],
+   "not_the_part": "A high reading may be genuine: blocked or dirty charge air cooler, restricted radiator or cooler airflow, hot engine room air, or boost leak. Compare with a reference thermometer. A circuit fault code with the reading stuck at an extreme points to sensor, wiring or connector. If other sensors on the same 5 V supply also show faults, suspect the supply or ECU, not this sensor.",
+   "basic_test": {
+    "tools": [
+     "Multimeter (resistance range)",
+     "Thermometer",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the engine and let it cool to near ambient.",
+     "Inspect the sensor, connector and wiring for damage, oil and corrosion.",
+     "Check the intake pipe for leaks around the sensor.",
+     "Unplug the sensor and measure resistance across its terminals.",
+     "Compare with the manufacturer's resistance-temperature table for this model at the measured temperature.",
+     "Check that the reading is not open or shorted."
+    ],
+    "pass": "Resistance is within the manufacturer's table for the ambient temperature and is stable when the connector is moved.",
+    "fail_means": "Open, shorted or far-off resistance means a faulty sensor, after ruling out a dirty connector. If the sensor is good, test the harness and look for a real overheating cause such as a blocked cooler."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Diagnostic software",
+     "Reference thermometer",
+     "Breakout lead"
+    ],
+    "steps": [
+     "Read live intake temperature in the software with the engine cold and compare it with ambient and with coolant temperature.",
+     "Run the engine and compare the reading with a reference thermometer in the intake pipe near the sensor.",
+     "Back-probe the signal pin with key on and check the voltage against the manufacturer's value.",
+     "Check the reference supply and sensor ground at the connector.",
+     "With the engine off and the connector unplugged, check harness continuity and insulation to ground and supply.",
+     "Measure sensor resistance at two known temperatures and compare with the table."
+    ],
+    "pass": "Cold reading matches ambient and coolant temperature, running reading tracks the reference thermometer, supply and ground are present, and the wiring is intact.",
+    "fail_means": "A sensor off its curve needs replacing. A good sensor with a wrong reading means wiring or ECU input. A correct high reading means fix the charge air system, not the sensor."
+   },
+   "applies_to": "Electronically controlled diesel, petrol and gas engines, with or without turbocharger. On turbo engines it is usually after the charge air cooler; on naturally aspirated engines it may be in the air inlet or combined with another sensor. Gas engines often use it for mixture and knock control.",
+   "safety": [
+    "Allow the intake and charge air cooler to cool; pipes and turbocharger parts can be very hot.",
+    "Do not run the engine with the intake open or hands near the turbo inlet.",
+    "Switch off and isolate the battery before disconnecting ECU connectors.",
+    "Keep clear of belts and fans when checking a running engine.",
+    "Do not pierce wire insulation with probes."
+   ],
+   "id": "sensors/intake-air-temperature-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Boost pressure sensor",
+   "aliases": [
+    "MAP sensor",
+    "Manifold absolute pressure sensor",
+    "Charge pressure sensor",
+    "Turbo boost sensor"
+   ],
+   "function": "Measures the air pressure in the intake manifold after the turbocharger so the ECU can control fuel quantity, turbo boost and smoke limits, and detect boost faults.",
+   "how_it_works": "Usually a three-wire sensor with a pressure-sensing diaphragm element: a reference supply (typically 5 V), ground, and a signal voltage that rises with pressure. It connects to the manifold through a port or hose. The ECU compares measured boost with the demanded value and with load, and uses it to limit fuel, control a wastegate or variable geometry turbo, and log underboost or overboost faults.",
+   "failure_modes": [
+    "Internal drift or offset",
+    "Open or short in sensor or wiring",
+    "Blocked or cracked sensing port or hose",
+    "Oil or soot clogging the port",
+    "Loose or corroded connector pins",
+    "Loss of 5 V reference or ground"
+   ],
+   "symptoms": [
+    "Lack of power or limp mode",
+    "Black or white smoke",
+    "Underboost or overboost fault codes",
+    "Surging or hunting under load",
+    "Boost reading in software wrong at rest (not equal to atmospheric)"
+   ],
+   "not_the_part": "Low boost is often a real problem: air filter blockage, leaks in hoses or charge air cooler, turbo fault, wastegate or VGT actuator stuck, exhaust restriction. Prove boost with a gauge before blaming the sensor. A reading that is wrong at engine stop (should show about atmospheric pressure) points to the sensor or its supply.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Clean rag"
+    ],
+    "steps": [
+     "Stop the engine and inspect the sensor, hose, connector and wiring for damage, oil and soot.",
+     "Check the intake pipes and clamps near the sensor for leaks (oil mist, soot streaks).",
+     "Unplug the sensor and clean any dirt from the connector.",
+     "With key on and engine off, back-probe the supply pin and check for the reference voltage (typically 5 V) against ground.",
+     "Check the ground pin has continuity to a good ground with the key off.",
+     "Refit the connector and check the port is clear."
+    ],
+    "pass": "Supply and ground are present, the port and hose are clear, and there is no visible damage or leak.",
+    "fail_means": "No supply or ground means a wiring or ECU fault, not the sensor. A blocked port means clean or replace the hose or sensor. If all is good, test the sensor with the diagnostic software and a gauge."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Multimeter",
+     "Calibrated pressure gauge or reference pressure source",
+     "Breakout lead"
+    ],
+    "steps": [
+     "With key on and engine off, read the boost value in software; it should match ambient pressure (as shown by a barometer or the ECU's ambient value).",
+     "Check supply and ground at the connector and the signal voltage at rest against the manufacturer's value.",
+     "Apply a known pressure with a hand pump or compare with a reference gauge on the manifold test point, following the manufacturer's procedure.",
+     "Compare software reading with the gauge at several points.",
+     "Run the engine under load, or on a load bank, and compare measured boost with the demanded value.",
+     "Check harness continuity and insulation from connector to ECU."
+    ],
+    "pass": "Reading is correct at rest, tracks the reference gauge across the range, and supply, ground and wiring are good.",
+    "fail_means": "A sensor off the reference means replace it. A correct sensor with low real boost means look for leaks, turbo or actuator faults. A wrong reading with a good sensor means harness or ECU."
+   },
+   "applies_to": "Turbocharged electronically controlled diesel and gas engines. Naturally aspirated engines may have a MAP sensor for load. Some designs combine it with the intake temperature sensor. Mechanically governed engines have no boost sensor, but may have a mechanical boost-controlled fuel limiter.",
+   "safety": [
+    "Never apply more pressure than the manufacturer allows to a sensor; it can be damaged.",
+    "Stop the engine before removing hoses; the intake system can contain hot air and moving turbo parts.",
+    "Beware of hot turbo and exhaust surfaces.",
+    "Do not run the engine with the intake open.",
+    "Switch off and isolate the battery before disconnecting ECU connectors."
+   ],
+   "id": "sensors/boost-pressure-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel level sensor",
+   "aliases": [
+    "Fuel level sender",
+    "Fuel gauge sender",
+    "Tank level sender",
+    "Float sender",
+    "Level transmitter"
+   ],
+   "function": "Measures how much fuel is in the tank and sends the value to the gauge, controller or monitoring system for low fuel alarms, shutdown and remote reporting.",
+   "how_it_works": "Common types are a float arm on a variable resistor, a float switch, a capacitive probe, or an electronic 4–20 mA or ultrasonic transmitter. The float type changes resistance with fuel height; the controller reads it as a gauge input. Capacitive and 4–20 mA types need a supply and give a signal proportional to level. The controller uses it for the display, low fuel warning and low level shutdown. It depends on the supply, wiring and a proper ground.",
+   "failure_modes": [
+    "Worn resistive track giving jumpy or dead spots",
+    "Float stuck, sunk or damaged",
+    "Open or short circuit in the wiring",
+    "Corroded terminals or connector",
+    "Water or sludge fouling the probe",
+    "Wrong sender type or setting for the gauge",
+    "Tank sloshing causing unstable readings"
+   ],
+   "symptoms": [
+    "Gauge reads empty or full regardless of level",
+    "Gauge jumps or fluctuates",
+    "Low fuel alarm with a full tank",
+    "No low fuel warning when the tank is nearly empty",
+    "Controller shows sensor fault or open circuit"
+   ],
+   "not_the_part": "Compare the gauge with a physical dipstick or sight gauge. If the sender and gauge disagree with the real level, check the wiring, supply and gauge setup before replacing the sender. If the tank is actually low, the sensor is correct. A gauge reading at one extreme can also be a broken ground or wire, or a wrong sensor type configured in the controller.",
+   "basic_test": {
+    "tools": [
+     "Dipstick or sight gauge",
+     "Multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "Measure the real fuel level with a dipstick or sight gauge.",
+     "Compare it with the gauge or controller reading.",
+     "Inspect the sender wiring, connector and ground for damage and corrosion.",
+     "Isolate the set, then unplug the sender and measure its resistance.",
+     "Move the float arm by hand if accessible and watch the resistance change smoothly.",
+     "Check that the reading is not open or shorted at any point."
+    ],
+    "pass": "The gauge matches the real level, and the sender resistance changes smoothly with float position within the manufacturer's range for this type.",
+    "fail_means": "Jumps, dead spots, open or short readings mean a faulty sender, after ruling out wiring and ground. A good sender with a wrong gauge means check the gauge or controller setting."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Milliamp meter or loop calibrator (for 4–20 mA)",
+     "Controller configuration software",
+     "Reference level (dipstick)"
+    ],
+    "steps": [
+     "Confirm the sender type and the controller input setting match the manufacturer's data.",
+     "Measure the sender output (resistance or mA) at known levels, such as empty, half, full or by raising the float.",
+     "Compare against the manufacturer's curve for this model.",
+     "Check supply voltage at the transmitter if it is powered.",
+     "Check harness continuity and insulation to ground from sender to controller.",
+     "Simulate the signal at the controller input with a resistor or loop calibrator and confirm the display follows."
+    ],
+    "pass": "Sender output follows the manufacturer's curve across the range, the controller shows the correct level, and the simulated signal reads correctly.",
+    "fail_means": "Output off the curve means replace the sender. Correct sender and wrong display means a controller input or setting fault. Missing supply means wiring or power fault."
+   },
+   "applies_to": "All generator sets with a base or day tank. Differences: float and resistive senders on simple sets, capacitive or 4–20 mA on larger sets and remote tanks. Gas engines usually do not have a fuel level sensor, but may have a pressure monitor.",
+   "safety": [
+    "Fuel tanks contain flammable vapour: no sparks, flames or smoking; use intrinsically safe or approved tools where required.",
+    "Do not open the tank in an unventilated space.",
+    "Isolate and disconnect the battery before working on sender wiring.",
+    "Catch spills and clean them immediately.",
+    "Do not bridge a low level alarm or shutdown to keep the engine running."
+   ],
+   "id": "sensors/fuel-level-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Coolant level sensor",
+   "aliases": [
+    "Coolant level switch",
+    "Low coolant level probe",
+    "Radiator level sensor",
+    "Expansion tank level sensor"
+   ],
+   "function": "Detects when the coolant level has dropped too low and signals the controller to give a warning or shut the engine down to prevent overheating.",
+   "how_it_works": "Usually a float switch or a conductive probe in the radiator top tank or expansion tank. A float switch opens or closes as the float drops. A probe senses coolant by conduction between electrodes and a ground. The controller monitors the input and, after a short delay, raises a low coolant alarm or a shutdown. It needs a wiring supply and a clean contact, and depends on the coolant being in contact with the probe.",
+   "failure_modes": [
+    "Probe coated in scale, corrosion or oil",
+    "Float stuck or damaged",
+    "Open or short circuit in wiring",
+    "Corroded connector",
+    "Wrong coolant type or low conductivity (for probes)",
+    "Air pocket or foam around the probe",
+    "Incorrect controller setting"
+   ],
+   "symptoms": [
+    "False low coolant alarm with the tank full",
+    "No alarm when coolant is low",
+    "Intermittent alarm during vibration or at load",
+    "Shutdown with low coolant message",
+    "Controller shows sensor fault"
+   ],
+   "not_the_part": "Check the coolant level visually when the engine is cold. If the level is low, the sensor is right: look for leaks, a faulty cap or overheating. If the level is correct and the alarm persists, check the wiring and the controller input before replacing the sensor. Air lock after a refill can also cause a false alarm.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Clean rag",
+     "Spanner or screwdriver"
+    ],
+    "steps": [
+     "With the engine stopped and cold, check the coolant level in the radiator or expansion tank.",
+     "Inspect the sensor, connector and wiring for damage, corrosion and leaks.",
+     "Disconnect the sensor and check continuity or resistance, depending on type, in the dry and wet state.",
+     "For a float type, lift and lower the float by hand and check the switch changes state.",
+     "Clean the probe of scale and deposits.",
+     "Check the sensor wiring for continuity to the controller."
+    ],
+    "pass": "The switch or probe changes state as expected with the level, the connector is clean, and the wiring is intact.",
+    "fail_means": "No change in state means a faulty sensor or heavy fouling. A good sensor with a persistent alarm means a wiring or controller fault, or a real low level."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Controller diagnostic software",
+     "Insulation tester (only with the set isolated and the sensor disconnected)"
+    ],
+    "steps": [
+     "Read the coolant level input status in the controller software.",
+     "Measure the sensor state at the connector with the level normal and then simulated low, following the manufacturer's procedure.",
+     "Check the supply or reference at the connector if it is a powered probe.",
+     "Check harness continuity and leakage to ground from sensor to controller.",
+     "Simulate the sensor by shorting or opening the controller input with the manufacturer's method and confirm the alarm responds.",
+     "Check the controller delay and alarm setting against the manufacturer's value."
+    ],
+    "pass": "The sensor and controller respond correctly to level changes, the wiring is intact, and settings match the manufacturer's values.",
+    "fail_means": "A sensor that does not respond means replace it. Correct sensor but wrong controller state means wiring or input fault. Wrong settings mean correct them to specification."
+   },
+   "applies_to": "Liquid-cooled diesel and gas engines. Differences: float switch on simple sets, conductive probe on others; some sets have a combined level and temperature probe. Air-cooled engines have no coolant level sensor.",
+   "safety": [
+    "Never open the radiator or expansion cap on a hot engine; hot coolant under pressure can scald.",
+    "Let the engine cool before refilling or testing.",
+    "Use the manufacturer's coolant and dispose of spills properly (toxic).",
+    "Isolate the battery before working on connectors.",
+    "Do not bypass or disable the low coolant shutdown."
+   ],
+   "id": "sensors/coolant-level-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Exhaust temperature sensor",
+   "aliases": [
+    "EGT sensor",
+    "Exhaust gas temperature sensor",
+    "Pyrometer",
+    "Thermocouple (exhaust)"
+   ],
+   "function": "Measures the temperature of the exhaust gas so the controller or ECU can protect the engine and turbocharger from overheating, balance cylinders and monitor aftertreatment.",
+   "how_it_works": "Usually a K-type thermocouple that generates a small voltage proportional to the temperature difference between its hot tip and the cold junction. Some use a platinum resistance element. The controller amplifies the small signal and compensates for the cold junction. It needs correct wiring with matching thermocouple cable and polarity. The reading is used for high exhaust temperature alarm or derate, turbo protection and cylinder balance checks.",
+   "failure_modes": [
+    "Open circuit from a broken element or wire",
+    "Contamination or corrosion of the probe tip",
+    "Wrong or non-thermocouple cable (extension) causing errors",
+    "Reverse polarity",
+    "Loose or corroded connector",
+    "Insulation breakdown from heat",
+    "Damage from vibration"
+   ],
+   "symptoms": [
+    "Exhaust temperature reading zero, very low or stuck",
+    "Reading very high or erratic",
+    "High exhaust temperature alarm or derate that does not match the engine behaviour",
+    "One cylinder reading differs a lot from the others",
+    "Sensor fault code"
+   ],
+   "not_the_part": "High readings can be real: overload, restricted air filter, boost leak, blocked charge air cooler, late timing or a faulty injector. Compare with other cylinders or a reference reading. A sudden open circuit or wildly wrong reading with the engine behaving normally points to the sensor or wiring. Wrong cable type or polarity gives a consistently wrong reading.",
+   "basic_test": {
+    "tools": [
+     "Multimeter (millivolt or resistance range)",
+     "Torch",
+     "Spanner"
+    ],
+    "steps": [
+     "Stop the engine and let the exhaust cool completely.",
+     "Inspect the sensor, cable and connector for damage, heat discolouration and corrosion.",
+     "Unplug the sensor and check the continuity of the thermocouple loop with the multimeter.",
+     "Check that the cable type and polarity match the manufacturer's marking.",
+     "Check the probe is fully inserted and secured at the right depth.",
+     "Measure the cold sensor and compare with ambient."
+    ],
+    "pass": "The loop is continuous, the cable and polarity are correct, and the cold reading is near ambient temperature.",
+    "fail_means": "An open loop means a broken sensor or cable. A good loop with wrong readings means check polarity, cable type and the controller input. A fouled tip means clean or replace the sensor."
+   },
+   "expert_test": {
+    "tools": [
+     "Thermocouple calibrator or reference thermometer",
+     "Multimeter with millivolt range",
+     "Diagnostic software",
+     "Insulation tester (isolated, sensor disconnected)"
+    ],
+    "steps": [
+     "Read the live exhaust temperature in the software and compare it with a reference probe at the same point where possible.",
+     "Inject a known simulated thermocouple signal at the controller input and check that the display agrees.",
+     "Measure the sensor millivolt output with the engine stable and compare with the thermocouple table for its type.",
+     "Check harness continuity and insulation to ground from sensor to controller.",
+     "Compare all cylinder or bank readings for spread.",
+     "Check the controller input type setting matches the sensor type."
+    ],
+    "pass": "The controller reads correctly with the simulated signal, the sensor output matches the table, and the wiring is intact.",
+    "fail_means": "Sensor output off the table means replace it. Correct sensor and wrong display means wiring or controller input fault or setting. Large cylinder spread with correct sensors means look at the engine (injectors, valves, air)."
+   },
+   "applies_to": "Diesel and gas engines with exhaust temperature monitoring, mainly larger or turbocharged sets, with a single sensor before the turbo or one per cylinder. Some aftertreatment systems use additional sensors before and after the catalyst or filter.",
+   "safety": [
+    "Exhaust parts stay very hot: allow time to cool before touching.",
+    "Wear gloves and eye protection; sensor threads can seize and break.",
+    "Do not run the engine in an unventilated space: exhaust gas is poisonous.",
+    "Isolate and disconnect the battery before working on the controller wiring.",
+    "Do not bypass or disable the high exhaust temperature protection."
+   ],
+   "id": "sensors/exhaust-temperature-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Lambda sensor",
+   "aliases": [
+    "Oxygen sensor",
+    "O2 sensor",
+    "Air-fuel ratio sensor",
+    "Wideband sensor",
+    "Exhaust oxygen sensor"
+   ],
+   "function": "Measures the oxygen content in the exhaust so the ECU can keep the air-fuel ratio correct for efficiency, emissions and catalyst performance.",
+   "how_it_works": "A ceramic element, usually zirconia, gives a voltage (narrowband) or a pump current (wideband) depending on oxygen in the exhaust compared with outside air. Most have an internal heater that brings the sensor up to operating temperature quickly, powered from the battery and controlled by the ECU. The ECU uses the signal for closed-loop fuel or gas mixture control and for catalyst monitoring. It needs a heater supply, a clean reference air path, and a hot exhaust.",
+   "failure_modes": [
+    "Heater circuit open or burned out",
+    "Sensor element contaminated by silicon, lead, oil, coolant or additives",
+    "Slow response through ageing",
+    "Damaged wiring from exhaust heat",
+    "Blocked reference air path",
+    "Exhaust leak upstream causing false lean readings",
+    "Corroded connector"
+   ],
+   "symptoms": [
+    "Rich or lean running, poor fuel economy",
+    "Rough running or hunting",
+    "High exhaust emissions or failed catalyst",
+    "Lambda or heater fault code",
+    "Gas engine runs on open loop or fixed settings",
+    "Black smoke on rich running"
+   ],
+   "not_the_part": "A lean reading can come from an exhaust leak or a misfire, not the sensor. A rich reading can come from a gas regulator fault, a dirty air filter or a leaking injector. Check the engine and exhaust first. A heater fault code with an open heater circuit points to the sensor or its wiring and fuse. Do not judge a sensor before it is hot.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Spanner"
+    ],
+    "steps": [
+     "Stop the engine and let the exhaust cool.",
+     "Inspect the sensor, wiring and connector for damage, melting and corrosion.",
+     "Check for exhaust leaks around the sensor and upstream joints.",
+     "Unplug the sensor and measure the heater resistance across the heater pins.",
+     "Compare with the manufacturer's heater resistance for this model.",
+     "Check the heater fuse and supply wire with the key on."
+    ],
+    "pass": "The heater resistance is within the manufacturer's range, the wiring is intact, there are no exhaust leaks, and the heater supply is present.",
+    "fail_means": "An open or very different heater resistance means a faulty sensor heater. A good heater with a fault means check the signal with diagnostic software. Fix any exhaust leak before replacing the sensor."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Multimeter or oscilloscope",
+     "Reference gas analyser",
+     "Breakout lead"
+    ],
+    "steps": [
+     "With the engine at operating temperature, read the live lambda value or sensor voltage in the software.",
+     "For a narrowband sensor, watch the signal on an oscilloscope: it should switch quickly between rich and lean in closed loop.",
+     "Compare the reading with a gas analyser at the exhaust.",
+     "Check the heater supply and control signal at the connector.",
+     "Check the heater resistance and harness continuity and insulation.",
+     "Create a controlled change (a small, safe change in mixture as allowed by the manufacturer) and check the response time."
+    ],
+    "pass": "The sensor reaches operating temperature, responds quickly, agrees with the analyser, and the heater and wiring are good.",
+    "fail_means": "A slow or flat signal or one that disagrees with the analyser means replace the sensor, after ruling out exhaust leaks and fuel faults. A heater fault with good wiring means replace the sensor. Missing heater supply means wiring or fuse fault."
+   },
+   "applies_to": "Mostly natural gas, petrol and LPG engines with closed-loop mixture control and catalysts. Some diesel sets with aftertreatment use wideband sensors. Narrowband sensors suit stoichiometric engines; wideband sensors suit lean-burn engines.",
+   "safety": [
+    "Exhaust is very hot and poisonous: work only on a cool engine in a ventilated area.",
+    "Do not use silicone sealant or leaded or contaminating additives near the sensor.",
+    "Never test gas leaks with a flame; use leak detection fluid or an approved detector.",
+    "Isolate and disconnect the battery before working on the wiring.",
+    "Wear gloves; sensor threads can seize."
+   ],
+   "id": "sensors/lambda-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Knock sensor",
+   "aliases": [
+    "Detonation sensor",
+    "Knock detector",
+    "Piezo knock sensor",
+    "Vibration sensor"
+   ],
+   "function": "Detects the vibration of engine knock (detonation) so the ECU can retard the ignition timing or reduce load to protect the engine from damage.",
+   "how_it_works": "A piezoelectric element bolted to the engine block or head produces a small voltage when it vibrates. The ECU filters this signal for the knock frequency band and compares it with the normal background noise, per cylinder or per bank. When knock is detected, the ECU retards the ignition timing, reduces power or enriches the mixture. It depends on being tightened to the correct torque on a clean surface, and on an intact shielded wire.",
+   "failure_modes": [
+    "Open or short circuit in the sensor or wiring",
+    "Loose mounting or wrong torque, giving a weak signal",
+    "Damaged or unshielded cable picking up noise",
+    "Corroded connector",
+    "Cracked piezo element",
+    "Heat or oil damage"
+   ],
+   "symptoms": [
+    "Knock sensor fault code",
+    "Loss of power or reduced timing",
+    "Engine knocking or pinging under load, if the sensor is dead and the ECU cannot retard",
+    "Excessive timing retard with no knock",
+    "Poor fuel economy or overheating from retarded timing"
+   ],
+   "not_the_part": "Knock is real when caused by poor gas quality, high intake temperature, overload, wrong spark plugs, carbon deposits or lean mixture. Mechanical noises such as a loose part or a worn bearing can also be read as knock. Rule out genuine knock and engine noise before replacing the sensor. A circuit fault code or no signal at all points to the sensor, wiring or connector.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Torque wrench"
+    ],
+    "steps": [
+     "Stop the engine and inspect the sensor, shielded cable and connector for damage and corrosion.",
+     "Check the sensor is tight and seated on a clean flat surface, and tighten to the manufacturer's torque if loose.",
+     "Unplug the sensor and measure its resistance if the manufacturer specifies one.",
+     "Compare with the manufacturer's value for this model.",
+     "Check the wire for continuity to the ECU connector.",
+     "Look for loose engine parts that could cause noise."
+    ],
+    "pass": "The sensor is tight, undamaged, the wiring is continuous, and any resistance matches the manufacturer's value.",
+    "fail_means": "An open or shorted sensor or wire means replace the sensor or repair the wiring. A good sensor with a fault means check the signal with an oscilloscope and rule out real knock."
+   },
+   "expert_test": {
+    "tools": [
+     "Oscilloscope",
+     "Multimeter",
+     "Diagnostic software",
+     "Insulation tester (isolated, sensor disconnected)"
+    ],
+    "steps": [
+     "Read the live knock signal and the timing retard in the diagnostic software.",
+     "Connect the oscilloscope across the sensor signal and shield and tap the engine near the sensor with a small tool and check for a voltage response.",
+     "Check the signal level at idle and under load compared with the manufacturer's expected values.",
+     "Check the shield and signal wires for continuity, and insulation to ground, to the ECU.",
+     "Check the torque and mounting of the sensor.",
+     "Check for real knock with an engine analysis tool or a manufacturer's knock test, and check gas quality and intake temperature."
+    ],
+    "pass": "The sensor produces a clear signal when tapped, the background level is normal, the wiring is intact, and the ECU responds correctly to knock.",
+    "fail_means": "No or weak signal means replace the sensor after checking mounting torque and wiring. A normal sensor with a real knock means fix the cause (gas quality, load, temperature, deposits). A noisy signal means check shielding and grounding."
+   },
+   "applies_to": "Spark-ignited natural gas and petrol engines, especially lean-burn gas sets with per-cylinder or per-bank knock control. Diesel engines generally do not use knock sensors for ignition control, though some ECUs use similar sensors for injection timing correction.",
+   "safety": [
+    "Allow the engine to cool before working on the sensor.",
+    "Do not tap or strike the engine hard to test; use a light tap only.",
+    "Isolate and disconnect the battery before working on the ECU wiring.",
+    "Do not disable or bypass the knock protection; running with knock can destroy the engine.",
+    "Keep clear of moving parts when checking a running engine."
+   ],
+   "id": "sensors/knock-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas pressure sensor",
+   "aliases": [
+    "Fuel gas pressure transducer",
+    "Gas inlet pressure sensor",
+    "Gas supply pressure sensor",
+    "Mixture or manifold pressure sensor (MAP, where used on gas engines)"
+   ],
+   "function": "Measures the pressure of the gas supply (or of the mixture or manifold, depending on position) and sends it to the engine controller as an electrical signal. The controller uses it to control gas flow, protect the engine and raise an alarm or shutdown if pressure is too low or too high.",
+   "how_it_works": "Most are 3-wire sensors: a regulated supply (typically 5 V or 12/24 V, depending on type), a ground and a signal output. A diaphragm inside flexes with pressure and the electronics turn this into a voltage or a 4-20 mA signal that rises with pressure. Some are 2-wire current loop types. The controller reads the signal and compares it with set limits and with the gas valve or regulator demand. Gas train regulators, valves and the controller's trim and shutdown logic depend on a correct reading. Supply and ground must be good at the sensor, and the sensing port must be open to the gas.",
+   "failure_modes": [
+    "Signal drift or offset (reads wrong but plausible)",
+    "Diaphragm damaged or sensor stuck at one value",
+    "Internal electronics failure giving no output or a fixed output",
+    "Blocked or corroded sensing port, or water or condensate in the sensing line",
+    "Gas leak at the sensor seal or thread",
+    "Damaged connector, corroded pins or water in the plug",
+    "Wiring open circuit, short to ground or short to supply"
+   ],
+   "symptoms": [
+    "Gas pressure low or high alarm or shutdown while the real pressure is normal",
+    "Fault code for sensor out of range, signal low or signal high",
+    "Engine hunting, poor load acceptance or rough running as the controller trims on a false reading",
+    "Hard starting or failure to start because a start permissive is not met",
+    "Reading on the display does not match a known gauge",
+    "Reading frozen or jumping"
+   ],
+   "not_the_part": "A low pressure reading may be real: check the gas supply, the isolation valve, the regulator, the filter and the gas train valves before blaming the sensor. Compare the sensor reading with a separate gauge at the same point. If the gauge and the sensor disagree, suspect the sensor. If the reading is a fixed extreme (0 V or full supply) or the code says open or short circuit, check the wiring, connector and sensor supply first. If a code points to the sensor but supply and signal wiring are good, then suspect the sensor. Wrong scaling or settings in the controller can also give a wrong reading.",
+   "basic_test": {
+    "tools": [
+     "Calibrated gauge fitted at a suitable test point (if one is provided)",
+     "Basic multimeter",
+     "Screwdriver and spanners",
+     "Approved leak detection fluid"
+    ],
+    "steps": [
+     "Make sure the area is ventilated and there are no ignition sources.",
+     "Read the gas pressure shown on the controller display with the engine stopped and the gas supply open.",
+     "Read a separate gauge at a gas test point near the sensor and compare the two values.",
+     "Look at the sensor, connector and wiring for damage, corrosion, water or loose pins.",
+     "Check the connector is fully latched and the wires are not chafed or pulled.",
+     "Brush approved leak detection fluid on the sensor seal and look for bubbles; never use a flame.",
+     "With the key on and engine stopped, measure the sensor supply voltage at the connector against the manufacturer's value for this model."
+    ],
+    "pass": "The display and the separate gauge agree within the manufacturer's tolerance, the connector is clean and tight, there are no leaks and the supply is present.",
+    "fail_means": "If the display and gauge disagree and the supply and wiring are good, the sensor is suspect: go to the expert test. If the supply is missing or the wiring is damaged, repair the wiring or check the controller output first. If both read low, the gas supply or regulator is the problem."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter with mA function or loop calibrator",
+     "Calibrated reference gauge or pressure calibrator",
+     "Diagnostic software for the engine controller",
+     "Wiring diagram and sensor data sheet for this model"
+    ],
+    "steps": [
+     "Read the live gas pressure value and any stored codes with the diagnostic software.",
+     "Stop the engine, close and vent the gas safely as the site procedure says, and disconnect the sensor if needed.",
+     "Check the supply, ground and signal at the connector against the manufacturer's values for this model.",
+     "Check the wiring continuity from sensor to controller, and for short to ground or supply, with the controller connector unplugged and the power isolated.",
+     "Reconnect, apply a known pressure with a calibrator or compare it with a reference gauge across the working range.",
+     "Record the sensor output at several pressures and compare with the data sheet curve (volts or mA against pressure).",
+     "Watch the signal while lightly tapping the connector and wiring to find intermittent faults."
+    ],
+    "pass": "The supply and ground are correct, the wiring is good and the output follows the pressure smoothly and matches the manufacturer's curve within tolerance.",
+    "fail_means": "If the supply and wiring are good and the output is wrong, fixed, noisy or off the curve, the sensor is faulty and should be replaced with the correct type. If the sensor output is right but the controller reads wrong, check the controller input, the earth and the settings."
+   },
+   "applies_to": "Natural gas, biogas and LPG engines with electronic control. The sensor may be on the gas inlet, after the regulator or on the manifold. Voltage output (e.g. 0.5-4.5 V) and 4-20 mA types differ in testing. Diesel engines do not normally have one, except dual-fuel engines.",
+   "safety": [
+    "Gas is flammable and can cause explosion: no flames, sparks or smoking, and keep the area ventilated.",
+    "Test for leaks only with approved leak detection fluid or a gas detector, never with a flame.",
+    "Close and safely vent the gas before removing the sensor, following the site procedure.",
+    "Do not work on a gas system while the engine is running or cranking unless the test needs it and the procedure is followed.",
+    "Use only intrinsically safe or approved tools in classified areas.",
+    "Disconnect the battery when working on the wiring or the controller connector, as per the manufacturer's procedure.",
+    "Refit seals correctly and leak-check before returning to service."
+   ],
+   "id": "sensors/gas-pressure-sensor",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Relays and fuses",
+   "aliases": [
+    "Control relays",
+    "Starter relay",
+    "Fuel solenoid relay",
+    "Fuse box",
+    "Fusible link",
+    "Circuit protection",
+    "Blade fuse",
+    "Glass fuse"
+   ],
+   "function": "A relay lets a small control signal switch a larger current to a load such as a starter solenoid, fuel solenoid, glow plugs or a controller output. A fuse protects the wiring and the equipment by melting when current is too high.",
+   "how_it_works": "A relay has a coil and contacts. When the coil is energised, it makes a magnetic field that pulls the contacts closed (or open) and switches the load circuit. Usual terminals are 85 and 86 (coil) and 30, 87 and 87a (contacts). The coil is fed by the controller, a switch or a protection circuit. Some have a diode or resistor across the coil. A fuse has a thin element sized to melt at a rated current, which breaks the circuit. Fuses are rated by current, voltage and speed (fast or slow blow). Many engine functions depend on them: starting, fuel shutoff, controller supply, alarms and charging.",
+   "failure_modes": [
+    "Relay coil open circuit or shorted",
+    "Relay contacts burnt, pitted or welded closed",
+    "Contacts dirty or high resistance giving voltage drop",
+    "Loose or corroded relay socket or fuse holder",
+    "Fuse blown by an overload or short circuit downstream",
+    "Fuse corroded, loose in its holder or fatigued by vibration or heat",
+    "Damaged coil suppression diode",
+    "Water ingress in the relay box"
+   ],
+   "symptoms": [
+    "Engine does not crank or does not start, with no click from the starter relay",
+    "Relay clicks but the load does not work",
+    "Load stays on after the key or signal is removed (welded contacts)",
+    "Fuel solenoid not energising so no fuel or no shutdown",
+    "Controller dead or display off, or random resets",
+    "Intermittent faults when hit or vibrated",
+    "Fuse repeatedly blowing",
+    "Hot or melted socket, burning smell"
+   ],
+   "not_the_part": "A blown fuse is usually a symptom: find the short or overload that caused it before fitting another. A relay that does not operate may have no coil signal from the controller, a bad ground or a poor supply, so check these before replacing it. If the relay clicks but the load does not work, check for voltage at the load, the load itself and the wiring. A dead circuit with a good fuse and relay points to a wiring, connector, switch or controller fault. Low battery voltage can mimic relay failure.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spare relay and fuse of the correct rating",
+     "Fuse puller",
+     "Screwdriver"
+    ],
+    "steps": [
+     "Disconnect the battery, or isolate the supply, before touching the fuse and relay box.",
+     "Open the box and look for burnt, melted or corroded parts and wet or loose sockets.",
+     "Pull the fuse and look at the element, then check it with the multimeter on continuity.",
+     "Check that the fuse is tight in the holder and that the holder is not hot or discoloured.",
+     "Reconnect the battery and operate the circuit, listening for the relay click and feeling for movement with a finger.",
+     "With the circuit on, measure the voltage across the coil terminals and the supply at the contact terminals.",
+     "If the relay is a plug-in type and a matching relay in a non-critical circuit is available, swap it to see if the fault moves."
+    ],
+    "pass": "The fuse has continuity, the relay clicks when the coil has voltage and the load circuit has voltage on the output terminal.",
+    "fail_means": "A blown fuse means find the overload or short first, then fit the same rating. If the coil has the correct voltage but the relay does not click or switch, the relay is faulty. If there is no voltage on the coil, trace the signal, ground and controller output. Voltage in but none out means worn contacts or a bad socket."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter or DC current clamp",
+     "Insulation tester for the circuit wiring (isolated and disconnected)",
+     "Wiring diagram and relay data sheet for the model"
+    ],
+    "steps": [
+     "Isolate the supply and remove the relay and the fuse.",
+     "Measure the coil resistance and compare with the relay marking or the manufacturer's value for this model.",
+     "Check the contact resistance with the relay held closed by an external supply: it should be very low.",
+     "Check the contacts are open (or closed for normally closed) in the rest state and that the diode, where fitted, is good in the correct direction.",
+     "Refit and operate the circuit under load, measuring the voltage drop across the fuse, the relay contacts and the sockets.",
+     "Measure the load current with a clamp meter and compare with the fuse and relay rating and the load's expected current.",
+     "If the fuse keeps blowing, isolate the load, disconnect the circuit sections one by one and test the wiring and load insulation to find the short."
+    ],
+    "pass": "The coil resistance is within tolerance, the contacts have a negligible voltage drop under load, the current is below the fuse and relay ratings and the circuit wiring has good insulation.",
+    "fail_means": "A high coil resistance or an open coil means a faulty relay. A high drop across the contacts means worn contacts or a bad socket: replace the relay and clean or repair the socket. Current above normal means a faulty load or wiring short. Never fit a higher-rated fuse to stop it blowing."
+   },
+   "applies_to": "All gensets: diesel, petrol, gas and HFO, and also controllers, ATS control and auxiliary circuits. Voltages are typically 12 V or 24 V DC in the engine circuits, but mains-voltage contactors and fuses in the AC circuits need extra care. Automotive blade fuses, glass fuses, HRC fuses and fusible links differ in rating and use.",
+   "safety": [
+    "Isolate and disconnect the battery before removing relays, fuses or wiring.",
+    "Never replace a fuse with a higher rating, a wire or foil, as it can cause a fire or damage to the wiring.",
+    "Find and fix the cause of a blown fuse before it is replaced.",
+    "Starter and battery circuits can carry very high current: avoid shorting with tools and remove rings and watches.",
+    "Live tests must be done with insulated probes by trained staff, with care for moving parts and the possibility of an engine start.",
+    "In AC circuits, fuses and contactors can carry dangerous voltage: isolate, lock out and prove dead before work.",
+    "Hot or melted sockets can cause burns, so let them cool before touching.",
+    "Use the correct relay type and rating."
+   ],
+   "id": "sensors/relays-and-fuses",
+   "system": "sensors",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

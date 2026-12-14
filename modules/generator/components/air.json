@@ -1,0 +1,884 @@
+{
+ "system": "air",
+ "title": "Air intake and exhaust",
+ "records": [
+  {
+   "name": "Air filter",
+   "aliases": [
+    "Air cleaner",
+    "Intake air filter",
+    "Dry-type air filter element"
+   ],
+   "function": "Removes dust and dirt from the air before it enters the engine so the cylinders, rings, turbo and sensors are not worn or fouled.",
+   "how_it_works": "Engine and turbo draw air through a paper, foam or cyclonic element. Dirt is trapped in the media, so airflow resistance slowly rises. Some filters have a pre-cleaner, dust ejector valve and a restriction indicator. The engine depends on it for clean, unrestricted air at the right volume.",
+   "failure_modes": [
+    "Clogged element from dust, leaves or oil mist",
+    "Wet or oil-soaked element",
+    "Torn, split or holed element letting dirt bypass",
+    "Damaged or missing seals, loose clamps or cracked housing letting unfiltered air in",
+    "Collapsed element due to extreme restriction",
+    "Blocked dust ejector or rodent nest in housing"
+   ],
+   "symptoms": [
+    "Black smoke and loss of power under load",
+    "Low boost pressure",
+    "High exhaust temperature",
+    "Engine hunting or high fuel use",
+    "Dirt marks on the clean side of the housing or inside intake pipes",
+    "Restriction indicator showing red",
+    "Excess oil consumption and rapid wear if dirt gets in"
+   ],
+   "not_the_part": "Black smoke and low power also come from fuel injection faults, turbo faults, charge-air leaks or an overloaded set. If the element is clean and the indicator is not tripped, look elsewhere. Check the load on the set before blaming the filter. A clean-side dirt trail means a seal or hose problem, not just a dirty element.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean lint-free cloth",
+     "Spare known-good element of the correct part number"
+    ],
+    "steps": [
+     "Stop the engine and make sure it cannot start.",
+     "Release the clips and remove the element.",
+     "Look at it against a torch: check for blocked media, oil, water, holes or tears.",
+     "Wipe the inside of the housing and look for dust on the clean side.",
+     "Check the sealing faces and rubber seals for damage.",
+     "Refit the element or a new one and close the housing with all clips fully seated.",
+     "Check the restriction indicator and reset it if it has a reset button."
+    ],
+    "pass": "Element is dry, intact and reasonably clean, seals are good, and there is no dust on the clean side.",
+    "fail_means": "A blocked, wet or damaged element must be replaced, not cleaned with compressed air or tapped hard. Dust on the clean side means a seal or hose leak, so check clamps, pipes and the housing. If the element is fine, check the intake for restrictions elsewhere and turbo/boost."
+   },
+   "expert_test": {
+    "tools": [
+     "Manometer or differential pressure gauge (water gauge)",
+     "Manufacturer's service data",
+     "Boost pressure gauge or diagnostic software"
+    ],
+    "steps": [
+     "Fit the gauge to the test point after the filter, before the turbo, or across the housing.",
+     "Run the engine at the rated load or the speed the manufacturer specifies.",
+     "Read the intake restriction.",
+     "Compare with the manufacturer's maximum restriction for this model.",
+     "Replace the element if the value is at or above the limit, then repeat the reading.",
+     "Record boost pressure and exhaust temperature before and after."
+    ],
+    "pass": "Restriction is below the manufacturer's limit for this model at the specified load, and boost recovers after any element change.",
+    "fail_means": "High restriction with a clean element means a blockage after the filter such as a collapsed hose, restricted pipe, blocked silencer or foreign object. Low restriction with poor power points to turbo, fuel or load issues. Rule out gauge faults and a wrong reading point first."
+   },
+   "applies_to": "All diesel, petrol and gas engines with air filters. Turbocharged engines are more sensitive to leaks and restriction. Dusty sites may use pre-cleaners, oil-bath or two-stage filters, and the service interval is shorter.",
+   "safety": [
+    "Stop and isolate the engine before opening the housing; do not run the engine without the filter.",
+    "Never run without a filter to test; dirt can destroy the engine in minutes.",
+    "Wear eye protection and a dust mask when handling dirty elements.",
+    "Do not use compressed air at high pressure on paper elements.",
+    "Keep hands clear of the intake and belts if testing under run conditions.",
+    "Dispose of used elements as the site rules say."
+   ],
+   "id": "air/air-filter",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Air filter restriction indicator",
+   "aliases": [
+    "Air filter service indicator",
+    "Filter restriction gauge",
+    "Vacuum indicator",
+    "Intake restriction switch"
+   ],
+   "function": "Shows or signals when the air filter has become too restricted and needs service.",
+   "how_it_works": "A vacuum-sensing device on the intake after the filter. As the element clogs, suction rises. A mechanical indicator moves a flag or piston to red and locks until reset. An electrical version closes or opens a switch or sends a signal to the controller for a warning. It needs a sealed connection to the intake and, for electrical types, a supply and a wired input.",
+   "failure_modes": [
+    "Stuck or sticky flag",
+    "Cracked diaphragm or leaking connection giving false readings",
+    "Blocked or kinked sensing port",
+    "Failed or corroded electrical switch contacts",
+    "Broken wires or loose connector",
+    "Wrong indicator for the intake type or set point",
+    "Reset never done after service"
+   ],
+   "symptoms": [
+    "Indicator always red or never red",
+    "Controller shows air filter warning with a clean filter",
+    "No warning despite black smoke and low power",
+    "Warning appears and clears randomly"
+   ],
+   "not_the_part": "If the indicator shows red, first check the filter and intake pipework for real restriction. If the filter is clean and the pipework is clear, suspect the indicator or its wiring. A never-red indicator with black smoke does not prove the filter is fine, because the indicator may be faulty or leaking.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spare matching filter element or the existing one",
+     "Basic multimeter for electrical types"
+    ],
+    "steps": [
+     "Stop the engine and isolate it.",
+     "Look at the indicator and note the state, then reset it if it has a reset button.",
+     "Check the connection to the intake for cracks, loose fit and blockage.",
+     "Start the engine and run at the speed the manufacturer specifies; see if the indicator trips with a clean filter.",
+     "For electrical types, isolate the set and check the switch with a multimeter on continuity while an assistant applies suction to the port, if the manual allows.",
+     "Compare the result with the filter condition."
+    ],
+    "pass": "Indicator stays reset with a clean filter and trips as the filter blocks; the electrical switch changes state when suction is applied.",
+    "fail_means": "Indicator stuck or switch not changing could mean a faulty indicator, but rule out blocked or leaking sensing port and broken wiring first. Replace with the correct type."
+   },
+   "expert_test": {
+    "tools": [
+     "Hand vacuum pump with gauge",
+     "Multimeter",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Stop and isolate the engine.",
+     "Remove the indicator from the intake and plug the intake port if the manual says so.",
+     "Connect the hand vacuum pump to the indicator.",
+     "Apply vacuum slowly and watch for the trip point.",
+     "Compare the trip value to the manufacturer's value for this model.",
+     "For electrical types, measure switch state or signal at the trip point.",
+     "Check the signal at the controller input with the indicator wired in."
+    ],
+    "pass": "Trips at the manufacturer's setting and holds the vacuum; the electrical output changes as specified and the controller sees it.",
+    "fail_means": "Wrong trip point or leak means a faulty indicator. If the indicator is good but the controller does not see the signal, check wiring, connectors and controller input settings."
+   },
+   "applies_to": "Engines with mechanical or electrical air filter indicators. Mechanical types are common on small sets. Large sets may use pressure transmitters or differential sensors feeding the controller, with settings in software.",
+   "safety": [
+    "Isolate the engine and prevent starting before removing the indicator.",
+    "Seal the intake opening to stop foreign objects falling in.",
+    "Do not block the intake or run the engine without a filter.",
+    "Never disable the warning or alarm as a fix.",
+    "Observe electrical precautions when testing switch circuits."
+   ],
+   "id": "air/air-filter-restriction-indicator",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Intake pipes and hoses",
+   "aliases": [
+    "Air intake piping",
+    "Charge-air hoses",
+    "Induction hoses",
+    "Boost hoses",
+    "Turbo hoses"
+   ],
+   "function": "Carry clean air from the filter to the turbo, through the intercooler and into the intake manifold without leaks or restriction.",
+   "how_it_works": "Rigid pipes, rubber or silicone hoses and clamps join each component. On the clean side before the turbo, the pipes see suction. After the turbo they see boost pressure and heat. Hoses must keep their shape and seal under pressure, vibration and engine movement.",
+   "failure_modes": [
+    "Cracked, split or perforated hoses",
+    "Hose swelling or softening from oil",
+    "Loose, cracked or corroded clamps",
+    "Collapsed hose on the suction side",
+    "Blocked or damaged pipe or foreign material inside",
+    "Pipe rubbing or fractured mounting",
+    "Failed gasket or O-ring at joints"
+   ],
+   "symptoms": [
+    "Hissing or whistling under load",
+    "Black smoke and low power",
+    "Low boost pressure",
+    "Oil or dirt around joints",
+    "Dust on the clean side",
+    "Turbo overspeed noise or surging",
+    "High exhaust temperature"
+   ],
+   "not_the_part": "Low boost can also come from a worn turbo, a stuck wastegate, a blocked air filter or a blocked exhaust. If no leak or collapse is found, test those. A small leak after the turbo is easy to confuse with a turbo fault, so check the pipes first.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner or screwdriver for clamps",
+     "Soapy water in a spray bottle",
+     "Clean cloth"
+    ],
+    "steps": [
+     "Stop the engine and isolate it; let it cool.",
+     "Check every pipe and hose by eye for cracks, splits and swelling.",
+     "Squeeze rubber hoses and check for softness or collapse.",
+     "Check every clamp for tightness and corrosion.",
+     "Wipe joints with a cloth and look for oil or dust trails.",
+     "With the engine safely running at low load, listen for hissing; do not touch moving or hot parts.",
+     "If a leak is suspected, spray soapy water on cooled joints and watch for bubbles on boost side while the set is under test, keeping clear of hot and moving parts."
+    ],
+    "pass": "Hoses and pipes are intact, firm, dry, clamped and free of leaks and dust ingress.",
+    "fail_means": "Cracks, oil trails or bubbles mean the part or joint needs replacement or resealing. If all is sound but boost is low, check the turbo, wastegate and filter."
+   },
+   "expert_test": {
+    "tools": [
+     "Boost pressure gauge or diagnostic software",
+     "Intake pressure test kit with regulated low-pressure air supply and plugs",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Stop the engine and let it cool.",
+     "Disconnect the pipe at the turbo outlet and at the manifold and plug them with test fittings suited to the system.",
+     "Apply regulated air at the pressure the manufacturer allows for testing.",
+     "Watch the gauge for pressure drop over the specified time.",
+     "Find leaks with soapy water on joints.",
+     "Repair and repeat the test.",
+     "Compare engine boost under load with the manufacturer's value."
+    ],
+    "pass": "The system holds pressure within the manufacturer's limit and boost under load matches the specified value.",
+    "fail_means": "A pressure drop means a leak at a joint, hose, intercooler or manifold gasket. If the system holds pressure but boost is low, check the turbo, wastegate or VGT actuator. Rule out test fitting leaks first."
+   },
+   "applies_to": "All engines with piped intake; turbocharged and charge-cooled engines have more joints and pressure. Naturally aspirated engines see only suction and have shorter runs.",
+   "safety": [
+    "Stop the engine and allow cooling; charge-air pipes and the turbo can cause burns.",
+    "Do not exceed the manufacturer's test pressure; plugs can fly out under pressure.",
+    "Keep hands, hair and clothes clear of belts and fans if the engine is running.",
+    "Wear eye protection when testing with compressed air.",
+    "Do not run without the filter connected; keep foreign objects out of open pipes."
+   ],
+   "id": "air/intake-pipes-and-hoses",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Intake manifold",
+   "aliases": [
+    "Inlet manifold",
+    "Air manifold",
+    "Charge-air manifold"
+   ],
+   "function": "Distributes air, or air and fuel on gas and carburetted engines, evenly to each cylinder.",
+   "how_it_works": "Air from the intake system or intercooler enters the manifold and is shared between the cylinder head ports. On turbo engines the manifold holds boost pressure. Sensors for boost pressure and air temperature are often fitted to it. Gaskets and seals keep it airtight. Gas engines may include a mixer or gas injectors at the manifold.",
+   "failure_modes": [
+    "Leaking gasket or seal",
+    "Cracked or porous casting",
+    "Carbon, oil and soot buildup restricting flow",
+    "Loose bolts",
+    "Warped flange",
+    "Failed sensor ports or plugs",
+    "Water entry from a leaking charge cooler"
+   ],
+   "symptoms": [
+    "Hissing sound or air leak at joints",
+    "Low power and low boost",
+    "Rough running or misfire on one cylinder",
+    "Oil or soot staining around gasket",
+    "Uneven exhaust temperatures",
+    "Poor idle on gas engines from vacuum leaks",
+    "Coolant loss if water enters"
+   ],
+   "not_the_part": "Uneven cylinder temperatures and misfires can come from injectors, valves or ignition. A dirty manifold often follows oil carry-over from the turbo, breather or EGR, so fix the cause as well. Low boost may be a pipe, turbo or wastegate issue.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner",
+     "Soapy water spray",
+     "Clean cloth"
+    ],
+    "steps": [
+     "Stop the engine and let it cool.",
+     "Look at the manifold and gasket joints for oil, soot or coolant trails.",
+     "Check that bolts and sensors are tight and in place.",
+     "Check the manifold for visible cracks.",
+     "With the engine running at safe load and the area clear, listen for hissing near the joints.",
+     "On cooled joints, apply soapy water and look for bubbles if the manual allows testing under boost."
+    ],
+    "pass": "Joints are dry, tight, free of cracks and show no leak sounds or bubbles.",
+    "fail_means": "Trails or bubbles mean a gasket or crack must be repaired. If joints are sound but cylinders are uneven, test injectors, valves and ignition."
+   },
+   "expert_test": {
+    "tools": [
+     "Boost pressure gauge or diagnostic software",
+     "Pressure test kit with regulated air",
+     "Exhaust temperature readings per cylinder",
+     "Borescope"
+    ],
+    "steps": [
+     "Compare boost pressure at the manifold with the manufacturer's value at the specified load.",
+     "Stop the engine and seal the manifold inlet and outlets.",
+     "Apply regulated test pressure within the manufacturer's limit.",
+     "Monitor for a pressure drop and find the leak with soapy water.",
+     "Inspect the ports with a borescope for carbon, oil or coolant.",
+     "Check for warped flanges with a straight edge during repair.",
+     "Retest after repair."
+    ],
+    "pass": "Manifold holds pressure, boost is on specification, ports are clean and flanges are flat.",
+    "fail_means": "Pressure loss means a gasket, crack or sensor seal leak. Coolant or heavy oil in the manifold points to an intercooler leak or turbo seal failure; trace the source before cleaning."
+   },
+   "applies_to": "All reciprocating engines. Diesel manifolds carry air only. Gas and petrol engines may carry a fuel-air mix, so leaks also affect mixture and backfire risk. Turbo engines see boost; naturally aspirated see vacuum.",
+   "safety": [
+    "Allow to cool; manifolds and nearby parts can be hot.",
+    "On gas engines, ensure the gas supply is isolated and the area is ventilated before opening.",
+    "Never test gas leaks with a flame.",
+    "Do not exceed the manufacturer's test pressure.",
+    "Prevent foreign objects falling into open ports."
+   ],
+   "id": "air/intake-manifold",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Turbocharger",
+   "aliases": [
+    "Turbo",
+    "Exhaust-driven turbocharger",
+    "Turbo unit"
+   ],
+   "function": "Uses exhaust energy to compress intake air, raising the engine's power and efficiency.",
+   "how_it_works": "Exhaust gas spins a turbine wheel. A shaft joins it to a compressor wheel, which pushes more air into the engine. The shaft runs on bearings lubricated by engine oil, which also cools it. Oil drains back to the sump. Boost is controlled by a wastegate or variable geometry system, and it depends on clean air, free exhaust, good oil supply and tight pipework.",
+   "failure_modes": [
+    "Worn or failed bearings from poor or dirty oil, or oil starvation",
+    "Shaft play causing wheel rub",
+    "Damaged compressor or turbine blades from foreign objects",
+    "Oil seal leak into intake or exhaust",
+    "Blocked oil drain",
+    "Coking from hot shutdown",
+    "Cracked housing",
+    "Stuck wastegate or VGT vanes",
+    "Overspeed from leaks or restrictions"
+   ],
+   "symptoms": [
+    "Low power and black or blue or white smoke",
+    "Whining, siren or grinding noise",
+    "Oil in intake pipes or intercooler",
+    "Excess oil consumption",
+    "Low or high boost",
+    "Blue smoke on acceleration",
+    "Oil leaking at the turbo",
+    "Surging"
+   ],
+   "not_the_part": "Low boost also comes from air filter restriction, pipe leaks, exhaust blockage, wastegate or VGT faults, or injector problems. Oil in the intake can also come from a blocked breather or worn rings. Check the air path and drain before condemning the turbo.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean cloth",
+     "Spanner",
+     "Pry-free hand check by feel (engine stopped)"
+    ],
+    "steps": [
+     "Stop the engine and let it cool completely; isolate it.",
+     "Check the intake pipe to the turbo for oil or dirt, and the filter for restriction.",
+     "Look at the compressor wheel through the inlet for bent or chipped blades and rub marks.",
+     "Spin the shaft gently by hand; it should turn freely without grinding.",
+     "Push and pull the shaft gently to check for excess side and end play.",
+     "Check the oil feed and drain pipes for leaks and blockage.",
+     "Check the exhaust side for leaks and cracks."
+    ],
+    "pass": "Wheels are undamaged, shaft turns freely with only slight play, oil lines are tight and free, and no oil is found in the pipes.",
+    "fail_means": "Damaged blades, rubbing or large play mean the turbo needs overhaul or replacement, but first find why: oil quality and level, feed, drain, filter and foreign objects. Do not fit a new turbo without correcting the cause."
+   },
+   "expert_test": {
+    "tools": [
+     "Boost pressure gauge or diagnostic software",
+     "Dial indicator for shaft play",
+     "Oil pressure gauge",
+     "Exhaust back-pressure gauge",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Check engine oil level, grade and supply pressure to the turbo against the manufacturer's value.",
+     "Check exhaust back-pressure and intake restriction at the specified load.",
+     "Run the engine at the specified load and record boost pressure.",
+     "Stop and cool the engine, then measure shaft radial and axial play with a dial indicator.",
+     "Compare readings with the manufacturer's limits for this model.",
+     "Inspect the oil drain and the oil seal areas for leaks.",
+     "Check wastegate or VGT operation before replacing the turbo."
+    ],
+    "pass": "Boost matches the manufacturer's value, shaft play is within limits, oil pressure is correct and back-pressure is normal.",
+    "fail_means": "Low boost with good intake, pipework and controls, and excess play, means turbo wear. High back-pressure points to a blocked exhaust or silencer. Rule out the controls and air path first."
+   },
+   "applies_to": "Turbocharged diesel, gas and HFO engines. Some turbos use external oil supply, water-cooled housings or separate oil systems. HFO engines use turbos with cleaning provisions. Naturally aspirated engines do not have one.",
+   "safety": [
+    "Turbo housings stay extremely hot; allow cooling before touching.",
+    "Never run the engine with the intake or exhaust open; wheels can eject objects.",
+    "Keep clear of the inlet when running.",
+    "Do not rev the engine hard immediately after start or shut down hot; allow idle cooldown as the manufacturer states.",
+    "Isolate the engine before inspection.",
+    "Support heavy parts when removing the turbo.",
+    "Hot oil can cause burns."
+   ],
+   "id": "air/turbocharger",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Intercooler / charge-air cooler",
+   "aliases": [
+    "Charge-air cooler",
+    "CAC",
+    "Aftercooler",
+    "Air-to-air cooler",
+    "Air-to-water cooler"
+   ],
+   "function": "Cools the compressed air from the turbo before it enters the engine, increasing air density and reducing combustion temperature.",
+   "how_it_works": "Hot compressed air passes through a core cooled by ambient air or by engine coolant in a separate circuit. Cooler air gives more oxygen per volume, better power and lower exhaust temperature and emissions. It depends on a clean core, good airflow or coolant flow, and airtight connections.",
+   "failure_modes": [
+    "Blocked fins from dirt, oil or debris",
+    "Internal oil or soot fouling",
+    "Cracked core or leaking end tank",
+    "Loose or leaking hoses and clamps",
+    "Coolant leak into the air side on water-cooled types",
+    "Blocked coolant passages or low flow",
+    "Airflow reduced by damaged fan or shroud"
+   ],
+   "symptoms": [
+    "Low power",
+    "Black smoke",
+    "High intake air temperature",
+    "High exhaust temperature",
+    "Hissing or boost loss",
+    "Coolant loss or white smoke from water entry",
+    "Oil in the cooler",
+    "Engine derate on high charge-air temperature"
+   ],
+   "not_the_part": "High intake temperature may come from a faulty temperature sensor, recirculated hot air, a poor engine room airflow or a low coolant flow. Oil in the cooler can come from the turbo seal. Low boost can come from other leaks, so test the whole path.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Soft brush",
+     "Low-pressure water or approved cleaner",
+     "Spanner"
+    ],
+    "steps": [
+     "Stop the engine, isolate it and let it cool.",
+     "Look at the cooler fins and front face for dirt, debris and bent fins.",
+     "Check the hoses, clamps and end tanks for oil trails or cracks.",
+     "Disconnect a hose and look inside for oil, water or soot.",
+     "On water-cooled types, check the coolant level and look for loss with no external leak.",
+     "Clean the external fins gently from the rear to the front.",
+     "Refit all hoses and clamps correctly."
+    ],
+    "pass": "Core is clean and undamaged, connections are dry, only a light oil film is present, and no water is found on the air side.",
+    "fail_means": "Heavy oil means check the turbo seals and breather. Water inside or coolant loss means the core is leaking and needs a pressure test or replacement. Blocked fins reduce cooling; clean and recheck."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure test kit with regulated air",
+     "Temperature probes or diagnostic software",
+     "Boost pressure gauge",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Remove the cooler and plug the ports.",
+     "Pressurise the air side to the manufacturer's test pressure and watch for a drop.",
+     "Find the leak with soapy water.",
+     "For water-cooled types, pressure test the coolant side separately.",
+     "On the engine, record the intake air temperature before and after the cooler under load.",
+     "Calculate the temperature drop and compare it with the manufacturer's value.",
+     "Check boost drop across the cooler."
+    ],
+    "pass": "The core holds pressure, temperature drop and pressure drop are within the manufacturer's values for this model.",
+    "fail_means": "Pressure loss means a leaking core or tank. Low temperature drop with a clean core means low airflow or coolant flow; check the fan, shroud, pump and thermostat. Rule out faulty sensors first."
+   },
+   "applies_to": "Turbocharged diesel and gas engines. Air-to-air coolers use fan or ambient air; air-to-water types use a coolant circuit, sometimes separate from the main one. Not fitted to naturally aspirated engines.",
+   "safety": [
+    "Stop the engine and let it cool; charge air and coolant are hot.",
+    "Do not open a pressurised coolant system while hot.",
+    "Do not exceed test pressure; plugs can eject.",
+    "Wear eye protection when using air or cleaning.",
+    "Dispose of oil and coolant as the site rules say.",
+    "Keep clear of the fan when the engine may start."
+   ],
+   "id": "air/intercooler-charge-air-cooler",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Wastegate",
+   "aliases": [
+    "Boost control valve",
+    "Turbo bypass valve",
+    "WG",
+    "Exhaust bypass valve"
+   ],
+   "function": "Limits turbo boost by letting some exhaust gas bypass the turbine.",
+   "how_it_works": "A valve in the turbine housing opens a bypass passage. It is operated by an actuator, usually a diaphragm pushed by boost pressure against a spring, or an electronic actuator on controlled systems. When boost reaches the set level, the valve opens and diverts exhaust, so the turbine speed and boost stop rising. It depends on a free valve, a tight linkage and correct actuator pressure or signal.",
+   "failure_modes": [
+    "Valve stuck closed or open from carbon",
+    "Seized or bent linkage or pivot",
+    "Torn actuator diaphragm",
+    "Leaking or disconnected control hose",
+    "Weakened or broken spring",
+    "Wrong adjustment",
+    "Failed electronic actuator or solenoid",
+    "Cracked or burnt flap"
+   ],
+   "symptoms": [
+    "Overboost and possible shutdown or damage if stuck closed",
+    "Low boost and weak power if stuck open",
+    "Slow boost build",
+    "Rattling noise from loose flap",
+    "Boost fluctuation",
+    "Boost warning or fault code"
+   ],
+   "not_the_part": "Low boost may come from leaks, a restricted filter or a worn turbo. Overboost can be from a blocked control line or a fuel problem. Check the hose and the actuator signal before replacing the wastegate. Do not change settings to hide a fault.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner",
+     "Hand vacuum or pressure pump with gauge, if the manual allows",
+     "Clean cloth"
+    ],
+    "steps": [
+     "Stop the engine, isolate it and let it cool.",
+     "Inspect the actuator, rod and linkage for damage, rust or looseness.",
+     "Check the control hose for cracks, kinks and blockage; ensure it is connected.",
+     "Move the linkage by hand; it should move freely and return under spring.",
+     "Apply the manufacturer's allowed pressure or vacuum to the actuator with a hand pump and watch the rod move.",
+     "Confirm the rod moves smoothly and holds the pressure."
+    ],
+    "pass": "Linkage moves freely, actuator holds pressure and moves the valve, hose is sound.",
+    "fail_means": "Stuck linkage or no movement means seized valve or failed actuator, but check the supply hose first. A diaphragm that leaks means replacement. Never alter the setting to raise boost."
+   },
+   "expert_test": {
+    "tools": [
+     "Hand pump with accurate gauge",
+     "Boost pressure gauge or diagnostic software",
+     "Dial indicator",
+     "Multimeter or scope for electronic actuators",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Measure the actuator rod movement against pressure with the pump and gauge.",
+     "Compare the opening pressure and travel with the manufacturer's values.",
+     "Check the flap seals and moves freely; inspect through the port for carbon.",
+     "On electronic types, check supply, ground and control signal at the actuator with the set stopped and isolated, then follow the manual for live tests.",
+     "Use diagnostic software to command the actuator and read position feedback.",
+     "Run the engine at the specified load and compare boost with the specification."
+    ],
+    "pass": "Opens at the manufacturer's pressure, travels fully, holds pressure, and boost under load matches the specified value.",
+    "fail_means": "Wrong opening pressure or travel means actuator or spring fault or incorrect adjustment. If the actuator is good but boost is wrong, check the signal, solenoid, wiring and the control unit. Rule these out before replacing the turbo."
+   },
+   "applies_to": "Turbocharged engines with wastegates: external or internal, pneumatic or electronic. Not used on fixed turbos without boost control or on VGT turbos, which control boost through vane movement.",
+   "safety": [
+    "Allow to cool; the wastegate area is very hot.",
+    "Do not alter wastegate adjustment to raise boost beyond the manufacturer's setting.",
+    "Do not bypass boost or overspeed protection.",
+    "Isolate the engine before working near linkage and hoses.",
+    "Apply only the pressure allowed by the manual to the actuator."
+   ],
+   "id": "air/wastegate",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Variable geometry turbo actuator",
+   "aliases": [
+    "VGT actuator",
+    "VNT actuator",
+    "Vane actuator",
+    "Turbo vane control actuator"
+   ],
+   "function": "Moves the vanes or nozzle ring in a variable geometry turbo to control exhaust flow onto the turbine and so control boost.",
+   "how_it_works": "The engine controller commands the actuator based on load, speed and boost target. The actuator, which may be vacuum, hydraulic or electric with position feedback, moves a linkage that changes the vane angle. Closed vanes raise exhaust speed for fast boost at low flow; open vanes reduce boost at high flow. It depends on a power supply, a control signal, a free linkage and clear vanes.",
+   "failure_modes": [
+    "Vanes or linkage stuck with soot and carbon",
+    "Failed electric motor or gear",
+    "Failed position sensor",
+    "Leaking or blocked vacuum line or pump",
+    "Broken linkage or lever",
+    "Wiring, connector or supply fault",
+    "Calibration lost after replacement"
+   ],
+   "symptoms": [
+    "Low power, turbo lag or no boost with vanes stuck open",
+    "Overboost and warnings with vanes stuck closed",
+    "Limp mode or derate",
+    "Fault codes for boost control or position",
+    "Black smoke",
+    "High exhaust temperature",
+    "Surging"
+   ],
+   "not_the_part": "Boost faults can come from leaks, a restricted filter, exhaust restriction or a worn turbo. Check supply, wiring, vacuum lines and sensor signals first. Stuck vanes from soot can look like a bad actuator, so test the linkage movement separately.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner",
+     "Basic multimeter",
+     "Clean cloth"
+    ],
+    "steps": [
+     "Stop the engine, isolate it and let it cool.",
+     "Inspect the actuator, linkage, connector and wiring for damage, corrosion and looseness.",
+     "Check vacuum lines, if fitted, for cracks and correct connection.",
+     "Move the linkage by hand only if the manual allows; it should move smoothly through its range.",
+     "Check the actuator fuse and supply with the multimeter if a safe test point is shown in the manual.",
+     "Note any fault codes before disconnecting anything."
+    ],
+    "pass": "Linkage moves freely, wiring and connectors are sound, supply is present and no obvious damage is found.",
+    "fail_means": "A stiff or stuck linkage points to carbon in the turbo, not necessarily a bad actuator. Wiring or supply faults need repair first. If all looks good, move to the expert test."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Multimeter or oscilloscope",
+     "Vacuum pump with gauge for vacuum types",
+     "Boost pressure gauge",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Read fault codes and live data for commanded and actual vane position.",
+     "Run the actuator test in the software and watch the position follow the command.",
+     "Check supply voltage, ground and signal at the actuator with the manufacturer's method.",
+     "Check the position sensor signal for smooth change over its range, using a scope if needed.",
+     "For vacuum types, check pump vacuum and the actuator holding vacuum.",
+     "Compare boost under load with the manufacturer's value.",
+     "After replacing an actuator or turbo, perform the learn or calibration procedure."
+    ],
+    "pass": "Actual position follows command smoothly across the range, signals and supply are correct and boost matches the specification.",
+    "fail_means": "No or slow movement with good supply and signal means a failed actuator or seized vanes. Erratic position data points to a sensor or wiring fault. Rule out wiring, supply, vacuum and soot-stuck vanes before replacing the turbo."
+   },
+   "applies_to": "Variable geometry turbo engines, mainly modern diesels. Actuators may be vacuum, hydraulic or electric with feedback, and electric types need calibration. Not found on fixed or wastegate turbos.",
+   "safety": [
+    "Allow the turbo to cool fully; surfaces are very hot.",
+    "Isolate the engine and disconnect the battery before electrical work on the actuator, unless following the manual for live tests.",
+    "Do not force the vane linkage; it can break.",
+    "Do not disable boost protection or limp mode as a fix.",
+    "Take care with connectors and wiring; avoid short circuits.",
+    "Keep clear of moving linkage during actuator tests."
+   ],
+   "id": "air/variable-geometry-turbo-actuator",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Exhaust manifold",
+   "aliases": [
+    "exhaust header",
+    "manifold",
+    "exhaust manifold gasket joint"
+   ],
+   "function": "Collects exhaust gas from each cylinder exhaust port and channels it to the turbocharger or exhaust pipe. It also carries the heat and pulsing pressure of the exhaust safely away from the cylinder head.",
+   "how_it_works": "A cast iron or fabricated duct bolted to the cylinder head with gaskets or metal seals at each port. It needs a gas-tight joint, free thermal expansion and a sound mounting. Heat shields or water-cooled jackets (on marine and some larger sets) limit surface temperature. The turbocharger, flexible connection and silencer depend on it. Gas flow and pulse energy through it affect turbo performance and back pressure.",
+   "failure_modes": [
+    "Cracked casting from thermal cycling or overheating",
+    "Blown or leaking gasket at a port",
+    "Loose, stretched or broken studs and bolts",
+    "Warped flange face",
+    "Internal blockage from carbon or collapsed liner",
+    "Water-jacket leak into exhaust on cooled manifolds (coolant loss, white smoke)",
+    "Corroded or damaged heat shield"
+   ],
+   "symptoms": [
+    "Ticking or puffing noise that is loudest on start-up and fades as the metal expands",
+    "Soot trails or black staining around joints",
+    "Exhaust smell near the engine",
+    "Low turbo boost and black or grey smoke",
+    "Loss of power",
+    "Hot spots or discoloured paint",
+    "Coolant loss and white smoke if water-cooled and cracked"
+   ],
+   "not_the_part": "A ticking noise can also come from valve gear, an injector or a leaking turbo flange or flexible joint, so find the exact soot trail before blaming the manifold. Low boost and smoke can come from a dirty air filter, worn turbo, fuel system fault or restricted silencer. Soot on a joint with the manifold intact points to the gasket or bolts rather than the casting. Coolant loss can also come from the head gasket or cooler, so confirm the leak source.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Mirror",
+     "Spanner set",
+     "Clean rag",
+     "Heat-resistant gloves"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully.",
+     "Look over the manifold, turbo flange and port joints for soot trails, cracks and missing bolts.",
+     "Wipe the suspect area clean with a rag so new soot shows clearly.",
+     "Check by hand that studs and nuts are present and not visibly loose.",
+     "Restart the engine and observe the area from a safe distance with a torch for fresh puffs of soot or gas.",
+     "Stop the engine and re-inspect the cleaned area for fresh soot."
+    ],
+    "pass": "No cracks, no fresh soot at any joint, all fasteners present and tight, no exhaust smell near the engine.",
+    "fail_means": "Fresh soot marks a leaking gasket or flange, or a crack. Check fastener condition and flange flatness next. Do not just re-tighten if studs are corroded or stretched; plan a replacement. Rule out a leak at the turbo or flexible connection before condemning the manifold."
+   },
+   "expert_test": {
+    "tools": [
+     "Exhaust back-pressure gauge",
+     "Boost pressure gauge or diagnostic software",
+     "Dye penetrant kit",
+     "Straight edge and feeler gauges",
+     "Torque wrench",
+     "Coolant system pressure tester (if water-cooled)",
+     "Infrared thermometer"
+    ],
+    "steps": [
+     "With the engine stopped and cold, remove the manifold if a crack or warp is suspected and clean the faces.",
+     "Check the flange faces with a straight edge and feeler gauges against the manufacturer's flatness limit for this model.",
+     "Use dye penetrant on suspect areas to reveal hairline cracks.",
+     "On water-cooled manifolds, pressure-test the jacket with the coolant tester to the manufacturer's value and watch for pressure drop or leaks into the gas side.",
+     "Refit with new gaskets and studs, tightening in the specified sequence to the manufacturer's torque for this model.",
+     "Run under load and measure back pressure at the manifold test point and boost, comparing with the manufacturer's values.",
+     "Use the infrared thermometer to compare port exhaust temperatures for uneven readings."
+    ],
+    "pass": "Faces are flat within limit, no cracks show, the jacket holds pressure, and back pressure and boost are within the manufacturer's values with no leaks at load.",
+    "fail_means": "Warped or cracked parts need replacement or machining per the manufacturer. High back pressure with a sound manifold points downstream to the turbo, silencer or exhaust pipe. Low boost with a sealed manifold points to the turbo, air filter, charge air path or fuel system."
+   },
+   "applies_to": "Diesel, petrol and gas engines, dry or water-cooled. Water-cooled manifolds are common on marine and some large sets and add a coolant leak failure mode. Turbocharged engines have the turbo bolted to the manifold, so leaks directly affect boost. Dry cast manifolds suit most small and medium sets.",
+   "safety": [
+    "Allow the engine to cool fully before touching; manifolds stay at burn-causing temperatures for a long time.",
+    "Isolate and lock out the starting system and disconnect the battery before removing parts.",
+    "Exhaust gas contains carbon monoxide; never run the engine in an enclosed space and ensure ventilation or exhaust extraction when running it for leak checks.",
+    "Do not touch the manifold while the engine runs; observe from a safe distance.",
+    "Wear gloves and eye protection; seized studs can break and parts are heavy.",
+    "Do not release the cooling system pressure cap on a hot water-cooled manifold circuit.",
+    "Do not run the engine with a known exhaust leak near fuel lines, wiring or flammable material."
+   ],
+   "id": "air/exhaust-manifold",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Silencer",
+   "aliases": [
+    "muffler",
+    "exhaust silencer",
+    "exhaust muffler",
+    "residential silencer",
+    "critical grade silencer"
+   ],
+   "function": "Reduces exhaust noise to an acceptable level by absorbing and cancelling pressure pulses and sound energy while letting the gas flow out with limited resistance.",
+   "how_it_works": "A steel shell containing baffles, perforated tubes and expansion chambers, and sometimes sound-absorbing packing. Gas pulses expand, reflect and are damped as they pass through. Reactive types use chambers and absorptive types use packing. It needs a sound mounting with a drain for condensate and enough flow capacity for the engine. Back pressure rises if it is restricted, which affects turbo performance, temperature and power. Rain caps and exhaust pipe sizing also affect it.",
+   "failure_modes": [
+    "Internal baffle collapse or blockage by soot and carbon",
+    "Packing breaking up and blocking the flow",
+    "Corrosion and holes from condensate, especially on sets that run lightly or on standby",
+    "Failed welds or seams",
+    "Water accumulation from a blocked drain or no rain cap",
+    "Cracked or loose mounting brackets",
+    "Wet stacking deposits from long light-load running"
+   ],
+   "symptoms": [
+    "Louder exhaust noise or a rattling or rumbling sound",
+    "Rattle from loose internal parts",
+    "Black smoke, high exhaust temperature and loss of power from back pressure",
+    "Low turbo boost",
+    "Oily or sooty liquid leaking from the shell",
+    "Visible rust holes",
+    "Hard starting or stalling if badly blocked",
+    "Water running out of the drain or exhaust outlet"
+   ],
+   "not_the_part": "Smoke and power loss can come from a dirty air filter, turbo fault, fuel system or injector problem. Check back pressure before blaming the silencer. Loudness may come from a leaking manifold, flexible joint or pipe joint upstream. Oil in the silencer can come from an engine or turbo oil leak, so check the source. A rattle can also come from a loose bracket or heat shield instead of internals.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner set",
+     "Rubber mallet",
+     "Gloves"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully.",
+     "Look over the shell, welds and outlet for rust holes, cracks, soot streaks and water leaks.",
+     "Open the drain plug and check for water or oily liquid.",
+     "Check mounting brackets and clamps for looseness by hand.",
+     "Tap the shell lightly with the mallet and listen for loose parts rattling inside.",
+     "Look into the outlet with the torch for visible blockage or collapsed material."
+    ],
+    "pass": "Shell is sound, the drain is clear, mounts are firm, nothing rattles inside and the outlet is open.",
+    "fail_means": "A rattle, collapse or visible blockage points to damaged internals and the silencer needs replacement. Leaks or holes mean the shell is corroded. If the silencer looks sound but symptoms of restriction remain, measure back pressure before replacing it."
+   },
+   "expert_test": {
+    "tools": [
+     "Exhaust back-pressure gauge or manometer",
+     "Diagnostic software for boost and exhaust temperature",
+     "Sound level meter",
+     "Borescope"
+    ],
+    "steps": [
+     "Fit the back-pressure gauge at the manufacturer's test point upstream of the silencer, with the engine stopped.",
+     "Run the engine at rated speed and load, or the load the manufacturer specifies.",
+     "Read the back pressure and compare it with the manufacturer's maximum for this model.",
+     "Read boost and exhaust temperature from the diagnostic tool and compare with expected values.",
+     "If readings are high, measure the pressure drop across the silencer alone with a second gauge at its outlet side.",
+     "Stop the engine, let it cool, and inspect the internals with the borescope through the drain or flange."
+    ],
+    "pass": "Back pressure and pressure drop are within the manufacturer's limits, exhaust temperature and boost are normal, and the borescope shows open passages.",
+    "fail_means": "A high drop across the silencer confirms internal restriction and the unit needs cleaning where permitted or replacement. High back pressure with a clear silencer points to the exhaust pipe, rain cap, turbo or flexible joint. Do not remove or gut the silencer as a fix."
+   },
+   "applies_to": "All engine types and fuels. Residential and critical grades differ in noise reduction and flow resistance. Gas engines with catalysts have different back pressure limits and may have the silencer combined with the catalyst. Standby sets suffer more condensate corrosion and soot build-up.",
+   "safety": [
+    "Allow the engine to cool fully before touching; the silencer surface and outlet gas are very hot.",
+    "Exhaust contains carbon monoxide; never run the engine in a closed space and keep the outlet clear of people and openings.",
+    "Lock out the starting system and disconnect the battery before working on it.",
+    "Silencers are heavy; support them when releasing clamps.",
+    "Soot and condensate can contain irritants and acid; wear gloves and eye protection.",
+    "Do not remove, gut or bypass the silencer to cure a noise or power fault.",
+    "Keep flammable material away from the outlet and shell."
+   ],
+   "id": "air/silencer",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Exhaust flexible connection",
+   "aliases": [
+    "flexible exhaust joint",
+    "exhaust bellows",
+    "expansion bellows",
+    "flex pipe",
+    "exhaust compensator"
+   ],
+   "function": "Joins the engine exhaust outlet to the fixed exhaust pipework. It absorbs engine vibration, movement and thermal expansion so these loads do not crack the manifold, turbo or pipe.",
+   "how_it_works": "A corrugated stainless steel bellows, often with a braided outer layer or inner liner, fitted with flanges at both ends. The corrugations flex axially and slightly laterally. It needs correct alignment, support of the pipework on both sides so no weight rests on it, and gaskets at the flanges. It must not be stretched, compressed or bent beyond the manufacturer's limits. The turbo or manifold and the silencer rely on it for stress relief.",
+   "failure_modes": [
+    "Fatigue cracks in the corrugations from vibration or misalignment",
+    "Corrosion holes from condensate and acid",
+    "Torn or fretted braid",
+    "Leaking flange gasket",
+    "Loose flange bolts",
+    "Over-stretched or compressed bellows from poor installation or pipe weight",
+    "Internal liner collapse causing restriction",
+    "Seized or blocked by soot and rust"
+   ],
+   "symptoms": [
+    "Loud puffing or hissing exhaust noise at the joint",
+    "Soot streaks around the bellows",
+    "Exhaust smell in the room",
+    "Reduced turbo boost and power on leaks upstream of the turbo",
+    "Visible movement or sagging of the pipe",
+    "Rattle from a broken liner",
+    "Black smoke and high back pressure if the liner collapses"
+   ],
+   "not_the_part": "Noise at the joint area can come from a leaking manifold or turbo flange next to it, so trace the soot trail. Cracks often result from misaligned or unsupported pipework, so the bellows may be a symptom of poor mounting or failing engine mounts. Power loss can come from the air filter, turbo, fuel system or silencer. Leaks at the flange are often a gasket or bolt fault and not a bellows fault.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Mirror",
+     "Spanner set",
+     "Clean rag",
+     "Gloves"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully.",
+     "Inspect the corrugations, braid and welds for cracks, holes and rust, using the torch and mirror.",
+     "Look for soot trails at the flanges and along the bellows.",
+     "Wipe suspect areas clean with a rag so fresh soot shows later.",
+     "Check that the flange bolts are present and tight by hand with the spanner.",
+     "Check that the bellows is not stretched, squashed or bent and that the pipe on both sides is supported.",
+     "Restart the engine and watch from a safe distance for puffs of gas, then stop and re-inspect for fresh soot."
+    ],
+    "pass": "No cracks, holes or fresh soot, bolts are tight, the bellows sits straight within its movement range, and pipework is properly supported.",
+    "fail_means": "Cracks, holes or fresh soot mean the bellows or gasket is leaking and needs replacement. Check pipe support and alignment before fitting a new one, or the new unit will fail the same way. Rule out leaks at the neighbouring turbo or manifold flange."
+   },
+   "expert_test": {
+    "tools": [
+     "Exhaust back-pressure gauge",
+     "Dial indicator or straight edge",
+     "Torque wrench",
+     "Dye penetrant kit",
+     "Borescope",
+     "Vibration analyser"
+    ],
+    "steps": [
+     "With the engine stopped and cold, measure the pipe alignment and the installed length and offset against the manufacturer's limits for this bellows.",
+     "Check that pipe supports carry the weight and that the bellows is not carrying load.",
+     "Inspect the corrugations with dye penetrant where fatigue cracks are suspected.",
+     "Use the borescope to check the inner liner for collapse or loose sections.",
+     "Run the engine and measure back pressure on both sides of the bellows at the manufacturer's test points, then compare.",
+     "Use the vibration analyser to check engine and pipe vibration against the manufacturer's limits.",
+     "Refit or replace with new gaskets and tighten the flange bolts in a cross pattern to the manufacturer's torque for this model."
+    ],
+    "pass": "Alignment and length are within limits, no cracks or liner damage, pressure drop across the bellows is small and within the manufacturer's value, and vibration is acceptable.",
+    "fail_means": "Cracks or a collapsed liner mean replacement. High vibration or misalignment points to worn engine mounts, poor pipe supports or installation faults, which must be corrected. A high pressure drop with a sound bellows points to the silencer, pipe or turbo."
+   },
+   "applies_to": "All engine types and fuels with rigid exhaust pipework. Sets on anti-vibration mounts or in sound-attenuated enclosures depend heavily on it. Turbo engines may have one between the turbo and the pipe. Large sets may use multiple bellows or lateral compensators for expansion; fixed-pipe small sets may use a short flexible section only.",
+   "safety": [
+    "Allow the engine to cool fully before touching; the bellows and flanges stay very hot.",
+    "Exhaust contains carbon monoxide; never run the engine in an enclosed space and keep the area ventilated when leak checking.",
+    "Lock out the starting system and disconnect the battery before removing the joint.",
+    "Support the pipework before releasing flanges so it does not fall or strain the turbo.",
+    "Stainless braid and cracked metal edges are sharp; wear gloves and eye protection.",
+    "Do not touch the joint while the engine runs.",
+    "Do not run the engine with a leaking joint near fuel lines, wiring or flammable material."
+   ],
+   "id": "air/exhaust-flexible-connection",
+   "system": "air",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

@@ -1,0 +1,1686 @@
+{
+ "system": "control",
+ "title": "Control, protection and distribution",
+ "records": [
+  {
+   "name": "Generator controller",
+   "aliases": [
+    "Genset controller",
+    "Control module",
+    "Auto start module",
+    "AMF controller",
+    "Control panel module"
+   ],
+   "function": "Starts, stops, monitors and protects the generator set. It reads engine and electrical signals, shows them, and shuts the set down or raises alarms when limits are exceeded.",
+   "how_it_works": "It needs a stable DC supply from the starting battery and fused feeds. It reads sensors and switches (oil pressure, coolant temperature, speed pickup or alternator frequency, fuel level) plus alternator voltage and current through PT and CT inputs. Its logic compares values with settings and drives outputs (fuel solenoid, starter, alarms, breaker or contactor coils) through relays or transistor outputs. Settings and timers are stored in its configuration. Start, stop and protection of the whole set depend on it.",
+   "failure_modes": [
+    "Power supply fault or low or dirty battery supply causing resets",
+    "Corrupted or wrongly changed configuration",
+    "Failed output driver or relay",
+    "Damaged input from water, vibration or voltage spike",
+    "Cracked display or dead buttons",
+    "Loose or corroded connector",
+    "Firmware or communication fault"
+   ],
+   "symptoms": [
+    "Blank or flickering display",
+    "Module resets while cranking",
+    "Set will not start or stop though wiring is good",
+    "False alarms or shutdowns",
+    "Readings of voltage, current or speed that disagree with a reference meter",
+    "Outputs not operating when commanded",
+    "Buttons not responding"
+   ],
+   "not_the_part": "Most controller complaints are caused outside it: low battery voltage, poor battery or earth connections, blown fuses, a faulty sensor or switch, wiring faults, or a wrong setting. If the alarm names a sensor, check that sensor and its wiring against a trusted gauge before blaming the module. If only one input or output is wrong and others work, suspect the field wiring or device first. Replace the controller only after supply, earth, wiring, settings and field devices are proven good.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "Look at the display and note any alarm, warning or error text.",
+     "Check the battery is charged and its terminals are clean and tight.",
+     "Check the controller fuses and look for burnt or loose connectors.",
+     "With the controller powered, measure DC voltage at its supply terminals.",
+     "Press each button and check the display responds.",
+     "Compare the supply voltage reading with the battery voltage at the battery."
+    ],
+    "pass": "The display is steady, the supply voltage at the controller is close to battery voltage and holds during cranking, and buttons respond.",
+    "fail_means": "Low or dropping supply voltage means check battery, fuses, connections and charger first. If the supply is good but the display is dead or erratic, suspect the controller after checking its connector and earth."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Oscilloscope (optional)",
+     "Manufacturer's configuration software and cable",
+     "Calibrated reference meter or gauge",
+     "Simulator or signal source for inputs"
+    ],
+    "steps": [
+     "Connect the software and read the stored alarm and event log.",
+     "Compare the configuration with the manufacturer's values for this model and site, and save a backup before any change.",
+     "Check the supply voltage and ripple, including a dip during cranking.",
+     "Compare the displayed values with a reference meter for voltage, current, speed and with a trusted gauge for oil pressure and temperature.",
+     "Use the module input and output status screen to see if each input responds to its switch or sensor.",
+     "Command each output in the test mode and check the field device and relay respond.",
+     "Check ground and communication connections."
+    ],
+    "pass": "Configuration is correct, supply is stable, displayed values agree with references within the manufacturer's tolerance, and every input and output responds correctly.",
+    "fail_means": "If supply and wiring are proven good and an input or output still fails, or the module resets or reads wrongly, the controller is faulty. Otherwise follow the fault to the wiring, sensor or device."
+   },
+   "applies_to": "All generator sets: diesel, petrol, gas and HFO. Features differ by model: some control the engine ECU over CAN bus, some have synchronising and load sharing functions, and basic ones only have simple start and stop with protections.",
+   "safety": [
+    "Protections must stay active: never disable or bypass a shutdown to keep the set running.",
+    "Isolate and disconnect the battery before touching wiring or connectors.",
+    "PT and CT circuits can carry dangerous voltage: never open a CT secondary circuit while the set is loaded.",
+    "Make sure the set cannot start unexpectedly: set to off and lock out before working near moving parts.",
+    "Back up settings before changing them and use the manufacturer's values only.",
+    "Wear insulated gloves and eye protection where mains or alternator voltage is present."
+   ],
+   "id": "control/generator-controller",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Emergency stop button and circuit",
+   "aliases": [
+    "E-stop",
+    "Emergency stop",
+    "E-stop pushbutton",
+    "ESD",
+    "Panic stop"
+   ],
+   "function": "Gives a person a fast way to stop the engine and make the set safe in an emergency. Operating it must shut down fuel or ignition and usually trip the output and alarm.",
+   "how_it_works": "A latching red mushroom button with normally closed contacts is wired in the stop circuit. When pressed, the contacts open and break the supply to the fuel solenoid or energise a stop relay, and the controller gets an emergency stop input. The button stays latched until twisted or pulled to reset. It depends on good wiring and safe design of the circuit: some circuits are fail-safe (open circuit equals stop). Several buttons may be wired in series.",
+   "failure_modes": [
+    "Worn or dirty contacts",
+    "Latch that does not hold or reset",
+    "Broken or loose wire",
+    "Corroded terminals",
+    "Water in the housing",
+    "Relay in the circuit stuck or failed",
+    "Wrong wiring that is not fail-safe",
+    "Button remains stuck pressed"
+   ],
+   "symptoms": [
+    "Set will not start and the controller shows an emergency stop alarm",
+    "Intermittent trips or shutdowns",
+    "Set will not stop when pressed (serious fault)",
+    "Alarm will not clear after the button is reset",
+    "Button feels loose or does not latch"
+   ],
+   "not_the_part": "An emergency stop alarm with all buttons released usually points to an open circuit in the loop: a loose wire, another button in series, or a failed relay. A set that does not stop when pressed means a stuck relay, a wiring error or a stop circuit fault, not necessarily the button. Check every button in the loop and the controller input before replacing the controller.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Make sure the set is stopped and locked out.",
+     "Look at all emergency stop buttons and check each is fully released.",
+     "Twist or pull each button to make sure it has reset.",
+     "Check the wiring and terminals for damage, water or looseness.",
+     "Disconnect the button wires and set the multimeter to continuity.",
+     "Measure across the normally closed contacts with the button released, then pressed."
+    ],
+    "pass": "The contacts are closed (continuity) when released and open when pressed, and the button latches and resets firmly.",
+    "fail_means": "If the contacts do not change state, the button is faulty. If the button is good, check the wiring, other buttons and relays in the loop and the controller input."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Controller software or input status screen",
+     "Insulation tester (if wiring is suspect)"
+    ],
+    "steps": [
+     "With the set stopped and locked out, view the E-stop input status on the controller.",
+     "Measure contact resistance of each button in the released state and compare it with the manufacturer's value.",
+     "Check the circuit voltage at each point of the loop to find where it is lost.",
+     "Check any stop relay coil and contacts for correct operation.",
+     "Press each button in turn and confirm the input changes and the fuel or ignition stop is cut.",
+     "Test wiring insulation with the circuit isolated and electronics disconnected."
+    ],
+    "pass": "Low contact resistance when released, loop voltage present at the input, and pressing any button immediately removes the run signal and the alarm triggers.",
+    "fail_means": "High resistance or lost voltage locates the bad contact, wire or relay. A set that keeps running after the button is pressed is a safety fault: do not return it to service until the stop circuit is corrected."
+   },
+   "applies_to": "All gensets. Wiring depends on design: fail-safe loops open to stop, while some systems use energise-to-stop relays. Large sets may have remote buttons and a shutdown of the breaker.",
+   "safety": [
+    "Never bypass, jumper or disable an emergency stop circuit.",
+    "Test the function after any repair and before returning the set to service.",
+    "Lock out the set before working on the circuit.",
+    "Do not rely on the button as an electrical isolation: it does not make the alternator or wiring safe to touch.",
+    "Treat any set that fails to stop as unsafe and tag it out."
+   ],
+   "id": "control/emergency-stop-button-and-circuit",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Synchronising controller",
+   "aliases": [
+    "Synchroniser",
+    "Auto synchroniser",
+    "Sync module",
+    "Paralleling controller"
+   ],
+   "function": "Matches the voltage, frequency and phase of a generator to a live bus or the mains, then closes the breaker at the right moment so sets can run in parallel safely.",
+   "how_it_works": "It measures voltage and frequency on both the generator side and the bus side through PTs. It sends speed raise and lower signals to the governor and sometimes voltage signals to the AVR until the two sides match. When frequency, voltage and phase angle are within set limits for a set time (check-synchronism), it issues a close command to the breaker. It depends on correct PT signals, a responsive governor and AVR, a working breaker and correct phase rotation.",
+   "failure_modes": [
+    "Lost or wrong PT signal",
+    "Wrong phase rotation or phase connections",
+    "Governor not responding to the speed signal",
+    "Poorly tuned settings causing hunting",
+    "Failed output relay",
+    "Breaker closing time not set correctly",
+    "Settings that are changed or corrupted"
+   ],
+   "symptoms": [
+    "Sync never completes",
+    "Sync takes a long time or hunts",
+    "Breaker does not close, or closes with a bump",
+    "Sync check fail alarms",
+    "Reverse power or breaker trips after closing"
+   ],
+   "not_the_part": "Sync problems often come from the governor, AVR, PT wiring, phase rotation or breaker, not the module. If the set speed does not respond to the raise and lower signal, look at the governor. If the breaker does not close when the module gives the command, check the breaker control circuit. Check settings against the manufacturer's values first.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "Look at the controller display for sync alarms and status.",
+     "Check that the generator and bus voltage and frequency readings look sensible and similar.",
+     "Check the PT fuses are intact.",
+     "Check the phase labels and wiring look correct and tight.",
+     "With the set stopped and isolated, check the breaker closes manually if the design allows, as set by the maker."
+    ],
+    "pass": "Readings are sensible, fuses are good and the module shows both sources, with no wiring faults seen.",
+    "fail_means": "Missing readings or blown fuses point to the PT circuit. A good reading but no sync points to governor, settings or breaker. Do not try to close an unsynchronised breaker."
+   },
+   "expert_test": {
+    "tools": [
+     "Synchroscope or sync check relay",
+     "Multimeter",
+     "Phase rotation meter",
+     "Controller software",
+     "Oscilloscope or power quality analyser (optional)"
+    ],
+    "steps": [
+     "Confirm phase rotation matches on the generator and bus with a phase rotation meter, with the circuit isolated as required.",
+     "Verify the PT ratios and settings against the manufacturer's values for this installation.",
+     "Run the set with the breaker open and watch the module's speed and voltage adjustment with a reference meter.",
+     "Check the governor and AVR follow the module's raise and lower signals.",
+     "Check the sync windows (voltage, frequency and angle) and the breaker closing time compensation against the manufacturer's values.",
+     "Perform a controlled sync under supervision using the independent sync-check relay in service."
+    ],
+    "pass": "The set smoothly matches the bus, the breaker closes near zero phase angle with no bump, and the load then picks up with no hunting.",
+    "fail_means": "If the governor and AVR respond poorly, fix them first. Incorrect angle at closing means check breaker timing and settings. If inputs and outputs are good and it still fails, replace the module."
+   },
+   "applies_to": "Paralleled sets or sets in parallel with the mains. Auto-sync in a controller or a separate module. Gas, diesel and HFO sets work the same, but governor type (analogue, digital, CAN) changes how the signal is sent.",
+   "safety": [
+    "A wrong-phase breaker closure can destroy the alternator and engine: never manually close a breaker onto a live bus out of sync.",
+    "Never disable the sync-check relay or interlock.",
+    "Isolate and lock out the bus when working on the PT or breaker wiring.",
+    "Use rated PPE and follow arc flash procedures at the switchgear.",
+    "Only trained and authorised staff should test live paralleling."
+   ],
+   "id": "control/synchronising-controller",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Load-sharing module",
+   "aliases": [
+    "Load sharer",
+    "Load share controller",
+    "Load sharing unit",
+    "kW and kVAr sharing module"
+   ],
+   "function": "Makes paralleled generators share real power (kW) and reactive power (kVAr) in proportion to their rating, so no set is overloaded or motored.",
+   "how_it_works": "Each module compares its set's load with the other sets through a load-sharing line (analogue or digital communications) or droop settings. It adjusts the governor to share kW and the AVR to share kVAr. It needs CT and PT signals, the shared bus line connections and a responsive governor and AVR. Without it, speed and voltage differences cause unequal load or circulating current.",
+   "failure_modes": [
+    "Broken or poor connection on the sharing line",
+    "Wrong CT polarity or ratio",
+    "Setting drift or mismatch between sets",
+    "Governor or AVR not responding",
+    "Failed internal electronics",
+    "Communication or termination fault"
+   ],
+   "symptoms": [
+    "One set takes more load than the other",
+    "Sets hunt in load",
+    "Reverse power alarms",
+    "High circulating current or kVAr imbalance",
+    "Frequency or voltage drift after sharing starts"
+   ],
+   "not_the_part": "Unequal sharing is often caused by the governor, AVR, CT wiring, fuel or engine condition, not the module. A set that cannot make power because of a fuel or air restriction will look like poor sharing. Check CT polarity, ratio and sharing line wiring, and governor and AVR response before replacing the module.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Clamp meter",
+     "Torch"
+    ],
+    "steps": [
+     "Look at the sharing line wiring and connectors for damage or looseness.",
+     "Run the sets as the procedure allows and compare each set's kW and current on the controller display.",
+     "Check the shared load percentage is roughly equal on each set.",
+     "Check the engines are both healthy, with no fuel, air or overload alarms.",
+     "Write down the readings and any alarms."
+    ],
+    "pass": "The sets carry similar percentages of rated load, with steady readings and no alarms.",
+    "fail_means": "A large mismatch means check the wiring, CT inputs, settings and the governor or AVR response, as well as engine health, before suspecting the module."
+   },
+   "expert_test": {
+    "tools": [
+     "Power quality analyser or reference meter",
+     "Multimeter",
+     "Clamp meter",
+     "Load bank",
+     "Manufacturer's software"
+    ],
+    "steps": [
+     "Compare module settings on all sets against the manufacturer's values, including droop and gain.",
+     "Check CT polarity, ratio and phase with the system isolated, as per the manufacturer.",
+     "Measure the sharing line signal against a known state.",
+     "Apply stepped load with a load bank and record kW and kVAr of each set.",
+     "Check the governor and AVR respond correctly to module commands.",
+     "Check for circulating current with the clamp meter or analyser."
+    ],
+    "pass": "kW and kVAr shares are within the manufacturer's tolerance at all load steps and recover quickly after a step.",
+    "fail_means": "If inputs and wiring are correct and the governor and AVR follow the commands but sharing is still wrong, the module is faulty. Otherwise correct the wiring, settings or engine fault found."
+   },
+   "applies_to": "Paralleled generator sets, isolated bus or with mains. Analogue line sharing, digital communication sharing, and droop sharing (no module) differ in wiring and setup.",
+   "safety": [
+    "CT secondaries must never be open while the set carries load: short or isolate as per procedure.",
+    "Isolate and lock out before touching wiring.",
+    "Do not disable reverse power or other protections to get sharing to work.",
+    "Load bank tests must follow safe connection and cooling practice.",
+    "Use PPE rated for the voltage and follow arc flash rules."
+   ],
+   "id": "control/load-sharing-module",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Governor (electronic speed control)",
+   "aliases": [
+    "Electronic governor",
+    "Speed controller",
+    "Speed control unit",
+    "SCU",
+    "Governor actuator and controller"
+   ],
+   "function": "Holds engine speed, and so frequency, steady by adjusting fuel as load changes.",
+   "how_it_works": "A speed sensor (magnetic pickup) sends engine speed to the control unit. It compares it with the set speed and sends a signal to an actuator that moves the fuel rack, throttle or fuel valve. It needs a clean DC supply, a good speed signal, a free-moving actuator and linkage and correct gain and stability settings. On modern engines the ECU does it. The controller or sync and load-sharing modules can adjust its speed reference.",
+   "failure_modes": [
+    "Weak or lost speed pickup signal",
+    "Actuator sticking, worn or burnt out",
+    "Loose or stiff linkage",
+    "Wiring or connector faults",
+    "Supply voltage problems",
+    "Wrong gain or stability settings",
+    "Failed electronics"
+   ],
+   "symptoms": [
+    "Hunting or surging",
+    "Overspeed or underspeed",
+    "Slow response to load",
+    "Engine will not reach speed",
+    "Engine stops or races",
+    "Wrong frequency"
+   ],
+   "not_the_part": "Hunting can also be caused by fuel supply problems, air in fuel, a worn injection system, a sticking linkage or an unstable load. Check fuel and mechanical condition and speed pickup first. If the speed signal and supply are good and the actuator moves freely, then suspect the governor unit or its settings.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch",
+     "Screwdriver",
+     "Spanner"
+    ],
+    "steps": [
+     "With the set stopped and locked out, look at the actuator, linkage and wiring for damage.",
+     "Move the linkage by hand and check it moves smoothly through its range and returns freely.",
+     "Check the connector and terminals are tight and clean.",
+     "Check battery supply voltage at the governor with the supply on.",
+     "Check the speed pickup wiring is intact and the pickup gap is as the manufacturer says.",
+     "Start the set (if safe) and watch for hunting or unstable speed."
+    ],
+    "pass": "Linkage moves freely, wiring and supply are good, and speed is steady at no load.",
+    "fail_means": "Stiff linkage means repair the mechanism. Low supply or damaged wiring means correct those. If all are good and speed is still unstable, test with instruments and check fuel supply."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Oscilloscope",
+     "Governor software",
+     "Tachometer or frequency meter",
+     "Diagnostic tool for ECU engines"
+    ],
+    "steps": [
+     "Check the speed pickup signal amplitude and shape with the oscilloscope while cranking, compared with the manufacturer's value.",
+     "Check the supply voltage and ripple at the governor under cranking and running.",
+     "Read the actuator command and the position feedback with the software.",
+     "Compare the actual speed with a reference tachometer or frequency meter.",
+     "Check the actuator coil resistance against the manufacturer's value with the supply isolated.",
+     "Review gain, stability and ramp settings against the manufacturer's values and test with load steps."
+    ],
+    "pass": "Clean speed signal, stable supply, an actuator that follows the command, and speed within tolerance and stable after load steps.",
+    "fail_means": "A bad pickup signal means check gap, wheel and wiring. Actuator coil out of range or not following the command means replace the actuator after ruling out wiring. If all is good but control is poor, check the settings or replace the unit."
+   },
+   "applies_to": "Diesel, gas and HFO engines with electronic governors. Mechanical injection engines use an actuator on the rack; common rail and gas engines use the ECU or throttle actuator. Details differ by make.",
+   "safety": [
+    "Overspeed can destroy the engine: never disable overspeed protection.",
+    "Lock out and make sure the set cannot start before touching the linkage.",
+    "Keep hands away from moving linkage and rotating parts when running.",
+    "Disconnect the battery before working on wiring.",
+    "Do not block or restrain the actuator to hold speed."
+   ],
+   "id": "control/governor-electronic-speed-control",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Current transformer (CT)",
+   "aliases": [
+    "CT",
+    "Current sensor",
+    "Instrument CT",
+    "Protection CT",
+    "Metering CT"
+   ],
+   "function": "Reduces the large alternator current to a small, safe current signal for meters, controllers and protection relays.",
+   "how_it_works": "The primary conductor passes through or is wound on the core, and the secondary winding gives a current in proportion by the CT ratio (for example the ratio marked on the nameplate). The secondary is connected to a low-resistance burden such as a meter. The secondary must always be closed (shorted or connected to a load). It depends on correct ratio, polarity and good connections. Controllers and protection use it for kW, kVAr, overcurrent and earth fault.",
+   "failure_modes": [
+    "Open secondary circuit, causing dangerous voltage and CT damage",
+    "Loose or corroded terminals",
+    "Wrong ratio or reversed polarity",
+    "Insulation breakdown",
+    "Core saturation from overload",
+    "Damaged wiring",
+    "Wrong accuracy class or burden too high"
+   ],
+   "symptoms": [
+    "Wrong or zero current reading",
+    "Wrong kW or power factor",
+    "Protection not tripping, or tripping falsely",
+    "Reverse power alarm",
+    "Humming or heating of the CT",
+    "Burn marks"
+   ],
+   "not_the_part": "A wrong current reading can be a controller scaling setting, wiring error or crossed CTs rather than the CT itself. Reversed polarity or the wrong phase gives a wrong kW and power factor. Check the settings and wiring before changing the CT.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Screwdriver",
+     "Clamp meter"
+    ],
+    "steps": [
+     "Look at the CT for heat marks, cracks or damage.",
+     "With the set stopped and isolated, check all CT secondary terminals are tight.",
+     "Check the ratio and polarity markings (P1/P2, S1/S2 or K/L) are correct for the wiring.",
+     "With the set running at load, compare the controller current reading with a clamp meter on the primary cable.",
+     "Compare the three phases for balance."
+    ],
+    "pass": "The controller reading agrees with the clamp meter and phases are in the expected balance, with no heat or damage.",
+    "fail_means": "A mismatch means check the ratio setting, wiring and polarity. If the wiring and settings are right, the CT may be faulty and should be tested with instruments."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Insulation tester",
+     "CT test set or injection set",
+     "Clamp meter",
+     "Power quality analyser"
+    ],
+    "steps": [
+     "Isolate and lock out the primary, and short the CT secondary if it is to be disconnected.",
+     "Measure the secondary winding resistance against the manufacturer's value.",
+     "Test insulation between winding and earth, following the manufacturer's test voltage.",
+     "Check the ratio and polarity with a CT test set or primary injection.",
+     "Check the burden of the wiring and the meters is within the CT rating.",
+     "Compare the analyser readings with the controller under load."
+    ],
+    "pass": "Resistance and insulation are within the manufacturer's values, ratio and polarity are correct, and measured current matches the controller.",
+    "fail_means": "Wrong ratio, open winding or low insulation means replace the CT. A high burden or wiring problem means correct the circuit."
+   },
+   "applies_to": "All alternators with metering or protection. Ring, bar or wound type, with 1 A or 5 A secondary depending on design; metering and protection CTs differ in accuracy class and saturation.",
+   "safety": [
+    "Never open the secondary circuit of a CT while the primary carries current: it can produce lethal voltage.",
+    "Short the secondary with a proper shorting link before removing meters or wiring.",
+    "Isolate and lock out the primary before work.",
+    "Use rated PPE and insulated tools.",
+    "Check polarity marks before reconnecting."
+   ],
+   "id": "control/current-transformer-ct",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Potential transformer (PT)",
+   "aliases": [
+    "PT",
+    "Voltage transformer",
+    "VT",
+    "Instrument transformer",
+    "Sensing transformer"
+   ],
+   "function": "Steps the alternator or bus voltage down to a low, safe voltage for meters, controllers and protection relays.",
+   "how_it_works": "A primary winding connects across the line voltage and a secondary winding gives a lower voltage in a fixed ratio. The secondary is protected by fuses. It must have the correct ratio, phase and polarity. The controller, sync and protection read it for voltage, frequency, phase angle and power. Low voltage controllers may measure directly without a PT.",
+   "failure_modes": [
+    "Blown primary or secondary fuse",
+    "Open or shorted winding",
+    "Loose connections",
+    "Insulation breakdown",
+    "Wrong ratio or phase connection",
+    "Overheating from overload or overvoltage",
+    "Moisture damage"
+   ],
+   "symptoms": [
+    "Wrong or zero voltage reading",
+    "Voltage or phase alarms",
+    "Sync fails",
+    "Protection trips falsely",
+    "Burning smell or overheating",
+    "Blown PT fuses repeatedly"
+   ],
+   "not_the_part": "A wrong voltage reading can come from blown fuses, loose wires, a wrong ratio setting in the controller or an actual alternator voltage fault. Compare with a trusted meter on the live circuit by a competent person before blaming the PT.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Screwdriver"
+    ],
+    "steps": [
+     "With the set stopped and isolated, look at the PT for heat damage, leaks or cracks.",
+     "Check PT fuses are intact using continuity.",
+     "Check all connections are tight and clean.",
+     "Check the ratio and phase marks match the wiring.",
+     "Compare the controller voltage reading with a reference meter measured by a competent person using the safe access points."
+    ],
+    "pass": "Fuses are good, no damage is seen, and the controller reading agrees with the reference meter.",
+    "fail_means": "A blown fuse means find the cause before replacing it. A reading mismatch with good fuses points to wiring, ratio settings or the PT, to be tested with instruments."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Insulation tester",
+     "PT ratio tester or injection source",
+     "Power quality analyser"
+    ],
+    "steps": [
+     "Isolate, lock out and discharge the circuit and disconnect the PT.",
+     "Measure the primary and secondary winding resistances against the manufacturer's values.",
+     "Test insulation between windings and to earth at the manufacturer's test voltage.",
+     "Check the ratio and polarity with a ratio tester or low-voltage injection.",
+     "Re-connect and compare the secondary voltages with the analyser under supply.",
+     "Check the phase sequence and the burden."
+    ],
+    "pass": "Resistances and insulation within the manufacturer's values, correct ratio and polarity, and secondary voltage matching the analyser.",
+    "fail_means": "Open or shorted windings, low insulation or wrong ratio means replace the PT. If the PT is good, check the wiring, fuses and controller settings."
+   },
+   "applies_to": "Medium and high voltage sets and large low-voltage systems with sensing transformers. Single or three phase, with different connections (star or open delta). Small sets often feed voltage directly to the controller.",
+   "safety": [
+    "Never short the secondary of a PT: it can burn out the winding.",
+    "Isolate, lock out and discharge before work, and prove dead.",
+    "Replace fuses only with the specified rating.",
+    "High voltage work must be done by authorised, trained staff.",
+    "Use rated PPE and insulated tools."
+   ],
+   "id": "control/potential-transformer-pt",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "ACB (air circuit breaker)",
+   "aliases": [
+    "Air circuit breaker",
+    "Generator breaker",
+    "Main breaker",
+    "Power breaker",
+    "Draw-out breaker"
+   ],
+   "function": "Connects and disconnects the generator from the load or bus, and trips automatically on overload, short circuit and other faults to protect the alternator and cables.",
+   "how_it_works": "Main contacts in air carry the current. A spring-charged mechanism closes and opens them, driven by a motor, a close coil or by hand. A trip unit reads current through built-in sensors and trips on overload, short circuit and earth fault at settings. Shunt trip and undervoltage coils allow remote tripping. It needs control supply, a charged spring and correct trip settings. Many are draw-out types with racking positions and interlocks.",
+   "failure_modes": [
+    "Worn, burnt or pitted contacts",
+    "Spring charging motor failure",
+    "Failed close or trip coil",
+    "Mechanism stiff or dirty",
+    "Trip unit setting wrong or failed",
+    "Loose control wiring",
+    "Interlock or position switch fault",
+    "Moisture or dust"
+   ],
+   "symptoms": [
+    "Will not close or open",
+    "Nuisance tripping",
+    "Spring will not charge",
+    "Hot terminals or discoloured contacts",
+    "Burning smell",
+    "Trip indicator showing a fault",
+    "Does not trip on a fault"
+   ],
+   "not_the_part": "A breaker that will not close is often held by an interlock, an undervoltage or trip signal, a missing control supply, an uncharged spring or a controller command fault, not worn contacts. A trip is often a real overload or fault. Check the trip indication and the controller before suspecting the breaker.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Screwdriver"
+    ],
+    "steps": [
+     "With the breaker open and isolated, look for dirt, heat marks, damage or loose terminals.",
+     "Check the trip indicator and reset it if the cause is found and cleared.",
+     "Check the control supply voltage at the breaker terminals.",
+     "Check the position (connected, test or isolated) and that the interlocks are free.",
+     "Charge the spring and operate close and open as the manual allows with the load isolated.",
+     "Listen for normal mechanism sound and check the indicator changes."
+    ],
+    "pass": "Clean breaker, correct supply, spring charges, it closes and opens crisply and the indicator follows.",
+    "fail_means": "No control supply or an active interlock means fix those first. If the supply is good but it does not operate, suspect coils, motor or mechanism, and test with instruments or call the maker's service."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation tester",
+     "Micro-ohmmeter",
+     "Trip unit test kit or primary injection set",
+     "Multimeter",
+     "Thermal camera"
+    ],
+    "steps": [
+     "Isolate, lock out and earth, and rack the breaker out as required.",
+     "Check the contact resistance across each pole with the micro-ohmmeter and compare it with the manufacturer's value.",
+     "Test insulation between poles and to earth at the manufacturer's test voltage.",
+     "Check the coil resistance and the voltage at which close, shunt trip and undervoltage coils operate.",
+     "Test the trip unit by injection and compare with the set curves and settings.",
+     "Measure the mechanism operating time and compare it with the manufacturer's value.",
+     "Check terminal temperature with a thermal camera under load."
+    ],
+    "pass": "Contact resistance and insulation within the manufacturer's values, coils operate in range, trip unit trips at the set values and time, and the temperature is normal.",
+    "fail_means": "High contact resistance means service or replace the contacts. Low insulation, coil faults or incorrect trip times mean repair or replace per the maker. If a trip unit fails, replace it, never raise or disable the settings."
+   },
+   "applies_to": "Low voltage generator sets, usually larger sizes. Fixed or draw-out, manual or motorised, with electronic trip units. Smaller sets use MCCBs, which are similar in function but not serviceable in the same way.",
+   "safety": [
+    "Arc flash and electric shock hazards: isolate, lock out, prove dead and earth before work.",
+    "Stored spring energy can cause injury: discharge the springs as the manual says before servicing.",
+    "Never close the breaker onto a fault or out of synchronism.",
+    "Never disable or bypass trip settings, interlocks or protections.",
+    "Use rated PPE, insulated tools and follow site arc flash rules.",
+    "Racking a breaker in or out should be done by trained staff, ideally remotely."
+   ],
+   "id": "control/acb-air-circuit-breaker",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "MCCB",
+   "aliases": [
+    "Moulded case circuit breaker",
+    "Molded case breaker",
+    "Generator breaker (when used as the set breaker)"
+   ],
+   "function": "Switches load current and automatically opens on overload or short circuit to protect cables, the alternator and the load. Also used as a manual isolator.",
+   "how_it_works": "Current flows through contacts held closed by a spring mechanism and latch. A thermal element (bimetal) trips the breaker on sustained overload. A magnetic element trips it instantly on short circuit. Larger units use an electronic trip unit with adjustable long-time, short-time and instantaneous settings. Optional accessories (shunt trip, undervoltage release, motor operator, auxiliary and alarm contacts) fit to the side or front. Trip settings must match the cable and alternator rating and the manufacturer's value for this model and installation.",
+   "failure_modes": [
+    "Contacts worn, burnt or pitted from repeated fault trips",
+    "Loose or overheated terminal connections damaging the moulding",
+    "Mechanism stiff or seized after long time without operation",
+    "Trip unit settings changed or drifting, causing nuisance tripping or failure to trip",
+    "Internal thermal element weakening from repeated overheating",
+    "Accessory (shunt trip, UV release, motor operator) fault holding it open or tripping it",
+    "Cracked or tracked moulding from heat or moisture"
+   ],
+   "symptoms": [
+    "Trips under normal load or will not stay closed",
+    "Breaker or terminals hot, discoloured or smelling of burning",
+    "Voltage drop or one phase missing across the breaker when closed",
+    "Handle feels loose, gritty or will not reset",
+    "Buzzing or chattering",
+    "Does not trip when expected on overload"
+   ],
+   "not_the_part": "Tripping can come from a real overload, a short circuit or earth fault downstream, an imbalance, wrong trip settings, or an accessory such as a shunt trip or UV release being signalled by the controller or protection relay. Check the trip indicator and any protection relay flags, then the load current, before blaming the breaker. A hot terminal is often a loose lug, not a bad breaker. If it will not close, check the UV release supply, the motor operator and the mechanical interlock first.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Insulated screwdriver",
+     "Multimeter",
+     "Infrared thermometer (optional)"
+    ],
+    "steps": [
+     "Set stopped, isolate upstream and downstream, lock out and prove dead with the multimeter.",
+     "Look for burn marks, melted moulding, cracks and discoloured terminals.",
+     "Check cable lugs are tight and not heat-darkened, using the correct torque for this model.",
+     "Check the trip indicator position and note which trip type it shows.",
+     "Operate the handle off, reset and on a few times and feel for smooth positive action.",
+     "With the breaker closed and the circuit still dead, measure resistance across each pole and compare the poles.",
+     "Check the trip settings dials against the installation settings sheet."
+    ],
+    "pass": "No heat damage, terminals tight, smooth positive operation, poles read similar low resistance, settings match the design.",
+    "fail_means": "Heat damage, a rough mechanism or one pole much higher than the others points to the breaker or its terminals; clean and re-torque the terminals and retest, otherwise replace. If it looks good but trips, check the load, settings and accessories before replacing."
+   },
+   "expert_test": {
+    "tools": [
+     "Primary or secondary injection test set",
+     "Micro-ohmmeter",
+     "Insulation tester",
+     "Thermal imaging camera",
+     "Clamp meter or power quality analyser"
+    ],
+    "steps": [
+     "Set stopped, isolate, lock out, prove dead and disconnect the load and the breaker's electronic controls as the manufacturer allows.",
+     "Measure contact resistance per pole with the micro-ohmmeter and compare poles and the manufacturer's value for this model.",
+     "Measure insulation resistance pole to pole and pole to earth with the breaker closed and then open, using the correct test voltage for the rating.",
+     "Inject current to test long-time, short-time and instantaneous trips and compare trip times with the curve and settings for this model.",
+     "Test the shunt trip, UV release and auxiliary contacts for correct operation at the rated control voltage.",
+     "On a live system, with proper PPE and authorised procedure, take thermal images and record load currents under load."
+    ],
+    "pass": "Contact resistance low and balanced, insulation within the manufacturer's limit, trip times within the curve tolerance, accessories operating correctly.",
+    "fail_means": "High or uneven contact resistance, low insulation or trips outside tolerance mean the breaker is faulty or worn and should be replaced. First rule out poor lug connections, wrong settings and a test set or wiring error."
+   },
+   "applies_to": "Low-voltage generator and distribution breakers. Thermal-magnetic types have fixed or adjustable dials; electronic trip types have adjustable curves and may add earth-fault protection. Fixed, plug-in and draw-out versions differ in how they are isolated.",
+   "safety": [
+    "Isolate, lock out and prove dead before touching terminals or testing.",
+    "A breaker that has tripped on a short circuit may be damaged; do not keep reclosing it onto a fault.",
+    "Wear arc-flash rated PPE when operating a breaker on a live board.",
+    "Stored spring energy can move the mechanism; do not open the case.",
+    "Never defeat or tape up a trip, interlock or protection setting."
+   ],
+   "id": "control/mccb",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "MCB",
+   "aliases": [
+    "Miniature circuit breaker",
+    "Small breaker",
+    "Final circuit breaker"
+   ],
+   "function": "Protects small circuits, control supplies and auxiliary loads against overload and short circuit, and acts as a manual switch.",
+   "how_it_works": "A bimetal strip trips it slowly on overload and a magnetic coil trips it instantly on short circuit. The trip curve letter (B, C, D) sets how much surge current it tolerates before the magnetic trip operates. Rating and curve must suit the cable and the load. It is not adjustable.",
+   "failure_modes": [
+    "Nuisance tripping due to wrong curve or rating for the load",
+    "Loose terminal screws causing heat",
+    "Internal contacts worn or welded after fault trips",
+    "Weakened bimetal tripping early",
+    "Mechanism sticking so it will not reset or switch",
+    "Moisture or dust ingress causing tracking"
+   ],
+   "symptoms": [
+    "Trips repeatedly or soon after reset",
+    "Will not reset or will not stay on",
+    "Warm or discoloured breaker and neighbours",
+    "Circuit dead although the breaker is on",
+    "Brown marks or melted plastic at terminals"
+   ],
+   "not_the_part": "Tripping is usually a real fault: overloaded circuit, short or earth leak in the wiring, a failing load or a battery charger drawing too much. Reset only once, then find the cause. Heat at the terminal usually means a loose connection. A dead circuit with the breaker on may be a loose wire, not the breaker.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Insulated screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Isolate the supply and prove it dead.",
+     "Inspect for heat marks, cracks and loose wires.",
+     "Tighten terminals to the manufacturer's value for this model.",
+     "Switch the breaker on and off several times and feel for a firm action.",
+     "With it off and the circuit isolated, check continuity across it reads open.",
+     "With it on and the circuit isolated, check continuity across it reads near zero ohms.",
+     "Disconnect the load wiring and see whether it holds when reset."
+    ],
+    "pass": "Clean, tight, firm action, open when off and near zero ohms when on, and it holds with the load disconnected.",
+    "fail_means": "Failing continuity or a stiff or loose action means replace the MCB. If it trips only with the load connected, the fault is in the wiring or the load, so trace that."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation tester",
+     "Low-resistance ohmmeter",
+     "Clamp meter",
+     "Thermal imager",
+     "Secondary injection or MCB trip tester"
+    ],
+    "steps": [
+     "Isolate, lock out and prove dead.",
+     "Measure resistance across the closed breaker with a low-resistance ohmmeter and compare with identical breakers.",
+     "Insulation-test the downstream circuit at the voltage suitable for the wiring and with electronics disconnected.",
+     "Use a trip tester to check that trip time at a multiple of rated current is within the curve for the type.",
+     "On a live circuit, with authorised procedures and PPE, measure running current and thermal image terminals."
+    ],
+    "pass": "Resistance low and similar to its neighbours, circuit insulation acceptable, trip time within the curve, running current below the rating.",
+    "fail_means": "High resistance, early trip or failing to trip means replace the MCB. If the breaker is fine but the circuit insulation is low or the current high, repair the wiring or the load."
+   },
+   "applies_to": "Control, battery charger, heater, lighting and auxiliary circuits on all generator sets. DC-rated MCBs must be used on DC circuits; AC-only types are not suitable.",
+   "safety": [
+    "Isolate and prove dead before working; the incoming side of a breaker stays live unless upstream is isolated.",
+    "Use DC-rated breakers on battery circuits; DC arcs are harder to extinguish.",
+    "Never replace with a higher rating to stop tripping.",
+    "Do not use a breaker as a means of isolation for work unless it is locked off."
+   ],
+   "id": "control/mcb",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Contactors",
+   "aliases": [
+    "Power contactor",
+    "Motor contactor",
+    "Heater contactor",
+    "Contactor relay"
+   ],
+   "function": "Switches higher-current loads such as motors, heaters and ATS or changeover mechanisms by a small control signal.",
+   "how_it_works": "A coil, when energised, pulls in an armature that closes the main contacts, with a spring opening them again when the coil is off. Auxiliary contacts give status signals. The coil needs the correct supply voltage and type (AC or DC). The control comes from the controller, a relay or a switch. Many are used for heaters, fans, pump motors, and ATS or changeover switching.",
+   "failure_modes": [
+    "Burnt, pitted or welded main contacts",
+    "Open-circuit or shorted coil",
+    "Low coil voltage causing weak pull-in and chatter",
+    "Sticking armature or broken return spring",
+    "Dust, corrosion or loose connections",
+    "Worn auxiliary contacts giving wrong feedback"
+   ],
+   "symptoms": [
+    "Load does not start or runs on one or two phases",
+    "Contactor will not pull in, or buzzes or chatters",
+    "Contactor stays in after the control signal is removed",
+    "Hot or discoloured contactor and terminals",
+    "Burning smell",
+    "Intermittent operation"
+   ],
+   "not_the_part": "If the contactor does not pull in, first check that the coil has the correct supply, the control signal is present and any interlock, thermal overload or protection contact in series is closed. A buzzing contactor may be low coil voltage from a weak supply or wiring. Missing load phases may be upstream fuses or the load, not the contacts.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Insulated screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Isolate the power and control supplies, lock out and prove dead.",
+     "Inspect contacts for burning, pitting and loose wires.",
+     "Press the armature by hand (power off) and feel for free, smooth movement and spring return.",
+     "Measure coil resistance and check it is neither open nor near zero.",
+     "With the contactor held closed by hand, measure each pole for near zero ohms.",
+     "Restore control supply following safe procedure, and check the coil voltage at the coil terminals when commanded."
+    ],
+    "pass": "Armature moves freely, coil resistance reading sensible against the manufacturer's value for this model, contacts clean and low resistance, correct coil voltage present when commanded.",
+    "fail_means": "No coil resistance or a damaged contact means replace the coil or contactor. Correct voltage present but no pull-in indicates a coil or mechanical fault; low voltage means look at wiring, supply and the controlling device."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter",
+     "Insulation tester",
+     "Thermal imaging camera",
+     "Oscilloscope (optional)"
+    ],
+    "steps": [
+     "With the load isolated, measure the coil voltage during pull-in to check for a drop at inrush against the pull-in voltage range for this model.",
+     "Measure the voltage drop across each closed pole under load, with authorised live procedure and PPE.",
+     "Isolate and measure insulation of the coil and contacts to earth and between poles.",
+     "Measure and compare phase currents with a clamp meter to detect one-pole faults.",
+     "Thermal image terminals and contacts under load."
+    ],
+    "pass": "Coil pulls in at the correct voltage without sagging, pole voltage drop small and similar, balanced currents, insulation good.",
+    "fail_means": "High or uneven pole drop means contact wear; replace. A sagging coil voltage points to supply or wiring. Poor insulation means replace the contactor."
+   },
+   "applies_to": "All set types: heater, fan, pump and starter contactors, and ATS or changeover contactors. AC and DC coils are not interchangeable; mechanically interlocked pairs are used for ATS changeover.",
+   "safety": [
+    "Isolate and lock out both power and control supplies; control circuits may be fed from a separate source.",
+    "Never hold a contactor in by hand while live.",
+    "Never bridge or remove a mechanical or electrical interlock on a changeover pair.",
+    "Welded contacts can leave a load live when the control is off; prove dead before work.",
+    "Check the coil voltage type before replacement."
+   ],
+   "id": "control/contactors",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Auxiliary relays",
+   "aliases": [
+    "Control relays",
+    "Interface relays",
+    "Slave relays",
+    "Pilot relays"
+   ],
+   "function": "Lets a low-power controller output switch other circuits, give extra contacts, or isolate one circuit from another.",
+   "how_it_works": "A small coil, when energised, moves contacts that switch other circuits. The coil needs the correct supply voltage and polarity if it is DC. Often has a suppression diode or resistor across the coil. They are plugged into bases, driven by the controller or a switch, and used for start, fuel, alarm, shutdown and interlock signals.",
+   "failure_modes": [
+    "Open or shorted coil",
+    "Burnt, pitted or dirty contacts giving high resistance",
+    "Contacts welded closed",
+    "Loose relay in its socket or corroded socket pins",
+    "Failed suppression diode",
+    "Mechanical sticking"
+   ],
+   "symptoms": [
+    "Function works intermittently or not at all (e.g. no fuel solenoid supply)",
+    "Relay clicks but the load does not operate",
+    "No click when commanded",
+    "Load stays on after command removed",
+    "Warm relay or burnt smell",
+    "Fault that comes and goes with vibration"
+   ],
+   "not_the_part": "A relay not operating may have no coil supply, no controller output, a blown fuse, a bad earth or a failed protection input. A relay that clicks but the load is dead usually has a contact, socket or downstream wiring fault. Check the coil voltage at the socket first.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Small screwdriver"
+    ],
+    "steps": [
+     "Switch off and isolate the DC supply as needed.",
+     "Remove the relay and inspect pins and socket for corrosion and heat marks.",
+     "Measure the coil resistance and check it is not open or near zero.",
+     "Measure continuity between the normally closed contacts and confirm normally open contacts are open.",
+     "Apply the rated coil voltage with fused leads to the coil only, polarity correct for DC, and listen for a click.",
+     "Check the contacts change state with the multimeter.",
+     "Refit it and with the supply on check coil voltage at the socket when commanded."
+    ],
+    "pass": "Coil resistance sensible, contacts change cleanly with low resistance, click is positive and the socket gives the correct voltage when commanded.",
+    "fail_means": "Failure of any contact check or coil resistance means replace with the same type. If the relay is good, check the socket, supply, fuse, earth and controller output."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Bench power supply",
+     "Oscilloscope",
+     "Diagnostic software for the controller"
+    ],
+    "steps": [
+     "Use the controller software to command the output and watch the output state.",
+     "Measure coil voltage at the socket at the moment of command with the multimeter or oscilloscope.",
+     "Bench-test the relay for pull-in and drop-out voltage against the manufacturer's value for this model.",
+     "Measure contact voltage drop with a representative load current.",
+     "Check the suppression diode polarity and condition with the diode test function."
+    ],
+    "pass": "Output commands appear, coil voltage correct, pull-in and drop-out in range, contact drop small, diode intact.",
+    "fail_means": "Out-of-range pull-in or high contact drop means replace the relay. Command present but no coil voltage means a wiring, fuse or controller output fault."
+   },
+   "applies_to": "Electromechanical plug-in and DIN-rail relays in 12 V, 24 V DC and AC control systems. Solid-state relays and latching relays fail differently and need the manufacturer's data. DC relays with polarity or diode require correct orientation.",
+   "safety": [
+    "Isolate the supply before removing or fitting relays.",
+    "Do not fit a relay with the wrong coil voltage or contact rating.",
+    "Do not bridge a relay socket to force a start, fuel or shutdown function.",
+    "Test leads must be fused when applying a bench voltage.",
+    "Observe polarity on DC coils with diodes."
+   ],
+   "id": "control/auxiliary-relays",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Protection relay",
+   "aliases": [
+    "Generator protection relay",
+    "Multifunction protection relay",
+    "Reverse power relay",
+    "Earth fault relay",
+    "Overcurrent relay",
+    "ANSI-coded relay"
+   ],
+   "function": "Monitors voltage, current, frequency and power, and trips the breaker or sounds an alarm when a limit is exceeded, protecting the alternator, engine and system.",
+   "how_it_works": "Voltage and current transformer signals feed the relay. It compares measured values with set thresholds and delays, and when exceeded it operates an output contact that trips the breaker (often via the shunt trip or UV release). Typical functions are overcurrent, earth fault, over/undervoltage, over/under frequency, reverse power and loss of excitation. It needs a stable auxiliary supply and correct CT and VT ratios and settings, using the manufacturer's value for this model and the site settings sheet.",
+   "failure_modes": [
+    "Wrong or changed settings and CT or VT ratios",
+    "Auxiliary supply loss or low supply",
+    "Failed input or output circuits",
+    "Open or shorted CT secondary or loose VT fuse causing false readings",
+    "Internal electronic fault",
+    "Output contact worn or stuck",
+    "Wiring faults to the trip circuit"
+   ],
+   "symptoms": [
+    "Unexplained trips with a flag or fault code",
+    "Fails to trip on an actual fault",
+    "Relay display blank or in fault or watchdog state",
+    "Wrong readings compared with a meter",
+    "Trip only at certain loads or at start"
+   ],
+   "not_the_part": "A trip is usually the relay doing its job; read the fault log and look for the real cause such as overload, earth fault, wrong paralleling or a faulty VT fuse before blaming the relay. Wrong readings often come from wiring, CT ratio, polarity or a blown VT fuse. A relay that trips but the breaker does not open points to the trip coil circuit or breaker.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Settings sheet",
+     "Notebook or camera"
+    ],
+    "steps": [
+     "Read and record the relay display, flags and event log before resetting.",
+     "Check the auxiliary supply voltage at the relay terminals.",
+     "Check VT fuses and secondary wiring for loose or blown parts.",
+     "Compare displayed voltage and frequency with a multimeter reading at the same point, with authorised live procedure.",
+     "Compare the settings with the site settings sheet; do not change them without authority.",
+     "Check the watchdog or healthy contact indicates healthy."
+    ],
+    "pass": "Supply correct, healthy indication, displayed values agree with the meter, settings match the sheet.",
+    "fail_means": "Wrong readings with good wiring point to the relay or wrong ratio settings. Supply or fuse fault means fix that first. Never reset a trip repeatedly or change settings to avoid it."
+   },
+   "expert_test": {
+    "tools": [
+     "Secondary injection test set",
+     "Power quality analyser",
+     "Relay software and cable",
+     "Insulation tester",
+     "Multimeter"
+    ],
+    "steps": [
+     "Record the settings and event log with the software, and save a copy.",
+     "Isolate the trip outputs or use the relay test mode so the breaker does not operate unintentionally, only with authorisation, and restore afterwards.",
+     "Inject currents and voltages and check pickup values and operating times against the settings for each function.",
+     "Check CT ratio, polarity and burden, and VT ratio and phase sequence against site drawings.",
+     "Check that output contacts operate the shunt trip or UV circuit and that the trip circuit supervision works.",
+     "Restore all connections and normal settings, and confirm with a second person."
+    ],
+    "pass": "Pickup and times within tolerance, measurements agree with the analyser, trip outputs and circuit supervision work, settings match the sheet.",
+    "fail_means": "Pickup or time out of tolerance or wrong measurement with good CT, VT and wiring means the relay is faulty, so repair or replace. First rule out ratios, polarity, supply and wiring."
+   },
+   "applies_to": "Generator sets with a protection relay, in standalone, parallel or mains-parallel duty. Functions available vary by model; some controllers have protection built in rather than a separate relay.",
+   "safety": [
+    "Never short circuit a live CT secondary; it can produce dangerous high voltage. Use the shorting block or isolate first.",
+    "Never disable, bypass or raise a protection setting to avoid a trip.",
+    "Test mode must not leave protection disabled; restore and verify.",
+    "Isolate before working on VT and CT wiring and prove dead.",
+    "Apply site authorisation and lock-out when injecting tests that may trip the breaker."
+   ],
+   "id": "control/protection-relay",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Shunt trip coil",
+   "aliases": [
+    "Shunt release",
+    "Shunt trip",
+    "Trip coil",
+    "Opening coil",
+    "Shunt trip release (MX)"
+   ],
+   "function": "Opens a circuit breaker remotely when its coil is energised by a protection relay, emergency stop or controller.",
+   "how_it_works": "When a voltage is applied to the coil, a plunger or striker releases the breaker mechanism and the breaker opens. It is rated for its control voltage (AC or DC) and is often continuous or short-time rated, with a cut-out switch to remove the supply once it has operated. It is fed from the protection relay, controller or emergency stop circuit, and needs a healthy control supply.",
+   "failure_modes": [
+    "Open-circuit or burnt coil",
+    "Wrong or low control voltage",
+    "Sticking plunger or mechanical wear",
+    "Loose or corroded wiring",
+    "Burnt out from being energised too long",
+    "Trip circuit fuse blown"
+   ],
+   "symptoms": [
+    "Breaker does not open on remote or protection command",
+    "Breaker trips unexpectedly with no cause (false signal or short in trip wiring)",
+    "Coil hot or smelling of burning",
+    "Intermittent remote trip",
+    "Trip circuit supervision alarm"
+   ],
+   "not_the_part": "If the breaker does not trip remotely, check the command signal, trip circuit fuse, control supply and wiring first. A mechanical breaker fault can also stop it opening. Unexpected trips may come from the protection relay, emergency stop or a wiring fault feeding the coil, not the coil.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Insulated screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Isolate the main circuit and the control supply, lock out and prove dead.",
+     "Inspect the coil, its wiring and connectors for heat, damage and corrosion.",
+     "Measure coil resistance and check it is neither open nor near zero.",
+     "Compare with the manufacturer's value for this model or an identical coil.",
+     "Restore the control supply following safe procedure and measure voltage at the coil terminals when a trip is commanded.",
+     "Check the breaker mechanism is free to operate by hand."
+    ],
+    "pass": "Coil resistance sensible, correct voltage reaches the coil on command, mechanism free.",
+    "fail_means": "Open or very low resistance means replace the coil. Correct voltage with no trip points to the coil or breaker mechanism; no voltage means check the relay output, fuse, wiring and supply."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Insulation tester",
+     "Oscilloscope or recorder",
+     "Secondary injection test set",
+     "Adjustable DC supply"
+    ],
+    "steps": [
+     "With the main circuit isolated, apply a controlled adjustable supply to the coil and find the voltage at which the breaker trips, comparing with the manufacturer's range for this model.",
+     "Measure coil current and compare it with the expected value.",
+     "Record voltage at the coil during a protection relay trip to check it reaches the rated value and has no sag.",
+     "Test the coil insulation to earth.",
+     "Check trip circuit supervision and the coil's cut-out contact operation.",
+     "Time the breaker opening from command."
+    ],
+    "pass": "Trips reliably within the voltage range, current normal, full voltage at the coil during a relay trip, insulation good.",
+    "fail_means": "High trip voltage or odd current means replace the coil. Voltage sag points to the supply, battery or wiring. Slow opening with a good coil means a breaker mechanism fault."
+   },
+   "applies_to": "MCCBs and air circuit breakers with a shunt trip accessory. Coils are specific to voltage and AC or DC; some are momentary rated and need an auxiliary cut-out contact.",
+   "safety": [
+    "Isolate and lock out the breaker and the control supply before work.",
+    "A live trip circuit can open the breaker without warning; keep clear of the mechanism.",
+    "Never bypass or remove the shunt trip for emergency stop or protection circuits.",
+    "Use the correct coil voltage and type.",
+    "Keep all fuses and trip circuit supervision functional."
+   ],
+   "id": "control/shunt-trip-coil",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Closing coil",
+   "aliases": [
+    "Closing solenoid",
+    "Close coil (XF)",
+    "Spring release coil",
+    "Motor operator closing coil"
+   ],
+   "function": "Releases the stored spring energy or drives the mechanism so a circuit breaker closes on a remote command from the controller, synchroniser or ATS.",
+   "how_it_works": "When the coil is energised, it releases the closing latch so the charged spring snaps the breaker closed. On some breakers the coil acts directly on the mechanism. It only works if the spring is charged and the breaker is ready to close, with no trip or interlock active. A control supply of the correct voltage is needed, and the command comes from the controller, synchronising relay or close button.",
+   "failure_modes": [
+    "Open-circuit or burnt coil",
+    "Low control voltage failing to release the latch",
+    "Spring charging motor or mechanism fault so the breaker is not ready",
+    "Anti-pumping or interlock relay fault",
+    "Sticking latch or plunger",
+    "Wiring or contact fault in the close circuit"
+   ],
+   "symptoms": [
+    "Breaker does not close on remote command",
+    "Breaker closes manually but not remotely",
+    "Click or clunk but no close",
+    "Coil hot or burnt smell",
+    "Breaker closes and trips again straight away (anti-pumping or trip active)"
+   ],
+   "not_the_part": "Before blaming the coil, check that the breaker is ready: the spring is charged, no trip is active, the undervoltage release is powered and no interlock or synchronising permit is blocking it. Also check control voltage at the coil and the controller close output. Closing and immediately tripping usually means a protection trip or a persistent fault, not the coil.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Insulated screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Isolate the main circuit and control supply, lock out and prove dead.",
+     "Inspect the coil and wiring for heat damage and corrosion.",
+     "Measure coil resistance and check it is not open or near zero.",
+     "Check the spring charge indicator and the ready-to-close indicator.",
+     "Check the UV release is energised and no trip flag is showing.",
+     "Restore the control supply safely and measure voltage at the coil terminals when a close command is given."
+    ],
+    "pass": "Coil resistance sensible, breaker shows ready to close, and the correct voltage reaches the coil on command.",
+    "fail_means": "Open coil means replace it. Correct voltage with no close points to the coil or latch; breaker not ready means fix the spring, trip or interlock cause first. No voltage means check controller output, fuse, interlocks and wiring."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Adjustable DC or AC control supply as appropriate",
+     "Oscilloscope or recorder",
+     "Insulation tester",
+     "Breaker analyser or timing test set"
+    ],
+    "steps": [
+     "With the main circuit isolated, apply the closing voltage and find the minimum voltage at which the breaker closes against the manufacturer's range for this model.",
+     "Record coil current and voltage at the coil during a close command to detect sag.",
+     "Check the closing time and the spring charging time with a timing set.",
+     "Test coil insulation to earth.",
+     "Check the close permit chain: synchroniser permit, interlocks, anti-pumping and trip-free conditions."
+    ],
+    "pass": "Closes reliably within the voltage range, no voltage sag, timing within the manufacturer's value, close permits present.",
+    "fail_means": "High minimum close voltage or abnormal current means replace the coil. Sagging voltage points to the battery or wiring. Slow closing with a good coil indicates a mechanism or spring fault."
+   },
+   "applies_to": "Breakers with remote closing: air circuit breakers, larger MCCBs with motor operators, and medium-voltage breakers. Spring-charged types need the charge motor and ready state; direct-acting solenoids differ. Coil voltage and AC or DC type are specific.",
+   "safety": [
+    "Isolate and lock out the main circuit and the control supply before work.",
+    "Stored spring energy can close or move the mechanism suddenly; discharge and secure it as the manufacturer instructs.",
+    "Keep hands clear of the mechanism when control power is on.",
+    "Never close a breaker onto an unsafe or unsynchronised supply, and never bypass a synchronising permit or interlock.",
+    "Do not open the breaker mechanism case without training."
+   ],
+   "id": "control/closing-coil",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Undervoltage release",
+   "aliases": [
+    "UVR",
+    "Undervoltage trip",
+    "Undervoltage coil (MN)",
+    "Under-voltage release",
+    "UV release"
+   ],
+   "function": "Holds a breaker able to close only while its coil has voltage, and trips the breaker if that voltage falls too low or is removed. Used for emergency stop and loss-of-supply protection.",
+   "how_it_works": "The coil is energised continuously and holds a latch. If the voltage falls below its drop-out level, or is cut by an emergency stop, protection relay or switch, the coil releases and the breaker mechanism trips. With no voltage, the breaker cannot be closed. Pick-up and drop-out voltage ranges are set by the manufacturer for this model; some versions have a time delay. It needs a stable supply of the right voltage and type.",
+   "failure_modes": [
+    "Open or shorted coil",
+    "Low or unstable control supply causing drop-out",
+    "Loose wiring or corroded connections",
+    "Failed time-delay unit",
+    "Mechanical latch wear or sticking",
+    "Coil overheating from continuous energisation"
+   ],
+   "symptoms": [
+    "Breaker will not close or reset",
+    "Breaker trips randomly or when the engine cranks (supply dips)",
+    "Breaker trips when the emergency stop is released or on voltage dips",
+    "Coil hot or buzzing",
+    "Breaker trips after a short delay"
+   ],
+   "not_the_part": "A breaker that will not close often has no supply to the UV release, because of an emergency stop, a blown fuse, a protection relay contact or low battery voltage, not a faulty coil. Random trips usually mean a voltage dip or loose wiring in the supply. Check voltage at the coil terminals, under load, before replacing it.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Insulated screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Check the emergency stop and any protection contacts in the UV circuit are in the run state.",
+     "Measure voltage at the UV release terminals and check it is present and steady.",
+     "Isolate and lock out the main circuit and control supply and prove dead.",
+     "Inspect the coil and wiring for heat damage and loose or corroded connections.",
+     "Measure coil resistance and check it is not open or near zero.",
+     "Restore supply safely and try to close the breaker, and check it holds."
+    ],
+    "pass": "Steady voltage at the coil, resistance sensible, breaker closes and holds.",
+    "fail_means": "No voltage points to the supply, fuse, emergency stop or relay contact. Correct voltage but breaker will not hold means replace the coil or check the latch. Voltage that drops during cranking points to the battery or wiring."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Adjustable supply",
+     "Oscilloscope or recorder",
+     "Insulation tester",
+     "Breaker analyser"
+    ],
+    "steps": [
+     "With the main circuit isolated, raise the supply slowly and find the pick-up voltage, then lower it and find the drop-out voltage, comparing with the manufacturer's range for this model.",
+     "Record the supply at the coil during engine cranking, emergency stop and load changes to find dips.",
+     "Measure coil current and compare with the expected value.",
+     "Test coil insulation to earth.",
+     "Time the trip after voltage removal and check any delay unit.",
+     "Check the control circuit contacts and fuses for voltage drop."
+    ],
+    "pass": "Pick-up and drop-out inside the range, supply stable without dips, tripping time correct, insulation good.",
+    "fail_means": "Pick-up or drop-out out of range means replace the coil. Dips mean fix the battery, charger or wiring. Slow or no trip with a good coil means a latch or mechanism fault."
+   },
+   "applies_to": "MCCBs and air circuit breakers fitted with a UV release accessory, usually on generator breakers with emergency stop or loss-of-supply tripping. Voltage and AC or DC type are specific; delayed versions need a separate delay unit.",
+   "safety": [
+    "Isolate and lock out before working and prove dead.",
+    "Removing the voltage trips the breaker; confirm the load can safely lose supply.",
+    "Never bypass, wire up permanently or remove the UV release to stop trips or to close the breaker.",
+    "Keep emergency stop wiring intact and tested.",
+    "Use the correct coil voltage and type."
+   ],
+   "id": "control/undervoltage-release",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Spring charging motor",
+   "aliases": [
+    "Charging motor",
+    "Spring charge motor",
+    "Closing spring motor",
+    "Breaker charging motor"
+   ],
+   "function": "Winds up (charges) the closing spring of a motorised circuit breaker so the breaker can close quickly and remotely. It saves hand charging and lets the breaker reclose after a trip or transfer.",
+   "how_it_works": "A small AC/DC motor with a gearbox drives a cam or ratchet that compresses the closing spring. When the spring is fully charged a limit switch cuts the motor supply and a flag shows 'charged'. A closing coil releases the spring to close the contacts. It needs the control supply for its rated voltage (AC or DC, per the breaker nameplate), a working limit switch and free mechanics. The breaker closing command and the synchronising or transfer logic depend on the spring being charged, often through a 'ready to close' contact.",
+   "failure_modes": [
+    "Worn or burnt motor brushes",
+    "Open or shorted motor winding",
+    "Stripped gearbox or ratchet teeth",
+    "Limit switch contacts stuck or worn",
+    "Loose or corroded supply terminals or fuse blown",
+    "Dry or dirty mechanism that jams the motor",
+    "Motor supply too low, causing stall"
+   ],
+   "symptoms": [
+    "Charged flag never appears",
+    "Motor hums or runs continuously without finishing",
+    "Breaker will not close remotely but closes by hand",
+    "Slow or weak charging",
+    "Burning smell near the mechanism",
+    "'Not ready to close' alarm on the controller"
+   ],
+   "not_the_part": "If the motor receives the correct control voltage and does not turn or stalls, suspect the motor or mechanism. If there is no voltage at the motor terminals, check the control fuse, the supply, wiring, the undervoltage release and any interlock first. If the spring charges but the breaker will not close, check the closing coil, the closing command, interlocks and the shunt trip rather than the motor. A flat battery or low control supply can mimic a weak motor.",
+   "basic_test": {
+    "tools": [
+     "Insulated screwdriver",
+     "Basic multimeter",
+     "Breaker manual"
+    ],
+    "steps": [
+     "Isolate the breaker from the main power and lock out. Keep the control supply off for the visual checks.",
+     "Open the front cover and look for burnt marks, loose wires, or broken parts.",
+     "Check the control fuse or MCB for the motor is on and not blown.",
+     "Hand-charge the spring using the manual lever as the manual describes. Note if it feels stiff, gritty or slips.",
+     "With the control supply restored and the area clear, check the motor terminals with the multimeter on the correct AC or DC range for voltage while a charge command is given.",
+     "Watch whether the motor runs and the charged flag appears."
+    ],
+    "pass": "The motor receives its rated control voltage, runs smoothly, stops at full charge and the flag shows charged. The hand lever moves smoothly.",
+    "fail_means": "Voltage present but no motor movement points to a bad motor or jammed mechanism. No voltage means check the fuse, wiring, limit switch and control supply. A stiff manual charge means a mechanical fault or lack of lubrication. Do not force it."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter or DC current clamp",
+     "Insulation tester",
+     "Manufacturer's service manual"
+    ],
+    "steps": [
+     "Isolate and lock out the main circuit and the control supply. Discharge the closing spring safely as the manual describes.",
+     "Disconnect the motor leads and measure winding resistance. Compare with the manufacturer's value for this model.",
+     "Test insulation from the windings to the frame at the voltage the manufacturer permits.",
+     "Check the limit switch continuity in both the charged and discharged positions.",
+     "Reconnect and restore the control supply. Measure the supply voltage at the motor terminals while charging, to check for voltage drop.",
+     "Measure motor running current with a clamp meter and compare with the manufacturer's value.",
+     "Time the charging cycle and compare with the manufacturer's value."
+    ],
+    "pass": "Winding resistance and insulation are within the manufacturer's values, limit switch operates correctly, terminal voltage stays within tolerance under load, and current and charge time are normal.",
+    "fail_means": "Open or very low resistance, or poor insulation, means a faulty motor. High current with slow charging points to a mechanical drag or worn gearbox. Voltage drop under load means check the supply, battery and cables. A limit switch fault gives continuous running or no running."
+   },
+   "applies_to": "Motorised air, moulded case and vacuum circuit breakers with a spring-stored energy mechanism. Motor voltage type (AC universal or DC) and charge time differ by make and model. Not applicable to manually operated breakers.",
+   "safety": [
+    "A charged closing spring stores a lot of energy; never put hands or tools in the mechanism and discharge it as the manual says before work.",
+    "Isolate and lock out the main supply and the control supply before opening covers.",
+    "Keep the breaker open and the circuit proven dead before working near live parts.",
+    "Wear insulated gloves and eye protection.",
+    "Do not bypass the limit switch or interlocks."
+   ],
+   "id": "control/spring-charging-motor",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Busbar",
+   "aliases": [
+    "Bus bar",
+    "Busbars",
+    "Copper bus",
+    "Distribution bus"
+   ],
+   "function": "Carries heavy current between the generator, breakers, and outgoing feeders inside a panel or switchboard. It is a solid conductor that joins many circuits at one point.",
+   "how_it_works": "A copper or aluminium bar sized for the rated current and fault level, supported on insulators and joined with bolted connections. Current flows passively, and its capacity depends on cross-section, joint quality, ventilation and ambient temperature. It depends on tight, clean joints and enough clearance to avoid arcing. Breakers, links and feeders connect on to it.",
+   "failure_modes": [
+    "Loose or corroded bolted joints that overheat",
+    "Overheating from overload or poor ventilation",
+    "Cracked or tracked insulators or supports",
+    "Dust, moisture, or vermin causing tracking or flashover",
+    "Mixed metals (copper to aluminium) corroding at the joint",
+    "Mechanical damage or movement from short-circuit forces",
+    "Missing shrouds or barriers"
+   ],
+   "symptoms": [
+    "Hot spots or discoloured bar or paint",
+    "Burning smell or scorch marks",
+    "Buzzing or crackling inside the panel",
+    "Voltage drop or flickering on one phase",
+    "Breakers or connections warm or hot to the touch (checked safely)",
+    "Tripping on earth fault or short circuit",
+    "Visible white or green corrosion powder"
+   ],
+   "not_the_part": "Heat at a joint is often a loose joint or an overloaded circuit, not a defective bar. Unbalanced voltages or lost phase can come from a breaker, cable termination or alternator rather than the busbar. A tripping earth fault may be a feeder or load fault, not the busbar. Always check the load current against the rating before blaming the bar.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Insulated screwdriver",
+     "Insulated spanner set",
+     "Basic multimeter",
+     "Thermal camera if available"
+    ],
+    "steps": [
+     "Isolate the panel, prove it dead and lock out. Earth it if the site procedure requires.",
+     "Look for discolouration, scorching, corrosion, cracked insulators, dust and moisture.",
+     "Check bolted joints for signs of heat, such as burnt paint or marks.",
+     "Check bolt tightness with a correct torque spanner set to the manufacturer's value for this model.",
+     "Check that shrouds and barriers are fitted and undamaged.",
+     "With the supply dead, check continuity across joints using a multimeter on low resistance."
+    ],
+    "pass": "No discolouration, corrosion or damage; joints are tight and clean; insulators are intact; continuity across joints is good.",
+    "fail_means": "Discolouration or corrosion means the joint is bad. Clean, repair or replace it and find the cause such as overload or poor ventilation. Cracked insulators must be replaced. Do not energise until repaired."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation tester",
+     "Micro-ohmmeter",
+     "Thermal imaging camera",
+     "Clamp meter",
+     "Power quality analyser"
+    ],
+    "steps": [
+     "Isolate, prove dead, lock out and earth as the site procedure requires.",
+     "Measure insulation resistance phase to phase and phase to earth at the voltage the manufacturer permits. Disconnect electronic equipment first.",
+     "Measure joint contact resistance with a micro-ohmmeter and compare joints to each other and to the manufacturer's value.",
+     "Re-energise safely with the panel closed. Scan with a thermal camera under at least typical load and compare phase temperatures.",
+     "Measure phase currents with a clamp meter to check load and balance.",
+     "Record the results for trending."
+    ],
+    "pass": "Insulation resistance meets the manufacturer's value for this model, joint resistances are low and similar, and thermal readings show no hot spots relative to the other phases.",
+    "fail_means": "Low insulation means contamination or damage. Clean and dry it and retest. A high-resistance joint or hot spot means re-make the joint. Uneven phase heating with balanced current points to a poor joint, not the load."
+   },
+   "applies_to": "All generator switchboards, control panels and distribution boards, in copper or aluminium, open or insulated type. Ratings and layouts differ by panel design.",
+   "safety": [
+    "Busbars may be live at high fault current; isolate, prove dead, lock out and earth before touching.",
+    "Never use a thermal camera or open the panel for live work without the site's live-work permit and PPE.",
+    "Arc flash risk: use rated PPE and keep covers fitted while energised.",
+    "Always check the back-feed from other sources, such as utility and other generators, before work.",
+    "Never remove barriers or shrouds to keep a set running."
+   ],
+   "id": "control/busbar",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Cable terminations",
+   "aliases": [
+    "Cable lugs",
+    "Cable glands and lugs",
+    "Terminals",
+    "Cable ends",
+    "Crimped lugs"
+   ],
+   "function": "Connect power and control cables to the alternator, breakers, busbars, and terminal blocks so current passes safely and reliably.",
+   "how_it_works": "A lug is crimped or soldered on a conductor end and bolted to a terminal, or the bare conductor is clamped in a screw terminal. Good contact needs the correct lug size, a proper crimp, clean mating faces, and correct bolt tightness. A gland holds the cable and seals the entry. Poor contact adds resistance, which causes heat under load.",
+   "failure_modes": [
+    "Loose bolts from vibration or heat cycling",
+    "Poor crimp or wrong lug size",
+    "Corrosion or oxidation, especially on aluminium",
+    "Overheating that melts insulation",
+    "Broken strands from vibration or bending",
+    "Wrong tightening or damaged threads",
+    "Missing or damaged glands letting in moisture"
+   ],
+   "symptoms": [
+    "Hot or discoloured lugs and cables",
+    "Melted or brittle insulation",
+    "Burning smell",
+    "Intermittent power loss or flickering",
+    "Voltage drop under load",
+    "Arcing marks or sparks",
+    "Breaker or controller trips with no clear cause"
+   ],
+   "not_the_part": "A hot termination may be caused by overload or an unbalanced load, not only a loose lug. Voltage drop at the load may come from a long cable or undersized cable, not the lug. Intermittent control faults can be a bad sensor or the controller, so check the wire at both ends. Heat at a bolted joint with normal current points to the termination.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Insulated screwdriver and spanners",
+     "Basic multimeter",
+     "Torque spanner"
+    ],
+    "steps": [
+     "Isolate, prove dead, and lock out the circuit. Disconnect the battery for control circuits.",
+     "Look at each termination for discolouration, melted insulation, corrosion, and broken strands.",
+     "Gently tug on each cable to check for a loose crimp.",
+     "Check bolts for tightness with a torque spanner set to the manufacturer's value for this model.",
+     "Check that the lug size matches the cable and the terminal.",
+     "Measure continuity from the cable end to the lug with the multimeter on low resistance, with the cable disconnected at the far end and nothing live."
+    ],
+    "pass": "Terminations are clean, tight, with no heat marks, and the crimp is solid with good continuity.",
+    "fail_means": "Heat marks, looseness or corrosion mean re-make the termination: cut back to clean conductor, fit a correct lug, crimp with the right tool, and tighten to the manufacturer's value. Then find out why it failed, for example overload or vibration."
+   },
+   "expert_test": {
+    "tools": [
+     "Micro-ohmmeter",
+     "Thermal imaging camera",
+     "Clamp meter",
+     "Insulation tester"
+    ],
+    "steps": [
+     "Isolate, prove dead, lock out. Measure the resistance across each termination with a micro-ohmmeter.",
+     "Compare phases and similar joints with each other and the manufacturer's value.",
+     "Measure insulation resistance of the cable at the voltage the manufacturer permits, with equipment disconnected.",
+     "With the set on load and the cover safely arranged, scan with a thermal camera and compare joint temperatures with the cable and between phases.",
+     "Measure the current in each phase with a clamp meter to confirm the load is balanced and within rating."
+    ],
+    "pass": "Contact resistance is low and consistent between phases, insulation resistance meets the manufacturer's value, and thermal readings show no local hot spots.",
+    "fail_means": "A high resistance or a hot spot with normal current means a bad termination and it should be remade. Low insulation means damaged cable. If a hot joint also has high current, find the overload."
+   },
+   "applies_to": "All power and control cables on generator sets, including copper and aluminium conductors, crimped and screw terminals. Aluminium needs special lugs and joint compound; follow the manufacturer's method.",
+   "safety": [
+    "Isolate, prove dead and lock out before touching any termination; check for back-feed from the utility or other sets.",
+    "Disconnect the starting battery for control cable work.",
+    "Hot lugs can burn; let them cool.",
+    "Use the correct crimp tool and lug; never use makeshift connections.",
+    "Wear insulated gloves and eye protection; use the live-work permit if live checks are required."
+   ],
+   "id": "control/cable-terminations",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "ATS (automatic transfer switch)",
+   "aliases": [
+    "ATS",
+    "Automatic transfer switch",
+    "Changeover switch",
+    "Transfer switch",
+    "Mains/generator changeover"
+   ],
+   "function": "Moves the load from the mains (utility) supply to the generator when mains fails, and back again when mains returns. It makes sure that mains and generator are never connected to the load together unless designed for it.",
+   "how_it_works": "Two power contactors or breakers, one for mains and one for the generator, are mechanically and electrically interlocked. A controller senses the mains voltage and frequency. On failure it waits for a set delay, starts the generator (by an AMF controller or its own logic), checks the generator supply, and then switches the load over. On return of mains it waits for stable supply, transfers back, and lets the generator cool and stop. It needs control supply, sense wiring, the interlock, and healthy switching mechanism. The load depends on it for continuity.",
+   "failure_modes": [
+    "Worn or burnt contacts",
+    "Failed operating coil or motor",
+    "Mechanical interlock jammed or broken",
+    "Loose sensing or control wiring",
+    "Blown control fuse or tripped control breaker",
+    "Incorrect timer or voltage setting",
+    "Auxiliary contacts dirty or failed",
+    "Dust, moisture or overheating inside the enclosure"
+   ],
+   "symptoms": [
+    "Load does not transfer to the generator",
+    "Transfer is delayed or does not return to mains",
+    "Contactor chatters or buzzes",
+    "Burnt smell or hot enclosure",
+    "Both sources appear to be unavailable",
+    "Alarm for transfer failed or position mismatch",
+    "Power flicker during switching"
+   ],
+   "not_the_part": "If the generator does not start, the fault is in the AMF controller, engine or battery, not the switch. If the generator runs but the load stays on mains, check the generator output voltage and the sensing before the switch. A chattering contactor may be low control voltage or a poor supply, not a bad coil. A missing transfer command may be a controller setting or a wiring fault. Always confirm the generator is within voltage and frequency limits first.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Insulated screwdriver",
+     "Basic multimeter",
+     "Manual operation handle if fitted"
+    ],
+    "steps": [
+     "Look at the indicator lights and display on the ATS and note any alarms.",
+     "Check the control fuses and breakers are on.",
+     "With power isolated and locked out, open the enclosure and look for burnt contacts, loose wires and dirt.",
+     "Check the mechanical operation of the switch using the manual handle, if fitted and permitted, with both sources isolated. It should move freely.",
+     "With covers closed and safe, restore control power and check the multimeter reading of the voltage at the sensing terminals on both sources.",
+     "Do a test transfer using the test mode of the ATS or controller, with the site's agreement to the load interruption."
+    ],
+    "pass": "Both source voltages are present and in range, the switch moves freely, and the test transfer takes place with the correct delays and with no chatter or smell.",
+    "fail_means": "No source voltage points to the supply or wiring, not the ATS. Stiff movement or damaged contacts means repair or replace the switch. If voltages are good and the switch does not move, check the control supply, coil and settings."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter",
+     "Insulation tester",
+     "Contact resistance meter",
+     "Power quality analyser",
+     "Manufacturer's software or settings tool"
+    ],
+    "steps": [
+     "Isolate both sources, prove dead and lock out. Measure contact resistance of each pole on both sources and compare to the manufacturer's value for this model.",
+     "Test insulation resistance between poles and to earth at the voltage the manufacturer permits.",
+     "Check operating coil or motor resistance and compare with the manufacturer's value.",
+     "Check the interlock cannot allow both sources to close together.",
+     "Reconnect, and with a power quality analyser check the sensed voltage, frequency and phase sequence on both sources.",
+     "Review the settings (voltage and frequency thresholds, time delays) against the site specification.",
+     "Perform a transfer under load or with a load bank and record the transfer time."
+    ],
+    "pass": "Contact resistance and insulation meet the manufacturer's values, the interlock works, source phase sequence matches, settings are right and the transfer time is as specified.",
+    "fail_means": "High contact resistance means replace the contacts or the switch. A phase sequence mismatch means correct the wiring before any further transfer. Wrong settings cause false or missed transfers. Coil failure means replace the coil or motor."
+   },
+   "applies_to": "Open and closed transition ATS, contactor and breaker types, with two or three/four poles. Some sets use an external AMF controller; some ATSs have built-in logic. Closed transition and synchronising types need extra checks and are not covered by simple tests.",
+   "safety": [
+    "Keep both mains and generator isolated and locked out before work; the generator can start automatically, so set the controller to off or lock out the start circuit and disconnect the battery.",
+    "Prove dead on all poles and check for back-feed.",
+    "Never defeat the mechanical or electrical interlock.",
+    "Wear arc-rated PPE and insulated gloves when live work is unavoidable, under a permit.",
+    "Warn site users before test transfers."
+   ],
+   "id": "control/ats-automatic-transfer-switch",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "AMF controller",
+   "aliases": [
+    "AMF panel",
+    "Auto mains failure controller",
+    "Generator controller",
+    "Genset controller",
+    "Auto start controller"
+   ],
+   "function": "Starts the generator automatically when mains fails, controls the transfer, and stops the generator when mains returns. It also monitors the engine and alternator and shuts down the set on a protection fault.",
+   "how_it_works": "The controller senses mains voltage and frequency, and generator voltage, frequency and current. It reads engine signals such as oil pressure, coolant temperature, speed, and battery voltage. On mains failure it waits for the start delay, energises the fuel and starter outputs, checks the engine has started, then closes the generator contactor via the ATS or breaker. It then monitors the set, and stops it after the mains returns and cool-down. It needs a clean battery supply, correct sensors and wiring, and set-points to the manufacturer's value for this model. The engine, the ATS and the alarms all depend on it.",
+   "failure_modes": [
+    "Supply voltage dip or poor battery connection causing resets",
+    "Failed output driver (fuel, start or contactor relay)",
+    "Corroded or loose connectors",
+    "Wrong settings or parameters",
+    "Faulty sense inputs from sensors or wiring",
+    "Moisture or overheating damaging the board",
+    "Software or firmware fault",
+    "Lightning or surge damage"
+   ],
+   "symptoms": [
+    "Set does not start on mains failure",
+    "Set starts and stops repeatedly",
+    "False alarms or shutdowns",
+    "Display blank, frozen or flickering",
+    "Set will not stop",
+    "Transfer does not happen",
+    "Readings on screen disagree with measured values"
+   ],
+   "not_the_part": "A no-start may be a flat battery, empty fuel tank, a blocked filter or a failed starter, not the controller. Check that the controller commands the fuel and start outputs. A false alarm may be a failing sensor or wiring fault, not the controller. A blank screen may be a blown fuse or bad supply. Wrong readings may come from a bad sensor or wrong settings. Do not replace the controller until supply, wiring, sensors and settings are proved good.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Insulated screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Look at the controller display and note any alarms or status messages.",
+     "Check the battery voltage with the multimeter is in the healthy range for the system.",
+     "Check the controller fuse and the supply and earth terminals for tight, clean connections.",
+     "Put the controller in manual or test mode, and with the area clear, give a start command and see if the fuel and starter outputs act.",
+     "Check that sensor readings on the screen make sense against known conditions (for example, coolant temperature near ambient when cold).",
+     "Check the settings against the site record without changing them unless you are authorised."
+    ],
+    "pass": "Supply is steady, the display is normal, the outputs act on command, and readings are plausible.",
+    "fail_means": "Low or unstable supply means fix the battery, charger and connections first. If the supply is good and outputs do not act, check the wiring and relays, then suspect the controller. Implausible readings mean check the sensor and wiring."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Oscilloscope if available",
+     "Manufacturer's configuration software and interface",
+     "Simulator or signal source",
+     "Power quality analyser"
+    ],
+    "steps": [
+     "Connect the manufacturer's software and read the event log, alarm history and settings.",
+     "Back up the existing settings before any change.",
+     "Measure the supply voltage at the controller terminals during cranking to check for dips.",
+     "Check each output to the relay or solenoid while commanding it, and check the receiving device is the fault if the output is present.",
+     "Compare sensed mains and generator voltage and frequency from the controller with a calibrated meter.",
+     "Check sensor inputs against the manufacturer's values for the sensor type, using a simulator if safe and available.",
+     "Check the settings against the manufacturer's values for this model and the site requirements."
+    ],
+    "pass": "Supply stays within limits during cranking, outputs work on command, measured values match the screen within tolerance and the settings are right.",
+    "fail_means": "Supply dips mean battery or cable faults. An output with no signal while commanded and correct conditions means a controller fault. Reading errors with good sensors means calibration or controller input fault. Wrong settings must be corrected by an authorised person."
+   },
+   "applies_to": "Diesel, petrol, gas and HFO sets with standalone or ATS-integrated AMF controllers. Features, inputs, protections and software differ by make, and engines with electronic ECUs communicate over CAN or similar, which changes what the controller reads.",
+   "safety": [
+    "Keep clear of the engine as it may start automatically; put the controller in off or lock out the start circuit and disconnect the battery before mechanical work.",
+    "Never disable or bypass shutdown protections or alarms.",
+    "Isolate mains and generator supplies before touching the sensing terminals; they can be at mains voltage.",
+    "Record the settings before any change and have them authorised.",
+    "Use ESD care and avoid pulling connectors with power on."
+   ],
+   "id": "control/amf-controller",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Earthing system",
+   "aliases": [
+    "Grounding system",
+    "Earth system",
+    "Ground system",
+    "Earth electrode and bonding",
+    "Protective earth (PE)"
+   ],
+   "function": "Gives fault current a safe, low-resistance path to earth so protective devices trip quickly and touch voltages stay low. It also sets the system reference for the neutral and helps limit electrical noise.",
+   "how_it_works": "The generator frame, alternator, panels and metal enclosures are bonded to a protective earth conductor which connects to an earth electrode or the site earth. The neutral may be earthed at the generator or the main panel, depending on the system type (such as TN, TT or IT) and whether the set is standby or prime. In a fault, current flows through the earth path and operates the breaker, RCD or earth fault relay. It needs solid, correct-sized conductors, tight and clean joints and a low earth resistance as needed by site rules. Protection and personal safety depend on it.",
+   "failure_modes": [
+    "Loose, corroded or broken earth conductors",
+    "Missing bonds between frame, panel and enclosure",
+    "Electrode corrosion or dry soil giving high resistance",
+    "Neutral earthed in more than one place or not at all",
+    "Painted or dirty contact surfaces",
+    "Theft or damage of earth conductors",
+    "Incorrect earthing arrangement after changeover"
+   ],
+   "symptoms": [
+    "Electric shock or tingling on metal parts",
+    "Earth fault protection trips for no clear reason, or fails to trip",
+    "Voltage between the frame and the ground",
+    "Interference, noise or erratic controller readings",
+    "Circulating currents or nuisance RCD trips",
+    "Sparking at bonding points"
+   ],
+   "not_the_part": "An RCD or earth fault trip is more often caused by a load, cable or alternator insulation fault than the earth system. High touch voltage may come from a leaking appliance, not a bad earth. A noisy controller may be poor shielding or a bad sensor, not the earth. Check that the neutral-earth arrangement fits the system before blaming the electrode. A high reading on a basic test needs checking for parallel paths and test method errors.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanners and screwdriver",
+     "Basic multimeter",
+     "Wire brush"
+    ],
+    "steps": [
+     "Isolate the system, prove dead and lock out.",
+     "Trace the earth conductors from the frame, alternator, panel and neutral to the earth electrode and check they are all present.",
+     "Look for broken, corroded or loose connections and check the conductor is not cut or removed.",
+     "Tighten the joints to the manufacturer's value for this model and clean contact faces.",
+     "With the equipment dead, measure continuity between the frame, the panel and the earth bar on low resistance.",
+     "Check the neutral earth link is in the place the system design requires, and only there."
+    ],
+    "pass": "All metal parts are bonded, joints are clean and tight, continuity is good, and the neutral is earthed as designed.",
+    "fail_means": "A broken or missing bond must be repaired before use. High resistance at a joint means clean and re-make it. A multimeter cannot prove the electrode resistance, so use an earth tester for that. Do not change the neutral arrangement without the design."
+   },
+   "expert_test": {
+    "tools": [
+     "Earth resistance tester (fall-of-potential or clamp type)",
+     "Low-resistance ohmmeter",
+     "Insulation tester",
+     "Clamp meter",
+     "Earth loop impedance tester"
+    ],
+    "steps": [
+     "Isolate and lock out the set. Follow the tester method and site rules.",
+     "Measure the electrode earth resistance with a fall-of-potential or clamp tester, disconnecting the electrode only as the method and site rules allow.",
+     "Measure the bonding resistance between frame, panel and earth bar with a low-resistance ohmmeter.",
+     "Measure earth fault loop impedance and check it against the protective device requirement.",
+     "Check for neutral-earth circulating current with a clamp meter when running.",
+     "Compare results with the site specification and the local regulations."
+    ],
+    "pass": "Electrode resistance and loop impedance meet the site and regulatory limit and protective devices operate in time. Bonds are low resistance, and no stray neutral current flows.",
+    "fail_means": "High electrode resistance means improve the electrode, add rods or treat the soil. High loop impedance means check the joints and conductors. Circulating currents mean check for multiple neutral-earth links. Do not run the set until the earth meets the requirement."
+   },
+   "applies_to": "All generator sets and their distribution. The arrangement differs between portable, standby and prime sets, and between TN, TT and IT systems. Parallel sets and ATS systems may switch or share the neutral, so the design must be followed.",
+   "safety": [
+    "Never operate a set without a proper earth connection.",
+    "Isolate and lock out before working on the earth system, but remember an earth conductor can carry fault current; do not disconnect it from a live system.",
+    "Do not remove or change the neutral-earth link without the system design and authorisation.",
+    "Take care with earth testing near energised equipment; follow the instrument instructions.",
+    "Wear insulated gloves and boots and treat all metalwork as possibly live until proved safe."
+   ],
+   "id": "control/earthing-system",
+   "system": "control",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

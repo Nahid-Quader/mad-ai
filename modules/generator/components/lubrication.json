@@ -1,0 +1,511 @@
+{
+ "system": "lubrication",
+ "title": "Lubrication system",
+ "records": [
+  {
+   "name": "Oil pump",
+   "aliases": [
+    "Engine oil pump",
+    "Lube oil pump",
+    "Gear pump",
+    "Gerotor pump"
+   ],
+   "function": "Draws oil from the sump and delivers it under pressure to the filter, cooler and engine bearings, camshaft, turbocharger and other lubricated parts.",
+   "how_it_works": "Usually a gear or gerotor pump driven by the crankshaft or timing gears (some large engines also have an electric pre-lube pump). It draws oil through a pickup tube and strainer and pushes it into the system. Output rises with engine speed, and the pressure relief valve limits the maximum pressure. System pressure depends on pump output, oil viscosity and temperature, clearances in bearings, and the relief valve. Everything downstream depends on it.",
+   "failure_modes": [
+    "Worn gears, rotors or housing causing low output",
+    "Blocked or loose pickup tube or strainer (sludge, debris)",
+    "Air leak on the suction side",
+    "Broken drive gear or shaft",
+    "Damaged or loose pump cover causing internal leakage",
+    "Damage from metal debris"
+   ],
+   "symptoms": [
+    "Low oil pressure, worst when oil is hot and at idle",
+    "Oil pressure warning or low oil pressure shutdown",
+    "Bearing noise, knocking",
+    "Pressure fluctuating or slow to build at start",
+    "Metal particles in oil or filter"
+   ],
+   "not_the_part": "Low pressure is often not the pump: check oil level and grade, oil diluted with fuel or coolant, a blocked filter, a stuck-open relief valve, worn bearings, and a faulty sender, gauge or wiring first. Confirm with a mechanical gauge before blaming the pump. Worn bearings give low pressure with a healthy pump.",
+   "basic_test": {
+    "tools": [
+     "Dipstick",
+     "Clean rag",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the engine and let it stand so oil drains back to the sump.",
+     "Check oil level on the dipstick and compare with the marks.",
+     "Check oil condition: dilution (thin, smells of fuel), milky (coolant), or metal glitter.",
+     "Look for external oil leaks around the pump area.",
+     "Start the engine and watch how quickly the oil pressure gauge rises.",
+     "Compare the reading at idle and at rated speed with the manufacturer's values for this model."
+    ],
+    "pass": "Level is correct, oil is clean and normal, pressure rises quickly at start and is within the manufacturer's range at idle and rated speed.",
+    "fail_means": "Low pressure with correct level and oil points to a problem needing a mechanical gauge test. Rule out the sender and gauge, a blocked filter and the relief valve before suspecting the pump or bearings."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated mechanical pressure gauge with correct adapter",
+     "Oil temperature reading (diagnostic software or probe)",
+     "Basic hand tools"
+    ],
+    "steps": [
+     "Stop the engine and isolate it so it cannot be started by anyone else.",
+     "Remove the oil pressure sender or the gallery plug and fit the mechanical gauge.",
+     "Start the engine and record pressure at idle and rated speed, cold and at normal operating temperature.",
+     "Compare readings with the dashboard or controller reading and with the manufacturer's values.",
+     "If pressure is low, check the relief valve and filter bypass condition.",
+     "If still low, inspect the pickup, strainer and pump after draining the oil, and measure pump clearances against the manufacturer's limits."
+    ],
+    "pass": "Gauge pressure is within the manufacturer's limits at all tested conditions and matches the controller reading.",
+    "fail_means": "Low gauge pressure after ruling out oil level, grade, dilution, filter and relief valve points to pump wear or suction problems, or worn bearings. Check bearing clearances before replacing only the pump."
+   },
+   "applies_to": "All diesel, petrol, gas and HFO engines with an engine-driven pump. Larger engines may have an additional electric pre-lube or priming pump and separate circuits for turbo or cooling.",
+   "safety": [
+    "Hot oil can scald; allow to cool before opening the system",
+    "Never run the engine with the oil system open",
+    "Isolate and lock out the starting system before working near moving parts",
+    "Catch and dispose of used oil properly",
+    "Do not stand in line with a pressurised gauge hose"
+   ],
+   "id": "lubrication/oil-pump",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Oil filter",
+   "aliases": [
+    "Lube oil filter",
+    "Spin-on filter",
+    "Cartridge filter",
+    "Full-flow filter"
+   ],
+   "function": "Removes dirt, soot, wear metal and sludge from the engine oil before it reaches the bearings.",
+   "how_it_works": "Oil is forced through a paper or synthetic media element. Clean oil exits to the engine galleries. A bypass valve opens if the element is blocked or the oil is cold and thick, so the engine still receives oil, but unfiltered. Larger engines may use duplex filters, centrifugal filters or bypass filters in addition. Dependent on the pump pressure and the change interval.",
+   "failure_modes": [
+    "Clogging from long service or contamination",
+    "Collapsed or burst element",
+    "Bypass valve stuck open or closed",
+    "Leaking gasket or loose or overtightened filter",
+    "Wrong filter fitted",
+    "Drain-back valve failure causing slow pressure build-up"
+   ],
+   "symptoms": [
+    "Low oil pressure or high pressure drop across the filter",
+    "Oil leaking at the filter seal",
+    "Slow oil pressure build-up at start",
+    "Filter differential pressure warning where fitted",
+    "Contaminated oil, dark and gritty",
+    "Metal debris on cutting open the filter"
+   ],
+   "not_the_part": "Low pressure can come from low oil level, worn pump or bearings or a faulty sender; compare gauge readings before and after the filter. A leak at the filter may be from the adapter, housing or a cooler joint, not the filter itself.",
+   "basic_test": {
+    "tools": [
+     "Rag",
+     "Torch",
+     "Filter wrench",
+     "Drip tray"
+    ],
+    "steps": [
+     "Check the engine is stopped and cool.",
+     "Look around the filter and base for leaks or oil seepage.",
+     "Check the filter is the correct type and is hand-tight to the manufacturer's method.",
+     "Check the service hours or date against the maintenance schedule.",
+     "After draining oil from the filter, cut it open if needed and inspect the element for metal or debris."
+    ],
+    "pass": "No leaks, correct filter fitted and within the service interval, media clean apart from normal fine dirt.",
+    "fail_means": "Leaks mean refit or replace the gasket or filter. Overdue or heavily contaminated means replace it and find the source of debris, such as bearing wear or poor air or fuel filtration."
+   },
+   "expert_test": {
+    "tools": [
+     "Two calibrated pressure gauges or a differential pressure gauge",
+     "Diagnostic software",
+     "Oil analysis kit"
+    ],
+    "steps": [
+     "Isolate the engine and fit gauges before and after the filter at the test points.",
+     "Run the engine at normal temperature and rated speed.",
+     "Record the pressure drop across the filter.",
+     "Compare with the manufacturer's maximum differential pressure for this model.",
+     "Take an oil sample for laboratory analysis of wear metals, fuel, coolant and soot."
+    ],
+    "pass": "Pressure drop is within the manufacturer's limits and oil analysis shows normal values.",
+    "fail_means": "High pressure drop means a blocked element, or thick cold oil if tested cold. Retest hot. Abnormal wear metals mean investigating the engine rather than just changing the filter."
+   },
+   "applies_to": "All engine types. Spin-on, cartridge, duplex and centrifugal types differ in service method; duplex allows changeover on load only as per the manufacturer's procedure.",
+   "safety": [
+    "Hot oil and hot filter housings can burn",
+    "Do not bypass or remove the filter to run the engine",
+    "Use the correct filter and tighten as specified",
+    "Dispose of used filters and oil safely",
+    "Isolate the starting system before work"
+   ],
+   "id": "lubrication/oil-filter",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Oil cooler",
+   "aliases": [
+    "Lube oil cooler",
+    "Engine oil cooler",
+    "Oil heat exchanger"
+   ],
+   "function": "Removes heat from the engine oil to keep its temperature and viscosity within safe limits.",
+   "how_it_works": "Usually a plate or tube heat exchanger where oil passes on one side and engine coolant (or air or seawater on some sets) on the other. Heat flows from oil to coolant. It depends on good coolant flow, clean surfaces, and correct thermostat operation. Oil pressure is normally higher than coolant pressure, so internal leaks often push oil into the coolant, although the reverse can occur when stopped.",
+   "failure_modes": [
+    "Internal leak between oil and coolant",
+    "Blocked passages by sludge or scale",
+    "External leak at gaskets or O-rings",
+    "Corrosion or erosion",
+    "Cracked core",
+    "Restricted coolant flow through the cooler"
+   ],
+   "symptoms": [
+    "High oil temperature",
+    "Oil in the coolant or coolant in the oil (milky oil)",
+    "Falling coolant level",
+    "Low oil level with leaks",
+    "Overheating or high temperature alarms",
+    "Foaming coolant"
+   ],
+   "not_the_part": "High oil temperature can come from overload, low oil level, a poor cooling system, a faulty thermostat, or a faulty temperature sensor. Milky oil could also be a head gasket or liner leak.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Dipstick",
+     "Coolant cap (when cold)"
+    ],
+    "steps": [
+     "Ensure the engine is stopped and cold.",
+     "Check for oil or coolant leaks around the cooler and joints.",
+     "Check the dipstick for milky oil.",
+     "Inspect the coolant for oil film or oil droplets.",
+     "Check coolant level and hose condition.",
+     "Compare oil temperature against coolant temperature on the gauges when running."
+    ],
+    "pass": "No leaks, no cross-contamination, and oil temperature is within the manufacturer's normal range for the load.",
+    "fail_means": "Cross-contamination points to the cooler, head gasket or liner; pressure test to separate them. High oil temperature with clean fluids means check coolant flow, thermostat, load and the sensor."
+   },
+   "expert_test": {
+    "tools": [
+     "Cooling system pressure tester",
+     "Cooler pressure test rig",
+     "Infrared thermometer or temperature probes",
+     "Diagnostic software"
+    ],
+    "steps": [
+     "Drain and remove the cooler when stopped, cold and isolated.",
+     "Block off ports on the oil side and pressure test the coolant side to the manufacturer's test pressure.",
+     "Repeat on the oil side, checking for leaks into the opposite circuit.",
+     "Inspect the passages for sludge or scale.",
+     "On a running engine, measure oil and coolant temperature at inlet and outlet of the cooler to find the temperature difference."
+    ],
+    "pass": "Holds test pressure with no leakage and the temperature drop across the cooler matches the manufacturer's expected values.",
+    "fail_means": "Leakage means replace or repair the cooler. Poor heat transfer with a good cooler means cleaning or checking coolant flow, thermostat or fouling."
+   },
+   "applies_to": "Water-cooled engines with a coolant-to-oil exchanger; some sets use air-cooled or seawater-cooled oil coolers. Radiator-mounted remote coolers exist on large sets.",
+   "safety": [
+    "Never open the radiator cap on a hot system; scalding hazard",
+    "Hot oil and coolant",
+    "Isolate the engine before removing parts",
+    "Dispose of contaminated oil and coolant correctly",
+    "Use the correct test pressure to avoid damage or injury"
+   ],
+   "id": "lubrication/oil-cooler",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Oil pressure relief valve",
+   "aliases": [
+    "Pressure regulating valve",
+    "Oil relief valve",
+    "PRV"
+   ],
+   "function": "Limits maximum oil pressure by returning excess oil to the sump or pump inlet, protecting the filter, cooler and seals.",
+   "how_it_works": "A spring-loaded plunger or ball sits in a bore. When pressure exceeds the spring setting, it lifts and opens a return passage. At lower pressures it stays closed. It is fitted in the pump or the block. The spring and valve condition set the pressure, and the pump output must be high enough to reach it.",
+   "failure_modes": [
+    "Stuck open by debris, giving low pressure",
+    "Stuck closed, giving high pressure",
+    "Weak or broken spring",
+    "Worn or scored bore",
+    "Wrong spring or shim fitted"
+   ],
+   "symptoms": [
+    "Low oil pressure at all speeds if stuck open",
+    "Excessive pressure, especially cold, if stuck closed",
+    "Oil leaks at seals and filter",
+    "Burst or collapsed filter",
+    "Pressure gauge reading sudden changes"
+   ],
+   "not_the_part": "Low pressure is more commonly low oil level, thin or diluted oil, worn bearings or a worn pump. High pressure on cold start is normal with thick oil. A faulty sender can mimic both.",
+   "basic_test": {
+    "tools": [
+     "Mechanical gauge if available",
+     "Dipstick"
+    ],
+    "steps": [
+     "Check oil level and grade first.",
+     "Verify the pressure with a known good mechanical gauge instead of relying on the dashboard.",
+     "Observe pressure at cold start, then warm, at idle and rated speed.",
+     "Note whether the pressure is stuck high or low and does not change with speed.",
+     "No valid check of the valve itself without removing it."
+    ],
+    "pass": "Pressure rises with speed and levels off at a steady value within the manufacturer's range.",
+    "fail_means": "Constant low or high pressure with a good gauge and correct oil points to the valve; stop and remove it for inspection when the engine is stopped."
+   },
+   "expert_test": {
+    "tools": [
+     "Mechanical pressure gauge",
+     "Hand tools",
+     "Spring tester",
+     "Micrometer"
+    ],
+    "steps": [
+     "Stop the engine, isolate it and let it cool.",
+     "Remove the relief valve following the manual.",
+     "Inspect the plunger and bore for scoring, debris and wear.",
+     "Check the spring free length and load against the manufacturer's specification.",
+     "Clean, refit with the correct parts, and refill oil.",
+     "Re-run and record pressure with the mechanical gauge."
+    ],
+    "pass": "Plunger moves freely, parts are within limits, and pressure returns to the manufacturer's range.",
+    "fail_means": "Damaged parts mean replacing them. If pressure is still wrong, check the pump, bearings and filter."
+   },
+   "applies_to": "All lubricated engines. Some have a fixed valve, others adjustable with shims; the location varies between pump and block.",
+   "safety": [
+    "Hot oil hazard",
+    "Spring-loaded parts can fly out when removed",
+    "Do not adjust or wedge the valve closed",
+    "Isolate the engine before work"
+   ],
+   "id": "lubrication/oil-pressure-relief-valve",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Oil sump",
+   "aliases": [
+    "Oil pan",
+    "Sump pan",
+    "Crankcase oil reservoir",
+    "Wet sump"
+   ],
+   "function": "Holds the engine oil reserve and lets oil settle and cool before the pump picks it up.",
+   "how_it_works": "A pressed steel or cast pan bolted under the crankcase. Oil drains back to it by gravity. The pickup tube draws from near the bottom, often with baffles to stop oil surging. Has a dipstick, drain plug and sometimes a magnetic plug. Depends on correct oil level and a level installation of the set. Large sets may have a dry sump with a separate tank.",
+   "failure_modes": [
+    "Leaking gasket or seal",
+    "Cracked or dented pan",
+    "Damaged or stripped drain plug thread",
+    "Sludge build-up",
+    "Loose bolts",
+    "Corrosion",
+    "Wrong oil level"
+   ],
+   "symptoms": [
+    "Oil leak or drips under the set",
+    "Low oil level or pressure",
+    "Visible sludge",
+    "Oil starvation if the set is tilted",
+    "Metal debris on the magnetic plug"
+   ],
+   "not_the_part": "Oil under the engine can come from the rocker cover, front or rear seal, filter or cooler running down. Clean and trace the leak from above. Low oil level can also be oil consumption.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Dipstick",
+     "Spanner"
+    ],
+    "steps": [
+     "Wipe the sump and surrounding area clean.",
+     "Check the oil level on the dipstick with the set level and stopped.",
+     "Inspect the pan, gasket and drain plug for leaks or damage.",
+     "Check the sump bolts are tight to the manufacturer's torque.",
+     "Check the magnetic plug for metal."
+    ],
+    "pass": "Dry sump, correct level, no damage, and only light fine dust on the magnet.",
+    "fail_means": "Leaks mean resealing or replacing the gasket or pan. Heavy metal on the magnet means investigating engine wear."
+   },
+   "expert_test": {
+    "tools": [
+     "Torque wrench",
+     "Oil analysis kit",
+     "Borescope",
+     "UV leak detection dye"
+    ],
+    "steps": [
+     "Stop and isolate the engine.",
+     "Add UV dye to the oil and run the engine briefly, then inspect with a UV lamp.",
+     "Drain the oil and remove the sump if needed to inspect for sludge, debris and the pickup strainer.",
+     "Check mating faces for flatness and damage.",
+     "Refit with a new gasket and torque bolts to the manufacturer's values in sequence.",
+     "Send an oil sample for analysis."
+    ],
+    "pass": "No leak path found, mating surfaces are true, pickup is clean, and wear metals are normal.",
+    "fail_means": "Distorted face or cracks mean replacing the pan. Debris means investigating bearings and other wear."
+   },
+   "applies_to": "Wet sump engines (most small and medium sets); dry sump systems on some large sets use an external tank and scavenge pumps.",
+   "safety": [
+    "Support the engine when removing the sump",
+    "Hot oil hazard",
+    "Do not overtighten the drain plug",
+    "Dispose of used oil properly",
+    "Isolate the starting system"
+   ],
+   "id": "lubrication/oil-sump",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Oil seals",
+   "aliases": [
+    "Crankshaft seals",
+    "Front and rear main seals",
+    "Lip seals",
+    "Gaskets and O-rings"
+   ],
+   "function": "Keep oil inside the engine and keep dirt out, at rotating shafts such as the crankshaft and at joint faces.",
+   "how_it_works": "A flexible lip, usually rubber or PTFE with a spring, presses on a smooth rotating shaft and forms a thin oil film barrier. Static gaskets and O-rings seal joints under compression. Depends on a clean smooth shaft surface, correct alignment, and normal crankcase pressure, which is controlled by the breather.",
+   "failure_modes": [
+    "Hardening and cracking with age and heat",
+    "Worn lip or groove on the shaft",
+    "Damage during fitting",
+    "Excess crankcase pressure from a blocked breather",
+    "Contamination",
+    "Bearing wear giving shaft movement"
+   ],
+   "symptoms": [
+    "Oil leaking at the front pulley or the flywheel/bell housing",
+    "Oil on the alternator coupling or clutch",
+    "Falling oil level",
+    "Oil mist or smell",
+    "Oil-soaked belts"
+   ],
+   "not_the_part": "Oil at the rear may come from the rocker cover or sump running down, or a leaking filter. A blocked breather causes pressure that pushes oil past good seals. Clean, dry, run and find the highest point of the leak.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Degreaser",
+     "Dipstick"
+    ],
+    "steps": [
+     "Stop and cool the engine.",
+     "Clean the area around the suspected seal.",
+     "Run the engine briefly and look for fresh oil.",
+     "Check the breather is clear and the crankcase is not pressurised.",
+     "Check the oil level and look for the highest wet point."
+    ],
+    "pass": "The area stays dry after running and the breather is clear.",
+    "fail_means": "Fresh oil at the seal means replacement; first fix the breather or shaft wear if found."
+   },
+   "expert_test": {
+    "tools": [
+     "Manometer or crankcase pressure gauge",
+     "UV dye kit",
+     "Dial indicator",
+     "Micrometer"
+    ],
+    "steps": [
+     "Measure crankcase pressure at the dipstick tube with a gauge at the specified speed.",
+     "Compare with the manufacturer's limit.",
+     "Stop and isolate the engine.",
+     "Remove the seal and inspect the shaft for grooves and wear.",
+     "Measure shaft runout and end float with a dial indicator.",
+     "Fit the new seal with the correct tool, depth and lubrication."
+    ],
+    "pass": "Crankcase pressure is within limits, shaft surface is smooth and true, new seal stays dry.",
+    "fail_means": "High pressure means fix the breather or investigate blow-by. A worn shaft means fit a sleeve or replace it. Excess movement means check bearings."
+   },
+   "applies_to": "All engines. Front and rear main seals differ in size; rear seals often require removing the flywheel or alternator coupling.",
+   "safety": [
+    "Isolate the engine before working near rotating parts",
+    "Support heavy components such as the flywheel",
+    "Keep oil away from belts and clutch/coupling",
+    "Do not use sharp tools on the shaft surface",
+    "Dispose of used oil properly"
+   ],
+   "id": "lubrication/oil-seals",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Crankcase ventilation (breather)",
+   "aliases": [
+    "Breather",
+    "Crankcase breather",
+    "PCV system",
+    "Closed crankcase ventilation",
+    "Oil separator"
+   ],
+   "function": "Vents blow-by gases from the crankcase so pressure does not build up, and separates oil mist from the gas.",
+   "how_it_works": "Gases that leak past the piston rings enter the crankcase. A breather pipe carries them out through an oil separator or filter. On open systems they vent to atmosphere. On closed systems they are routed to the air intake to be burned. Depends on a clear pipe, working separator, and the amount of blow-by from the piston rings and liners.",
+   "failure_modes": [
+    "Blocked breather filter or pipe from sludge or frozen condensation",
+    "Saturated or damaged separator",
+    "Leaking or disconnected hose",
+    "Stuck valve on closed systems",
+    "Oil carry-over into the intake",
+    "Excess blow-by from worn rings or liners"
+   ],
+   "symptoms": [
+    "Oil leaks at seals and gaskets",
+    "Oil mist or smoke from the breather or dipstick tube",
+    "Oil in the intake pipe or turbo",
+    "Dipstick pushed out",
+    "Blue smoke",
+    "Rising oil consumption"
+   ],
+   "not_the_part": "Oil leaks can be worn seals alone. Heavy breather mist with a clear breather means excess blow-by from worn rings, liners or a turbo seal fault, not the breather. Check the turbo and air intake for oil source.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Hand tools"
+    ],
+    "steps": [
+     "Stop and cool the engine.",
+     "Inspect the breather pipe and separator for blockage, damage and leaks.",
+     "Run the engine and feel for gas at the breather outlet.",
+     "Remove the oil filler cap briefly at idle and check for excessive puffing or smoke.",
+     "Check the intake pipe for oil residue."
+    ],
+    "pass": "Breather is clear and intact, there is only light vapour, and no oil in the intake.",
+    "fail_means": "Blocked or oily means clean or replace the breather or separator. Heavy gas flow with a clear breather points to worn rings or liners; do a compression or blow-by test."
+   },
+   "expert_test": {
+    "tools": [
+     "Crankcase pressure gauge or manometer",
+     "Blow-by flow meter",
+     "Compression tester"
+    ],
+    "steps": [
+     "Fit the manometer to the dipstick tube with the engine at normal temperature.",
+     "Record crankcase pressure at idle and rated load.",
+     "Measure blow-by flow if a meter is available.",
+     "Compare with the manufacturer's limits.",
+     "If high, clean or replace the breather and retest.",
+     "If still high, carry out a compression or cylinder leakage test."
+    ],
+    "pass": "Crankcase pressure and blow-by are within the manufacturer's limits and stable.",
+    "fail_means": "High pressure that drops after clearing the breather means it was blocked. High pressure that stays high means engine wear. Check the turbo shaft seals too."
+   },
+   "applies_to": "All reciprocating engines. Open breather on many diesels; closed systems on gas, petrol and emission-controlled engines. Gas engines may need venting to a safe location.",
+   "safety": [
+    "Hot oil vapour and exhaust gases",
+    "Do not open the filler cap on a running engine except briefly as in the test, keep away from rotating parts",
+    "Fire risk from oil mist near hot surfaces",
+    "On gas engines, vent crankcase gases safely and avoid ignition sources",
+    "Isolate the engine before removing parts"
+   ],
+   "id": "lubrication/crankcase-ventilation-breather",
+   "system": "lubrication",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

@@ -1,0 +1,587 @@
+{
+ "system": "starting",
+ "title": "Starting and charging",
+ "records": [
+  {
+   "name": "Starting battery",
+   "aliases": [
+    "Cranking battery",
+    "Lead-acid starting battery",
+    "Genset battery",
+    "Start battery"
+   ],
+   "function": "Stores electrical energy and delivers the very high current the starter motor needs to crank the engine. It also supplies the controller, fuel solenoid and other DC circuits when no charger is running.",
+   "how_it_works": "A lead-acid (or sometimes NiCd or lithium) battery turns stored chemical energy into DC current. Voltage is 12 V or 24 V depending on the set. It is kept charged by the engine charging alternator and/or a mains-powered battery charger. Starter, controller, fuel shutoff and glow or heater circuits all depend on it. Cranking performance falls with low charge, age, sulphation and cold.",
+   "failure_modes": [
+    "Sulphation from long periods undercharged",
+    "Internal cell short or open cell",
+    "Worn out plates from age or deep discharge",
+    "Low electrolyte level (non-sealed types) from overcharging or neglect",
+    "Corroded or loose terminals",
+    "Case damage or swollen case from overcharge or heat",
+    "Discharged because charger failed or parasitic load"
+   ],
+   "symptoms": [
+    "Slow cranking or only clicking when start is called",
+    "Controller shows low battery voltage or resets during cranking",
+    "Set starts after charging then fails again after a few days",
+    "Visible white or green corrosion at terminals",
+    "Swollen case, rotten egg smell or hot battery during charging"
+   ],
+   "not_the_part": "A battery that is flat may be a good battery with a failed charger, charging alternator belt or drive, or a parasitic drain. Slow cranking can also be bad cable connections, a worn starter or a stiff engine. If the battery recovers fully when charged and holds its voltage under load, look at the charging system and the load, not the battery.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Wire brush or terminal cleaner",
+     "Spanner for terminals"
+    ],
+    "steps": [
+     "Stop the set and make sure the start command cannot be given.",
+     "Look at the case, terminals and electrolyte level (if it has caps) for damage, corrosion and looseness.",
+     "Clean and tighten the terminals if needed.",
+     "Switch the multimeter to DC volts and measure across the battery posts at rest, with the charger off if it is safe to do so and after the battery has rested.",
+     "Note the voltage and compare with the typical rest values: about 12.6 V or more for a charged 12 V lead-acid battery.",
+     "Reconnect the charger, wait, and read again to see if the voltage rises to a sensible float value for that battery type.",
+     "Watch the voltage while an authorised person calls a start; note how far it drops while cranking."
+    ],
+    "pass": "Rest voltage is near full charge for the battery type, terminals are clean and tight, and the voltage during cranking stays above the minimum the manufacturer states for this model.",
+    "fail_means": "Low rest voltage that does not recover on charge, or a big drop during cranking, points to a worn battery, but first rule out a faulty charger, loose terminals or poor cables. Do a load or conductance test (expert test) before replacing."
+   },
+   "expert_test": {
+    "tools": [
+     "Battery load tester or conductance tester",
+     "Digital multimeter",
+     "Hydrometer (non-sealed batteries)",
+     "Clamp meter (DC)",
+     "Insulation of tools"
+    ],
+    "steps": [
+     "Fully charge the battery with a suitable charger and let it rest, as the manufacturer advises.",
+     "Check the specific gravity of each cell with a hydrometer where caps allow; note any cell that differs from the others.",
+     "Measure open circuit voltage with the multimeter.",
+     "Apply the load test or conductance test using the rating on the battery label (CCA or Ah) and the tester maker's procedure.",
+     "Record the result and compare with the rating and the manufacturer's value for this model.",
+     "Measure voltage at the battery posts during an actual crank to see the dip and recovery.",
+     "With the set off and a DC clamp meter, check for parasitic drain on the battery lead."
+    ],
+    "pass": "Cells are even, the load or conductance test meets the rating, and the voltage under cranking stays above the manufacturer's minimum.",
+    "fail_means": "Uneven cells, failed load test or rapid voltage fall indicates a worn battery; replace with the correct type. If the battery tests good, investigate cables, starter, charger or drain."
+   },
+   "applies_to": "All gensets with 12 V or 24 V DC starting systems. Flooded lead-acid, AGM and gel need different charge settings. 24 V systems may have two 12 V batteries in series; test and replace both as a matched pair where the maker advises.",
+   "safety": [
+    "Batteries can give off explosive hydrogen gas; keep sparks, flames and smoking away",
+    "Wear eye protection and gloves; electrolyte is corrosive acid",
+    "Remove rings and watches; a spanner across the terminals can cause severe burns and arcs",
+    "Disconnect the negative first and reconnect it last",
+    "Lift with care; batteries are heavy",
+    "Make sure the set cannot start automatically while you work"
+   ],
+   "id": "starting/starting-battery",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Battery cables and ground cables",
+   "aliases": [
+    "Starter cables",
+    "Battery leads",
+    "Earth cable",
+    "Ground strap",
+    "Negative cable",
+    "Battery earth strap"
+   ],
+   "function": "Carry the heavy cranking current from the battery to the starter motor and back through the engine block and frame. They also provide the earth path for the engine electrical system.",
+   "how_it_works": "Thick copper cables with crimped lugs connect the battery positive to the starter solenoid or isolator, and the battery negative to the engine block or starter body. Any resistance in the cable, lug or joint causes voltage drop and heat when the starter draws hundreds of amps. The cable size and length are chosen by the maker for the starter.",
+   "failure_modes": [
+    "Loose terminal or lug",
+    "Corrosion at terminals, lugs or inside the insulation",
+    "Broken strands inside the cable or at the crimp",
+    "Damaged insulation from chafing or heat",
+    "Poor earth contact from paint or rust where the ground strap bolts on",
+    "Cable too long or too thin after a repair"
+   ],
+   "symptoms": [
+    "Slow or weak cranking with a good battery",
+    "Clicking from the solenoid without cranking",
+    "Hot cable or lug after a start attempt",
+    "Burn marks or melted insulation",
+    "Intermittent starting and flickering controller display"
+   ],
+   "not_the_part": "Slow cranking can also come from a weak battery, a worn starter or a stiff engine. Check voltage drop across the cable under crank load before changing parts: if the drop is small, the cable is not the cause.",
+   "basic_test": {
+    "tools": [
+     "Spanner",
+     "Wire brush",
+     "Torch",
+     "Gloved hand (feel for heat only after a short start)"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Disconnect the battery negative.",
+     "Inspect both cables along their length for cuts, swelling, corrosion and crushed sections.",
+     "Check each lug and clamp for green or white deposits.",
+     "Check the ground strap bolt points on engine and frame for rust, paint or looseness.",
+     "Clean the contact surfaces to bright metal and refit tight.",
+     "Reconnect the battery and have an authorised person try a start; then feel the lugs for heat with the back of the fingers."
+    ],
+    "pass": "Cables are intact, joints are clean and tight, and nothing gets noticeably hot after a start attempt.",
+    "fail_means": "A damaged cable or a hot joint means high resistance there; repair or replace the cable with the correct size. If all look good but cranking is still weak, do the voltage drop test."
+   },
+   "expert_test": {
+    "tools": [
+     "Digital multimeter",
+     "Clamp meter (DC) if available",
+     "Low-resistance ohmmeter (optional)"
+    ],
+    "steps": [
+     "Make sure the set cannot start the engine on fuel if you only want to crank: use the manufacturer's method to crank without starting.",
+     "Put the multimeter on DC volts across the battery positive post and the starter supply terminal.",
+     "Crank the engine and read the voltage drop.",
+     "Repeat on the negative side: from the battery negative post to the starter body or engine block.",
+     "Compare each drop with the manufacturer's value for this model; as a typical guide, only a small fraction of a volt per side is acceptable.",
+     "Move the probe along the circuit to find the joint where the drop appears."
+    ],
+    "pass": "Voltage drop on both the positive and negative side is within the manufacturer's value for this model.",
+    "fail_means": "A high drop at a specific joint or cable shows a bad connection or damaged cable at that point; repair it. A normal drop but still weak cranking points to the battery or starter."
+   },
+   "applies_to": "All gensets with electric starting, 12 V or 24 V. Cable sizes differ with starter power; on large sets there may be several parallel cables or a separate ground to the frame.",
+   "safety": [
+    "Disconnect the battery negative before removing any cable",
+    "Never let a spanner touch positive and earth at the same time",
+    "Cranking currents are very high; a loose joint can arc and burn",
+    "Keep fingers clear of belts and fans when the engine is cranked",
+    "Do not use cable of a smaller size than the original"
+   ],
+   "id": "starting/battery-cables-and-ground-cables",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Battery isolator",
+   "aliases": [
+    "Battery isolating switch",
+    "Battery disconnect switch",
+    "Master switch",
+    "Battery cut-off switch",
+    "Battery switch"
+   ],
+   "function": "Lets the technician disconnect the starting battery from the genset electrical system for safety and to prevent drain during storage or maintenance.",
+   "how_it_works": "A heavy-duty manual rotary or key switch (or sometimes a remote solenoid) is fitted in the battery negative or positive lead. In the ON position it carries full cranking current through its contacts; in the OFF position it breaks the circuit. Without it closed, the starter, controller and fuel solenoid have no supply.",
+   "failure_modes": [
+    "Burnt or pitted internal contacts",
+    "Loose or corroded terminals on the switch",
+    "Cracked or melted housing",
+    "Switch handle worn so it does not make full contact",
+    "Remote isolator coil failure"
+   ],
+   "symptoms": [
+    "No power to the controller or no cranking",
+    "Controller resets or goes dark when cranking",
+    "Switch body hot after a start",
+    "Intermittent starting that changes when the handle is moved"
+   ],
+   "not_the_part": "No power at the controller can also be a blown fuse, a flat battery or loose battery cables. Compare the voltage on both sides of the isolator before blaming it.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spanner"
+    ],
+    "steps": [
+     "Make sure the set cannot start by accident.",
+     "Look at the switch and its terminals for heat marks, cracks and corrosion.",
+     "Check that the terminal nuts are tight.",
+     "Set the multimeter to DC volts.",
+     "With the isolator ON, measure the voltage at the battery post and at the far terminal of the switch, both to the same earth point.",
+     "Compare the two readings."
+    ],
+    "pass": "Both readings are the same, or nearly so, with the switch ON and no load.",
+    "fail_means": "A lower voltage on the load side means the switch or its connections are faulty; confirm with a voltage drop test under crank load before replacing."
+   },
+   "expert_test": {
+    "tools": [
+     "Digital multimeter",
+     "Clamp meter (DC) if available"
+    ],
+    "steps": [
+     "Use the manufacturer's method to crank without starting the engine.",
+     "Measure the voltage across the two terminals of the isolator with the switch ON.",
+     "Have an authorised person crank while you read the drop.",
+     "Compare with the manufacturer's value for this model; typically it should be very small.",
+     "Check for a hot spot on the switch after the crank, using a gloved hand or thermal camera."
+    ],
+    "pass": "Voltage drop is small and within the maker's value, and the switch stays cool.",
+    "fail_means": "A large drop or heat means worn contacts or a loose connection; replace the isolator of the correct current rating. Rule out the cables first."
+   },
+   "applies_to": "Gensets with a battery isolating switch. Some fit it in the negative lead, others in the positive. Remote solenoid isolators also need a control supply.",
+   "safety": [
+    "Never operate the isolator while the engine is running; some alternators and electronics can be damaged",
+    "Use only a rating suited to cranking current",
+    "Do not bypass the isolator to start the set",
+    "Isolator OFF does not remove mains or generator output voltage; lock out those separately"
+   ],
+   "id": "starting/battery-isolator",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Starter motor",
+   "aliases": [
+    "Cranking motor",
+    "Starter",
+    "Electric starter",
+    "Starting motor"
+   ],
+   "function": "Turns the engine over so it can reach starting speed. It engages the flywheel ring gear, cranks, and then disengages when the engine fires.",
+   "how_it_works": "A DC motor draws heavy current from the battery when the solenoid closes. A pinion gear is pushed out to mesh with the flywheel ring gear through a one-way clutch (overrunning clutch). When the engine starts, the clutch lets the pinion spin free and the pinion retracts. It needs good battery voltage, low-resistance cables and a solid solenoid signal.",
+   "failure_modes": [
+    "Worn brushes or commutator",
+    "Worn bushes causing a dragging armature",
+    "Worn or stuck pinion or overrunning clutch",
+    "Burnt windings or short circuit",
+    "Damaged ring gear teeth",
+    "Water ingress or oil contamination",
+    "Loose mounting bolts"
+   ],
+   "symptoms": [
+    "Slow cranking",
+    "Grinding noise when engaging",
+    "Starter spins but engine does not turn (clutch or pinion fault)",
+    "Starter keeps running after the engine fires",
+    "Click but no rotation",
+    "Burning smell and heat after cranking"
+   ],
+   "not_the_part": "Slow cranking or a click is often a weak battery, loose cables or a faulty solenoid or relay. Check battery voltage and the voltage drop at the starter terminal while cranking before removing the starter.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spanner",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Check that the starter mounting bolts are tight and the cables are clean and tight.",
+     "Measure battery voltage at rest.",
+     "Have an authorised person call a crank while you measure the voltage at the starter main terminal and at the battery.",
+     "Listen to the sound: even whirr, clicking, or grinding.",
+     "Look through the inspection area for oil or water around the starter."
+    ],
+    "pass": "Starter cranks the engine at a steady speed, voltage at the starter stays close to battery voltage and there is no grinding.",
+    "fail_means": "A good voltage at the starter but no or slow rotation points to a faulty starter. Low voltage at the starter points to battery or cable problems. Grinding may mean the ring gear or pinion is worn."
+   },
+   "expert_test": {
+    "tools": [
+     "Clamp meter (DC)",
+     "Digital multimeter",
+     "Battery load tester",
+     "Test bench (workshop)"
+    ],
+    "steps": [
+     "Confirm the battery and cables are good first.",
+     "Use the manufacturer's method to crank without starting the engine.",
+     "Measure the cranking current with the DC clamp meter on the main cable.",
+     "Measure the voltage at the starter terminal during cranking.",
+     "Compare current and voltage with the manufacturer's value for this model.",
+     "If the unit is removed, bench test the no-load current and speed, and check pinion movement and clutch action."
+    ],
+    "pass": "Cranking current and speed are within the manufacturer's value, the pinion engages cleanly and the clutch holds in one direction.",
+    "fail_means": "High current with slow speed suggests worn bushes, a short or a stiff engine. Low current with good voltage suggests worn brushes or an open circuit. Check engine for mechanical drag before replacing the starter."
+   },
+   "applies_to": "Gensets with electric starters, 12 V or 24 V. Some use air starters or hydraulic starters instead and are not covered here. Larger engines may have two starters.",
+   "safety": [
+    "Disconnect the battery before removing the starter",
+    "Keep hands, clothing and tools clear of the flywheel and belts when cranking",
+    "Starter terminals carry very high current; never short them with tools",
+    "Do not crank for long periods; heat can damage the starter",
+    "Support the starter when unbolting; it is heavy"
+   ],
+   "id": "starting/starter-motor",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Starter solenoid",
+   "aliases": [
+    "Starter motor solenoid",
+    "Pinion solenoid",
+    "Starter contactor",
+    "Engagement solenoid"
+   ],
+   "function": "Uses a small control current to push the pinion into mesh with the flywheel and to close heavy contacts that connect the battery to the starter motor.",
+   "how_it_works": "When the start signal energises the solenoid coil (pull-in and hold-in windings), a plunger moves, pushes the pinion forward via a fork and closes a copper disc across two main terminals. This sends full battery current to the motor. When the signal stops, a spring returns the plunger. It needs a good control voltage and good battery supply.",
+   "failure_modes": [
+    "Burnt or pitted main contacts",
+    "Open or shorted pull-in or hold-in coil",
+    "Sticking plunger",
+    "Corroded terminals",
+    "Water ingress",
+    "Weak return spring"
+   ],
+   "symptoms": [
+    "Single loud click and no cranking",
+    "Rapid clicking",
+    "Starter keeps running after key release",
+    "No sound at all when start is called",
+    "Starter works when tapped or jumped"
+   ],
+   "not_the_part": "A click with no crank can also be a low battery, bad cable or earth, or a worn starter motor. No sound may be a start relay, fuse, controller output or wiring fault. Check that the solenoid control terminal gets voltage when start is called.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spanner"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Check the solenoid terminals are tight and clean.",
+     "Measure battery voltage at rest.",
+     "Have an authorised person call a start while you measure voltage at the small solenoid control terminal.",
+     "Listen for a solid click from the solenoid.",
+     "Measure the voltage at the main terminal on the motor side while the start is called."
+    ],
+    "pass": "Control terminal gets battery voltage, the solenoid clicks firmly, and the motor side terminal gets battery voltage and the starter cranks.",
+    "fail_means": "No control voltage means the problem is upstream: relay, controller, fuse or wiring. Control voltage present but no click means the solenoid coil or earth is faulty. Click but no voltage at the motor side means worn internal contacts."
+   },
+   "expert_test": {
+    "tools": [
+     "Digital multimeter",
+     "Clamp meter (DC)",
+     "Battery load tester"
+    ],
+    "steps": [
+     "Rule out battery and cable faults first with a voltage drop test.",
+     "Measure the voltage at the solenoid control terminal during a crank attempt and check it is close to battery voltage.",
+     "Measure the voltage drop across the main terminals during a crank.",
+     "With the solenoid removed and isolated, check coil resistance between the control terminal and the case.",
+     "Compare with the manufacturer's value for this model."
+    ],
+    "pass": "Control voltage is good, drop across the main contacts is small, and coil resistance is within the maker's value.",
+    "fail_means": "A high drop across the contacts means burnt contacts. Coil resistance out of range means a faulty coil. Replace the solenoid or starter assembly as the maker advises."
+   },
+   "applies_to": "Gensets with electric starters. On many starters the solenoid is mounted on the motor; others use a remote solenoid or heavy contactor mounted on the frame, with the pinion engaged by inertia.",
+   "safety": [
+    "Disconnect the battery before working on the solenoid",
+    "Main terminals carry very high current; never short them",
+    "Keep clear of the flywheel when testing",
+    "Do not operate the plunger by hand while the circuit is live"
+   ],
+   "id": "starting/starter-solenoid",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Starter relay",
+   "aliases": [
+    "Start relay",
+    "Crank relay",
+    "Cranking relay",
+    "Auxiliary start relay"
+   ],
+   "function": "Lets the controller's low current start output switch the higher current needed for the starter solenoid, so the controller output is protected.",
+   "how_it_works": "A small coil is energised by the controller start output. The coil closes relay contacts, which pass battery positive to the starter solenoid control terminal. When the controller stops the start signal, the contacts open. It needs a good supply, a good earth for the coil and a working controller output.",
+   "failure_modes": [
+    "Burnt or stuck contacts",
+    "Open or shorted coil",
+    "Loose terminals or poor socket contact",
+    "Corrosion in the socket",
+    "Failed suppression diode or resistor",
+    "Vibration damage"
+   ],
+   "symptoms": [
+    "No click or crank when start is called",
+    "Starter keeps running after the engine fires",
+    "Intermittent starting",
+    "Relay clicks but starter does not engage",
+    "Controller shows a start output active but no cranking"
+   ],
+   "not_the_part": "No start can also be a controller output fault, blown fuse, open emergency stop or safety interlock, or a fault at the solenoid. A relay that clicks has a working coil; check its output contacts and what lies beyond.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Screwdriver"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Find the relay and check the socket and terminals for heat marks and corrosion.",
+     "Have an authorised person call a start and listen or feel for the relay clicking.",
+     "Measure the voltage on the coil terminals during start.",
+     "Measure the voltage at the output terminal that feeds the solenoid during start.",
+     "If the relay is a plug-in type and a matching spare is available, swap it with a known good identical relay."
+    ],
+    "pass": "Coil gets voltage, relay clicks, and output terminal gets battery voltage during start.",
+    "fail_means": "No coil voltage points to the controller, fuse or wiring. Coil voltage but no output means a faulty relay. Output voltage present but no crank means the solenoid, cables or starter."
+   },
+   "expert_test": {
+    "tools": [
+     "Digital multimeter",
+     "Bench power supply (optional)"
+    ],
+    "steps": [
+     "Remove the relay with the battery disconnected.",
+     "Measure the coil resistance between the coil terminals and compare with the manufacturer's value for this model.",
+     "Check continuity across the contacts at rest, which should be open, and when the coil is energised from a suitable supply, which should be closed.",
+     "Measure the contact resistance when closed.",
+     "Check any suppression diode polarity."
+    ],
+    "pass": "Coil resistance is within the maker's value, contacts open at rest, close with low resistance when energised.",
+    "fail_means": "Open or very different coil resistance, or contacts that stay open or closed, means a faulty relay; replace with the same type. Check the wiring and controller output if the relay tests good."
+   },
+   "applies_to": "Gensets with a separate start relay between controller and starter solenoid. Some controllers drive the solenoid directly and have none. Relay coil voltage must match 12 V or 24 V.",
+   "safety": [
+    "Disconnect the battery before removing the relay",
+    "Do not bridge relay terminals to force a crank unless the manufacturer permits it and the area is clear",
+    "Keep clear of the flywheel and belts when testing",
+    "Use a replacement of the same rating"
+   ],
+   "id": "starting/starter-relay",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Charging alternator",
+   "aliases": [
+    "Engine alternator",
+    "Battery charging alternator",
+    "Charge alternator",
+    "Dynamo (old type)",
+    "Belt-driven alternator"
+   ],
+   "function": "Recharges the starting battery and supplies DC loads while the engine runs, so the battery is ready for the next start.",
+   "how_it_works": "A belt-driven alternator makes AC in the stator, which is rectified to DC by diodes and regulated to a set voltage by a regulator. A small field current from the battery (or from the controller's excitation terminal) starts it charging. Output depends on belt drive, engine speed, good wiring and a working regulator.",
+   "failure_modes": [
+    "Worn or loose drive belt",
+    "Worn brushes or slip rings",
+    "Failed rectifier diodes",
+    "Faulty regulator (overcharge or no charge)",
+    "Open or shorted stator winding",
+    "Worn bearings",
+    "Poor wiring or loose connections"
+   ],
+   "symptoms": [
+    "Battery goes flat during running",
+    "Low battery voltage shown by the controller while running",
+    "Charge fail alarm",
+    "Overcharging with hot or boiling battery",
+    "Squealing belt or bearing noise",
+    "Dim or flickering DC lights"
+   ],
+   "not_the_part": "A flat battery can also be a bad battery, a failed mains battery charger, a parasitic drain or loose cables. A charge fail alarm can come from a broken sensing wire or a controller input fault. Check the belt, the wiring and the battery before replacing the alternator.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Check the drive belt for wear, cracks and tension, and check the alternator mounting.",
+     "Check the wiring and connections at the alternator are tight and clean.",
+     "Measure the battery voltage with the engine stopped.",
+     "Start the set under the correct procedure and measure the battery voltage again with the engine running at normal speed.",
+     "Note the voltage reading."
+    ],
+    "pass": "Voltage with the engine running is higher than the stopped voltage and is in the typical charging range for the battery type, for example around 13.5 to 14.5 V on a 12 V system, and the manufacturer's value for this model applies.",
+    "fail_means": "No rise in voltage means no charging: check the belt, the fuse and wiring and the excitation connection first, then the alternator. Voltage that is far too high points to a regulator fault."
+   },
+   "expert_test": {
+    "tools": [
+     "Digital multimeter",
+     "Clamp meter (DC)",
+     "Oscilloscope (optional)",
+     "Battery load tester"
+    ],
+    "steps": [
+     "Ensure the battery is in good condition.",
+     "Measure the charging voltage at the alternator output and at the battery with the engine at normal speed.",
+     "Compare the two to find any voltage drop in the wiring.",
+     "Switch on loads or use a load tester and measure the charging current with the clamp meter.",
+     "Check the output ripple with the multimeter on AC volts or with an oscilloscope.",
+     "Compare the voltage, current and ripple with the manufacturer's value for this model."
+    ],
+    "pass": "Voltage is regulated at the maker's value, current rises with load, and AC ripple is low.",
+    "fail_means": "High AC ripple suggests a failed diode. Low current with good voltage suggests a worn winding or brushes. No output with a good field supply, belt and wiring means a faulty alternator or regulator; replace or repair as the maker advises."
+   },
+   "applies_to": "Engines with a belt-driven charging alternator, 12 V or 24 V. Some small sets use a charge coil or a rectifier on the main alternator instead. Some alternators are self-exciting, others need an excitation signal from the controller or key switch.",
+   "safety": [
+    "Do not disconnect the battery with the engine running; it can damage electronics",
+    "Keep hands, clothing and tools clear of belts and fans",
+    "Stop the engine and prevent starting before touching the belt",
+    "Alternator output terminal is live at all times: insulate it when disconnected",
+    "Hot surfaces: let it cool"
+   ],
+   "id": "starting/charging-alternator",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Battery charger",
+   "aliases": [
+    "Float charger",
+    "Mains battery charger",
+    "Trickle charger",
+    "Battery maintainer",
+    "Genset battery charger"
+   ],
+   "function": "Keeps the starting battery fully charged while the set is standing, using mains power, so the set is ready to start when needed.",
+   "how_it_works": "A mains-powered charger converts AC to regulated DC. It typically charges at a higher rate to restore the battery, then drops to a float voltage to hold it. Many have current limiting, temperature compensation and a failure alarm. It needs a good mains supply, correct settings for the battery type and sound DC connections.",
+   "failure_modes": [
+    "Blown input or output fuse",
+    "Failed rectifier or regulator",
+    "Wrong voltage setting for battery type",
+    "Loss of mains supply",
+    "Loose or corroded DC connections",
+    "Overheating",
+    "Failed temperature sensor"
+   ],
+   "symptoms": [
+    "Battery goes flat while set is standing",
+    "Charger fail alarm on the controller",
+    "Charger display off or no indication",
+    "Battery overcharged, hot or boiling",
+    "Low or no float voltage at the battery"
+   ],
+   "not_the_part": "A flat battery may be a bad battery, a parasitic drain or a tripped mains supply to the charger. A charger can seem faulty when the battery is damaged and draws too much current or will not accept charge. Check mains, fuses and the battery before changing the charger.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Screwdriver"
+    ],
+    "steps": [
+     "Check the charger has mains power: look at the indicator lights and the supply breaker.",
+     "Check the fuses on the mains input and the DC output.",
+     "Check the DC cables to the battery are clean and tight.",
+     "Measure the battery voltage at the posts with the charger on.",
+     "Compare with the battery voltage when the charger is switched off for a short time, if safe.",
+     "Look at the charger display or indicators for fault codes."
+    ],
+    "pass": "Charger has power, no fault shown, and the battery voltage at the posts is at the correct float value for the battery type, higher than the resting voltage.",
+    "fail_means": "No mains or a blown fuse means a supply fault to fix first. Mains good but no output points to the charger. A battery that will not rise in voltage may be faulty rather than the charger."
+   },
+   "expert_test": {
+    "tools": [
+     "Digital multimeter",
+     "Clamp meter (DC)",
+     "Battery load tester"
+    ],
+    "steps": [
+     "Confirm the battery is in good condition or disconnect it and use a suitable load.",
+     "Measure the mains input voltage at the charger terminals with proper precautions.",
+     "Measure the DC output voltage at the charger and at the battery.",
+     "Measure the charging current with a DC clamp meter on a discharged battery.",
+     "Check the float and boost voltage settings against the manufacturer's value for this model and the battery type.",
+     "Check the temperature sensor, if fitted."
+    ],
+    "pass": "Input is within range, output voltage matches the maker's float and boost values, and current limits correctly.",
+    "fail_means": "No or wrong output voltage with good input means a faulty charger or wrong settings. A voltage drop between charger and battery points to cables or connections. Replace or reset the charger only after the battery and wiring are ruled out."
+   },
+   "applies_to": "Gensets with a mains-powered battery charger, common on standby sets. Settings differ for flooded, AGM, gel and NiCd batteries. Some chargers are built into the controller.",
+   "safety": [
+    "Mains voltage is present inside the charger: isolate and lock out before opening it",
+    "Only a competent person should measure mains input with live tests",
+    "Check the earth connection is intact",
+    "Wrong voltage settings can overcharge and damage the battery or cause gassing",
+    "Keep sparks away from the battery when connecting or disconnecting"
+   ],
+   "id": "starting/battery-charger",
+   "system": "starting",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

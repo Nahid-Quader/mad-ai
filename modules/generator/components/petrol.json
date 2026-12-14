@@ -1,0 +1,795 @@
+{
+ "system": "petrol",
+ "title": "Petrol / gasoline engine parts",
+ "records": [
+  {
+   "name": "Carburettor",
+   "aliases": [
+    "Carb",
+    "Carburetor"
+   ],
+   "function": "Mixes fuel with incoming air in the right proportion for the engine's speed and load on a petrol engine without electronic injection.",
+   "how_it_works": "Air flowing through the venturi creates a low pressure that draws fuel from the float bowl through jets into the airstream. The float and needle valve hold a constant fuel level in the bowl. The idle circuit, main circuit and choke or enrichener cover starting, idle and load. On generator sets a governor linkage moves the throttle plate to hold speed. It depends on clean fuel, a clean air filter, correct fuel level, and no air leaks after the carburettor.",
+   "failure_modes": [
+    "Varnish or gum blocking jets and passages from stale fuel",
+    "Dirt or water in the bowl",
+    "Worn or sticking needle valve causing flooding",
+    "Sticking choke or throttle plate",
+    "Cracked gaskets or O-rings causing air or fuel leaks",
+    "Wrong settings after tampering",
+    "Worn throttle shaft letting in extra air"
+   ],
+   "symptoms": [
+    "Hard starting or no start",
+    "Rough or hunting idle",
+    "Black smoke or rich smell",
+    "Fuel leaking or dripping from overflow",
+    "Engine surges under steady load",
+    "Stalls when load is applied",
+    "Backfire through the carburettor or exhaust"
+   ],
+   "not_the_part": "Similar symptoms come from a blocked fuel filter or tap, a weak fuel pump, a dirty air filter, an intake air leak, a weak spark, or a governor linkage fault. If the engine runs normally when fuel is fed straight into the carb or sprayed starting fluid helps only briefly, suspect fuel supply to the carb rather than the carb itself. Check spark, fuel flow to the inlet and the air filter first.",
+   "basic_test": {
+    "tools": [
+     "Screwdriver",
+     "Spanner set",
+     "Clean container",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the engine and let it cool.",
+     "Turn the fuel off and check the air filter is clean and dry.",
+     "Look for fuel leaks, cracked hoses and loose mounting bolts or gaskets.",
+     "Check the choke and throttle plates move freely by hand and return fully.",
+     "Turn the fuel on and check that fuel reaches the inlet and does not drip from the overflow.",
+     "Loosen the bowl drain screw over a container to check for water and dirt, then close it firmly.",
+     "Start the engine and see if it idles and picks up smoothly."
+    ],
+    "pass": "Linkages move freely, no leaks, clean fuel in the bowl, engine starts and runs smoothly.",
+    "fail_means": "Dirt, water or gum in the bowl means the carburettor needs cleaning, with jets and float checked. Dripping from the overflow points to the needle valve or float. If the carb is clean and the fault remains, check supply, air leaks and ignition."
+   },
+   "expert_test": {
+    "tools": [
+     "Vacuum gauge",
+     "Exhaust gas analyser",
+     "Tachometer",
+     "Small-pressure fuel gauge",
+     "Ultrasonic cleaner or carb cleaner and compressed air"
+    ],
+    "steps": [
+     "Check fuel pressure at the carb inlet against the manufacturer's value for this model.",
+     "Remove the carburettor and strip it, noting jet sizes and positions.",
+     "Compare jet sizes and float height or level with the manufacturer's specification for this model.",
+     "Clean the passages with carb cleaner and compressed air, never with wire.",
+     "Check the needle valve seals by pressure or vacuum test.",
+     "Refit with new gaskets and set idle and mixture to the manufacturer's procedure.",
+     "Use a gas analyser and tachometer to confirm mixture and speed at no load and load."
+    ],
+    "pass": "Fuel level, jets and needle valve are within specification and the engine holds a stable speed and mixture across the load range.",
+    "fail_means": "Out-of-specification parts or a leaking needle valve need replacing. Only blame the carb after fuel pressure, air leaks and ignition are ruled out."
+   },
+   "applies_to": "Petrol engines with carburettors, typically small and portable sets. Fixed-jet types have little adjustment; others have mixture screws. Not used on EFI engines.",
+   "safety": [
+    "Petrol is highly flammable: no flames, sparks or smoking, and work in a ventilated area",
+    "Let the engine and exhaust cool before work",
+    "Disconnect the spark plug lead to prevent accidental starting",
+    "Catch and dispose of spilled fuel safely",
+    "Never run the engine indoors because of carbon monoxide",
+    "Wear eye protection with carb cleaner and compressed air"
+   ],
+   "id": "petrol/carburettor",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Carburettor jets",
+   "aliases": [
+    "Main jet",
+    "Pilot jet",
+    "Idle jet",
+    "Slow jet",
+    "Needle jet"
+   ],
+   "function": "Meter the amount of fuel that flows into the airstream in each operating range.",
+   "how_it_works": "Each jet is a precisely drilled orifice. The pilot or idle jet feeds fuel at idle and low load, and the main jet feeds fuel at high load. Fuel flow depends on the orifice size and the pressure difference across it. Size is stamped on the jet. They need clean fuel and a correct bowl level.",
+   "failure_modes": [
+    "Partial or full blockage by varnish, dirt or water residue",
+    "Wrong size fitted",
+    "Damaged orifice from cleaning with wire",
+    "Loose jet allowing leakage",
+    "Wear that enlarges the orifice"
+   ],
+   "symptoms": [
+    "Blocked pilot jet: hard starting, poor or stalling idle",
+    "Blocked main jet: lean running, loss of power, surging, stalls under load, hot engine",
+    "Oversized jet: black smoke, fouled plugs, high fuel use"
+   ],
+   "not_the_part": "Lean running is also caused by air leaks, low float level, a blocked fuel filter or a weak pump. Rich running can be a high float level, a choked air filter or a stuck choke. Check these first.",
+   "basic_test": {
+    "tools": [
+     "Screwdriver",
+     "Spanner",
+     "Carb cleaner",
+     "Compressed air",
+     "Torch"
+    ],
+    "steps": [
+     "Remove the carburettor bowl with the engine stopped and cool, fuel off and spark plug lead disconnected.",
+     "Unscrew the jets and note their positions.",
+     "Hold each jet to the light and look through it.",
+     "Spray carb cleaner through each jet and blow it with air in the opposite direction to flow.",
+     "Check the stamped size is correct for the model.",
+     "Refit tightly."
+    ],
+    "pass": "Light passes clearly, cleaner flows freely, and jets are undamaged and the correct size.",
+    "fail_means": "A jet that stays blocked or is damaged should be replaced with the correct one. If jets are clean, check float level, air leaks and fuel supply."
+   },
+   "expert_test": {
+    "tools": [
+     "Jet drill set or flow tester",
+     "Magnifier",
+     "Exhaust gas analyser",
+     "Ultrasonic cleaner"
+    ],
+    "steps": [
+     "Clean the jets in an ultrasonic cleaner if available.",
+     "Compare the stamped size and orifice with the manufacturer's data for this model.",
+     "Check flow with a calibrated jet flow tester, if available.",
+     "Refit and run the engine with an exhaust gas analyser at idle and load."
+    ],
+    "pass": "Flow and size match the manufacturer's value and the mixture reads correct across the load range.",
+    "fail_means": "Out-of-spec flow or size means replacing the jet. Correct jets with poor mixture mean the fault lies elsewhere, such as float level, air leaks or altitude and fuel type."
+   },
+   "applies_to": "Carburetted petrol engines. Some have fixed jets, others adjustable needle or mixture screws. Gas-converted carbs may use different metering.",
+   "safety": [
+    "Petrol is flammable: no flames or sparks",
+    "Disconnect the spark plug lead and let the engine cool",
+    "Never clean jets with wire or drills that enlarge the orifice",
+    "Wear eye protection with compressed air and cleaner"
+   ],
+   "id": "petrol/carburettor-jets",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Float assembly",
+   "aliases": [
+    "Float and needle valve",
+    "Float bowl assembly",
+    "Float chamber"
+   ],
+   "function": "Holds a constant fuel level in the carburettor bowl so the jets meter fuel correctly.",
+   "how_it_works": "A float rises with fuel level in the bowl and pushes a needle valve onto its seat to shut off fuel inflow. When fuel is used, the float drops and the needle opens. Level depends on float height, needle and seat condition, and inlet fuel pressure that is not excessive.",
+   "failure_modes": [
+    "Needle or seat worn, dirty or damaged, so it leaks",
+    "Float punctured (brass) or saturated (plastic) so it sits low",
+    "Float bent or set at the wrong height",
+    "Sticking float pivot",
+    "Debris holding needle open",
+    "Swollen or damaged needle tip"
+   ],
+   "symptoms": [
+    "Fuel overflowing from the carb or overflow pipe",
+    "Flooding and hard hot starting",
+    "Rich running with black smoke",
+    "Lean running or fuel starvation if the level is low or needle sticks shut",
+    "Fuel smell or fuel in the oil"
+   ],
+   "not_the_part": "Flooding may also come from excess fuel pump pressure, a faulty fuel tap on a gravity system, or a hot soak. Starvation may come from blocked filters or a pump fault. Check these before replacing the float parts.",
+   "basic_test": {
+    "tools": [
+     "Screwdriver",
+     "Spanner",
+     "Clean cloth",
+     "Ruler or gauge if available"
+    ],
+    "steps": [
+     "Stop the engine and let it cool, turn off fuel and disconnect the spark plug lead.",
+     "Remove the float bowl, catching fuel in a container.",
+     "Check the float for cracks, fuel inside it, or sticking on its pivot.",
+     "Move the float by hand and check it swings freely.",
+     "Look at the needle tip and seat for grooves, dirt or damage.",
+     "Check the float height against the manufacturer's setting for this model.",
+     "Refit with a new bowl gasket."
+    ],
+    "pass": "Float is intact, moves freely, needle tip and seat are clean and undamaged, height is correct.",
+    "fail_means": "Damaged float, needle or wrong height means replacing or resetting it. If all is good but flooding continues, check inlet pressure and the fuel tap."
+   },
+   "expert_test": {
+    "tools": [
+     "Float height gauge",
+     "Low-pressure fuel gauge",
+     "Hand vacuum or pressure pump",
+     "Clear test tube"
+    ],
+    "steps": [
+     "Set the float height with the gauge to the manufacturer's value for this model.",
+     "Fit the float and needle in the carb body and test the needle seal with light vacuum or pressure.",
+     "Check fuel pressure at the inlet against the manufacturer's value.",
+     "Check the fuel level with a clear tube or sight tube on the running engine, if the model provides for it."
+    ],
+    "pass": "Needle seals without leaking, height and level are within specification, and inlet pressure is within the manufacturer's value.",
+    "fail_means": "A leaking needle needs replacement with its seat. Excess inlet pressure points to the pump or regulator, not the float."
+   },
+   "applies_to": "Carburetted petrol engines only. Float material and setting method vary by model. EFI engines do not use a float bowl.",
+   "safety": [
+    "Petrol is flammable: no flames or sparks, ventilate the area",
+    "Let the engine cool and disconnect the spark plug lead",
+    "Catch spilled fuel and dispose of it safely",
+    "Fuel in the oil must be dealt with by changing the oil to avoid fire and engine damage"
+   ],
+   "id": "petrol/float-assembly",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "EFI injector",
+   "aliases": [
+    "Fuel injector",
+    "Electronic fuel injector",
+    "Petrol injector",
+    "Port injector"
+   ],
+   "function": "Sprays a measured amount of fuel as a fine mist into the intake port or cylinder on command from the engine control unit (ECU).",
+   "how_it_works": "Fuel at regulated pressure is supplied to the injector. An ECU-controlled solenoid opens a needle valve for a short time (pulse width), and the amount of fuel depends on pulse width and fuel pressure. It needs supply voltage, the ECU ground or switched signal, clean fuel and correct pressure. The ECU calculates pulse width from sensors such as MAP, air temperature, coolant temperature, oxygen sensor and speed.",
+   "failure_modes": [
+    "Clogged or restricted nozzle",
+    "Leaking nozzle that drips",
+    "Stuck open or closed needle",
+    "Open or shorted coil",
+    "Damaged connector or wiring",
+    "Leaking O-rings"
+   ],
+   "symptoms": [
+    "Misfire on one cylinder",
+    "Rough idle and poor power",
+    "Hard starting or flooding",
+    "Fuel smell",
+    "Check engine light or fault code",
+    "Poor fuel economy or high exhaust emissions"
+   ],
+   "not_the_part": "Injector-type symptoms may come from low fuel pressure, a faulty pump or filter, a bad connector or wiring, ECU or sensor faults, spark faults, or air leaks. If the injector clicks and the circuit is good but the cylinder is lean, suspect a blockage. If there is no click, check the supply, ground and ECU signal first.",
+   "basic_test": {
+    "tools": [
+     "Mechanic's stethoscope or long screwdriver",
+     "Basic multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "With the engine stopped and cool, look for leaks, damaged connectors and wiring.",
+     "Start the engine and listen to each injector with a stethoscope or screwdriver for a regular click.",
+     "Compare each injector's sound with the others.",
+     "Stop the engine, isolate the battery and unplug one injector.",
+     "Measure its coil resistance with a multimeter and compare with the manufacturer's value for this model.",
+     "Check the other injectors for comparison."
+    ],
+    "pass": "Each injector clicks evenly and its resistance is within the manufacturer's value and similar to the others.",
+    "fail_means": "No click means checking the connector, supply voltage, ground and ECU signal first. Open or shorted resistance points to the injector coil. Even if the coil is good, a clogged nozzle needs flow testing."
+   },
+   "expert_test": {
+    "tools": [
+     "Noid light",
+     "Oscilloscope",
+     "Fuel pressure gauge",
+     "Diagnostic scan tool",
+     "Injector bench tester or flow tester"
+    ],
+    "steps": [
+     "Check fuel pressure at the rail against the manufacturer's value for this model.",
+     "Use a scan tool to read faults, fuel trims and injector pulse width.",
+     "Check the supply voltage and the ECU driver signal with a noid light or oscilloscope.",
+     "Do a pressure-drop test or injector balance test per the manufacturer's method.",
+     "Remove the injector and bench test it for spray pattern, flow, and leakage.",
+     "Compare flow between injectors."
+    ],
+    "pass": "Pulse is present, pressure is in specification, and the injector flows and seals within the manufacturer's tolerance with a good spray pattern.",
+    "fail_means": "Poor flow, uneven spray or leaking confirms a faulty injector, which can be cleaned or replaced. Missing driver signal points to wiring or the ECU."
+   },
+   "applies_to": "EFI petrol engines. Port injection is typical; direct injection runs at much higher pressure and needs extra precautions. Not used on carburetted engines.",
+   "safety": [
+    "Fuel system stays under pressure after shutdown: relieve pressure by the manufacturer's procedure before opening lines",
+    "Petrol is flammable: no flames or sparks, and ventilate",
+    "Disconnect the battery before unplugging or changing parts",
+    "Never test with leaking lines or cracked hoses on a running engine",
+    "Direct injection is high pressure: follow the manufacturer's procedure and do not loosen fuel lines on a cranking or running engine"
+   ],
+   "id": "petrol/efi-injector",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Throttle body",
+   "aliases": [
+    "TB",
+    "Throttle valve housing",
+    "Throttle plate assembly"
+   ],
+   "function": "Controls the amount of air entering an EFI petrol engine, and so engine speed and power.",
+   "how_it_works": "A butterfly plate in the intake pipe opens and closes. It is moved by the governor, a linkage or an electronic motor (drive-by-wire) commanded by the ECU. A throttle position sensor (TPS) reports plate angle. On sets, the governor or speed controller holds rpm by moving the plate. It needs clean air, free plate movement, and for electronic types power and signal.",
+   "failure_modes": [
+    "Carbon and dirt build-up restricting airflow around the plate",
+    "Sticking or binding plate or shaft",
+    "Worn shaft bushes causing air leaks",
+    "Failed TPS sensor",
+    "Failed motor or gears in electronic types",
+    "Loose or damaged linkage",
+    "Cracked body or gasket leaks"
+   ],
+   "symptoms": [
+    "Unstable or hunting idle",
+    "Stalling at low speed or low load",
+    "Slow or poor speed response",
+    "Engine speed stuck high or low",
+    "Fault codes for TPS or throttle",
+    "Limp mode on electronic types"
+   ],
+   "not_the_part": "Speed problems also come from governor faults, fuel supply, vacuum leaks, dirty air filters or sensor faults. If the plate moves freely and the sensor reads correctly but speed is wrong, suspect the governor, fuel or ignition rather than the throttle body.",
+   "basic_test": {
+    "tools": [
+     "Screwdriver",
+     "Spanner",
+     "Torch",
+     "Throttle body cleaner",
+     "Clean rag"
+    ],
+    "steps": [
+     "Stop the engine, isolate the battery and let it cool.",
+     "Remove the air intake pipe to see the throttle plate.",
+     "Check for heavy carbon and dirt around the plate edge.",
+     "On mechanical types, move the plate by hand and check it moves smoothly and springs back.",
+     "Check the linkage for wear, looseness and correct connection.",
+     "Clean the body with throttle cleaner and a rag, and do not force electronic plates by hand.",
+     "Refit and run the engine to check idle."
+    ],
+    "pass": "The plate is clean, moves smoothly, closes fully, and the idle is steady.",
+    "fail_means": "A sticking plate needs cleaning or replacing the body. Smooth movement but a bad idle points to leaks, sensors, governor or fuel."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic scan tool",
+     "Multimeter",
+     "Oscilloscope",
+     "Vacuum gauge or smoke machine"
+    ],
+    "steps": [
+     "Read fault codes and live data for throttle angle and TPS voltage.",
+     "Check the TPS supply, ground and signal voltage and sweep smoothly through the range.",
+     "On electronic types, command the throttle with the scan tool and check it follows.",
+     "Check the motor supply and the drive signal.",
+     "Check for intake leaks with a smoke machine.",
+     "Do any throttle relearn or adaptation per the manufacturer's procedure."
+    ],
+    "pass": "The signal sweeps smoothly with no dropouts, the plate follows commands, and there are no leaks.",
+    "fail_means": "A jumpy or out-of-range signal points to the sensor. If the motor receives a good drive but does not move, the motor or body is faulty. Rule out wiring and the ECU first."
+   },
+   "applies_to": "EFI petrol engines. Mechanical-cable or governor-linked types differ from electronic drive-by-wire types, which need scan tool and relearn procedures. Carburetted engines have a throttle plate inside the carburettor.",
+   "safety": [
+    "Keep hands and tools clear of the plate and linkage when the engine may start",
+    "Isolate the battery before cleaning electronic throttle bodies",
+    "Throttle cleaner is flammable: no flames, and ventilate",
+    "Do not hold the plate open during any start attempt",
+    "Never run the engine without the guard or air intake in place where rotating parts are exposed"
+   ],
+   "id": "petrol/throttle-body",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Petrol fuel pump",
+   "aliases": [
+    "Fuel pump",
+    "Electric fuel pump",
+    "Mechanical fuel pump",
+    "Lift pump"
+   ],
+   "function": "Moves petrol from the tank to the carburettor or injection rail at the pressure and flow the engine needs.",
+   "how_it_works": "Mechanical pumps use a diaphragm moved by an engine cam or lever, with one-way valves. Electric pumps use a motor to drive an impeller or diaphragm, and are powered through a relay, fuse and ECU or ignition control. On EFI engines the pump supplies high pressure with a regulator on the rail. It depends on clean fuel, a free inlet, good supply voltage and a clean filter.",
+   "failure_modes": [
+    "Worn or ruptured diaphragm",
+    "Stuck or leaking valves",
+    "Worn motor or brushes",
+    "Blocked inlet filter or strainer",
+    "Overheating or vapour lock",
+    "Failed relay, fuse or wiring",
+    "Leaks at seals"
+   ],
+   "symptoms": [
+    "Hard starting or no start",
+    "Stalls under load or power loss",
+    "Engine surges on a lean mixture",
+    "Whining or noisy pump",
+    "Fuel in the oil on a mechanical pump with a ruptured diaphragm",
+    "No pump sound on key-on"
+   ],
+   "not_the_part": "Low flow is also caused by a blocked filter, a kinked or blocked line, an empty or vented tank, a bad relay or fuse, low battery voltage, or a failing regulator. A good pump with low pressure may point to a regulator or leak. Rule out supply and restrictions first.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Clean container",
+     "Spanner and screwdriver",
+     "Fuel-rated hose clamps"
+    ],
+    "steps": [
+     "Check that there is fuel in the tank and the fuel tap is open.",
+     "Check fuses and relay and look for damaged wiring.",
+     "On electric pumps, turn the ignition on and listen for the pump to run briefly.",
+     "Check for voltage at the pump connector with the key on.",
+     "Check for fuel leaks at the pump, lines and fittings.",
+     "Check the inlet filter and lines for blockage.",
+     "On a carburettor system, disconnect the outlet line into a container, keep clear of ignition sources, and check for good flow only when the manufacturer's procedure allows."
+    ],
+    "pass": "Pump runs, has correct voltage, no leaks, and delivers a steady flow.",
+    "fail_means": "No voltage points to fuse, relay, wiring or controller. Voltage present but no run or flow suggests a failed pump, once blockage is ruled out. Weak flow means checking filters and lines, then the pump."
+   },
+   "expert_test": {
+    "tools": [
+     "Fuel pressure gauge",
+     "Flow measuring container",
+     "Multimeter",
+     "Clamp meter",
+     "Vacuum gauge",
+     "Scan tool"
+    ],
+    "steps": [
+     "Fit a pressure gauge at the carb inlet or rail test port, after relieving pressure by the manufacturer's procedure.",
+     "Prime the system and read the pressure against the manufacturer's value for this model.",
+     "Check the hold pressure after shutoff for leakdown.",
+     "Measure the flow over a set time into a safe container against the manufacturer's value.",
+     "Measure the pump current with a clamp meter and compare with the manufacturer's value.",
+     "Check the voltage at the pump while running."
+    ],
+    "pass": "Pressure, flow and current match the manufacturer's values and hold pressure stays steady.",
+    "fail_means": "Low pressure with good voltage and clear filters points to the pump; fast leakdown points to the regulator, injector leak or non-return valve. High current suggests a blockage or a worn pump."
+   },
+   "applies_to": "Petrol engines. Mechanical diaphragm pumps are common on carburetted engines; electric low-pressure pumps are used on some carburetted sets and high-pressure electric pumps on EFI. Direct injection adds a high-pressure engine-driven pump.",
+   "safety": [
+    "Petrol is flammable: no flames or sparks, ventilate and keep a suitable extinguisher near",
+    "Relieve fuel pressure before opening any EFI line",
+    "Never loosen fuel lines on a cranking or running engine",
+    "Disconnect the battery before electrical work on the pump",
+    "Catch and dispose of spilled fuel safely",
+    "Direct injection high-pressure pumps need the manufacturer's procedure"
+   ],
+   "id": "petrol/petrol-fuel-pump",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Ignition coil",
+   "aliases": [
+    "Coil",
+    "Coil pack",
+    "Coil-on-plug",
+    "Magneto coil",
+    "Spark coil"
+   ],
+   "function": "Turns low-voltage supply into the high voltage needed to jump the spark plug gap.",
+   "how_it_works": "A primary winding is switched on and off by the ignition module, points, ECU or magneto. When current is cut, the magnetic field collapses and induces a high voltage in the secondary winding, which is sent to the plug. It needs correct supply or magneto drive, a good ground, a trigger signal and a plug with a correct gap. Some have a built-in driver module.",
+   "failure_modes": [
+    "Open or shorted primary or secondary winding",
+    "Insulation breakdown and tracking to ground",
+    "Cracked housing or boot",
+    "Overheating",
+    "Corroded connectors",
+    "Failed internal driver",
+    "Faulty HT lead or plug cap"
+   ],
+   "symptoms": [
+    "No spark",
+    "Weak spark or misfire under load",
+    "Hard starting",
+    "Engine cuts out when hot",
+    "Rough running",
+    "Visible tracking or arcing marks"
+   ],
+   "not_the_part": "No spark can also come from a worn or fouled plug, a faulty HT lead or cap, a kill switch or low-oil shutdown, a bad trigger or module, wiring faults, a flat battery or a wrong plug gap. Check the plug, leads, supply and trigger before condemning the coil.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spark tester",
+     "Screwdriver",
+     "Spanner set",
+     "Insulated pliers"
+    ],
+    "steps": [
+     "Stop the engine, switch off and remove the spark plug lead.",
+     "Check the coil and lead for cracks, burns or corrosion.",
+     "Fit a spark tester between the lead and a good engine ground, keeping clear of fuel.",
+     "Crank the engine with fingers clear and look for a strong, steady spark.",
+     "Stop and isolate the battery or ignition supply, then measure primary and secondary winding resistance if the model allows.",
+     "Compare with the manufacturer's value for this model."
+    ],
+    "pass": "A strong, steady spark and resistance within the manufacturer's value.",
+    "fail_means": "No spark with good plug, lead and supply points to the coil, module or trigger. Out-of-range resistance suggests a failed winding, though resistance alone may not show a breakdown under load."
+   },
+   "expert_test": {
+    "tools": [
+     "Oscilloscope with ignition probe",
+     "Multimeter",
+     "Insulation tester",
+     "Spark gap tester",
+     "Scan tool"
+    ],
+    "steps": [
+     "Isolate the ignition and measure primary and secondary resistance against the manufacturer's value for this model.",
+     "Check supply voltage and ground at the coil with the ignition on.",
+     "Check the trigger signal from the ECU, module or pickup.",
+     "Compare the ignition pattern on the oscilloscope for firing voltage and spark duration.",
+     "Check the insulation to ground with the insulation tester at the manufacturer's test voltage, if allowed.",
+     "Swap with a known good coil in the same position to see whether the fault follows."
+    ],
+    "pass": "Supply, trigger and resistance are right, firing voltage and burn time are within the manufacturer's range, and the fault does not follow a good coil.",
+    "fail_means": "Low or missing firing voltage with good supply and trigger confirms the coil. If the fault moves to another cylinder with the coil, the coil is faulty. Otherwise check the plug, wiring and ECU."
+   },
+   "applies_to": "Petrol engines. Types include magneto coils on small engines, single coil with distributor, wasted-spark coil packs and coil-on-plug on EFI engines. Test methods and values vary by type.",
+   "safety": [
+    "Ignition output is high voltage and can shock or cause a dangerous reaction: never touch leads or the coil while cranking or running",
+    "Keep tests away from fuel vapour and leaking fuel because sparks can ignite it",
+    "Remove or isolate the battery before resistance checks",
+    "Use insulated tools",
+    "Persons with pacemakers should keep away from ignition systems",
+    "Do not run the engine with a disconnected plug lead open to air"
+   ],
+   "id": "petrol/ignition-coil",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Spark plug",
+   "aliases": [
+    "Plug",
+    "Sparking plug",
+    "Ignition plug"
+   ],
+   "function": "Creates the spark that ignites the air-fuel mixture in the cylinder at the correct moment.",
+   "how_it_works": "High voltage from the coil jumps across the gap between the centre and ground electrodes. The spark ignites the mixture. The plug must have the correct heat range, thread reach and gap, and operates in a hot, high-pressure cylinder. It is cooled by the head and the incoming mixture, and its appearance shows combustion conditions.",
+   "failure_modes": [
+    "Worn electrodes widening the gap",
+    "Carbon, oil or fuel fouling",
+    "Cracked insulator",
+    "Overheating or melted electrode from lean mixture or wrong heat range",
+    "Incorrect gap",
+    "Loose plug or damaged seat",
+    "Wrong plug type"
+   ],
+   "symptoms": [
+    "Hard starting",
+    "Misfire or rough running",
+    "Loss of power",
+    "High fuel use",
+    "Backfire",
+    "Black, wet or oily deposits, or white blistered insulator on inspection"
+   ],
+   "not_the_part": "A fouled or worn plug is often a symptom of something else: rich mixture, oil burning, lean mixture, overheating or wrong fuel. A new plug will foul again if the cause is not fixed. No spark may also be due to the coil, lead, module or kill circuit.",
+   "basic_test": {
+    "tools": [
+     "Plug spanner or socket",
+     "Feeler or wire gauge",
+     "Torch",
+     "Wire brush",
+     "Spark tester"
+    ],
+    "steps": [
+     "Stop the engine and let it cool, then remove the plug lead.",
+     "Clean around the plug before removal so dirt does not fall into the cylinder.",
+     "Unscrew the plug and check its type against the manufacturer's specification for this model.",
+     "Inspect the insulator, electrodes and threads for cracks, wear or deposits.",
+     "Check the gap with a gauge against the manufacturer's value.",
+     "Replace it if worn, cracked or fouled, or clean it if in good condition and permitted.",
+     "Refit by hand first, then tighten to the manufacturer's torque."
+    ],
+    "pass": "Plug is the correct type, undamaged, with light tan or grey deposits and the correct gap.",
+    "fail_means": "A worn, cracked or fouled plug should be replaced. Read the deposits: black and sooty suggests rich, wet with oil suggests oil entry, white suggests lean or overheating. Fix the cause."
+   },
+   "expert_test": {
+    "tools": [
+     "Spark plug tester under pressure",
+     "Oscilloscope with ignition probe",
+     "Compression tester",
+     "Multimeter"
+    ],
+    "steps": [
+     "Test the plug under pressure in a plug tester, if available, to check the spark.",
+     "Check the firing voltage and burn time on the oscilloscope.",
+     "Compare readings between cylinders.",
+     "Do a compression test to rule out engine causes for fouling.",
+     "Check the mixture with an exhaust gas analyser."
+    ],
+    "pass": "Spark is strong and consistent under pressure, and firing voltages are even between cylinders.",
+    "fail_means": "Failure under pressure with a good coil points to the plug. High or uneven firing voltage could come from a wide gap, lean mixture or compression faults. Confirm the cause before fitting new plugs."
+   },
+   "applies_to": "All petrol engines with spark ignition. Heat range, reach and design vary by engine. Natural gas engines use similar plugs with different gap and electrode designs.",
+   "safety": [
+    "Work on a cool engine to avoid burns and thread damage",
+    "Disconnect the lead before removing the plug",
+    "Do not test spark near fuel vapour or spilled fuel",
+    "Ignition voltage can cause shocks, so use insulated tools or a tester",
+    "Do not cross-thread the plug in the head",
+    "Do not over-tighten, and use the manufacturer's torque"
+   ],
+   "id": "petrol/spark-plug",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Magneto",
+   "aliases": [
+    "Flywheel magneto",
+    "Magneto ignition",
+    "Magneto coil",
+    "Ignition magneto"
+   ],
+   "function": "Generates the ignition spark on small petrol engines without needing a battery. It makes high voltage for the spark plug at the right moment in the engine cycle.",
+   "how_it_works": "Magnets in or on the flywheel pass a coil assembly as the engine turns. This induces a current in the primary winding. A breaker (points) or an electronic trigger then interrupts the primary current at the right moment, and the collapsing field makes a high voltage in the secondary winding, which goes to the spark plug through the HT lead. It needs only engine rotation (hand pull or starter) and a correct air gap between the flywheel magnets and the coil. The kill (stop) switch works by shorting the primary circuit to earth. Engine starting and running depend on it. Some units also feed a charging or lighting winding.",
+   "failure_modes": [
+    "Weak or no spark from a failed primary or secondary winding (open circuit or internal short)",
+    "Cracked or leaking coil insulation, with spark tracking to earth",
+    "Wrong or changed air gap, or coil loose on its mounts",
+    "Worn, burnt or dirty breaker points, or a failed condenser (point-type units)",
+    "Failed electronic trigger inside the unit (electronic types)",
+    "Weakened flywheel magnets, or a sheared flywheel key that moves the timing",
+    "Kill switch lead shorted to earth",
+    "Damaged or cracked HT lead or plug cap"
+   ],
+   "symptoms": [
+    "Engine cranks but does not start, no spark at the plug",
+    "Weak spark and hard starting",
+    "Misfire, especially under load or when hot",
+    "Engine starts then stops once warm (coil fails when hot)",
+    "Engine will not stop, or will not run, due to kill switch lead faults",
+    "Timing off: kickback when hand starting, or poor power",
+    "Visible spark tracking or burn marks on the coil"
+   ],
+   "not_the_part": "No spark is often caused by the kill switch lead shorted to earth, a failed spark plug or plug cap, a bad HT lead, a low oil shutdown unit on the kill circuit, or a sheared flywheel key. Disconnect the kill lead and fit a known good plug before blaming the magneto. If the engine has spark but will not run, look at fuel, air and compression first. Timing faults can come from the flywheel key, not the coil.",
+   "basic_test": {
+    "tools": [
+     "Known good spark plug (correct type)",
+     "Plug spanner",
+     "Spark tester or plug laid on a clean metal engine surface",
+     "Feeler gauges",
+     "Screwdriver and spanner for flywheel cover",
+     "Basic multimeter"
+    ],
+    "steps": [
+     "Stop the engine and keep the fuel off. Make sure no fuel vapour or spillage is nearby.",
+     "Disconnect the kill switch lead from the magneto so it cannot short the circuit.",
+     "Remove the spark plug and refit it into the plug cap. Check the plug cap and HT lead for cracks.",
+     "Lay the plug body on clean bare metal of the engine, away from the plug hole and any fuel.",
+     "Pull or crank the engine while watching the plug gap, keeping hands off the lead and plug.",
+     "Look for a strong, regular blue-white spark.",
+     "Repeat with a known good plug if the spark is weak or missing.",
+     "With the engine stopped, check the coil is tight and that the air gap to the flywheel is set to the manufacturer's value for this model, using feeler gauges.",
+     "On point-type units, inspect the points for burning, pitting or oil, and check they open and close."
+    ],
+    "pass": "A strong, regular blue-white spark at the plug with the kill lead disconnected, a good plug, and the coil air gap correct.",
+    "fail_means": "No or weak spark with the kill lead disconnected, a good plug and cap, and a correct air gap points toward the magneto, points, condenser or trigger. Check the flywheel key and magnets before replacing the unit. A good spark does not prove the timing is correct."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Insulation tester (low voltage as the manufacturer allows)",
+     "Inductive spark tester or adjustable spark gap tester",
+     "Timing light",
+     "Oscilloscope with HT probe (optional)",
+     "Feeler gauges",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Stop and lock out the engine, remove the plug lead, and disconnect the kill switch lead and any other leads from the magneto.",
+     "Measure primary and secondary winding resistance with the multimeter and compare to the manufacturer's value for this model.",
+     "Check the coil insulation to the core and earth as the manufacturer allows. Do not use test voltages above the manufacturer's limit on electronic units.",
+     "Check the air gap with feeler gauges against the manufacturer's value for this model.",
+     "Check the flywheel key and magnet strength (the flywheel should hold a steel tool firmly at the magnet).",
+     "On point-type units, check point gap, dwell and condenser condition against the manufacturer's values.",
+     "Use an adjustable spark gap tester while cranking to check the available spark voltage.",
+     "Where the engine can be run safely, use a timing light to check the timing marks, or an oscilloscope to check the spark pattern and trigger signal."
+    ],
+    "pass": "Winding resistances, insulation, air gap, magnets, timing and spark output all meet the manufacturer's values for this model.",
+    "fail_means": "Out-of-range winding resistance, low insulation or weak spark output with a correct air gap and healthy kill circuit points to a failed magneto coil or electronic trigger, so replace the unit. If the timing is wrong with a good coil, look at the flywheel key and its fit. Rule out the plug, HT lead and kill circuit first."
+   },
+   "applies_to": "Small petrol engines with flywheel magneto ignition (portable and small standby sets). Point-type systems use a breaker and condenser. Solid-state or electronic types have a trigger and no points. Larger or newer petrol engines with a battery usually use an ignition module and coils instead.",
+   "safety": [
+    "Ignition voltage can give a painful shock; do not hold the plug lead or plug while cranking.",
+    "Keep fuel and fuel vapour away when making sparks; do not test where petrol has spilled or vapour is present.",
+    "Stop the engine and disconnect the spark plug lead before working near the flywheel or turning the engine.",
+    "Keep hands, clothing and tools clear of the flywheel, the pull-start and the cooling fan when cranking.",
+    "Strong flywheel magnets can pinch fingers and attract tools.",
+    "Do not run the engine with the kill circuit disabled or the ignition bypassed.",
+    "Let the engine and exhaust cool before working to avoid burns."
+   ],
+   "id": "petrol/magneto",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Ignition module",
+   "aliases": [
+    "Ignition control module",
+    "ICM",
+    "CDI unit",
+    "Electronic ignition module",
+    "Igniter",
+    "Ignition amplifier"
+   ],
+   "function": "Switches the ignition coil primary current on and off at the correct moment, using a signal from a pickup or sensor, so the coil can fire the spark plug. It sets the spark timing on engines with electronic ignition.",
+   "how_it_works": "The module receives a timing signal from a pickup coil, Hall sensor or crank position sensor, plus a power supply from the battery or a charge winding. Inside, electronics (a power transistor or a CDI capacitor circuit) interrupt the coil primary current. This causes the coil to produce the high voltage for the spark plug. Some modules also give a dwell control, rev limiting, timing advance, and shutdown on kill or low oil signals. It needs a good supply, a good earth, a correct trigger signal and a working coil. The engine will not start or run if the module stops switching the coil.",
+   "failure_modes": [
+    "Internal power transistor or driver failure (open or short)",
+    "Heat damage from poor mounting or lack of cooling",
+    "Capacitor or CDI circuit failure",
+    "Water or corrosion in the connector or housing",
+    "Vibration cracking solder joints",
+    "Voltage spikes or reversed battery connection damaging the electronics",
+    "Poor earth or loose connector causing intermittent operation",
+    "Shorted coil overloading the module"
+   ],
+   "symptoms": [
+    "No spark, engine cranks but will not start",
+    "Intermittent spark or cutting out, often when hot",
+    "Misfire or running on fewer cylinders",
+    "Engine stops suddenly and restarts after cooling",
+    "Rev limiter acting early or timing wrong",
+    "Module very hot to touch",
+    "Coil or module repeatedly failing"
+   ],
+   "not_the_part": "The same symptoms are caused by a failed pickup or crank sensor, a bad or open coil, a loose or corroded connector, a poor earth, low battery or supply voltage, a kill or low oil shutdown circuit signalling stop, or a blown fuse. Check supply, earth, trigger signal, coil and kill circuit before condemning the module. A module that fails only when hot may be heat related; check its mounting and cooling too.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Known good spark plug or spark tester",
+     "Screwdriver and spanners",
+     "Torch"
+    ],
+    "steps": [
+     "Make sure no fuel or vapour is near, and disconnect the fuel supply or keep fuel isolated.",
+     "Inspect the module, connector and wiring for water, corrosion, burn marks, loose pins and damaged wires.",
+     "Check the battery is charged and the ignition fuse is good.",
+     "Check the module has a firm, clean earth and is mounted tight to its plate.",
+     "Disconnect any kill or low oil switch lead to the module, to rule out a stop signal.",
+     "Turn the ignition on and, with the multimeter, check there is supply voltage at the module supply pin against earth.",
+     "Fit a known good plug to the lead, lay it on clean engine metal and crank. Look for a spark, keeping hands clear.",
+     "Feel the module after a failed start or a run; note if it is very hot."
+    ],
+    "pass": "Clean connector, firm earth, correct supply voltage at the module, kill circuit clear and a strong regular spark at the plug.",
+    "fail_means": "No spark with good supply, earth, kill circuit clear and a good plug points to the pickup signal, coil or module. Test the pickup and coil next. Low or missing supply means fix the wiring, fuse or switch first. Do not replace the module until the pickup and coil are proven good."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Oscilloscope",
+     "Test light or noid-style ignition tester as the manufacturer allows",
+     "Insulation tester (only on parts isolated from the module)",
+     "Diagnostic software if fitted",
+     "Manufacturer's wiring diagram and test data"
+    ],
+    "steps": [
+     "Stop the engine, switch off the ignition and keep fuel isolated. Obtain the wiring diagram for this module.",
+     "Check supply voltage and earth voltage drop at the module while cranking, against the manufacturer's value for this model.",
+     "Test the pickup or crank sensor resistance with the connector off, and compare it to the manufacturer's value for this model. For Hall sensors, check supply and signal.",
+     "Check the pickup signal while cranking with an oscilloscope. It should be clean, with a good amplitude and the correct pattern.",
+     "Check the coil primary and secondary resistance against the manufacturer's values for this model.",
+     "With the oscilloscope, watch the module output to the coil primary while cranking. It should switch on and off with the trigger signal.",
+     "Check any kill, low oil, rev limit or enable inputs to the module for the correct state.",
+     "Read any fault codes using the diagnostic software if the system supports it.",
+     "If the module fails when hot, repeat the test when it is warm."
+    ],
+    "pass": "Supply, earth, pickup signal, coil and enable inputs are all correct, and the module switches the coil primary cleanly with each trigger pulse.",
+    "fail_means": "If supply, earth, trigger signal, coil and enable inputs are all correct and the module still gives no or erratic coil switching, the module is faulty and should be replaced. Check why it failed (heat, short coil, wiring, voltage spikes) before fitting a new one, or it may fail again."
+   },
+   "applies_to": "Petrol engines with electronic ignition, from small CDI engines to larger battery ignition engines with a coil per cylinder or a distributor. Some systems have the module built into the coil (coil on plug) or the engine control unit, so there may be no separate module. CDI types are charge winding powered, while others use battery supply.",
+   "safety": [
+    "Ignition voltage can shock; keep hands off HT leads and plugs while cranking.",
+    "Keep fuel and vapour away when testing for spark; never test over spilled fuel.",
+    "Switch off ignition and disconnect the battery before removing or fitting the module or its connector.",
+    "Keep clear of belts, fans and flywheel when cranking the engine.",
+    "Do not disconnect the battery or connectors while the engine runs, as spikes can damage the electronics.",
+    "CDI capacitors can hold charge; wait after switching off before handling.",
+    "Do not bypass kill, low oil or other protection inputs to get the engine running.",
+    "Let the module and exhaust cool before handling to avoid burns."
+   ],
+   "id": "petrol/ignition-module",
+   "system": "petrol",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

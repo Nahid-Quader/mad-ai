@@ -1,0 +1,868 @@
+{
+ "system": "gas",
+ "title": "Natural gas engine parts",
+ "records": [
+  {
+   "name": "Gas inlet valve",
+   "aliases": [
+    "Gas isolation valve",
+    "Manual gas shutoff cock",
+    "Main gas ball valve",
+    "Gas supply isolator"
+   ],
+   "function": "A manual valve at the gas supply to the set. It lets the technician isolate the gas train for service, emergencies and long shutdowns.",
+   "how_it_works": "A quarter-turn ball or plug valve. The handle in line with the pipe means open; across the pipe means closed. It has no controls and needs no power. Everything downstream (filter, regulator, solenoids, mixer) depends on it being fully open. Some have a lockable handle or a limit switch that feeds the controller.",
+   "failure_modes": [
+    "Handle left closed or part closed",
+    "Handle loose on the spindle so it shows open but the ball is closed",
+    "Stiff or seized from corrosion",
+    "Leaking at the gland or seat",
+    "Internal ball damage restricting flow",
+    "Wrong or missing supply to a valve-position switch"
+   ],
+   "symptoms": [
+    "Engine will not start or runs out of gas shortly after starting",
+    "Low gas pressure alarm",
+    "Loss of power under load",
+    "Smell of gas at the valve gland",
+    "Hunting or surging at higher load"
+   ],
+   "not_the_part": "If the valve is fully open and the pressure just upstream of it is correct, the fault is downstream. If upstream pressure is low with the valve open, the problem is the gas supply, utility or site line, not the set. Check that the handle actually moves the ball, not just the handle.",
+   "basic_test": {
+    "tools": [
+     "Eyes",
+     "Approved gas leak detector fluid or electronic gas detector"
+    ],
+    "steps": [
+     "Look at the handle position: in line with the pipe means open.",
+     "Check the handle is firmly fixed to the spindle and moves the spindle with it.",
+     "Move the handle gently through its full travel and note any stiffness. Do not force it.",
+     "With the valve open and the set stopped, spray leak detector fluid on the gland and joints.",
+     "Watch for bubbles. Never use a flame."
+    ],
+    "pass": "Handle fully in line, firm on the spindle, moves freely, no bubbles at the gland or joints.",
+    "fail_means": "A closed, part-closed or slipping handle means a restricted gas supply: open it fully and retest. Bubbles mean a leak: isolate, ventilate and repair or replace. Stiffness means a worn valve: replace it. If the valve is fine, check pressure downstream at the next component."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated pressure gauge or manometer",
+     "Electronic gas leak detector",
+     "Multimeter (if valve has a position switch)"
+    ],
+    "steps": [
+     "Fit a gauge at the test point upstream of the valve and read the static supply pressure.",
+     "Fit a gauge downstream, with the valve open, and compare static values.",
+     "Run the set at load and watch for a pressure drop across the valve.",
+     "Check the leak detector around the gland and body.",
+     "If a position switch is fitted, check its contact change with the valve open and closed against the wiring diagram."
+    ],
+    "pass": "Pressure drop across the open valve is negligible and the supply pressure is within the manufacturer's value for this model. No leaks. The switch changes state correctly.",
+    "fail_means": "A noticeable drop across the open valve means an internal restriction or partial closure: replace the valve. Low upstream pressure means a site supply fault. A wrong switch state with the valve position correct points to switch or wiring, so check these before replacing the valve."
+   },
+   "applies_to": "All natural gas engines. Larger sets may have a double-block-and-bleed arrangement or extra manual valves. Ball valve types dominate, but older sites may have plug cocks.",
+   "safety": [
+    "Natural gas is flammable and explosive: no flames, sparks or mobile phones near an open or leaking line.",
+    "Ventilate the area before and during work.",
+    "Never test for leaks with a flame.",
+    "Isolate and lock out the valve before opening any gas pipework, and purge as per site procedure.",
+    "Do not force a seized valve; a broken spindle can leak.",
+    "Only trained, authorised gas persons may work on gas pipework."
+   ],
+   "id": "gas/gas-inlet-valve",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas filter",
+   "aliases": [
+    "Gas strainer",
+    "Gas line filter",
+    "Inlet gas filter",
+    "Gas train filter"
+   ],
+   "function": "Removes dirt, rust, scale and moisture or oil droplets from the gas before they reach the regulator, solenoids and metering valve.",
+   "how_it_works": "Gas passes through a fine element (mesh, felt or sintered media) in a housing. Debris is held back. Some filters have a drain for liquids and a differential pressure port or gauge. It needs no power. It protects seats and diaphragms downstream, so a blocked filter starves the engine and a broken one lets dirt damage everything after it.",
+   "failure_modes": [
+    "Element blocked by dirt, pipe scale or oil",
+    "Element wet or contaminated",
+    "Element torn, collapsed or bypassed by a bad seal",
+    "Leaking housing seal or cover",
+    "Water or liquids collecting in the housing"
+   ],
+   "symptoms": [
+    "Low gas pressure after the filter",
+    "Loss of power or poor load acceptance",
+    "Engine surges or stalls at high load",
+    "Regulator or solenoid seats fouled",
+    "Gas smell at the cover"
+   ],
+   "not_the_part": "A low pressure after the filter only points to the filter if the pressure before it is normal. If pressure is low before it too, check the supply and the inlet valve. A problem that looks like blockage can also be a stuck regulator, so check pressure either side of each part.",
+   "basic_test": {
+    "tools": [
+     "Eyes",
+     "Approved leak detector fluid",
+     "Basic pressure gauge or manometer, if test points fitted"
+    ],
+    "steps": [
+     "Stop the engine and close the gas inlet valve.",
+     "Check the filter housing for leaks, damage and for a differential gauge reading if fitted.",
+     "Drain any liquid from the filter housing per the site procedure.",
+     "Follow the manufacturer's procedure to depressurise and open the housing, then remove the element.",
+     "Look at the element for dirt, oil, water or damage.",
+     "Refit, open the inlet valve slowly, and check for leaks with detector fluid."
+    ],
+    "pass": "Element is clean, dry and intact, the housing seals are sound and there are no leaks.",
+    "fail_means": "A dirty or wet element means it should be replaced with the correct part, and the source of contamination found. A damaged element means debris may have passed downstream, so inspect the regulator and solenoid. A clean element does not exclude a restriction elsewhere: test pressures."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated gauges or manometers with test points before and after the filter",
+     "Electronic gas leak detector"
+    ],
+    "steps": [
+     "Fit gauges before and after the filter.",
+     "Run the engine at steady load, ideally at full load.",
+     "Record both pressures and calculate the pressure drop across the filter.",
+     "Compare the drop with the manufacturer's value for this model, and with the drop when the element was new.",
+     "Check for leaks around the housing."
+    ],
+    "pass": "Drop across the filter is within the manufacturer's value for this model and does not rise under load.",
+    "fail_means": "A high drop means a blocked element: replace it. A very low drop with dirt downstream may mean a bypass or torn element. Low pressure before the filter means a supply fault, not the filter."
+   },
+   "applies_to": "All natural gas engines. Differences are in size and element type, and in whether a pressure differential gauge or liquid drain is fitted. Sites with wet or biogas need more frequent checks.",
+   "safety": [
+    "Gas is flammable and explosive: no flames or sparks.",
+    "Isolate and depressurise before opening the housing, and ventilate.",
+    "Do not use tools that could spark when opening the housing.",
+    "Dispose of oily or contaminated elements as the site rules require.",
+    "Never bypass the filter."
+   ],
+   "id": "gas/gas-filter",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas pressure regulator",
+   "aliases": [
+    "Gas regulator",
+    "Zero governor",
+    "Pressure reducing valve",
+    "Gas train regulator",
+    "Fuel pressure regulator"
+   ],
+   "function": "Reduces the incoming gas pressure to a steady lower pressure that the mixer or metering valve needs, whatever the flow or the supply pressure changes.",
+   "how_it_works": "A spring pushes a diaphragm that is linked to a valve. Outlet pressure acts on the other side of the diaphragm. When the outlet pressure falls, the spring opens the valve to let in more gas, and when it rises the valve closes. The spring setting determines the outlet pressure. Some have a vent line and a pilot or sensing line. A zero governor holds outlet near atmospheric pressure. It depends on a clean, stable supply and a sealed diaphragm. The mixer or metering valve depends on its output.",
+   "failure_modes": [
+    "Ruptured or leaking diaphragm",
+    "Seat worn or fouled by dirt, so it cannot shut off (creep)",
+    "Valve sticking",
+    "Spring weak or setting changed",
+    "Blocked or kinked vent or sensing line",
+    "Freezing at high flow",
+    "Leak through the vent"
+   ],
+   "symptoms": [
+    "Outlet pressure too high, too low or unstable",
+    "Rough running, surging, hunting",
+    "Rich or lean running, hard starting",
+    "Gas smell from the vent",
+    "Pressure creeps up when the engine is stopped",
+    "Loss of power under load"
+   ],
+   "not_the_part": "Unstable pressure may be caused by supply fluctuation, a blocked filter or a restricted inlet valve, so check upstream pressure first. Hunting can also be the governor or the metering valve, so check regulator outlet pressure alone before blaming it. Gas coming from the vent points to the diaphragm.",
+   "basic_test": {
+    "tools": [
+     "Eyes",
+     "Manometer or gauge, if test points fitted",
+     "Approved leak detector fluid"
+    ],
+    "steps": [
+     "Check the regulator and vent line are clear, undamaged and not blocked.",
+     "Check there is gas pressure at the inlet by reading the inlet gauge or test point.",
+     "Start the engine and read the outlet gauge at idle and at load.",
+     "Check for a steady reading.",
+     "Stop the engine and watch the outlet gauge for a steady rise (creep).",
+     "Check the vent area with detector fluid or gas detector for leaks."
+    ],
+    "pass": "Outlet pressure is steady, matches the manufacturer's value for this model, and does not creep when stopped. The vent has no gas.",
+    "fail_means": "An unstable or wrong outlet with good inlet pressure points to the regulator: seat, diaphragm or spring. Rise when stopped means the seat is leaking. Gas at the vent means a ruptured diaphragm. Replace or overhaul per the manufacturer. Low inlet pressure means a supply or filter problem first."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated gauges at inlet and outlet",
+     "Data logger or recording manometer",
+     "Electronic gas leak detector"
+    ],
+    "steps": [
+     "Fit calibrated gauges at inlet and outlet.",
+     "Record outlet pressure at static (no flow), idle, part load and full load.",
+     "Check the inlet pressure is within the regulator's required range at all times.",
+     "Trend the outlet pressure during a load step and look for overshoot or oscillation.",
+     "After the engine stops, hold the system closed and watch for creep for a set time.",
+     "Check the vent for any gas flow."
+    ],
+    "pass": "Outlet stays within the manufacturer's value for this model across all flows, no hunting, no creep, no vent leakage.",
+    "fail_means": "Droop or collapse at high flow with good inlet pressure means a worn or undersized regulator. Creep means a seat leak. Oscillation may be the regulator, but rule out the supply and downstream valves first. Adjust only per the manufacturer's procedure."
+   },
+   "applies_to": "All natural gas engines. Types vary: direct-acting, pilot-operated and zero governor. Some engines have a second stage regulator. Pressures differ between low-pressure and high-pressure supply systems.",
+   "safety": [
+    "Gas is flammable and explosive; no flames or sparks.",
+    "Isolate and depressurise before removal or adjustment.",
+    "Never adjust the spring setting without the manufacturer's procedure and a gauge.",
+    "Do not block or cap the vent.",
+    "Vent lines must discharge to a safe place.",
+    "Only authorised gas persons may work on the gas train."
+   ],
+   "id": "gas/gas-pressure-regulator",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas solenoid valve",
+   "aliases": [
+    "Gas fuel solenoid",
+    "Gas safety solenoid",
+    "Gas block valve",
+    "Electric gas valve",
+    "Gas control valve"
+   ],
+   "function": "An electrically operated valve that opens to let gas flow to the engine when commanded by the controller, and closes to cut gas when de-energised.",
+   "how_it_works": "A coil energised with the specified voltage lifts a plunger or armature, opening the valve. When the voltage is removed a spring closes it. Most are normally closed, giving fail-safe shutoff. The engine controller or the safety system supplies power, through relays and often through the shutdown chain. Many gas trains have two in series (double block). Some have a slow-opening or proof-of-closure feature.",
+   "failure_modes": [
+    "Coil open circuit or short circuit",
+    "Coil burned out from overvoltage or heat",
+    "Plunger stuck by dirt or corrosion",
+    "Seat leaking so gas passes when closed",
+    "Wrong or low supply voltage",
+    "Loose connector or corroded terminals",
+    "Valve fails to close fully"
+   ],
+   "symptoms": [
+    "No gas flow, engine cranks but does not start",
+    "Engine starts then stops",
+    "Gas passes when the engine is stopped",
+    "No click when the valve is commanded",
+    "Hot or burned coil",
+    "Rough running if valve only opens partly"
+   ],
+   "not_the_part": "If the valve does not click, check for voltage at the coil first. No voltage means a controller, relay, fuse, interlock or shutdown signal, not the valve. If the correct voltage is present and the valve does not open, the coil or plunger is suspect. A shutdown active in the controller will also keep it closed.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Screwdriver",
+     "Ears"
+    ],
+    "steps": [
+     "Check connector and wiring for damage, heat marks and corrosion.",
+     "Ask for a start attempt with the gas inlet valve closed, and listen or feel for the click as the valve is commanded.",
+     "Check the controller has no active shutdown or alarm that blocks the valve.",
+     "With the set stopped, isolated and locked out, disconnect the coil and measure its resistance across the terminals.",
+     "Compare to the manufacturer's value for this model, and check for a short to earth."
+    ],
+    "pass": "Valve clicks at start, the coil resistance is within the manufacturer's value for this model, and no short to earth.",
+    "fail_means": "Open circuit or very low resistance means a bad coil. No click with good coil and correct voltage means a stuck plunger. No voltage at the coil means a fault in the supply or control side. Check these before replacing the valve."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter or milliamp meter",
+     "Calibrated gas pressure gauges",
+     "Electronic gas leak detector"
+    ],
+    "steps": [
+     "With the circuit live and the proper precautions, measure the voltage at the coil during a start command.",
+     "Compare to the valve rating and the controller output.",
+     "Measure coil current and compare with the manufacturer's value for this model.",
+     "With gas isolated or per the procedure, check the downstream pressure rises when commanded open.",
+     "With the valve closed, check for leakage with a gauge or a leak tightness test between the valves.",
+     "Check the valve closes fast when power is removed."
+    ],
+    "pass": "Correct voltage and current at the coil, the valve opens and closes promptly, and the valve is gas tight when closed.",
+    "fail_means": "Correct voltage but no or low current means an open coil. High current means a shorted turn. Voltage low at the coil means a wiring or supply fault, such as a poor connection or weak battery. Leakage when closed means a damaged seat: replace the valve."
+   },
+   "applies_to": "All natural gas engines. Valves may be 12 V, 24 V DC or mains AC. Some are single, some double block with a proving system. Large engines may use a pilot-operated type with a slow-opening stage.",
+   "safety": [
+    "Gas is flammable and explosive; no flames or sparks.",
+    "Isolate and lock out the electrical supply and close the gas valve before removing the coil or valve.",
+    "Take care with coil voltage; live tests only by competent persons with insulated tools.",
+    "Coils may be hot.",
+    "Never jump or force a solenoid valve open to get a start.",
+    "Do not bypass a safety valve or its proving system."
+   ],
+   "id": "gas/gas-solenoid-valve",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas shutoff valve",
+   "aliases": [
+    "Gas safety shutoff valve",
+    "SSOV",
+    "Emergency gas shutoff valve",
+    "Automatic gas shutoff valve",
+    "Gas block valve"
+   ],
+   "function": "A fast, fail-safe automatic valve that stops the gas supply to the engine on shutdown, emergency stop, gas leak or fault signals.",
+   "how_it_works": "It is held open by an energised actuator (solenoid, motor or latched mechanism). When the signal or power is lost, a spring or stored energy closes it quickly. It is controlled by the engine controller and safety chain: emergency stop, gas detector, overspeed and other trips. Some have a proof-of-closure switch that tells the controller the valve is shut. Often two are fitted in series.",
+   "failure_modes": [
+    "Fails to open because of power, coil or actuator fault",
+    "Fails to close fully or leaks through the seat",
+    "Sticking from dirt or wear",
+    "Proof-of-closure switch faulty or misadjusted",
+    "Spring weak or broken",
+    "Needs manual reset and was not reset",
+    "Wiring fault"
+   ],
+   "symptoms": [
+    "Engine will not start, with a gas valve or proof of closure alarm",
+    "Gas continues to reach the engine after shutdown",
+    "Engine runs on after stop",
+    "Valve trips unexpectedly",
+    "Gas leak test fails when closed",
+    "Slow stop"
+   ],
+   "not_the_part": "A valve that will not open may be held closed by a real active shutdown, a manual reset not done, missing voltage or a failed proof-of-closure circuit, so check the controller and wiring first. A valve that does not seal may be dirt on the seat from a failed gas filter.",
+   "basic_test": {
+    "tools": [
+     "Eyes",
+     "Ears",
+     "Basic multimeter",
+     "Approved leak detector fluid"
+    ],
+    "steps": [
+     "Check the controller for active alarms or shutdowns and clear real causes first.",
+     "Check any manual reset on the valve is in the set position.",
+     "Inspect the connector and wiring for damage.",
+     "Command a start and listen for the valve to open.",
+     "Command a stop and listen for the valve to close promptly.",
+     "Check the valve body and joints with leak detector fluid."
+    ],
+    "pass": "Valve opens on command, closes promptly on stop, no alarms and no leaks.",
+    "fail_means": "No opening with proper voltage at the valve points to the valve actuator. No voltage means a control or interlock fault: find the cause, never bypass it. Slow or incomplete closing means the valve needs replacing or overhaul."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Calibrated gas gauges",
+     "Leak tightness test equipment",
+     "Controller diagnostic software"
+    ],
+    "steps": [
+     "Read the valve command and feedback signals in the controller software.",
+     "Measure the voltage at the actuator while commanded, with proper precautions.",
+     "Check the proof-of-closure and open switches change state at the correct times.",
+     "Time the closing after the signal is removed and compare to the manufacturer's value for this model.",
+     "Perform a seat leak test with the gas train closed, following the manufacturer's procedure.",
+     "Confirm that every trip input (e-stop, gas detector, overspeed) closes the valve."
+    ],
+    "pass": "Correct signals, timed closing within the manufacturer's value, no seat leakage, and all trips close the valve.",
+    "fail_means": "Command present but valve not moving means actuator or valve failure. Feedback wrong with valve moving correctly means a switch or wiring fault. Seat leakage means replace or overhaul. Trips that do not close the valve are a serious safety defect: keep the set out of service until fixed."
+   },
+   "applies_to": "Natural gas engines of all sizes. Small sets may use a simple solenoid, larger sets use a motorised or pilot-operated SSOV, often in double-block-and-vent arrangements per local gas regulations.",
+   "safety": [
+    "Gas is flammable and explosive; no flames or sparks.",
+    "Never disable, bypass or tie open a safety shutoff valve.",
+    "Isolate gas and electrical supply and lock out before work.",
+    "Test closure and trips after any repair.",
+    "Only authorised gas persons may work on the gas train.",
+    "Ventilate before opening pipework."
+   ],
+   "id": "gas/gas-shutoff-valve",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas pressure switch",
+   "aliases": [
+    "Gas pressure sensor switch",
+    "Low gas pressure switch",
+    "High gas pressure switch",
+    "Gas pressure transmitter (if analogue)",
+    "Gas proving switch"
+   ],
+   "function": "Senses gas pressure in the gas train and signals the controller when the pressure is too low or too high, or proves that a valve has sealed.",
+   "how_it_works": "Gas pressure acts on a diaphragm or piston against a spring. At the set point, the movement operates a contact (normally open or closed). The controller reads the contact and raises an alarm or trips the engine. Low pressure switches protect against loss of supply, and high pressure switches protect against regulator failure. The set point is adjustable on many types. An analogue transmitter gives a signal proportional to pressure instead.",
+   "failure_modes": [
+    "Diaphragm leak or fatigue",
+    "Set point drift or wrong setting",
+    "Contacts burned, stuck or corroded",
+    "Blocked sensing port",
+    "Wiring open or shorted",
+    "Moisture in the switch",
+    "Transmitter output drift"
+   ],
+   "symptoms": [
+    "False low or high gas pressure alarms",
+    "Engine will not start or trips on gas pressure",
+    "No alarm when pressure is really out of range",
+    "Intermittent trips",
+    "Controller shows wrong reading"
+   ],
+   "not_the_part": "A pressure alarm may be real. Check the gas pressure with a gauge first. If the gauge shows normal pressure and the switch still signals a fault, suspect the switch, its wiring or its setting. A blocked sensing port or tubing can also cause a false reading.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Pressure gauge or manometer at the same point"
+    ],
+    "steps": [
+     "Read the real gas pressure on a gauge at the same point.",
+     "Check the switch, its sensing port and its wiring are in good condition.",
+     "With the set stopped and electrically isolated, disconnect the switch wires.",
+     "Measure continuity across the switch contacts.",
+     "Compare the contact state with the actual pressure and the switch's normal state."
+    ],
+    "pass": "The contact state matches the real pressure and the switch's normal state, and the wiring is intact.",
+    "fail_means": "A contact state wrong for the real pressure means a faulty or wrongly set switch. A correct switch with a fault at the controller points to wiring or the controller input. Never adjust or bypass the switch to clear a trip."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure calibrator or hand pump with reference gauge",
+     "Multimeter",
+     "Controller diagnostic software"
+    ],
+    "steps": [
+     "Isolate the switch from the gas train per the procedure and fit it to a calibrator.",
+     "Apply pressure slowly and note the pressure at which the contact changes.",
+     "Reduce the pressure and note the reset point.",
+     "Compare with the manufacturer's value for this model, including hysteresis.",
+     "For transmitters, check the output signal at several pressures.",
+     "Check the live reading in the controller against a reference gauge."
+    ],
+    "pass": "Switch operates and resets at the manufacturer's values for this model, and transmitter output tracks the reference gauge.",
+    "fail_means": "Operation outside tolerance means replace or recalibrate the switch if the manufacturer allows. Correct operation on the bench with wrong readings on site points to wiring, the sensing line or the controller input. Never widen set points to stop trips."
+   },
+   "applies_to": "All natural gas engines. Some have separate low and high pressure switches, some a single transmitter feeding the controller. Set points depend on the supply type and train design.",
+   "safety": [
+    "Gas is flammable and explosive; no flames or sparks.",
+    "Isolate and vent the gas line before removing the switch.",
+    "Check for leaks after refitting.",
+    "Isolate and lock out electrical supply before disconnecting wires.",
+    "Do not bypass or alter a pressure switch to avoid a shutdown.",
+    "Only authorised gas persons may work on the gas train."
+   ],
+   "id": "gas/gas-pressure-switch",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas mixer",
+   "aliases": [
+    "Gas-air mixer",
+    "Venturi mixer",
+    "Carburettor (gas)",
+    "Gas carburetor",
+    "Mixing venturi"
+   ],
+   "function": "Blends gas with intake air in the correct proportion before the mixture enters the engine cylinders.",
+   "how_it_works": "Air flowing through a venturi creates a low pressure that draws gas in from the regulator through a metering orifice or valve. Gas flow rises with airflow so the mixture ratio is kept roughly constant. The mixture ratio is fine-tuned by a mixture screw, metering valve or the electronic control. It depends on the regulator's gas pressure, a clean air filter, and on the throttle and turbocharger downstream. It is fitted before the throttle, or before the turbocharger on some engines.",
+   "failure_modes": [
+    "Dirt or deposits in the venturi or gas ports",
+    "Damaged or loose mixer or gaskets, leaking air",
+    "Wrong or drifting mixture adjustment",
+    "Blocked or restricted air filter",
+    "Backfire damage",
+    "Cracked housing",
+    "Gas supply pressure wrong"
+   ],
+   "symptoms": [
+    "Hard starting",
+    "Rough running, misfire, hunting",
+    "Rich mixture: black or smoky exhaust, high gas use, high CO",
+    "Lean mixture: backfires, lack of power, overheating, high exhaust temperature",
+    "Loss of power",
+    "Backfire through the intake"
+   ],
+   "not_the_part": "Rich or lean running may be caused by wrong gas pressure from the regulator, a blocked air filter, faulty oxygen sensor or ignition problems. Check gas pressure, air filter, ignition and sensors before adjusting or replacing the mixer. Changing the mixer setting to compensate for another fault hides the real cause.",
+   "basic_test": {
+    "tools": [
+     "Eyes",
+     "Torch",
+     "Basic hand tools",
+     "Manometer or gauge"
+    ],
+    "steps": [
+     "Stop the engine and close the gas inlet valve.",
+     "Check the air filter and intake pipes for blockage or leaks.",
+     "Inspect the mixer body, hoses and clamps for cracks and loose joints.",
+     "Remove the mixer per the manual and check the venturi and gas ports for deposits.",
+     "Refit it with good gaskets.",
+     "Check the gas pressure at the regulator outlet while the engine runs."
+    ],
+    "pass": "Mixer is clean, undamaged and tight, the air filter is clear, and the gas pressure at the regulator outlet is the manufacturer's value for this model.",
+    "fail_means": "Deposits or damage mean cleaning or replacing the mixer. Wrong gas pressure means a regulator or supply fault. If the mixer is clean and all else is correct, the mixture setting or control system needs checking by an expert."
+   },
+   "expert_test": {
+    "tools": [
+     "Exhaust gas analyser",
+     "Calibrated gas pressure gauge",
+     "Diagnostic software",
+     "Manifold pressure gauge"
+    ],
+    "steps": [
+     "Run the engine at warm steady load.",
+     "Measure exhaust O2, CO and NOx per the manufacturer's method.",
+     "Check gas pressure into the mixer and manifold pressure.",
+     "Compare the readings with the manufacturer's values for this model.",
+     "Check the lambda or air-fuel ratio control in the diagnostic software.",
+     "Adjust the mixer only per the manufacturer's procedure with the analyser connected."
+    ],
+    "pass": "Exhaust readings and air-fuel ratio are within the manufacturer's values for this model at all loads, with stable running.",
+    "fail_means": "Rich or lean readings with correct gas pressure, clean filter and good sensors point to the mixer or its adjustment. Fix the cause of the fault, not just the setting. Readings out of range only at some loads may point to the regulator or metering valve."
+   },
+   "applies_to": "Natural gas spark-ignited engines with venturi mixers. Engines with port injection or electronic gas metering may not have a mixer, or use a simple one. Dual-fuel engines use a different system.",
+   "safety": [
+    "Gas is flammable and explosive; no flames or sparks.",
+    "Close the gas inlet valve and vent before removal.",
+    "Backfire can damage the intake and injure: keep clear of intake explosion relief panels.",
+    "Do not run the engine with the air filter or intake removed.",
+    "Hot surfaces and moving parts when testing.",
+    "Exhaust gas contains carbon monoxide: ventilate when measuring."
+   ],
+   "id": "gas/gas-mixer",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas metering valve",
+   "aliases": [
+    "Gas control valve",
+    "Gas proportional valve",
+    "Gas fuel metering valve",
+    "Electronic gas throttle",
+    "Stepper gas valve"
+   ],
+   "function": "Controls the amount of gas flowing to the mixer or intake, so that the air-fuel ratio and engine load are managed by the engine control unit.",
+   "how_it_works": "An electronic actuator (stepper motor, proportional solenoid or DC motor) moves a valve to change the flow area. The engine control unit (ECU) commands the position from the speed demand, load, and feedback from sensors such as the lambda (oxygen) sensor, manifold pressure and temperature. It needs a steady regulated gas pressure, power and a signal. Some give position feedback. The mixer or injectors depend on it.",
+   "failure_modes": [
+    "Actuator motor or coil fault",
+    "Valve sticking from dirt or deposits",
+    "Position feedback sensor fault",
+    "Wiring open or short, connector corrosion",
+    "Wrong or unstable gas pressure",
+    "Worn or leaking seat",
+    "Calibration lost after replacement"
+   ],
+   "symptoms": [
+    "Engine hunts or surges",
+    "Rich or lean running, wrong exhaust readings",
+    "Poor load response, speed droop",
+    "Hard starting or stalls",
+    "Fault code for gas valve or position error",
+    "Power loss"
+   ],
+   "not_the_part": "Hunting or wrong mixture may come from the gas pressure, the governor, a faulty lambda or manifold sensor or the air filter. Check the gas pressure and sensor readings before blaming the valve. A fault code for position error can be wiring or supply rather than the valve itself.",
+   "basic_test": {
+    "tools": [
+     "Eyes",
+     "Basic multimeter",
+     "Diagnostic software or controller display if available"
+    ],
+    "steps": [
+     "Check the connector and wiring for damage, corrosion and loose pins.",
+     "Check the controller for gas valve fault codes and note them.",
+     "With the set stopped, isolated and locked out, measure the coil or motor winding resistance across the terminals.",
+     "Compare it with the manufacturer's value for this model.",
+     "Check the supply voltage at the connector when commanded, with proper precautions.",
+     "Check the gas pressure at the regulator outlet."
+    ],
+    "pass": "No fault codes, wiring intact, winding resistance within the manufacturer's value for this model, correct supply, and correct gas pressure.",
+    "fail_means": "Open or shorted winding means a faulty actuator. No supply or signal means a wiring or ECU problem. Wrong gas pressure means a regulator or supply fault. A good winding does not prove the valve moves properly: use the expert test."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Multimeter",
+     "Oscilloscope",
+     "Calibrated gas pressure gauge",
+     "Exhaust gas analyser"
+    ],
+    "steps": [
+     "Read the valve command and actual position in the software.",
+     "Run the actuator test function if the software offers one and the engine is stopped and safe.",
+     "Check the position tracks the command smoothly through its range.",
+     "Check the drive signals and position feedback with a multimeter or oscilloscope.",
+     "With the engine running, check gas pressure into the valve and the exhaust readings.",
+     "Compare the results with the manufacturer's values for this model."
+    ],
+    "pass": "Position follows command smoothly with no errors, signals are clean, gas pressure is stable, and exhaust readings are within the manufacturer's values for this model.",
+    "fail_means": "Position not following command with good signals and supply means a stuck or failed valve: clean or replace it. A bad feedback signal with good movement means a sensor fault. After replacement, perform the calibration or adaptation procedure from the manufacturer. Rule out gas pressure and sensor faults first."
+   },
+   "applies_to": "Natural gas engines with electronic gas control, including lean-burn and stoichiometric engines. Engines with a simple mechanical mixer and manual screw do not have this part. Port-injected engines use injectors instead of, or as well as, a central valve.",
+   "safety": [
+    "Gas is flammable and explosive; no flames or sparks.",
+    "Close the gas inlet valve, vent and lock out before removing the valve.",
+    "Isolate the battery and the electrical supply before disconnecting wiring.",
+    "Do not move the actuator by hand with gas present unless the manual allows it.",
+    "Check for leaks after refitting using detector fluid, never a flame.",
+    "Only authorised gas persons may work on the gas train."
+   ],
+   "id": "gas/gas-metering-valve",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Air-fuel ratio controller",
+   "aliases": [
+    "AFR controller",
+    "lambda controller",
+    "air-fuel ratio control",
+    "fuel-air ratio controller",
+    "mixture controller"
+   ],
+   "function": "Keeps the air-to-gas mixture at the correct ratio for the engine so it runs cleanly, within emissions limits and without knock or misfire. It adjusts the gas flow or mixture as load, gas quality and air conditions change.",
+   "how_it_works": "The controller reads feedback from one or more oxygen (lambda) sensors in the exhaust, and on some engines also manifold pressure, temperature, speed and load signals. It compares the reading with a target stored for the operating point and trims the gas flow through a stepper-motor or proportional gas valve or mixer, or adjusts the throttle or turbo bypass. It needs a clean, correct power supply, good sensor signals, a working actuator and a gas supply at stable pressure. The engine controller, knock and misfire detection and emissions performance all depend on it. Some engines use open-loop maps with only a trim, others full closed-loop control. Many sensors need warm-up before closed-loop starts.",
+   "failure_modes": [
+    "Exhaust oxygen sensor aged, contaminated or open or short circuit",
+    "Sensor wiring damaged, loose connector or corroded pin",
+    "Actuator or gas valve stuck, worn or with failed coil or stepper motor",
+    "Controller internal fault or corrupted settings",
+    "Wrong or changed settings or calibration after service",
+    "Exhaust leak before the sensor giving false lean reading",
+    "Power supply or earth fault causing unstable readings"
+   ],
+   "symptoms": [
+    "Rough running, hunting speed or unstable load",
+    "Rich or lean alarm or fault codes",
+    "High exhaust emissions or failed emissions test",
+    "Knock, detonation or misfire",
+    "Hard starting or stalling on load change",
+    "High gas consumption",
+    "Mixture trim at its limit in the software"
+   ],
+   "not_the_part": "Poor mixture does not always mean the controller is bad. Check first for low or unstable gas pressure, a blocked air filter, a leaking inlet or exhaust joint, a worn or dirty gas regulator, wrong gas quality, bad spark plugs or ignition, and engine mechanical faults. If the trim is pinned at its limit while the sensor reads sensibly, the cause is usually outside the controller, such as supply, air or leaks. A fault code for the sensor circuit points to wiring or the sensor before the controller.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Basic multimeter",
+     "Manufacturer's wiring diagram",
+     "Manual for the model"
+    ],
+    "steps": [
+     "Stop the engine and make sure it is safe to approach.",
+     "Look at the controller, sensor and actuator wiring for damage, heat, chafing, water or loose connectors.",
+     "Check the air filter and look for leaks at inlet joints and exhaust joints near the sensor.",
+     "Check the battery and controller supply voltage against the manufacturer's value for this model.",
+     "Read the controller display for active alarms and note them.",
+     "With the engine stopped and isolated, gently check the connectors on the sensor and actuator for tightness and corrosion.",
+     "Restart if safe and watch the display for stable readings and an engine that runs smoothly."
+    ],
+    "pass": "Wiring and connectors are sound, supply voltage is within the manufacturer's value, no air or exhaust leaks, no active alarms, and the engine runs smoothly with stable readings.",
+    "fail_means": "Damaged wiring or low supply voltage must be repaired first. Leaks must be sealed. If alarms remain with good wiring, supply and gas pressure, go to the expert test. Do not adjust or disable the controller to hide the alarm."
+   },
+   "expert_test": {
+    "tools": [
+     "Manufacturer's diagnostic software",
+     "Multimeter",
+     "Oscilloscope",
+     "Exhaust gas analyser",
+     "Gas pressure gauge"
+    ],
+    "steps": [
+     "Connect the diagnostic software and record fault codes, trim values and live sensor data.",
+     "Check the gas supply pressure at the engine inlet against the manufacturer's value for this model, with the engine running under load.",
+     "Use the gas analyser at the exhaust to measure oxygen and emissions and compare with the controller's reading.",
+     "With the engine stopped and battery isolated, check sensor heater circuit resistance and wiring continuity against the manufacturer's values.",
+     "With the engine running, check the sensor signal, using the oscilloscope if needed, for correct response and switching when mixture is changed within safe limits.",
+     "Use the software actuator test, where supported, to move the gas valve or mixer and confirm it responds and the feedback follows.",
+     "Compare the stored settings with the manufacturer's values for this model and check the controller supply and earth under load."
+    ],
+    "pass": "Gas pressure is stable and within the manufacturer's value, the sensor signal and heater circuit are correct, the actuator responds to commands, settings match the manufacturer's values, and the analyser reading agrees with the controller reading.",
+    "fail_means": "A sensor that is slow, stuck or reads differently from the analyser is likely faulty once wiring, exhaust leaks and supply are ruled out. An actuator that does not respond with a good supply and wiring is faulty. If all inputs and outputs are correct but control is wrong, suspect the controller or its settings and consult the manufacturer."
+   },
+   "applies_to": "Natural gas spark-ignited engines, mainly lean-burn and rich-burn types. Rich-burn engines with a three-way catalyst usually use closed-loop lambda control around stoichiometric. Lean-burn engines use a lean target with additional control using manifold, knock and power signals. Systems differ between manufacturers.",
+   "safety": [
+    "Gas leak risk: never test for leaks with a flame, use approved leak detection fluid or a gas detector",
+    "Exhaust components and sensors are very hot, allow to cool or wear gloves",
+    "Exhaust gases contain carbon monoxide, work only with good ventilation",
+    "Isolate and lock out the set and disconnect the battery before touching wiring or connectors",
+    "Rotating parts and the starter can start unexpectedly, keep hands clear",
+    "Do not bypass or disable any protection, alarm or shutdown while diagnosing",
+    "Run adjustments only within the manufacturer's procedure and limits"
+   ],
+   "id": "gas/air-fuel-ratio-controller",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas detection equipment",
+   "aliases": [
+    "gas detector",
+    "gas leak detector",
+    "methane detector",
+    "LEL detector",
+    "gas sensor",
+    "gas alarm system"
+   ],
+   "function": "Detects gas in the air of the generator room or enclosure and gives an alarm, and where fitted a safe shutdown and gas valve closure, before the gas can reach a dangerous level.",
+   "how_it_works": "A sensor, often catalytic bead or infrared for methane, measures gas concentration as a percentage of the lower explosive limit. A controller or transmitter compares the signal with alarm and shutdown setpoints and operates alarms, ventilation, shutdown and the gas isolation valves through relays or outputs. It needs a stable supply, a correctly placed sensor (natural gas is lighter than air so sensors are normally mounted high), clean sensor air access and regular calibration with test gas. The engine controller, gas safety valves and ventilation system can depend on its outputs. Sensors drift and age and must be checked on the schedule the manufacturer sets.",
+   "failure_modes": [
+    "Sensor aged, drifting or poisoned by silicones, solvents or sulphur compounds",
+    "Sensor blocked by dirt, water or paint",
+    "Loss of calibration",
+    "Failed supply or battery backup",
+    "Wiring open or short circuit, or loose terminals",
+    "Failed relay or output to the alarm or shutdown",
+    "Controller or transmitter fault",
+    "Sensor in the wrong position or knocked out of place"
+   ],
+   "symptoms": [
+    "False gas alarms, or alarms that come and go",
+    "No alarm when test gas is applied",
+    "Fault or sensor failure indication on the controller",
+    "Reading that will not return to zero",
+    "Unexpected shutdown or gas valve closure",
+    "Slow response to test gas",
+    "Alarm with no gas present after maintenance or cleaning work"
+   ],
+   "not_the_part": "An alarm may be a real gas leak. Always treat any alarm as real until proven otherwise. False alarms can come from solvents, cleaning sprays, exhaust, battery gases, humidity or temperature, or electrical interference, not only a bad sensor. A fault indication with a good sensor often points to wiring or supply. A failing response to test gas can be due to a wrong gas type, expired test gas or a blocked sensor cap, not only a failed sensor.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Approved portable gas detector",
+     "Manufacturer's manual",
+     "Basic multimeter"
+    ],
+    "steps": [
+     "If an alarm is active, treat it as real: stop work, remove ignition sources, ventilate and leave the area as the site procedure says.",
+     "Only when the area is confirmed safe with an approved portable detector, look at the sensor and controller for damage, dirt, paint, water and loose wiring.",
+     "Check the controller display for power on, healthy status and any fault message.",
+     "Check the supply voltage at the controller against the manufacturer's value for this model.",
+     "Press the test or reset button if fitted and confirm the lamp and alarm work.",
+     "Check the sensor is in the position and height shown in the installation drawing.",
+     "Check the calibration date label and note if it is overdue."
+    ],
+    "pass": "Controller is powered, shows healthy status, the test function works, the sensor is clean, in position and in date for calibration.",
+    "fail_means": "No power or a fault message points first to supply and wiring. An overdue calibration means the unit cannot be trusted until it is calibrated. A dirty or damaged sensor must be cleaned or replaced as the manufacturer says. A persistent gas alarm needs the leak found and fixed, not the alarm silenced."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated test gas with regulator and cap",
+     "Multimeter",
+     "Manufacturer's calibration kit or software",
+     "Approved portable gas detector",
+     "Loop calibrator where 4-20 mA is used"
+    ],
+    "steps": [
+     "Confirm the area is gas free with an approved portable detector before opening or testing.",
+     "Check supply voltage and earth at the controller against the manufacturer's value.",
+     "Check that the test gas type and concentration and its expiry date match the manufacturer's calibration instructions.",
+     "Apply zero gas or clean air and record the reading and adjust zero if the manufacturer allows.",
+     "Apply the test gas at the specified flow and record the response and time to reach the reading.",
+     "Adjust span following the manufacturer's procedure and record the result.",
+     "Check that alarm, shutdown, ventilation and gas valve outputs operate at the setpoints, with the permission of the site and without bypassing any protection.",
+     "On 4-20 mA loops, check the signal at zero and span against the manufacturer's values and check wiring continuity."
+    ],
+    "pass": "Sensor reads zero in clean air, responds correctly and in time to test gas, can be spanned within the manufacturer's limits, and all alarm and shutdown outputs operate at the correct setpoints.",
+    "fail_means": "A sensor that cannot be zeroed or spanned within limits, or is slow, is at end of life or poisoned and must be replaced. If the sensor is correct but outputs do not operate, check relays, wiring and the controller. Setpoints that differ from the manufacturer's values must be corrected and recorded."
+   },
+   "applies_to": "Natural gas and other gas-fuelled engine rooms and enclosures. Sensor type (catalytic, infrared, electrochemical) and mounting position differ with gas type and layout. Natural gas is lighter than air so detectors are usually high, while heavier gases such as LPG need low detectors. Some sets have an integrated detector, others a separate site system.",
+   "safety": [
+    "Treat every gas alarm as a real leak until proven otherwise",
+    "Remove ignition sources and do not operate switches, phones or tools that may spark in a suspected gas area",
+    "Never test for leaks with a flame",
+    "Use only approved gas detectors and test equipment for hazardous areas",
+    "Test gas can be toxic or flammable, use in ventilated areas and store correctly",
+    "Do not bypass, inhibit or disable a gas detector or its shutdown outputs to keep the set running",
+    "Follow site permit-to-work and hazardous area rules",
+    "Isolate and lock out the electrical supply before working on wiring"
+   ],
+   "id": "gas/gas-detection-equipment",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Gas train safety system",
+   "aliases": [
+    "gas train",
+    "gas valve train",
+    "gas regulating and safety train",
+    "fuel gas train",
+    "gas safety shut-off valves",
+    "double block and bleed"
+   ],
+   "function": "Supplies gas to the engine at the correct pressure and shuts off the supply safely and positively when the engine stops, or when a fault or unsafe condition is detected.",
+   "how_it_works": "The train usually has a manual isolation valve, a filter or strainer, a pressure regulator, pressure switches for low and high pressure, two safety shut-off valves in series (often with a vent valve between them for double block and bleed), and sometimes a valve proving system that tests for leaks. The controller opens the shut-off valves when the start sequence allows and closes them on stop, emergency stop or alarm such as gas detection, overspeed or flame or ignition failure. The valves are usually spring-closed, electrically opened solenoid or actuator types, so loss of power closes them. The regulator holds outlet pressure steady against changes in flow and inlet pressure. The pressure switches and proving system feed the controller safety logic. Engine starting, mixture control and safe shutdown all depend on this train.",
+   "failure_modes": [
+    "Shut-off valve not sealing due to dirt, damaged seat or worn seal, giving internal leakage",
+    "Shut-off valve not opening due to failed coil, sticking, low supply or wiring fault",
+    "Regulator diaphragm worn or ruptured, or wrong or drifting outlet pressure",
+    "Blocked filter or strainer causing low pressure",
+    "Pressure switch drifted, stuck, wrongly set or wiring fault",
+    "Valve proving fault or leak found by the proving system",
+    "External leaks at joints, fittings or vent lines",
+    "Blocked or damaged vent line",
+    "Controller or relay output fault"
+   ],
+   "symptoms": [
+    "Engine does not start, with a gas pressure, valve proving or valve fault alarm",
+    "Low or high gas pressure alarm or trip",
+    "Engine loses power or surges under load because of pressure drop",
+    "Gas smell, or gas detector alarm",
+    "Valve proving failure at each start",
+    "Valves clicking but no gas flow",
+    "Gas continuing to reach the engine after stop",
+    "Regulator vent gas smell indicating a diaphragm leak"
+   ],
+   "not_the_part": "A pressure alarm or low gas often comes from the site supply, a closed upstream valve, a blocked filter or an undersized line rather than the train itself. A valve that does not open may have no command because of an unmet start condition such as an active alarm, or a wiring or supply fault, not a failed valve. A proving failure may be a real leak in joints downstream of the valve. A pressure switch alarm may be a setting or wiring fault. Never assume the safety train is faulty and never bypass it.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Approved portable gas detector",
+     "Approved leak detection fluid",
+     "Basic multimeter",
+     "Manufacturer's manual and diagrams"
+    ],
+    "steps": [
+     "Check the manual isolation valve is open and the site gas supply is on.",
+     "Look over the train for damage, corrosion, loose fittings, blocked vent lines and wiring problems.",
+     "Use the approved portable gas detector around joints and vents and never use a flame.",
+     "Apply approved leak detection fluid to accessible joints with the train pressurised and look for bubbles.",
+     "Read the inlet and outlet pressure gauges where fitted and compare with the manufacturer's value for this model.",
+     "Check the filter differential gauge or indicator where fitted for blockage.",
+     "Read the controller alarms and note the active gas, pressure and valve faults.",
+     "With the set stopped, listen for the valves to click when the controller commands them to open during a start attempt, only as the site procedure allows."
+    ],
+    "pass": "No leaks, isolation valve open, pressures within the manufacturer's values, filter clear, no active train alarms, and the valves operate when commanded.",
+    "fail_means": "Any leak means stop and isolate the gas and repair before continuing. Low pressure with a blocked filter means service the filter. Low inlet pressure points to the site supply. Valves that do not operate need a supply and wiring check before the expert test. Do not bypass pressure switches or valves."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated pressure gauges and manometer",
+     "Multimeter",
+     "Hand pump or pressure calibrator for switch testing",
+     "Approved gas detector and leak detection fluid",
+     "Diagnostic software",
+     "Insulation tester only on isolated coils where the manufacturer allows"
+    ],
+    "steps": [
+     "Isolate and lock out the gas and electrical supply, vent as the manufacturer's procedure states, and confirm the area is gas free.",
+     "Check the coil resistance of each shut-off valve and vent valve with the supply isolated and compare with the manufacturer's value.",
+     "Check the coil supply voltage during a start command with the supply restored and safe precautions.",
+     "Measure inlet and outlet pressure with calibrated gauges at the specified test points under no flow, start and load conditions and compare with the manufacturer's values.",
+     "Check the regulator lock-up and response against the manufacturer's procedure.",
+     "Test each pressure switch with a calibrator or pump and confirm it operates at the manufacturer's setpoint and that the controller sees the change.",
+     "Run the valve proving test and confirm the manufacturer's leak test passes, using the software to view the proving sequence.",
+     "Test the leak tightness of each shut-off valve using the manufacturer's method and check the vent line is clear and discharges safely outside.",
+     "Confirm the safety shutdown inputs close the valves, such as emergency stop and gas detection, using the site's permitted test procedure."
+    ],
+    "pass": "Coil values and supply voltages are correct, valves open and close fully and seal tight, regulator holds the manufacturer's outlet pressure, switches operate at the correct setpoints, proving passes and shutdown inputs close the valves.",
+    "fail_means": "A valve with a good supply and coil that does not open or does not seal is faulty and must be replaced or serviced as the manufacturer says. A drifting regulator or ruptured diaphragm needs repair or replacement. A pressure switch out of tolerance must be reset or replaced to the manufacturer's value. If components are good but proving fails, look for leaks downstream and in wiring or controller logic."
+   },
+   "applies_to": "Natural gas engines and gas gensets generally. Layout varies with engine size and local codes: small engines may have a simple regulator and single solenoid valve with additional safeguards, larger engines use double block and bleed with proving. Regulation and required components depend on the site and standards, so follow the manufacturer's and local requirements.",
+   "safety": [
+    "Gas is flammable and explosive: remove ignition sources and never test with a flame",
+    "Isolate and lock out the gas supply and vent in line with the site procedure before opening any part",
+    "Work only in well-ventilated areas and use an approved gas detector",
+    "Use non-sparking tools and anti-static precautions in hazardous areas",
+    "Never bypass, jumper, wedge open or disable any safety valve, pressure switch, proving or shutdown",
+    "Vent lines must discharge to a safe outdoor location",
+    "Isolate and lock out electrical supply before testing coils, and disconnect the battery",
+    "Only competent, authorised gas-trained persons should open or repair the gas train",
+    "Re-test for leaks after any work before returning to service"
+   ],
+   "id": "gas/gas-train-safety-system",
+   "system": "gas",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

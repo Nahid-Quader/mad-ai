@@ -1,0 +1,1752 @@
+{
+ "system": "fuel",
+ "title": "Fuel system (diesel and common parts)",
+ "records": [
+  {
+   "name": "Fuel tank",
+   "aliases": [
+    "Day tank",
+    "Base tank",
+    "Belly tank",
+    "Storage tank"
+   ],
+   "function": "Stores the diesel fuel for the engine and lets dirt and water settle out before the fuel goes to the engine.",
+   "how_it_works": "Fuel is drawn from a pickup pipe set a little above the tank floor, so sludge and water stay below it. The tank has a fill point, a vent, a drain point and usually a level sender or gauge. A return line brings back warm excess fuel. A tank higher than the engine gives gravity feed; a lower tank needs a lift pump. Everything downstream (strainer, filter, pump, injectors) depends on clean fuel from the tank.",
+   "failure_modes": [
+    "Water and sludge build up on the floor",
+    "Microbial growth (diesel bug) in stored fuel",
+    "Rust or corrosion inside, flaking into the fuel",
+    "Leak from seam, fitting, drain or sender seal",
+    "Pickup pipe cracked or loose, drawing air",
+    "Level sender or gauge wrong",
+    "Fuel too low so the pickup draws air",
+    "Old or wrong fuel"
+   ],
+   "symptoms": [
+    "Hard starting or stalling with clogged filters again and again",
+    "Loss of power under load",
+    "Black or slimy deposits in filter or bowl",
+    "Water in the separator bowl",
+    "Fuel smell or wet patches under the tank",
+    "Air in the fuel lines after refuelling or on low level",
+    "Gauge not matching the real level"
+   ],
+   "not_the_part": "Poor fuel flow can come from a blocked filter, air leak in a supply pipe, weak lift pump or closed valve rather than the tank. If the fuel at the pickup is clean and the tank is well filled but flow is still weak, look downstream. A wrong gauge reading may be the sender or wiring, so check the real level with a dipstick first.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean clear container",
+     "Dipstick or clean rod",
+     "Spanner for the drain plug"
+    ],
+    "steps": [
+     "Make sure the set is stopped and cannot start, and no flames or sparks are near.",
+     "Check the real fuel level with a dipstick and compare it with the gauge.",
+     "Look around the tank, fittings, seams and drain for wet marks or drips.",
+     "Open the drain slowly into a clean clear container and catch a sample of the lowest fuel.",
+     "Look for water (separate layer), dark sludge or slime.",
+     "Close the drain tight and clean up any spill."
+    ],
+    "pass": "No leaks, level matches the gauge, and the sample is clear with no water or sludge.",
+    "fail_means": "Water, sludge or slime means the tank needs draining and cleaning and the fuel needs treating or replacing, then replace the filters. Leaks mean the tank or fitting needs repair. If the sample is clean but the engine is starved, check the strainer, filter, pipes and lift pump."
+   },
+   "expert_test": {
+    "tools": [
+     "Fuel sampling kit or water finding paste",
+     "Fuel quality lab test or test kit",
+     "Vacuum gauge",
+     "Borescope or inspection port camera",
+     "Calibrated level measuring stick"
+    ],
+    "steps": [
+     "Stop the set and lock out the starting system.",
+     "Take a fuel sample from the bottom and from mid-level using the sampling kit.",
+     "Test for water, particles and microbial contamination with the kit or send the sample to a lab.",
+     "Fit a vacuum gauge in the supply line near the engine and run the set at a known load, noting the reading.",
+     "Compare the vacuum with the manufacturer's maximum for this model.",
+     "Inspect inside the tank if safe with an inspection camera for corrosion, sludge and pickup condition.",
+     "Check the sender against a measured level at several heights."
+    ],
+    "pass": "Fuel meets the manufacturer's quality requirements, supply vacuum is within the manufacturer's limit and the inside of the tank is clean.",
+    "fail_means": "Contaminated fuel means tank cleaning and fuel polishing or replacement. High vacuum with a clean tank points to a blockage downstream, so rule out the strainer, filter and pipes first. A pickup defect or internal corrosion needs repair or replacement of the tank parts."
+   },
+   "applies_to": "Diesel gensets with any injection type. Tanks may be base (belly), day tank or remote storage tank; remote tanks below engine level need a lift or transfer pump, and day tanks often have float controls.",
+   "safety": [
+    "Diesel is flammable: no smoking, flames or sparks near the tank",
+    "Stop the set and prevent starting before opening any drain",
+    "Never enter or weld a tank without proper gas freeing and confined space procedures",
+    "Catch and dispose of spilled fuel properly; spills are a slip and fire risk",
+    "Do not fill a hot running set; avoid overfilling",
+    "Bond and earth when transferring fuel to reduce static"
+   ],
+   "id": "fuel/fuel-tank",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel cap and tank vent",
+   "aliases": [
+    "Filler cap",
+    "Breather",
+    "Vent pipe",
+    "Tank breather"
+   ],
+   "function": "Closes the fill opening and lets air in and out of the tank so fuel can flow freely and pressure does not build up.",
+   "how_it_works": "As fuel is used, air must enter the tank to replace it. The vent (in the cap or a separate pipe) lets air in and out, often with a small filter or one-way valve. If air cannot get in, a vacuum forms and the fuel flow reduces. The vent also lets fuel expand when warm.",
+   "failure_modes": [
+    "Vent or cap breather blocked by dirt, insects or paint",
+    "Vent pipe kinked, crushed or blocked",
+    "Cap seal cracked or missing, letting in water and dirt",
+    "Cap lost or the wrong type fitted",
+    "Vent pipe ends in water or dirt",
+    "Frozen or waxed vent in cold weather"
+   ],
+   "symptoms": [
+    "Engine runs for some time then loses power or stalls, restarts after a rest",
+    "Hiss of air when the cap is opened",
+    "Tank sides pulled in on thin tanks",
+    "Fuel spitting or smell from the cap when hot",
+    "Water in fuel after rain",
+    "Fuel starvation with clean filters and a good lift pump"
+   ],
+   "not_the_part": "Starvation can also be a blocked filter, strainer, air leak or weak lift pump. If loosening the cap clears the problem for a while, the vent is blocked. If loosening makes no difference, look elsewhere. A hiss only shows slight vacuum, which can be normal after the tank cools.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Thin wire or air line for clearing (low pressure only)"
+    ],
+    "steps": [
+     "Stop the set and keep flames away.",
+     "Look at the cap and its seal for cracks or dirt.",
+     "Trace the vent pipe and look for kinks, damage or a blocked end.",
+     "With the set stopped, loosen the cap slowly and listen for a hiss of air.",
+     "If the fault happens when running, repeat the test when the engine has starved, and note whether loosening the cap restores flow.",
+     "Clean the vent opening, refit the cap, and run the set again to see if the problem goes."
+    ],
+    "pass": "Cap seals well, vent pipe is open and clear, and fuel flow does not change when the cap is loosened.",
+    "fail_means": "A strong hiss and restored flow after loosening means the vent is blocked: clear or replace it. A damaged seal means replace the cap. If loosening makes no difference, check the strainer, filters, supply pipes and lift pump."
+   },
+   "expert_test": {
+    "tools": [
+     "Vacuum gauge or manometer",
+     "Low pressure air supply with regulator",
+     "Fuel pressure gauge"
+    ],
+    "steps": [
+     "Stop the set and lock out starting.",
+     "Fit a vacuum gauge in the supply line close to the engine inlet.",
+     "Run the set at load and watch the vacuum over time with the cap fitted.",
+     "Briefly loosen the cap with care and note any drop in vacuum.",
+     "Blow low pressure air through the vent pipe with the tank cap fitted to check the pipe is free, within the manufacturer's limits.",
+     "Compare the readings with the manufacturer's value for this model."
+    ],
+    "pass": "Vacuum stays within the manufacturer's limit and does not change when the cap is loosened; vent passes air freely.",
+    "fail_means": "Vacuum that rises over time and drops when the cap is loosened confirms a blocked vent. If vacuum is high and does not change, the restriction is in the strainer, filter, pipes or pickup."
+   },
+   "applies_to": "All diesel tanks. Some tanks have a vented cap, others have a separate vent pipe, sometimes with a filter or a valve; sealed caps on a vented-pipe tank are normal. Emissions-controlled engines may have a vapour valve system that must be kept as designed.",
+   "safety": [
+    "Fuel vapour is flammable: no flames or sparks near the cap",
+    "Open caps slowly as pressure or vapour may release",
+    "Do not cut, plug or remove emission vapour parts; replace like for like",
+    "Do not use high pressure air on a tank",
+    "Clean up spills at once"
+   ],
+   "id": "fuel/fuel-cap-and-tank-vent",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel supply pipe",
+   "aliases": [
+    "Suction line",
+    "Feed line",
+    "Fuel feed hose",
+    "Low pressure fuel line"
+   ],
+   "function": "Carries fuel from the tank to the lift pump, filters and injection pump or rail.",
+   "how_it_works": "Fuel is drawn through the pipe by the lift pump or flows by gravity. The line is under low pressure or vacuum on the suction side, so any loose joint lets air in rather than fuel out. It passes through the strainer, filter and water separator before the injection equipment. It must be clean, sealed, supported and not kinked.",
+   "failure_modes": [
+    "Air leak at a joint, clip, hose or banjo washer",
+    "Hose perished, cracked or collapsed inside",
+    "Kinked or crushed pipe",
+    "Blocked by debris or sludge",
+    "Rubbing or chafing causing a leak",
+    "Wrong hose type softened by fuel",
+    "Valve at the tank left closed"
+   ],
+   "symptoms": [
+    "Hard starting after standing",
+    "Engine runs rough, hunts or stalls",
+    "Loss of power under load",
+    "Air bubbles in clear sections or the filter bowl",
+    "Fuel drips or wet fittings",
+    "Primer takes many strokes and goes soft"
+   ],
+   "not_the_part": "Air in the fuel can also come from a poor tank pickup, a leaking filter housing seal or a worn lift pump. A blocked filter gives similar starvation. Find where the bubbles appear: bubbles upstream of the filter point to the supply side, bubbles only after a filter point to the filter or return side.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Spanner",
+     "Clear hose or clear fuel bowl",
+     "Hand primer"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Look along the whole supply pipe for wet marks, damage, chafing and kinks.",
+     "Check that the tank valve is fully open.",
+     "Check clips and connections are tight by hand or with a spanner, without overtightening.",
+     "Operate the hand primer and watch any clear section for air bubbles.",
+     "Run the engine only if safe and look again for bubbles or leaks."
+    ],
+    "pass": "Pipe is dry, undamaged and fully open; clear sections show solid fuel with no air.",
+    "fail_means": "Wet joints or bubbles mean a leaking joint or hose: tighten or replace the hose, clip or washer and bleed the system. A pipe that collapses or kinks needs replacing. If the pipe is fine, check the filter, strainer and lift pump."
+   },
+   "expert_test": {
+    "tools": [
+     "Vacuum gauge",
+     "Pressure gauge for low pressure side",
+     "Hand vacuum pump",
+     "Clear test hose"
+    ],
+    "steps": [
+     "Stop the set and lock out starting.",
+     "Fit a vacuum gauge in the supply line before the lift pump.",
+     "Run the engine and note the vacuum at idle and at load.",
+     "Compare with the manufacturer's maximum for this model.",
+     "To find an air leak, temporarily feed the engine from a separate clean container through a clear hose, and see if the bubbles disappear.",
+     "Check the supply pressure after the lift pump against the manufacturer's value."
+    ],
+    "pass": "Vacuum and pressure are within the manufacturer's values with no air in the clear hose.",
+    "fail_means": "High vacuum means a blockage or collapse upstream (tank, valve, strainer, hose). Air with the tank bypassed means a leak in the engine side; air that disappears when the tank is bypassed points to the tank side pipe or pickup. Low pressure after the pump with good supply points to the pump."
+   },
+   "applies_to": "All diesel engines. Suction side is under vacuum and leaks air in; pressure side after the lift pump (and common rail low pressure circuit) leaks fuel out. Pipe and hose type must be fuel rated; rails and high pressure lines are separate parts.",
+   "safety": [
+    "Fuel is flammable: no flames or sparks and keep the area ventilated",
+    "Stop the set and let the engine cool before opening lines",
+    "Catch fuel in a tray and clean up spills",
+    "Never loosen high pressure fuel lines on a cranking or running engine",
+    "Use only fuel-rated hose and approved clips",
+    "Wear eye protection: fuel can spray when a line is opened"
+   ],
+   "id": "fuel/fuel-supply-pipe",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel return pipe",
+   "aliases": [
+    "Return line",
+    "Leak-off line",
+    "Spill line",
+    "Overflow pipe"
+   ],
+   "function": "Carries surplus fuel and injector leak-off back from the engine to the tank, which also carries away heat and air.",
+   "how_it_works": "The injection pump or rail delivers more fuel than needed. Excess fuel, including fuel that cools and lubricates the pump and injectors, flows back to the tank through the return line. An overflow or spill valve sets the low pressure in the system. A blocked return raises pressure in the system; a leaking return lets air in or loses fuel.",
+   "failure_modes": [
+    "Blocked, kinked or crushed return pipe",
+    "Leak at a joint or hose",
+    "Closed valve in the return",
+    "Return pipe in the tank not submerged or loose",
+    "Overflow valve stuck open or closed",
+    "Perished hose",
+    "Restriction from sludge or wax"
+   ],
+   "symptoms": [
+    "Hard starting or erratic running",
+    "Fuel leaks at injector leak-off fittings or pump seals",
+    "Fuel tank overpressure or fuel blowing from the vent",
+    "Fuel getting hot",
+    "Air in the system, poor idle",
+    "Fuel level in a day tank rising or dropping wrongly"
+   ],
+   "not_the_part": "Hot fuel and hunting can also result from a worn injection pump or injectors with high leak-off. Leaks at the pump seal can come from high return pressure (blocked return) or a failed seal. Check that the return flows freely before replacing the pump.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Rag",
+     "Clean container",
+     "Spanner"
+    ],
+    "steps": [
+     "Stop the set and prevent starting.",
+     "Trace the return pipe from the engine to the tank and look for kinks, damage and wet marks.",
+     "Check that any valve in the return line is fully open.",
+     "Disconnect the return at the tank end, only with the engine stopped, and point it into a container.",
+     "Crank briefly or run the engine as the manufacturer allows and watch for a steady flow.",
+     "Refit the pipe with the correct clips and check for leaks."
+    ],
+    "pass": "The pipe is clear and open, and fuel flows steadily into the container with no air spurts.",
+    "fail_means": "Little or no flow means a blockage or closed valve in the return, or a supply problem: check the filter and supply first. Air spurts point to an air leak on the supply side. Leaks at joints mean replace the hose or washers."
+   },
+   "expert_test": {
+    "tools": [
+     "Low pressure gauge",
+     "Measuring jug and stopwatch",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Stop the set and lock out starting.",
+     "Fit a pressure gauge in the return line or overflow valve point as the manufacturer allows.",
+     "Run the engine and note the return pressure.",
+     "Measure the return flow into a jug over a set time at idle if the manufacturer gives a procedure.",
+     "Compare the pressure and flow with the manufacturer's values for this model.",
+     "Check the overflow valve for free movement and sealing."
+    ],
+    "pass": "Return pressure and flow are within the manufacturer's values and the line is free of restriction.",
+    "fail_means": "High pressure means a blockage in the return or a stuck valve. Very high flow may mean worn injectors or pump, but rule out the return line and overflow valve first. Low flow with good supply may mean a pump issue."
+   },
+   "applies_to": "Diesel engines with return lines: inline and rotary pump, unit injector and common rail engines. Common rail returns may be hot and under some pressure; some engines have a day tank return that needs a cooler or float valve.",
+   "safety": [
+    "Fuel is flammable: no flames or sparks",
+    "Return fuel can be hot: let the engine cool",
+    "Never block or restrict a return line",
+    "Stop the engine before disconnecting any line",
+    "Catch fuel in a container and clean up spills",
+    "Do not open high pressure parts on a running or cranking engine"
+   ],
+   "id": "fuel/fuel-return-pipe",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel strainer",
+   "aliases": [
+    "Coarse filter",
+    "Pre-filter",
+    "Gauze filter",
+    "Tank pickup screen",
+    "Inlet screen"
+   ],
+   "function": "Stops larger dirt and debris from entering the fuel system and protects the lift pump and main filter.",
+   "how_it_works": "A fine metal or plastic mesh catches coarse particles as the fuel passes through. It sits in the tank pickup, a bowl before the lift pump, or at a banjo. It is cleaned, not usually replaced. It depends on the fuel quality; as it clogs, flow drops and vacuum rises.",
+   "failure_modes": [
+    "Blocked by sludge, rust or debris",
+    "Mesh torn or damaged letting dirt through",
+    "Seal or gasket leaking air",
+    "Cracked bowl",
+    "Loose fitting letting air in"
+   ],
+   "symptoms": [
+    "Fuel starvation under load",
+    "Engine surges or stalls",
+    "Hard starting",
+    "Air in the lines",
+    "High suction vacuum",
+    "Dirt in the main filter"
+   ],
+   "not_the_part": "Starvation can equally be a blocked main filter, vent, pipe or weak lift pump. Check the strainer only when it is easy to reach; if it is clean, move on to the other parts.",
+   "basic_test": {
+    "tools": [
+     "Spanner",
+     "Clean container",
+     "Torch",
+     "Clean fuel and brush",
+     "Rag"
+    ],
+    "steps": [
+     "Stop the set and prevent starting; let it cool.",
+     "Close the tank valve if fitted, and place a tray under the strainer.",
+     "Remove the strainer cover or bowl and take out the mesh.",
+     "Look at it against the light for blocked areas, tears or dirt.",
+     "Clean it in clean diesel with a soft brush and check the seal.",
+     "Refit with a good seal, open the valve, bleed the system and check for leaks."
+    ],
+    "pass": "The mesh is clean and undamaged, the seal is good and there are no leaks or air after bleeding.",
+    "fail_means": "A blocked or torn mesh needs cleaning or replacing. If the mesh is heavily soiled, the tank needs cleaning. If clean, check the filter, supply pipe and lift pump."
+   },
+   "expert_test": {
+    "tools": [
+     "Vacuum gauge",
+     "Magnifier",
+     "Fuel sample kit"
+    ],
+    "steps": [
+     "Stop the set and lock out starting.",
+     "Fit a vacuum gauge before and after the strainer if the design allows.",
+     "Run the engine at load and compare the readings.",
+     "Compare the pressure drop with the manufacturer's value for this model.",
+     "Remove and inspect the mesh and look at the debris type.",
+     "Send a fuel sample for analysis if debris is unusual."
+    ],
+    "pass": "Pressure drop across the strainer is within the manufacturer's limit and the mesh is intact.",
+    "fail_means": "A high drop means a clogged strainer: clean and find the source. Metal or rubber debris points to a failing pump or hose, so inspect those. A clean strainer with high vacuum means the restriction is elsewhere."
+   },
+   "applies_to": "Diesel engines with a strainer in the tank, bowl or lift pump inlet. Some engines have none; some have a cleanable type, others a sealed unit that is replaced.",
+   "safety": [
+    "Fuel is flammable: no flames or sparks",
+    "Stop the set and let it cool before opening",
+    "Catch spilled fuel and clean up",
+    "Do not run the engine without the strainer or remove it to improve flow",
+    "Refit seals correctly to avoid air leaks and fuel leaks"
+   ],
+   "id": "fuel/fuel-strainer",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel filter",
+   "aliases": [
+    "Main fuel filter",
+    "Fine filter",
+    "Secondary filter",
+    "Spin-on filter",
+    "Cartridge filter"
+   ],
+   "function": "Removes fine particles from the fuel to protect the injection pump and injectors, which have very tight tolerances.",
+   "how_it_works": "Fuel passes through a paper or synthetic element that traps fine particles. It sits after the lift pump or before the injection pump. As it loads with dirt, the restriction rises and flow drops. Some have a water trap or a restriction indicator. The filter is replaced at the manufacturer's interval or when blocked.",
+   "failure_modes": [
+    "Blocked with dirt, wax or microbial growth",
+    "Element torn or bypassing",
+    "Seal or gasket leaking",
+    "Wrong or poor quality filter fitted",
+    "Filter not primed so air gets into the system",
+    "Water saturation swelling the element"
+   ],
+   "symptoms": [
+    "Loss of power under load",
+    "Surging or stalling",
+    "Hard starting",
+    "Black or dirty fuel in the bowl",
+    "Injector or pump wear",
+    "Fuel leaks around the filter",
+    "Restriction indicator showing"
+   ],
+   "not_the_part": "The same symptoms come from a blocked strainer, vent, pipe, a weak lift pump or air leaks. Check pressure or vacuum before and after the filter to be sure, and do not fit a new filter without finding why the old one blocked.",
+   "basic_test": {
+    "tools": [
+     "Filter wrench",
+     "Clean container",
+     "Rag",
+     "Torch",
+     "New filter of the right type"
+    ],
+    "steps": [
+     "Stop the set and prevent starting; let it cool.",
+     "Look at the filter and housing for leaks and the restriction indicator if fitted.",
+     "Check the last change date against the manufacturer's interval.",
+     "Close the fuel valve if fitted, place a tray and remove the filter.",
+     "Look at the old filter and fuel for dirt, water or slime.",
+     "Fit a new filter, lightly oil the seal with clean fuel, tighten as the filter instructions say, then bleed the system and check for leaks."
+    ],
+    "pass": "Filter is clean and in date, there are no leaks, and the engine runs smoothly after bleeding.",
+    "fail_means": "A dirty or slimy filter means contaminated fuel: find the source in the tank. A repeatedly blocked filter needs the tank and fuel dealt with. If the filter is clean and starvation remains, check the strainer, vent, pipes and lift pump."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure gauge",
+     "Vacuum gauge",
+     "Diagnostic software for rail pressure if used",
+     "Fuel sample kit"
+    ],
+    "steps": [
+     "Stop the set and lock out starting.",
+     "Fit gauges before and after the filter, or a vacuum gauge on the inlet side.",
+     "Run the engine at load and record both readings.",
+     "Calculate the difference and compare with the manufacturer's maximum for this model.",
+     "Check fuel pressure at the rail or pump inlet against the manufacturer's value.",
+     "Cut open the used filter to inspect the element and debris."
+    ],
+    "pass": "The pressure drop is within the manufacturer's limit and the element is clean and intact.",
+    "fail_means": "A high drop confirms a blocked filter: replace it and find the cause. Debris in the filter points to the tank or pump. A normal drop with low pressure after the filter points to the lift pump or a restriction elsewhere."
+   },
+   "applies_to": "Diesel engines with one or two filters. Common rail and unit injector engines have much finer filtration and are less tolerant of dirt; some filters are combined with a water separator and a heater.",
+   "safety": [
+    "Fuel is flammable: no flames or sparks",
+    "Stop the set and let it cool before opening",
+    "Never run without a filter or use a filter that does not meet the manufacturer's specification",
+    "Bleed air as the manufacturer instructs",
+    "Never loosen high pressure lines on a running or cranking engine",
+    "Dispose of used filters and fuel correctly"
+   ],
+   "id": "fuel/fuel-filter",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Water separator",
+   "aliases": [
+    "Fuel water separator",
+    "Water trap",
+    "Sedimenter",
+    "Fuel-water separator",
+    "Racor-type filter"
+   ],
+   "function": "Separates free water and heavy dirt from the diesel so water does not reach the injection pump and injectors.",
+   "how_it_works": "Fuel passes through a coalescing element or a settling chamber where water droplets join together and drop into a bowl, because water is heavier than diesel. The water is drained from a valve at the bottom. Some units have a water-in-fuel sensor that lights a warning. It sits between the tank and the lift pump or the main filter.",
+   "failure_modes": [
+    "Bowl full of water, not drained",
+    "Drain valve leaking or stuck",
+    "Water sensor fault or wiring fault giving a false alarm",
+    "Element blocked or saturated",
+    "Cracked bowl or seal leak",
+    "Air leak at the bowl seal",
+    "Microbial growth in the bowl"
+   ],
+   "symptoms": [
+    "Water-in-fuel warning",
+    "Water visible in the bowl",
+    "Hard starting, misfiring or white smoke",
+    "Rusty injectors or pump",
+    "Loss of power",
+    "Fuel leaks at the bowl",
+    "Air in the system"
+   ],
+   "not_the_part": "A water warning can be a faulty sensor or wiring: check the bowl first by eye. Water in the bowl means the tank or its cap needs checking. Starvation may be a blocked element, but also a vent, filter or lift pump issue.",
+   "basic_test": {
+    "tools": [
+     "Clean clear container",
+     "Torch",
+     "Spanner or hand to open the drain",
+     "Rag"
+    ],
+    "steps": [
+     "Stop the set and prevent starting; no flames nearby.",
+     "Look at the bowl with a torch for water (a clear layer at the bottom) and dirt.",
+     "Place a clear container under the drain.",
+     "Open the drain valve slowly until water stops and clean fuel flows, then close it.",
+     "Check the drain and bowl seals for leaks.",
+     "Bleed the system if air got in and check the warning light has cleared."
+    ],
+    "pass": "Little or no water, a clean bowl, no leaks, and the warning light goes out after draining.",
+    "fail_means": "Repeated water means the tank, cap or fuel supply has a water problem: check and clean the tank. A warning light with a dry bowl points to the sensor or wiring. A blocked element needs replacing."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Fuel sample kit",
+     "Pressure and vacuum gauges",
+     "Wiring diagram"
+    ],
+    "steps": [
+     "Stop the set and lock out starting and disconnect the battery for wiring checks.",
+     "Check the water sensor wiring and connector for damage and corrosion.",
+     "Measure the sensor resistance or signal in dry and wet conditions per the manufacturer's data.",
+     "Take a fuel sample from the bowl and the tank bottom and test for water content.",
+     "Measure pressure or vacuum drop across the unit with the engine running.",
+     "Compare all results with the manufacturer's values for this model."
+    ],
+    "pass": "Sensor signal matches the manufacturer's data, fuel water content is within limits and the pressure drop is normal.",
+    "fail_means": "Sensor out of data with a dry bowl means a faulty sensor or wiring: check the wiring first. High water content means the tank or storage needs cleaning. A high pressure drop means replace the element."
+   },
+   "applies_to": "Diesel engines with a separate water separator or a combined filter and separator. Some have a sensor and a heater; small sets may rely on a simple sediment bowl only.",
+   "safety": [
+    "Fuel is flammable: no flames or sparks",
+    "Stop the set before draining",
+    "Drained water-fuel mix must be collected and disposed of properly",
+    "Disconnect the battery before working on sensor wiring",
+    "Do not run the engine with a leaking bowl or without the element",
+    "Do not disable or ignore a water-in-fuel warning"
+   ],
+   "id": "fuel/water-separator",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel hand primer",
+   "aliases": [
+    "Priming pump",
+    "Hand pump",
+    "Bleed pump",
+    "Manual lift pump lever",
+    "Primer bulb"
+   ],
+   "function": "Lets the technician fill the fuel system by hand and push out air after filter changes, running out of fuel or repairs.",
+   "how_it_works": "A small plunger, diaphragm or bulb with non-return valves is worked by hand. Each stroke draws fuel from the tank and pushes it through the filters toward the injection pump. It fits on the lift pump or filter head. It depends on sealed pipes and working valves. A bleed screw lets trapped air out.",
+   "failure_modes": [
+    "Worn or split diaphragm or bulb",
+    "Leaking or stuck non-return valve",
+    "Air leak at the plunger seal",
+    "Plunger stuck or loose",
+    "Cracked housing",
+    "Lift pump cam at full lift so the lever does not move fuel",
+    "Blocked supply upstream"
+   ],
+   "symptoms": [
+    "Primer feels soft or spongy, or does not firm up",
+    "No resistance or no fuel delivered",
+    "Fuel leaks from the primer",
+    "Engine will not prime after filter change",
+    "Fuel drains back and engine hard to restart",
+    "Air keeps appearing in the fuel"
+   ],
+   "not_the_part": "A soft primer may come from an air leak in the supply pipe, a loose filter seal or a blocked supply, not the primer. On a lift pump with a lever, the engine may need turning so the cam is off its peak. Check the whole supply line before blaming the primer.",
+   "basic_test": {
+    "tools": [
+     "Rag",
+     "Spanner",
+     "Clean container",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the set and prevent starting; keep flames away.",
+     "Look at the primer for cracks, leaks and loose fittings.",
+     "Open the bleed screw as the manufacturer instructs.",
+     "Work the primer and feel for firm resistance and a steady flow of fuel from the bleed point.",
+     "Watch the fuel for air bubbles until it runs clear and solid.",
+     "Close the bleed screw, tighten, then wipe up spills and check for leaks."
+    ],
+    "pass": "The primer pumps firmly, fuel flows bubble-free at the bleed point and nothing leaks.",
+    "fail_means": "No flow or a soft feel with a leak-free primer means an air leak or blockage on the supply side: check pipes, strainer, filter and tank valve. Leaks at the primer mean replace its seal or the unit. If the cam blocks the lever, turn the engine over by the approved method and retry."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure gauge",
+     "Vacuum gauge",
+     "Clear test hose"
+    ],
+    "steps": [
+     "Stop the set and lock out starting.",
+     "Fit a low pressure gauge after the primer or filter and a vacuum gauge before it.",
+     "Work the primer at a steady rate and note the pressure each stroke.",
+     "Stop and watch whether pressure holds or falls, which shows valve leakage.",
+     "Use a clear hose on the supply to check for air entering during priming.",
+     "Compare the results with the manufacturer's values for this model."
+    ],
+    "pass": "Pressure builds firmly with each stroke and holds when you stop, with no air in the clear hose.",
+    "fail_means": "Pressure that falls quickly points to a leaking non-return valve in the primer or lift pump. Air in the hose points to a supply leak. Failure to build pressure with a good supply means a failed primer."
+   },
+   "applies_to": "Diesel engines with a hand primer on the lift pump or filter head. Common rail engines often use an electric primer or a bulb and need the manufacturer's bleed procedure; some engines have no primer and use a self-bleeding system.",
+   "safety": [
+    "Fuel is flammable: no flames or sparks",
+    "Stop the set and let it cool before bleeding",
+    "Open bleed screws only on the low pressure side",
+    "Never loosen high pressure lines on a cranking or running engine",
+    "Catch fuel in a tray and wipe up spills",
+    "Wear eye protection: fuel can spray from bleed points"
+   ],
+   "id": "fuel/fuel-hand-primer",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Lift pump",
+   "aliases": [
+    "Feed pump",
+    "Supply pump",
+    "Low-pressure fuel pump",
+    "Priming pump"
+   ],
+   "function": "Draws fuel from the tank through the primary filter and delivers it at low pressure to the injection pump or high-pressure pump.",
+   "how_it_works": "Usually a diaphragm or piston pump driven by an engine camshaft or the injection pump cam, with a hand primer lever on many. Some sets use an electric pump (vane, gear or diaphragm) switched by the controller or oil-pressure/crank signal. Inlet and outlet check valves give one-way flow. The injection equipment depends on its steady, air-free supply.",
+   "failure_modes": [
+    "Worn or split diaphragm",
+    "Stuck or dirty check valves",
+    "Worn drive cam or lever",
+    "Electric pump motor burnt out or brushes worn",
+    "Air leak on suction side",
+    "Blocked inlet strainer",
+    "Blown fuse or failed relay on electric type"
+   ],
+   "symptoms": [
+    "Hard starting or long cranking",
+    "Engine starves and stops under load",
+    "Loss of power at higher load",
+    "Fuel in the engine oil (leaking diaphragm on mechanical type)",
+    "No pump noise at start (electric type)",
+    "Hand primer feels soft or has no resistance"
+   ],
+   "not_the_part": "Starving can also come from an empty or blocked tank pickup, clogged filters, collapsed hose, air leaks or a closed fuel valve. If the pump delivers good flow directly from its outlet but the engine still starves, check filters and downstream. If electric, confirm fuse, relay and supply voltage before blaming the pump.",
+   "basic_test": {
+    "tools": [
+     "Hand primer or clear hose",
+     "Container for fuel",
+     "Spanner",
+     "Basic multimeter (electric type)"
+    ],
+    "steps": [
+     "Check tank has fuel, the fuel valve is open and the filters are not obviously clogged.",
+     "Look along suction lines and fittings for wet spots, cracks or air bubbles.",
+     "Operate the hand primer and note if resistance is firm and the filter bowl or clear hose fills.",
+     "For electric pump, switch on the key or prime and listen for the pump running.",
+     "For electric pump, if silent, check fuse, relay and supply voltage at the pump plug."
+    ],
+    "pass": "Primer gives firm resistance and fuel flows steadily without bubbles; electric pump runs and delivers steady fuel.",
+    "fail_means": "Weak or bubbly flow means check the suction side for air leaks and blocked strainer first; if clear, suspect the pump. No electric run with good voltage at the plug means a failed motor; no voltage means wiring, fuse or relay."
+   },
+   "expert_test": {
+    "tools": [
+     "Low-pressure gauge",
+     "Flow measuring container and timer",
+     "Vacuum gauge",
+     "Multimeter"
+    ],
+    "steps": [
+     "Stop the engine and fit the gauge in the supply line at the pump outlet or filter head, following the manual.",
+     "Fit a vacuum gauge on the suction side if the manual allows.",
+     "Crank or run the engine and read outlet pressure and suction vacuum.",
+     "Measure delivery volume over a timed period at the outlet.",
+     "For electric type, measure supply voltage and current draw while running."
+    ],
+    "pass": "Pressure, vacuum and flow match the manufacturer's value for this model, and are steady under load.",
+    "fail_means": "Low pressure with high vacuum points to a restriction on the suction side. Low pressure with low vacuum points to a worn pump or leaking valves. High current draw means a seizing pump or blocked outlet. Rule out filters and air leaks before replacing."
+   },
+   "applies_to": "Diesel engines with mechanical (camshaft or injection-pump driven) or electric lift pumps; layout varies by engine and injection type.",
+   "safety": [
+    "Fuel is flammable: no flames, sparks or smoking, and wipe up spills.",
+    "Stop the engine and let it cool before opening fuel lines.",
+    "Do not crack fittings on a running or cranking engine.",
+    "Disconnect the battery before electrical work on the pump.",
+    "Keep clear of rotating drives."
+   ],
+   "id": "fuel/lift-pump",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel transfer pump",
+   "aliases": [
+    "Day tank transfer pump",
+    "Bulk tank pump",
+    "Fuel transfer set"
+   ],
+   "function": "Moves diesel from a bulk or storage tank to the day tank or base tank that feeds the engine.",
+   "how_it_works": "Normally an electric motor-driven gear, vane or diaphragm pump, controlled by float switches or a level controller in the day tank (start at low level, stop at high level). It needs power, a free suction line, and an open valve path. Level switches and the controller determine when it runs; an overflow or high-level cutout protects against over-filling.",
+   "failure_modes": [
+    "Motor burnt out or tripped overload",
+    "Worn gear or vane",
+    "Loss of prime or air leak on suction",
+    "Blocked strainer or foot valve stuck",
+    "Stuck or failed float switch",
+    "Contactor or relay failure",
+    "Seal leak"
+   ],
+   "symptoms": [
+    "Day tank not refilling",
+    "Pump runs but no flow",
+    "Pump noisy or overheating",
+    "Low fuel alarms despite full bulk tank",
+    "Pump runs continuously or won't stop"
+   ],
+   "not_the_part": "If the pump does not run, check power, overload trip, level switch and controller before the pump. If it runs but no flow, check valves, strainer, suction air leaks and bulk tank level first. Continuous running is usually a stuck float or control fault, not a pump fault.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Spanner",
+     "Container for fuel"
+    ],
+    "steps": [
+     "Check the bulk tank has fuel and all valves in the path are open.",
+     "Check the supply, breaker and overload relay are healthy.",
+     "Operate the pump in manual mode if provided and listen for it running.",
+     "Look for leaks and air bubbles in clear sections or at fittings.",
+     "Check the day tank level rises over a short time.",
+     "Lift or move the float switch by hand to see if the pump starts and stops."
+    ],
+    "pass": "Pump starts on low level, delivers steady fuel and stops at high level.",
+    "fail_means": "No start with good supply points to the motor or contactor; start with no flow points to suction, strainer or pump wear; no response to float means switch or control fault."
+   },
+   "expert_test": {
+    "tools": [
+     "Clamp meter",
+     "Insulation tester",
+     "Pressure and vacuum gauges",
+     "Multimeter"
+    ],
+    "steps": [
+     "Isolate and lock out power, then test motor winding resistance and insulation to earth.",
+     "Restore power safely and measure running current against the nameplate.",
+     "Read suction vacuum and discharge pressure.",
+     "Check float switch continuity in each position with the circuit isolated.",
+     "Time the delivery to compare with the pump rating."
+    ],
+    "pass": "Current is within nameplate, insulation is healthy, and pressure and flow match the manufacturer's value.",
+    "fail_means": "High current means a jammed pump or blocked discharge; low current with no flow means worn pump or lost prime; poor insulation means motor replacement. Rule out suction restrictions first."
+   },
+   "applies_to": "Standby and prime sets with day tanks fed from bulk tanks; electric pumps most common, with manual hand pumps on small installations.",
+   "safety": [
+    "Fuel is flammable and vapour can ignite: no ignition sources.",
+    "Lock out power before working on the motor.",
+    "Use correct bunding and clean up spills.",
+    "Never override level or overflow protection.",
+    "Ground the pump and pipework where required."
+   ],
+   "id": "fuel/fuel-transfer-pump",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Mechanical injection pump",
+   "aliases": [
+    "Inline pump",
+    "Distributor pump",
+    "Rotary pump",
+    "Jerk pump",
+    "Bosch-type pump"
+   ],
+   "function": "Meters fuel and delivers it at high pressure to each injector at the correct time and quantity for the engine load.",
+   "how_it_works": "Driven from the engine timing gears. Plungers lift on a cam and push fuel through delivery valves to the injectors. Fuel quantity is set by the governor and rack or control sleeve; timing is set by the pump-to-engine position and often an advance mechanism. It needs clean, air-free low-pressure fuel from the lift pump. The engine speed and alternator frequency depend on the governor within it.",
+   "failure_modes": [
+    "Worn plungers and barrels",
+    "Sticking or leaking delivery valves",
+    "Governor wear or sticking rack",
+    "Faulty advance mechanism",
+    "Contaminated or water-damaged parts",
+    "Shut-off solenoid failure",
+    "Seal leaks",
+    "Incorrect timing after refit"
+   ],
+   "symptoms": [
+    "Hard starting or no start",
+    "Hunting or unstable speed",
+    "Black or white smoke",
+    "Low power",
+    "Uneven running or misfire on one cylinder",
+    "Fuel leaking or fuel in oil",
+    "Won't stop or won't run"
+   ],
+   "not_the_part": "Many of these symptoms come from air in the fuel, blocked filters, a weak lift pump, worn injectors, poor compression or governor linkage settings. Check low-pressure supply, injectors and linkage first. Pump repair or calibration is specialist work.",
+   "basic_test": {
+    "tools": [
+     "Spanner",
+     "Hand primer",
+     "Torch",
+     "Clear hose"
+    ],
+    "steps": [
+     "Check fuel level, filters and that the shut-off is working.",
+     "Prime the system and bleed air at the filter and pump bleed points per the manual.",
+     "Inspect the pump, lines and fittings for leaks.",
+     "Check throttle and governor linkage moves freely and returns.",
+     "Start the engine and see if speed is steady.",
+     "Check stop solenoid or lever shuts the engine off."
+    ],
+    "pass": "Engine starts readily, runs steady, stops on command and there are no leaks.",
+    "fail_means": "If problems persist with clean air-free supply and good injectors, the pump may be worn or out of timing; refer to a diesel pump specialist."
+   },
+   "expert_test": {
+    "tools": [
+     "Pump test bench",
+     "Pressure gauge for transfer pressure",
+     "Injector tester",
+     "Timing tools",
+     "Tachometer"
+    ],
+    "steps": [
+     "Verify low-pressure supply and transfer pressure to the pump.",
+     "Check injectors on a tester and rule them out.",
+     "Verify static timing against the marks.",
+     "Remove the pump and calibrate on a test bench for delivery, advance and governor.",
+     "Check delivery valves and compare with the manufacturer's values."
+    ],
+    "pass": "Delivery per stroke, timing and governor response match the manufacturer's values for this model.",
+    "fail_means": "Out-of-tolerance delivery or advance means recalibration or overhaul; erratic governor means wear or sticking. Rule out supply and injectors before pump removal."
+   },
+   "applies_to": "Diesel engines with inline or rotary mechanical pumps; rotary types use a single plunger, inline types one element per cylinder.",
+   "safety": [
+    "Never crack high-pressure lines on a cranking or running engine; injection spray can penetrate skin.",
+    "Fuel is flammable; no ignition sources.",
+    "Stop the engine and let it cool.",
+    "Use correct tools and keep timing marks clear.",
+    "Keep clear of rotating drives."
+   ],
+   "id": "fuel/mechanical-injection-pump",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Electronic injection pump",
+   "aliases": [
+    "Electronically controlled pump",
+    "EUP",
+    "Electronic rotary pump",
+    "Electronic governor pump"
+   ],
+   "function": "Delivers high-pressure fuel to the injectors with quantity and timing set electronically by the ECU or governor.",
+   "how_it_works": "A mechanical pump body is fitted with electronic actuators or solenoids (spill valve, rack actuator, timing control) controlled by an ECU using speed, position and load signals. It needs clean fuel, battery power, a sound speed sensor signal and correct ECU parameters. The ECU maintains speed and limits fuel for protection.",
+   "failure_modes": [
+    "Failed actuator or solenoid",
+    "Faulty position or speed sensor",
+    "Wiring or connector faults",
+    "ECU fault or wrong parameters",
+    "Internal wear as per mechanical pumps",
+    "Contaminated fuel damage"
+   ],
+   "symptoms": [
+    "Fault codes",
+    "No start or cuts out",
+    "Unstable speed",
+    "Reduced power or derate",
+    "Warning lights",
+    "Over-speed or failure to shut down"
+   ],
+   "not_the_part": "Low battery voltage, bad earths, damaged harness, sensor faults and air in fuel can give the same codes and symptoms. Check supply voltage, connectors and sensors before the pump.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch",
+     "Spanner"
+    ],
+    "steps": [
+     "Read any fault lamps and note codes if the controller shows them.",
+     "Check battery voltage and terminals are good.",
+     "Inspect connectors and harness at the pump for damage, water or corrosion.",
+     "Check fuses and relays feeding the ECU and pump.",
+     "Check fuel level, filters and bleed air.",
+     "Try a start and note behaviour."
+    ],
+    "pass": "Supply is good, connectors are sound, and no unexplained faults appear.",
+    "fail_means": "Good supply and wiring with persistent pump-related codes calls for diagnostic software and specialist testing."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software and interface",
+     "Multimeter",
+     "Oscilloscope",
+     "Pressure gauge",
+     "Breakout leads"
+    ],
+    "steps": [
+     "Connect the software and read active and stored codes and live data.",
+     "Check actuator and sensor resistance and signals against the manufacturer's values with power off.",
+     "Scope speed and position signals for clean waveforms.",
+     "Run actuator tests from the software if available.",
+     "Verify low-pressure supply to the pump.",
+     "Check parameters and calibration match the engine."
+    ],
+    "pass": "Signals, actuator responses and live data are within the manufacturer's values and fuel supply is good.",
+    "fail_means": "Out-of-range signals mean sensor, harness or actuator fault; correct signals with poor delivery point to internal pump wear needing specialist repair."
+   },
+   "applies_to": "Diesel engines with electronically governed distributor or inline pumps; not common rail. Control details vary by make.",
+   "safety": [
+    "Disconnect battery before unplugging ECU or actuator connectors.",
+    "Never crack high-pressure lines on a running or cranking engine.",
+    "Do not bypass protections or overspeed shutdowns.",
+    "Fuel is flammable.",
+    "Use correct ESD care with ECU."
+   ],
+   "id": "fuel/electronic-injection-pump",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "High-pressure pump",
+   "aliases": [
+    "HP pump",
+    "Common rail pump",
+    "CP pump",
+    "Rail pump"
+   ],
+   "function": "Raises fuel to very high pressure and supplies the common rail in a common rail system.",
+   "how_it_works": "Engine-driven, with radial or inline plungers fed by a lift pump. An inlet metering valve or pressure control valve, controlled by the ECU, sets how much fuel is compressed, so rail pressure matches the demand. It needs clean fuel, adequate low-pressure supply and lubrication from the fuel. The injectors depend on this pressure.",
+   "failure_modes": [
+    "Internal wear or scoring from dirt or water",
+    "Failed metering or pressure control valve",
+    "Seized plunger",
+    "Debris contamination",
+    "Low-pressure supply starvation damaging the pump",
+    "Drive failure"
+   ],
+   "symptoms": [
+    "Long cranking or no start",
+    "Low rail pressure codes",
+    "Loss of power or derate",
+    "Rough running",
+    "Metal particles in the filter",
+    "Engine stalls"
+   ],
+   "not_the_part": "Low rail pressure also comes from a weak lift pump, blocked filters, air in fuel, leaking injectors, a leaking pressure regulator or relief valve, or a faulty rail pressure sensor. Rule these out first.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner",
+     "Basic multimeter"
+    ],
+    "steps": [
+     "Check fuel level, filters and low-pressure supply.",
+     "Look for leaks around the pump and fittings without loosening high-pressure lines.",
+     "Check for fault codes on the display or controller.",
+     "Check battery voltage and connector to the pump valve.",
+     "Listen for abnormal noise from the pump while running."
+    ],
+    "pass": "Low-pressure supply is good, there are no leaks, and no pressure codes.",
+    "fail_means": "Pressure codes with good supply need diagnostic software; do not strip the pump in the field."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Low-pressure gauge",
+     "Return flow measuring kit",
+     "Multimeter",
+     "Oscilloscope"
+    ],
+    "steps": [
+     "Read rail pressure live data while cranking and running.",
+     "Verify low-pressure feed pressure and flow.",
+     "Check pressure control valve resistance and drive signal.",
+     "Measure return flow from injectors and regulator to rule out leaks.",
+     "Compare achieved pressure with the demand per the manufacturer's value."
+    ],
+    "pass": "Rail pressure follows the demand and the low-pressure supply is within the manufacturer's value.",
+    "fail_means": "Low pressure with good supply, no leaks and healthy valve means a worn pump; replace per procedure. Contamination means flush and replace the filters and check the whole system."
+   },
+   "applies_to": "Common rail diesel engines; designs differ between make, and the pump may have one or several plungers.",
+   "safety": [
+    "Rail pressure is extremely high and can penetrate skin; never loosen lines on a running or cranking engine.",
+    "Wait the manufacturer's time after shutdown before opening lines.",
+    "Fuel is flammable.",
+    "Keep the system very clean.",
+    "Use correct procedures for depressurising."
+   ],
+   "id": "fuel/high-pressure-pump",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Common rail",
+   "aliases": [
+    "Fuel rail",
+    "Accumulator",
+    "Rail"
+   ],
+   "function": "Stores high-pressure fuel and distributes it to all injectors at a steady pressure.",
+   "how_it_works": "A forged steel tube fed by the high-pressure pump, with outlets to each injector. Its volume smooths pressure pulses. A rail pressure sensor reports pressure to the ECU, and a regulator or relief valve fitted on or near the rail controls or limits it. Injectors depend on the stored pressure.",
+   "failure_modes": [
+    "Leaking fittings or connectors",
+    "Cracks or corrosion",
+    "Failed rail pressure sensor",
+    "Stuck or leaking pressure valve",
+    "Blocked or contaminated ports"
+   ],
+   "symptoms": [
+    "Hard starting",
+    "Low or unstable rail pressure codes",
+    "Fuel leaks",
+    "Misfire",
+    "Power loss"
+   ],
+   "not_the_part": "The rail body rarely fails. Pressure problems usually come from the pump, injectors leaking, the sensor or the regulator or relief valve. Test those first.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rags"
+    ],
+    "steps": [
+     "Stop the engine and wait for pressure to drop per the manufacturer.",
+     "Wipe the rail area clean.",
+     "Inspect for fuel traces, wet fittings or damaged lines.",
+     "Check sensor connector is secure and undamaged.",
+     "Check for fault codes."
+    ],
+    "pass": "Dry, undamaged rail with secure fittings and no pressure faults.",
+    "fail_means": "Leaks mean replace parts as per procedure; do not retighten high-pressure fittings on a pressurised system. Pressure codes need expert testing."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Multimeter",
+     "Return flow test kit"
+    ],
+    "steps": [
+     "Read rail pressure live data at cranking, idle and load.",
+     "Check the sensor signal and supply voltage against the manufacturer's value.",
+     "Check the regulator or relief valve operation.",
+     "Measure injector return flow to find leaking injectors.",
+     "Check pressure hold after shutdown if the manufacturer provides the procedure."
+    ],
+    "pass": "Pressure is stable, follows demand, holds as specified and the sensor reads correctly.",
+    "fail_means": "Pressure loss with leak-free rail points to the injectors, pump or valve. Sensor out of range means sensor or wiring fault."
+   },
+   "applies_to": "Common rail diesel engines only; layouts vary with single rail or separate rails per bank.",
+   "safety": [
+    "System pressure is extremely high; injected fuel can penetrate skin.",
+    "Never loosen lines or fittings on a pressurised system.",
+    "Wait the manufacturer's time after shutdown.",
+    "No ignition sources.",
+    "Keep dirt out when opening."
+   ],
+   "id": "fuel/common-rail",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel pressure regulator",
+   "aliases": [
+    "Rail pressure regulator",
+    "Pressure control valve",
+    "PCV",
+    "Pressure regulating valve"
+   ],
+   "function": "Holds fuel pressure at the required level by controlling supply or by returning excess fuel.",
+   "how_it_works": "On common rail it is usually an ECU-driven solenoid valve (on the rail or pump) that opens or closes using a PWM signal to adjust pressure. On low-pressure systems it can be a spring-loaded valve that opens at set pressure. It needs a correct electrical signal, clean fuel and feedback from the pressure sensor.",
+   "failure_modes": [
+    "Stuck open or closed",
+    "Debris in seat",
+    "Solenoid coil open or short circuit",
+    "Worn or leaking seat",
+    "Weak spring",
+    "Connector corrosion"
+   ],
+   "symptoms": [
+    "Low or high rail pressure codes",
+    "Hard start",
+    "Unstable speed",
+    "Power loss",
+    "Excess return flow",
+    "Engine stalls"
+   ],
+   "not_the_part": "The same symptoms come from a weak pump, leaking injectors, a faulty pressure sensor, harness damage or low-pressure starvation. Check these and the supply voltage before the regulator.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch"
+    ],
+    "steps": [
+     "Check for fault codes.",
+     "Inspect connector and wiring for damage or corrosion.",
+     "Check battery voltage.",
+     "Switch off, isolate and measure coil resistance at the regulator connector.",
+     "Compare it with the manufacturer's value for this model."
+    ],
+    "pass": "Wiring is sound and coil resistance is within the manufacturer's value.",
+    "fail_means": "Open or shorted coil means replace the regulator; correct coil with faults needs expert testing, as it may still be stuck mechanically."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Oscilloscope",
+     "Multimeter",
+     "Return flow kit"
+    ],
+    "steps": [
+     "Read desired and actual rail pressure live.",
+     "Run actuator test if available and watch pressure response.",
+     "Scope the drive signal for correct duty cycle.",
+     "Measure return flow through the regulator.",
+     "Verify the pressure sensor reading is accurate."
+    ],
+    "pass": "Pressure follows demand when the regulator is commanded, and return flow is within the manufacturer's value.",
+    "fail_means": "No response to a good drive signal means a stuck or worn regulator; excessive return flow means leaking seat. Rule out sensor, wiring and supply."
+   },
+   "applies_to": "Common rail diesel engines mainly; simple spring-type regulators on low-pressure circuits and some older systems.",
+   "safety": [
+    "Do not remove under pressure; wait the manufacturer's time after shutdown.",
+    "Fuel at high pressure can penetrate skin.",
+    "Disconnect battery before electrical work.",
+    "Fuel is flammable.",
+    "Keep the system clean."
+   ],
+   "id": "fuel/fuel-pressure-regulator",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Pressure relief valve",
+   "aliases": [
+    "Fuel overpressure valve",
+    "Rail relief valve",
+    "Safety valve",
+    "Limp-home valve"
+   ],
+   "function": "Protects the fuel system by releasing fuel when pressure exceeds a safe limit.",
+   "how_it_works": "A spring-loaded plunger or ball sits on a seat and lifts when pressure exceeds the set value, venting fuel back to the tank return. On some common rails it opens permanently after a trip to hold limp-home pressure. It is mechanical and needs no power.",
+   "failure_modes": [
+    "Stuck open or leaking seat",
+    "Stuck closed",
+    "Weak or broken spring",
+    "Debris on the seat",
+    "Opened by overpressure event"
+   ],
+   "symptoms": [
+    "Low pressure or hard starting (leaking)",
+    "Excess fuel return flow",
+    "Reduced power or limp-home",
+    "Overpressure codes",
+    "Fuel leaks"
+   ],
+   "not_the_part": "The valve usually opens due to another fault such as a stuck regulator, a failed pressure sensor or a blocked return line. Check those before blaming the valve.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean container"
+    ],
+    "steps": [
+     "Stop the engine and wait for pressure to fall per the manufacturer.",
+     "Inspect the valve and its return line for leaks or damage.",
+     "Check the return line is not kinked or blocked.",
+     "Check for fault codes.",
+     "Observe return flow volume during a run if the return pipe is accessible."
+    ],
+    "pass": "Dry valve, clear return line, no overpressure codes and normal return flow.",
+    "fail_means": "Leaks or excess return flow suggest a faulty valve, but check the regulator and sensor first. Never block or fit a plug in place of a relief valve."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "High-pressure test equipment",
+     "Return flow measuring kit"
+    ],
+    "steps": [
+     "Read rail pressure data and codes.",
+     "Check the regulator and sensor work correctly to rule them out.",
+     "Measure return flow from the valve in a timed test.",
+     "Test opening pressure on a bench if the manufacturer allows.",
+     "Compare with the manufacturer's value."
+    ],
+    "pass": "Valve stays closed in normal operation and opens at the manufacturer's value.",
+    "fail_means": "Opens early or leaks means replace; fails to open means replace and investigate the cause of overpressure."
+   },
+   "applies_to": "Common rail diesel systems and some low-pressure circuits; behaviour varies, with some resettable and some one-time limp-home.",
+   "safety": [
+    "Never disable, plug or replace with a different valve.",
+    "High-pressure fuel can penetrate skin; wait after shutdown.",
+    "Fuel is flammable.",
+    "Do not test with a running engine by loosening fittings.",
+    "Keep the system clean."
+   ],
+   "id": "fuel/pressure-relief-valve",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel metering valve",
+   "aliases": [
+    "FMV",
+    "Metering unit",
+    "Inlet metering valve",
+    "IMV",
+    "Suction control valve",
+    "Fuel metering unit"
+   ],
+   "function": "Controls how much fuel enters the high-pressure pump on a common rail engine, so rail pressure matches what the ECU demands.",
+   "how_it_works": "The ECU drives a solenoid valve, normally with a pulse-width-modulated signal, that opens or restricts the fuel flow to the pump's pumping elements. It needs a clean low-pressure fuel supply, a battery supply and a good ECU driver. The ECU compares rail pressure sensor readings with the target and adjusts the valve duty. Rail pressure control, starting and load response depend on it.",
+   "failure_modes": [
+    "Valve sticks from dirt, varnish or water corrosion",
+    "Solenoid coil open circuit or short circuit",
+    "Connector corrosion or loose pin",
+    "Internal wear causing poor control",
+    "Contamination from debris after pump or filter failure"
+   ],
+   "symptoms": [
+    "Hard start or long crank",
+    "Rail pressure too low or too high, with fault codes",
+    "Engine surges or hunts",
+    "Loss of power or derate",
+    "Engine stalls or shuts down on rail pressure fault"
+   ],
+   "not_the_part": "Low rail pressure also comes from blocked filters, air in fuel, weak lift pump, leaking injectors or a worn high-pressure pump. A rail pressure sensor fault gives similar codes. Check low-pressure supply, wiring and sensor reading first. If the valve coil and wiring are good and fuel supply is good, the valve or pump is suspect.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Torch",
+     "Service manual for this model"
+    ],
+    "steps": [
+     "Stop the engine and turn the key off.",
+     "Look at the valve connector for damage, water or corrosion.",
+     "Check the wiring for chafing or loose pins.",
+     "Disconnect the connector.",
+     "Measure the coil resistance across the valve pins with the multimeter.",
+     "Compare the reading to the manufacturer's value for this model.",
+     "Check that the fuel filters are clean and fuel level is correct before blaming the valve."
+    ],
+    "pass": "Coil resistance is within the manufacturer's range and the wiring and connector are clean and secure.",
+    "fail_means": "Open or very low resistance means a faulty coil, so replace the valve. A good coil does not prove the valve is good: it may still be stuck, so move to the expert test and check fuel supply."
+   },
+   "expert_test": {
+    "tools": [
+     "Diagnostic software",
+     "Oscilloscope or multimeter with duty cycle function",
+     "Low-pressure fuel gauge",
+     "Multimeter"
+    ],
+    "steps": [
+     "Connect the diagnostic software and read stored fault codes.",
+     "Check the low-pressure supply pressure against the manufacturer's value for this model.",
+     "Check the supply voltage at the valve connector with the key on.",
+     "Watch the commanded valve duty and the actual rail pressure while cranking and running.",
+     "Use the software actuator test to command the valve if the model allows it, and listen or watch for a response.",
+     "Check the driver signal at the connector with an oscilloscope.",
+     "Compare the rail pressure sensor reading with the target to rule out a sensor fault."
+    ],
+    "pass": "Supply is good, the ECU drive signal is present and varies, and rail pressure follows the command.",
+    "fail_means": "No drive signal points to the wiring or ECU. A good signal with no pressure response points to a stuck valve or worn pump. Rule out supply and the rail pressure sensor before replacing the valve or pump."
+   },
+   "applies_to": "Common rail diesel engines only. On some designs the valve is mounted on the high-pressure pump inlet, and on others it is a pressure control valve on the rail. Mechanical injection pump engines use a different governor and have no such valve.",
+   "safety": [
+    "Common rail systems hold very high pressure, so never loosen high-pressure fittings on a cranking or running engine",
+    "Wait the time the manufacturer specifies after shutdown before opening any fuel line",
+    "Wear eye protection and gloves; high-pressure fuel can penetrate skin",
+    "Keep fuel away from hot surfaces and clean up spills",
+    "Disconnect the battery before replacing electrical parts"
+   ],
+   "id": "fuel/fuel-metering-valve",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel shutoff solenoid",
+   "aliases": [
+    "Fuel stop solenoid",
+    "Fuel cut-off solenoid",
+    "Stop solenoid",
+    "ETR solenoid",
+    "Energize-to-run solenoid",
+    "ETS solenoid",
+    "Fuel solenoid"
+   ],
+   "function": "Opens or closes the fuel path to stop or allow engine running, and acts as the main electrical engine stop on many diesels.",
+   "how_it_works": "An electric solenoid moves a plunger or valve in the fuel supply or the injection pump stop lever. Energize-to-run types are powered to allow fuel, and spring-closed when power is removed. Energize-to-stop types are powered to cut fuel. The controller or key switch supplies the signal, and the solenoid needs battery voltage. Engine start, normal stop and many emergency shutdowns depend on it.",
+   "failure_modes": [
+    "Coil open circuit or short circuit",
+    "Plunger sticks from dirt, corrosion or varnish",
+    "Weak or burnt coil from overheating or low voltage",
+    "Failed seal causing air ingress or leak",
+    "Wiring or connector fault, corroded terminals",
+    "Return spring broken, so valve fails to close"
+   ],
+   "symptoms": [
+    "Engine cranks but will not start",
+    "Engine starts then stops after a short time",
+    "Engine will not stop when commanded",
+    "Solenoid hot or buzzing",
+    "No click when the key is turned on"
+   ],
+   "not_the_part": "No start is also caused by an empty tank, air in the fuel, blocked filters, low battery voltage, a controller fault or an active shutdown alarm. If the solenoid clicks and the plunger moves freely when powered, look at fuel supply. If it gets no voltage, check the fuse, relay, controller output and wiring first.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spanner or screwdriver",
+     "Service manual for this model"
+    ],
+    "steps": [
+     "Make sure the engine is stopped and the key is off.",
+     "Check the fuel level and confirm no active alarm or shutdown on the controller.",
+     "Look at the solenoid wiring and connector for damage or corrosion.",
+     "Turn the key to the run position and listen for a click or feel for movement.",
+     "Measure the voltage at the solenoid terminals with the key on; it should be close to battery voltage.",
+     "If there is voltage but no movement, turn the key off and disconnect the wiring.",
+     "Measure the coil resistance and compare it to the manufacturer's value for this model."
+    ],
+    "pass": "Voltage reaches the solenoid when commanded, it clicks and moves, and coil resistance is within the manufacturer's range.",
+    "fail_means": "No voltage means a fault in the fuse, relay, controller output or wiring. Voltage present with no movement or a bad coil reading means a faulty solenoid. A solenoid that moves but gives no fuel flow points to fuel supply or the valve inside."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter or DC current probe",
+     "Diagnostic software",
+     "Oscilloscope if needed"
+    ],
+    "steps": [
+     "Measure battery voltage at rest and while cranking, since low voltage mimics solenoid failure.",
+     "Measure voltage at the solenoid connector during cranking and run, and look for voltage drop.",
+     "Check the controller output command with software or by measuring at the controller.",
+     "Measure the coil current with a clamp meter and compare it with the expected value for this model.",
+     "For types with pull-in and hold coils, check both stages.",
+     "With the solenoid removed and isolated safely, check that the plunger moves freely by hand and returns by spring."
+    ],
+    "pass": "Voltage drop is small, current is normal, and the plunger moves and returns freely.",
+    "fail_means": "High voltage drop means a wiring or connection fault. Abnormal current means a coil fault. Sticking means contamination or wear, so replace the solenoid and investigate the fuel cleanliness."
+   },
+   "applies_to": "Diesel engines with a mechanical pump or a fuel inlet shutoff. Energize-to-run and energize-to-stop types behave in opposite ways. Many common rail engines stop by the ECU controlling injectors and may have no separate fuel solenoid.",
+   "safety": [
+    "Never bypass or disable the shutoff solenoid or any shutdown function",
+    "Isolate the battery before disconnecting wiring",
+    "Fuel will drip when the solenoid is removed, so catch it and avoid sources of ignition",
+    "Keep clear of rotating parts if the set may start unexpectedly; lock out the starter",
+    "Coils can get hot, so allow cooling before handling"
+   ],
+   "id": "fuel/fuel-shutoff-solenoid",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel control actuator",
+   "aliases": [
+    "Governor actuator",
+    "Speed actuator",
+    "Electronic governor actuator",
+    "Rack actuator",
+    "Fuel rack actuator"
+   ],
+   "function": "Moves the fuel rack or control lever on an injection pump to set the amount of fuel injected, which controls engine speed and load.",
+   "how_it_works": "An electronic governor controller reads engine speed from a magnetic pickup or sensor and compares it with the target. It sends current to the actuator, which moves the fuel rack or lever against a return spring. More current gives more fuel. It needs a clean supply from the governor, correct linkage and a speed signal. Generator frequency, load sharing and stability depend on it.",
+   "failure_modes": [
+    "Coil open circuit or short circuit",
+    "Internal friction or sticking from dirt or wear",
+    "Linkage binding, loose or worn",
+    "Return spring weak or broken",
+    "Wiring or connector corrosion",
+    "Mounting or adjustment out of position"
+   ],
+   "symptoms": [
+    "Engine hunts or surges",
+    "Speed or frequency does not hold under load changes",
+    "Engine overspeeds or will not reach rated speed",
+    "Engine stalls or will not start",
+    "Slow or poor load response"
+   ],
+   "not_the_part": "Hunting also comes from governor gain settings, a bad speed pickup, air in fuel, a fuel supply fault, a worn engine or load swings. Check the speed signal, settings and fuel supply first. If the actuator moves freely by hand and responds to a good drive signal, the fault is elsewhere.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Spanner or screwdriver",
+     "Service manual for this model"
+    ],
+    "steps": [
+     "Stop the engine and isolate the battery.",
+     "Inspect the actuator, linkage and mounting for damage, looseness or dirt.",
+     "Move the linkage by hand through its full range and check it moves smoothly and returns.",
+     "Disconnect the wiring and measure the coil resistance.",
+     "Compare the reading to the manufacturer's value for this model.",
+     "Check the connector and wiring for corrosion or damage."
+    ],
+    "pass": "Linkage moves freely and returns by spring, coil resistance is within the manufacturer's range and wiring is sound.",
+    "fail_means": "Binding means a linkage or actuator fault. An open or short coil means a faulty actuator. A good reading does not prove it is healthy, so check the controller output and speed signal next."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter or DC current probe",
+     "Governor setup software or service tool",
+     "Oscilloscope",
+     "Insulation tester"
+    ],
+    "steps": [
+     "Check supply voltage to the governor controller.",
+     "Check the speed signal from the pickup with a meter or oscilloscope.",
+     "Connect the service tool and check the settings against the manufacturer's values for this model.",
+     "Measure actuator current at stopped, idle and loaded conditions.",
+     "Compare the current and the rack position to the expected response.",
+     "With the set stopped and locked out, check coil insulation to earth with an insulation tester at a voltage safe for the coil, as the manufacturer allows."
+    ],
+    "pass": "Speed signal is clean, settings are correct, the current responds smoothly to demand and the rack follows it.",
+    "fail_means": "High current with little movement points to friction or a mechanical fault. A poor speed signal or wrong settings point to the sensor or governor. Rule these out before replacing the actuator."
+   },
+   "applies_to": "Diesel engines with an electronic governor on an in-line or rotary injection pump or a rack. Common rail engines use ECU-controlled injectors instead. Rotary and linear actuators differ in how they attach and move.",
+   "safety": [
+    "Isolate the battery and lock out the starter before working",
+    "Keep hands clear of linkage that may move when power is applied",
+    "Do not block or tamper with the overspeed protection",
+    "Do not run the set with the linkage disconnected",
+    "Wear eye protection and clean up fuel spills"
+   ],
+   "id": "fuel/fuel-control-actuator",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel injector",
+   "aliases": [
+    "Injector",
+    "Nozzle",
+    "Injector nozzle",
+    "Unit injector",
+    "Common rail injector"
+   ],
+   "function": "Sprays a precise amount of fuel into the combustion chamber at the right time as a fine mist for good combustion.",
+   "how_it_works": "In mechanical systems, fuel pressure from the pump lifts a spring-loaded needle at a set opening pressure and sprays fuel through small holes. In common rail systems, an electric solenoid or piezo valve controlled by the ECU opens the needle. It needs clean fuel, correct pressure and, for electronic types, a drive signal. Power, smoke, noise and fuel use depend on it.",
+   "failure_modes": [
+    "Nozzle holes blocked or coked",
+    "Needle stuck open or closed",
+    "Worn nozzle causing dribble or poor spray",
+    "Leaking seat causing drip",
+    "Solenoid or piezo coil failure",
+    "Internal leak raising return flow",
+    "Cracked or damaged nozzle from overheating or water in fuel"
+   ],
+   "symptoms": [
+    "Misfire or rough running",
+    "Black or white smoke",
+    "Hard starting",
+    "Knocking or diesel knock",
+    "High fuel consumption or loss of power",
+    "Fuel in the engine oil",
+    "One cylinder running cold"
+   ],
+   "not_the_part": "Misfire and smoke also come from low compression, air in the fuel, a weak fuel supply, a valve fault, incorrect timing or a bad air supply. Check fuel supply, filters, air intake and compression before condemning the injector. A single cold or low-temperature cylinder points to the injector or compression.",
+   "basic_test": {
+    "tools": [
+     "Spanners for the correct size",
+     "Clean rags",
+     "Eye protection",
+     "Service manual for this model"
+    ],
+    "steps": [
+     "Run the engine only if it is safe and listen for a knocking or uneven sound.",
+     "Look for fuel leaks at the injector and return lines.",
+     "On a low-pressure mechanical system only, after the engine has stopped, loosen the return line to check for visible leaks.",
+     "Check exhaust manifold port temperature per cylinder by careful observation only, as a cold one suggests no fuel.",
+     "Do not loosen high-pressure lines on a cranking or running engine.",
+     "On stopped engines, check the injector connector and wiring for damage."
+    ],
+    "pass": "No leaks, even running, even cylinder temperatures and no abnormal noise.",
+    "fail_means": "A leak means a loose fitting or failed seal. A cold cylinder or misfire points to the injector, compression or supply fault. Go to the expert test to confirm before replacing it."
+   },
+   "expert_test": {
+    "tools": [
+     "Injector test bench or pop tester",
+     "Diagnostic software",
+     "Multimeter",
+     "Oscilloscope",
+     "Compression tester",
+     "Return flow test kit"
+    ],
+    "steps": [
+     "Read fault codes and run a cylinder balance or contribution test with the software.",
+     "Check coil resistance on electronic injectors against the manufacturer's value for this model.",
+     "Check the drive signal with an oscilloscope if the model allows.",
+     "Run a return flow (leak-off) test and compare the result with the manufacturer's limit.",
+     "Remove the injector and test it on a bench for opening pressure, spray pattern, leakage and chatter, as the type allows.",
+     "Check the compression on the suspect cylinder to rule out an engine fault."
+    ],
+    "pass": "Opening pressure, spray pattern and leakage match the manufacturer's values, and electrical values and return flow are in range.",
+    "fail_means": "Poor spray, low opening pressure or high leakage means the nozzle needs service or replacement. Electrical faults mean a coil or wiring fault. Only replace after supply, compression and wiring are ruled out."
+   },
+   "applies_to": "All diesel engines. Mechanical injectors are spring-loaded and pressure-opened. Common rail injectors are electrically controlled and run at very high pressure. Unit injectors are cam-driven and electronically controlled.",
+   "safety": [
+    "Never loosen high-pressure fuel lines on a cranking or running engine",
+    "High-pressure spray can penetrate skin and cause serious injury; never put hands near a leak or test a spray with fingers",
+    "Wait the time the manufacturer specifies after shutdown before opening common rail lines",
+    "Wear eye protection and gloves",
+    "Keep fuel away from hot surfaces and avoid ignition sources",
+    "Bench test pop testers produce hazardous sprays, so use the shield and keep clear"
+   ],
+   "id": "fuel/fuel-injector",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Injector seals",
+   "aliases": [
+    "Injector O-rings",
+    "Injector washers",
+    "Copper washers",
+    "Injector sleeve seals",
+    "Nozzle seals",
+    "Injector gaskets"
+   ],
+   "function": "Seal the injector to the cylinder head and the injector body, so that combustion gas, fuel and oil do not leak.",
+   "how_it_works": "Copper or steel washers seal the injector tip to the head against combustion gas. Rubber O-rings seal the injector body in the bore against oil, coolant or fuel. Correct clamping force and a clean seat compress the seal. Compression, fuel containment and injector heat transfer depend on them.",
+   "failure_modes": [
+    "Hardening or cracking of rubber O-rings from heat and age",
+    "Washer crushed, flattened or fitted twice",
+    "Wrong size or type of seal fitted",
+    "Damaged seat from carbon build-up",
+    "Loose clamp or incorrect tightening",
+    "Fuel or coolant attack on the seal material"
+   ],
+   "symptoms": [
+    "Black soot or oil around the injector",
+    "Hissing or ticking at the injector on running",
+    "Hard starting or low compression",
+    "Fuel in the oil or oil in the fuel",
+    "Smell of exhaust gas in the rocker area",
+    "Coolant or oil leaks at the injector"
+   ],
+   "not_the_part": "Soot around the injector means a seal leak, but loose clamps or a cracked injector body can give the same sign. Fuel leaks at fittings or a leaking return line look similar. Clean the area and watch where it starts. Low compression may come from valves or rings, not the seal.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rags",
+     "Brake cleaner or degreaser",
+     "Eye protection"
+    ],
+    "steps": [
+     "Stop the engine and let it cool.",
+     "Clean the area around each injector and remove dirt and oil.",
+     "Run the engine briefly at idle if it is safe to do so.",
+     "Look and listen for soot, gas blow-by or hissing at each injector.",
+     "Check the O-ring area for wet fuel or oil.",
+     "Mark the leaking source and stop the engine.",
+     "Check the clamp is present and secure, without over-tightening."
+    ],
+    "pass": "The area stays clean and dry, with no soot, hiss or wetness.",
+    "fail_means": "Soot or a hiss means a gas leak at the seal or seat. Wetness means a fuel, oil or coolant seal leak. Remove the injector and check the seat and seal. Rule out loose clamps and a cracked injector first."
+   },
+   "expert_test": {
+    "tools": [
+     "Compression tester",
+     "Cylinder leak-down tester",
+     "Fuel return flow kit",
+     "Borescope",
+     "Service manual for this model"
+    ],
+    "steps": [
+     "Run a compression test and compare cylinders against the manufacturer's value for this model.",
+     "Run a leak-down test and listen for air at the injector bore.",
+     "Remove the injector and inspect the seal, seat and bore for carbon, damage and correct fit.",
+     "Check the sleeve or cup in the head for cracks or leaks.",
+     "Fit new seals of the correct type and tighten to the manufacturer's torque for this model.",
+     "Recheck for leaks and the compression after the repair."
+    ],
+    "pass": "Compression is even across cylinders, no air escapes at the injector and the seal seat is clean and undamaged.",
+    "fail_means": "Air escaping at the injector means a failed seal or damaged seat or sleeve. Low compression with no leak at the seal points to valves, rings or the head. Never reuse old crush washers."
+   },
+   "applies_to": "All diesel engines with injectors seated in the head. Washers, O-rings and sleeves differ by engine and injector type, so use the correct parts for this model. Common rail injectors have stricter seat and clamp requirements.",
+   "safety": [
+    "Let the engine cool before work to avoid burns",
+    "Do not loosen high-pressure fuel lines on a running engine",
+    "Wear eye protection and gloves; fuel and hot gas can cause injury",
+    "Clean up fuel and oil spills",
+    "Use the manufacturer's torque and procedure, as over-tightening can damage the injector"
+   ],
+   "id": "fuel/injector-seals",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel lines and fittings",
+   "aliases": [
+    "Fuel pipes",
+    "Fuel hoses",
+    "Supply and return lines",
+    "High-pressure fuel lines",
+    "Banjo bolts",
+    "Fuel connectors",
+    "Injector pipes"
+   ],
+   "function": "Carry fuel from the tank through the filters and pumps to the injectors and return the excess to the tank.",
+   "how_it_works": "Low-pressure lines (hose, steel or nylon) carry fuel from the tank to the lift pump and filters. High-pressure steel lines carry fuel from the pump or rail to the injectors. Fittings seal with compression rings, flares, banjo washers or O-rings. They need to be tight, free from damage and correctly routed. Fuel delivery, priming and safe containment depend on them.",
+   "failure_modes": [
+    "Hose cracking, softening or swelling with age or heat",
+    "Loose, cracked or damaged fittings",
+    "Seal or washer failure at banjo bolts and joints",
+    "Chafing or rubbing on engine parts or frame",
+    "Corrosion or fatigue cracks in steel lines from vibration",
+    "Internal collapse of a flexible hose restricting flow",
+    "Air entering at a loose suction-side joint"
+   ],
+   "symptoms": [
+    "Visible fuel leaks, wet or dirty fittings",
+    "Air in the fuel, hard starting or stalling",
+    "Engine loses power or surges",
+    "Fuel smell",
+    "Fuel in the bund or under the set",
+    "Engine runs rough or stops after a time"
+   ],
+   "not_the_part": "Air in the fuel and power loss also come from blocked filters, a weak lift pump, a low tank level or a blocked tank pickup. A leak may come from a nearby component, so clean and trace it to its source. A suction leak may not show fuel, only air, so check the suction side with care.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rags",
+     "Spanner set",
+     "Clear tube or sight glass if fitted",
+     "Hand primer if fitted"
+    ],
+    "steps": [
+     "Stop the engine, allow it to cool and clean the lines and fittings.",
+     "Look along each line for wetness, cracks, chafing, kinks and damage.",
+     "Check the clamps and brackets are present and secure.",
+     "Check the hose condition by squeezing a cold, stopped hose for softness or cracks.",
+     "Check the fittings are tight, using a spanner only on low-pressure fittings and without over-tightening.",
+     "Operate the hand primer and look for leaks or bubbles in the clear tube.",
+     "Check the supply line for air bubbles when running, if a sight glass is fitted."
+    ],
+    "pass": "Lines are dry, undamaged and secure, with no air bubbles in the fuel.",
+    "fail_means": "Wet or damaged lines mean a leak and need replacement or resealing. Air bubbles point to a suction-side leak, so check the joints, filter seals and the tank pickup. Rule out an empty tank and blocked filter first."
+   },
+   "expert_test": {
+    "tools": [
+     "Vacuum gauge",
+     "Low-pressure fuel gauge",
+     "Pressure test kit",
+     "Clear test hose",
+     "Diagnostic software"
+    ],
+    "steps": [
+     "Fit a vacuum gauge on the suction side and compare to the manufacturer's limit for this model.",
+     "Check the supply pressure at the filter outlet against the manufacturer's value for this model.",
+     "Use a clear hose at the pump inlet to look for air with the engine running.",
+     "Pressure test the low-pressure side with the engine stopped to find slow leaks, within the manufacturer's limit.",
+     "Check the rail pressure readings in software for any drop that suggests a leak in a high-pressure circuit.",
+     "Inspect the high-pressure lines and fittings with the engine stopped and depressurised."
+    ],
+    "pass": "Vacuum and pressure are within limits, no air is visible in the clear hose and the system holds pressure.",
+    "fail_means": "High vacuum points to a restriction such as a blocked filter, pickup or collapsed hose. Air with low vacuum points to a suction leak. Pressure loss means a leak or a faulty pump or valve, so rule out these first."
+   },
+   "applies_to": "All diesel fuel systems. Low-pressure lines use hose or nylon and are common to all types. High-pressure lines on common rail systems run at very high pressure and need special care. Lines must be the correct specification for this model.",
+   "safety": [
+    "Never loosen high-pressure fuel lines on a cranking or running engine",
+    "Wait the manufacturer's time after shutdown before opening high-pressure lines",
+    "High-pressure fuel can penetrate skin, so never use hands to find a leak",
+    "No smoking, naked flames or hot work near fuel",
+    "Catch spilled fuel, and clean up to avoid fire and slips",
+    "Use only the correct approved line and fittings; never use makeshift repairs"
+   ],
+   "id": "fuel/fuel-lines-and-fittings",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel cooler",
+   "aliases": [
+    "Diesel fuel cooler",
+    "Fuel return cooler",
+    "Fuel heat exchanger",
+    "Return fuel cooler"
+   ],
+   "function": "Cools the fuel returning to the tank, or fuel in the system, so the fuel does not overheat and keeps its lubrication and density.",
+   "how_it_works": "Hot fuel returning from the injectors and pump passes through a heat exchanger. It is cooled by air (finned tube) or by engine coolant or a separate water circuit. It needs clear fuel passages and good airflow or coolant flow. Fuel temperature, power, injector protection and tank temperature depend on it.",
+   "failure_modes": [
+    "Blocked or fouled fins or core",
+    "Internal leak between fuel and coolant",
+    "External fuel leak at the core or fittings",
+    "Blockage of fuel passages restricting return flow",
+    "Poor coolant flow or airflow",
+    "Cracked core from vibration or corrosion"
+   ],
+   "symptoms": [
+    "High fuel temperature or tank temperature",
+    "Loss of power or derate on high fuel temperature",
+    "Fuel in the coolant or coolant in the fuel",
+    "White smoke or poor combustion",
+    "Fuel leaks",
+    "High return line pressure"
+   ],
+   "not_the_part": "High fuel temperature also comes from a hot ambient, a low tank level, a restricted return line, a leaking injector or a faulty temperature sensor. Fuel in the coolant may come from other sources, such as a pump seal. Check the airflow or coolant flow and the sensor before condemning the cooler.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rags",
+     "Brush or low-pressure air",
+     "Hand thermometer or infrared thermometer",
+     "Service manual for this model"
+    ],
+    "steps": [
+     "Stop the engine and allow it to cool.",
+     "Look at the cooler for leaks, damage, dirt or blocked fins.",
+     "Clean the fins with a brush or low-pressure air if blocked.",
+     "Check the coolant level and look for fuel or oil traces in the coolant.",
+     "Check the fuel hoses to the cooler for kinks or damage.",
+     "Run the engine and compare the cooler inlet and outlet temperatures using an infrared thermometer, taking care with moving and hot parts."
+    ],
+    "pass": "The cooler is clean and dry, the coolant is clean and the outlet is noticeably cooler than the inlet.",
+    "fail_means": "Little temperature drop means a blocked cooler or poor airflow or coolant flow. Fuel in coolant or coolant in fuel means an internal leak. Rule out a hot ambient and a sensor fault first."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure test kit",
+     "Fuel temperature gauge or diagnostic software",
+     "Flow measurement kit",
+     "Coolant system tester",
+     "Multimeter"
+    ],
+    "steps": [
+     "Read the fuel temperature in software and compare it with the manufacturer's limit for this model.",
+     "Check the temperature sensor reading against a measured reference.",
+     "Pressure test the fuel side of the cooler with the engine stopped and compare it against the manufacturer's limit.",
+     "Pressure test the coolant side of a water-cooled unit to find an internal leak.",
+     "Measure the return flow and the restriction across the cooler against the manufacturer's value for this model.",
+     "Check the airflow or coolant flow through the cooler."
+    ],
+    "pass": "Fuel temperature is within limits, sensor readings match, there are no leaks and flow restriction is normal.",
+    "fail_means": "High temperature with a good sensor and flow means a failing or blocked cooler. A pressure loss between circuits means an internal leak. Replace the cooler only after ruling out the other causes."
+   },
+   "applies_to": "Diesel engines fitted with a return fuel cooler, mostly common rail and high-output engines. Air-cooled types use fins and fans, and water-cooled types use engine coolant. Many mechanical engines have no fuel cooler.",
+   "safety": [
+    "Let the engine cool; fuel and coolant can be hot and under pressure",
+    "Do not open a hot cooling system",
+    "Never loosen high-pressure fuel lines on a cranking or running engine",
+    "Keep fuel away from ignition sources and clean up spills",
+    "Dispose of contaminated fuel and coolant properly",
+    "Keep hands clear of fans and belts when checking a running engine"
+   ],
+   "id": "fuel/fuel-cooler",
+   "system": "fuel",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

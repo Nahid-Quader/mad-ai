@@ -1,0 +1,1156 @@
+{
+ "system": "alternator",
+ "title": "Alternator and excitation",
+ "records": [
+  {
+   "name": "Main stator winding",
+   "aliases": [
+    "Stator",
+    "Armature winding",
+    "Generator output winding"
+   ],
+   "function": "Produces the AC output voltage and current that feed the load. It is the stationary winding in which the rotating magnetic field of the main rotor induces voltage.",
+   "how_it_works": "The engine turns the main rotor, which carries a DC-fed magnetic field. The rotating field cuts the stator coils and induces a three-phase (or single-phase) voltage. Output voltage depends on speed and on rotor field current, which the AVR controls through the exciter. The stator needs good insulation, clean cooling airflow and a load within rating. Sensing leads from the stator go to the AVR, and the output goes to the breaker, CTs and load.",
+   "failure_modes": [
+    "Insulation breakdown to earth (moisture, dirt, age, overheating)",
+    "Turn-to-turn short in a coil from overheating or overload",
+    "Open circuit in a coil or at a joint or lead",
+    "Overheating from blocked airflow, overload or high ambient temperature",
+    "Contamination by oil, dust or salt",
+    "Damaged leads or terminals from vibration"
+   ],
+   "symptoms": [
+    "Low or unbalanced output voltage on the phases",
+    "No output voltage with the engine at correct speed",
+    "Burning smell or discoloured, overheated windings",
+    "Earth fault or RCD/earth-leakage trip",
+    "Winding hot to the touch compared with normal",
+    "Breaker trips or high current on one phase"
+   ],
+   "not_the_part": "Low or no voltage is often the AVR, excitation, speed or wiring, not the stator. Check engine speed, AVR supply and sensing, the exciter and the rotating diodes first. A stator fault usually gives unbalanced phase resistances or low insulation resistance, and the voltage stays wrong even with correct, steady excitation. Unbalanced voltage can also come from an unbalanced load or a loose output connection.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Insulated tools"
+    ],
+    "steps": [
+     "Stop the set, isolate it from the load and the mains, lock out, and disconnect the battery.",
+     "Open the terminal box and inspect the stator leads and terminals for burning, looseness and damage.",
+     "Look through the inspection covers for discolouration, dirt, oil or moisture on the windings.",
+     "Disconnect the stator leads from the load and the AVR sensing leads, and separate the winding links as the wiring diagram shows.",
+     "Measure the resistance of each winding with the multimeter on a low range.",
+     "Compare the readings between phases and with the manufacturer's value for this model."
+    ],
+    "pass": "The terminals are clean and tight, no burning or contamination is seen, and the phase resistances are very low and equal to each other.",
+    "fail_means": "An open circuit, a clearly different phase, or burnt winding points to a stator fault, though meter resolution is poor for small shorts. Confirm with an insulation test and a low-resistance (milliohm) measurement before condemning the stator."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation resistance tester (megger)",
+     "Milliohm meter or low-resistance ohmmeter",
+     "Clamp meter",
+     "Power quality analyser",
+     "Thermal camera"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery. Disconnect the AVR, the sensing leads and any electronics from the winding before the insulation test.",
+     "Measure each winding's resistance with the milliohm meter at the terminals.",
+     "Correct the readings for temperature and compare them with the manufacturer's value for this model and with each other.",
+     "Run the insulation test between each winding and earth, and between windings, at the voltage the manufacturer allows.",
+     "Record the 1-minute value, and the polarisation index if the manufacturer's guidance uses it.",
+     "Discharge the winding after the test.",
+     "If the set can run safely, run it with the load or a load bank and check the phase voltages and currents with the analyser.",
+     "Check winding temperature with the thermal camera."
+    ],
+    "pass": "The phase resistances match each other and the manufacturer's value for this model. Insulation resistance is above the manufacturer's minimum and is stable. Under load, the voltages and currents are balanced.",
+    "fail_means": "Low insulation resistance means moisture, contamination or insulation breakdown. Cleaning and drying may restore it, so retest after drying. Unequal low resistances mean a turn-to-turn short or a bad joint. Rule out excitation, speed and load imbalance before replacing or rewinding."
+   },
+   "applies_to": "Brushless and brush-type alternators, single and three phase, all engine types. The winding layout and the number of leads (reconnectable or fixed) vary by model. Check the wiring diagram first.",
+   "safety": [
+    "Lethal voltage is present when the set runs, and it can persist on the output when the engine stops if backfed from the mains or another set. Isolate and lock out.",
+    "Do the winding and insulation tests only with the set stopped, isolated, locked out and the battery disconnected.",
+    "Do not touch the terminals during an insulation test, and discharge the winding afterwards.",
+    "Disconnect the AVR and electronics before applying test voltage.",
+    "Do not work near rotating parts and keep the covers refitted before restarting."
+   ],
+   "id": "alternator/main-stator-winding",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Main rotor (field) winding",
+   "aliases": [
+    "Rotor",
+    "Main field",
+    "Rotating field winding"
+   ],
+   "function": "Creates the rotating magnetic field that induces voltage in the main stator. Its DC current sets the generator output voltage.",
+   "how_it_works": "DC from the rotating diodes (fed by the exciter rotor) flows through the rotor coils on the poles and makes a magnetic field. The engine drives the rotor, so the field rotates and induces the stator voltage. More field current gives higher output, and the AVR changes it by changing the exciter field. The rotor needs sound insulation, secure coil wedging, balanced mass and clean cooling air. In brushless designs the diodes and the winding rotate together on the shaft. In brush-type designs, slip rings and brushes feed the DC.",
+   "failure_modes": [
+    "Turn-to-turn short from heat, vibration or overload",
+    "Insulation breakdown to the shaft or core",
+    "Open circuit at a coil or connection",
+    "Coil movement or damage from overspeed or vibration",
+    "Contamination by oil or moisture",
+    "Slip ring wear or brush problems (brush-type)"
+   ],
+   "symptoms": [
+    "Low output voltage even when the AVR is at full drive",
+    "Voltage that cannot be adjusted properly",
+    "High excitation current needed for the same voltage",
+    "Overheated rotor or burning smell",
+    "Vibration, or rotor rubbing the stator",
+    "Diodes failing repeatedly"
+   ],
+   "not_the_part": "Low voltage can also come from low speed, a faulty AVR, exciter faults, bad rotating diodes or a failed PMG. Rule these out first. A rotor fault shows as a wrong resistance or low insulation resistance on the rotor circuit, with the diodes and the exciter proven good. Repeated diode failure can point to the rotor or to a surge problem.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Insulated tools"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock it out and disconnect the battery.",
+     "Inspect the visible rotor, wedges, and connections through the inspection covers for burning, damage or contamination.",
+     "Rotate the shaft by hand where it is safe, and check it turns freely without rubbing.",
+     "Disconnect the rotor leads from the rectifier (both leads) as the manufacturer's guidance says.",
+     "Measure the resistance across the rotor winding with the multimeter on a low range.",
+     "Compare it with the manufacturer's value for this model."
+    ],
+    "pass": "There is no visible damage, the rotor turns freely, and the resistance is stable and close to the manufacturer's value for this model.",
+    "fail_means": "An open circuit or a resistance far off the manufacturer's value suggests a winding fault. A multimeter will not show small shorts, so go on to the expert tests. Check the diodes and exciter before condemning the rotor."
+   },
+   "expert_test": {
+    "tools": [
+     "Milliohm meter",
+     "Insulation resistance tester",
+     "Surge or impedance comparison tester",
+     "Vibration or balance equipment"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Disconnect the rotor leads from the rotating rectifier so the diodes are not in the circuit.",
+     "Measure the winding resistance with the milliohm meter and correct it for temperature.",
+     "Compare it with the manufacturer's value for this model.",
+     "Run the insulation test between the winding and the shaft at the voltage the manufacturer allows.",
+     "If you have it, run an impedance or surge comparison test to find turn-to-turn shorts.",
+     "Check the rotor for balance and bearing condition if there is vibration.",
+     "Discharge the winding after testing and reconnect the leads as marked."
+    ],
+    "pass": "Resistance and impedance match the manufacturer's values for this model and insulation resistance is above the manufacturer's minimum.",
+    "fail_means": "Low resistance or impedance suggests shorted turns. Low insulation resistance means breakdown to earth. Either needs rotor repair or replacement. Retest after cleaning and drying before deciding."
+   },
+   "applies_to": "Brushless alternators (rotor fed via rotating diodes) and brush-type alternators (slip rings). The test points differ: slip rings are accessible on brush-type, and the leads are at the rectifier on brushless.",
+   "safety": [
+    "Do all winding tests with the set stopped, isolated, locked out and the battery disconnected.",
+    "The rotor may turn by wind or fan action. Keep hands clear.",
+    "Never touch the leads during the insulation test, and discharge the winding afterwards.",
+    "Disconnect the diodes before applying test voltage, or you will destroy them.",
+    "Use correct lifting equipment, because the rotor is heavy."
+   ],
+   "id": "alternator/main-rotor-field-winding",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Exciter stator (field)",
+   "aliases": [
+    "Exciter field",
+    "Exciter field winding",
+    "Exciter stator coil"
+   ],
+   "function": "Provides the controlled DC magnetic field that the exciter rotor turns in, so the AVR can control the main rotor's excitation.",
+   "how_it_works": "The AVR sends DC to the exciter field winding, which is stationary on the alternator frame. The strength of this field sets the AC voltage induced in the exciter rotor, which the rotating diodes rectify to feed the main rotor. More exciter field current gives more main field current and a higher output voltage. The winding needs the AVR's output, good connections and good insulation. Residual magnetism helps the voltage build-up at start. The AVR controls it and the exciter rotor depends on it.",
+   "failure_modes": [
+    "Open circuit in the winding or leads",
+    "Short between turns",
+    "Insulation breakdown to earth",
+    "Loose or corroded connections to the AVR (typically F+ and F−)",
+    "Damage from overheating or heavy AVR forcing",
+    "Loss of residual magnetism"
+   ],
+   "symptoms": [
+    "No voltage build-up, or only residual voltage",
+    "Low or unstable output voltage",
+    "Voltage that hunts",
+    "AVR output running at full drive with low generator output",
+    "AVR fuse or output stage failing",
+    "Overheated exciter field"
+   ],
+   "not_the_part": "No excitation is often the AVR, its supply (PMG or sensing), a fuse, wiring or the speed, not the winding. Check these before the winding. A winding fault shows as a wrong resistance or an open circuit when the leads are disconnected from the AVR.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Screwdriver",
+     "Insulated tools"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock it out and disconnect the battery.",
+     "Find the exciter field leads at the AVR (marked F+ and F− or as the manufacturer shows).",
+     "Disconnect both leads from the AVR.",
+     "Check the leads and connections for damage, corrosion and tightness.",
+     "Measure the resistance across the two leads with the multimeter.",
+     "Check from each lead to earth for any continuity.",
+     "Compare the reading with the manufacturer's value for this model."
+    ],
+    "pass": "The resistance is a steady value close to the manufacturer's value for this model, and there is no connection to earth.",
+    "fail_means": "An open circuit means a broken winding or lead. A very low value suggests shorted turns. Any connection to earth means insulation failure. Check the wiring between the AVR and the winding before condemning the winding."
+   },
+   "expert_test": {
+    "tools": [
+     "Milliohm meter",
+     "Insulation resistance tester",
+     "Multimeter or clamp meter (DC)",
+     "Separate DC supply"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Disconnect the exciter field leads from the AVR.",
+     "Measure the resistance with the milliohm meter and compare it with the manufacturer's value for this model.",
+     "Run an insulation test to earth at the voltage the manufacturer allows, with the AVR disconnected.",
+     "For separate excitation, follow the manufacturer's procedure. Use a current-limited DC supply of the value specified for this model.",
+     "Run the set at rated speed and measure the generator output voltage and the exciter current.",
+     "Compare the output with the manufacturer's data at that excitation level.",
+     "Stop the set and restore the connections."
+    ],
+    "pass": "The resistance and insulation are within the manufacturer's values, and with controlled separate excitation the output voltage rises smoothly.",
+    "fail_means": "If the exciter field is good but the output is wrong, look at the exciter rotor, the rotating diodes and the main rotor. If the winding is shorted, open or earthed, replace or repair it."
+   },
+   "applies_to": "Brushless alternators with an AVR-fed exciter field. On PMG machines, the AVR is powered by the PMG. On self-excited machines, the AVR is powered from the output sensing. Brush-type machines have no exciter stator.",
+   "safety": [
+    "Do winding tests only with the set stopped, isolated, locked out and the battery disconnected.",
+    "Separate excitation must use a current-limited supply and the manufacturer's procedure, or the winding and diodes can be damaged.",
+    "Running the set for tests exposes you to rotating parts and live voltage. Keep covers fitted.",
+    "Do not touch the terminals during an insulation test."
+   ],
+   "id": "alternator/exciter-stator-field",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Exciter rotor",
+   "aliases": [
+    "Exciter armature",
+    "Exciter rotating armature"
+   ],
+   "function": "Generates the AC power on the rotating shaft that is rectified to feed the main rotor field, with no brushes needed.",
+   "how_it_works": "The exciter rotor is a three-phase AC winding mounted on the shaft. As it spins through the exciter stator's DC field, it induces a three-phase AC voltage. The rotating diodes rectify this into DC for the main rotor. The output depends on the exciter field strength and the speed. It needs a sound winding, good connections to the rectifier and clean cooling.",
+   "failure_modes": [
+    "Open circuit in one phase or at a joint",
+    "Short between turns",
+    "Insulation breakdown to the shaft",
+    "Loose or broken leads to the rectifier from vibration",
+    "Overheating, or contamination by oil, dirt or moisture",
+    "Damage from overspeed or from rubbing the exciter stator"
+   ],
+   "symptoms": [
+    "Low or no voltage with the exciter field correctly driven",
+    "Unstable or low output",
+    "Rotating diodes failing again",
+    "Overheating or burning smell",
+    "Voltage drops under load",
+    "Unbalanced exciter output"
+   ],
+   "not_the_part": "Low excitation can also come from the AVR, the exciter stator, the diodes, the main rotor or low speed. Rule these out first. A bad exciter rotor shows unequal phase resistances or an open phase when the leads are disconnected from the rectifier, and low insulation resistance when the electronics are isolated.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Screwdriver"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock it out and disconnect the battery.",
+     "Inspect the exciter rotor and its leads through the covers for burning, damage and looseness.",
+     "Disconnect the three exciter rotor leads from the rectifier.",
+     "Measure the resistance between each pair of leads with the multimeter on a low range.",
+     "Compare the three readings with each other and with the manufacturer's value for this model."
+    ],
+    "pass": "The three readings are equal, low and steady, and match the manufacturer's value for this model.",
+    "fail_means": "An open phase or a different reading suggests a winding or joint fault. A multimeter may not show small differences, so use a milliohm meter. Check the rectifier before blaming the rotor."
+   },
+   "expert_test": {
+    "tools": [
+     "Milliohm meter",
+     "Insulation resistance tester",
+     "Oscilloscope",
+     "Multimeter"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Disconnect the rotor leads from the rectifier.",
+     "Measure each phase with the milliohm meter and compare the three values.",
+     "Compare them with the manufacturer's value for this model.",
+     "Run an insulation test between the winding and the shaft, with the rectifier disconnected.",
+     "Check the leads and joints for fatigue cracks.",
+     "If the manufacturer's procedure and safe access allow it, check the exciter output on a stationary test, with a controlled DC supply to the exciter field and the shaft rotated as specified.",
+     "Reconnect the leads and torque them to the manufacturer's value for this model."
+    ],
+    "pass": "The three phase resistances are balanced and within the manufacturer's values, and the insulation is above the manufacturer's minimum.",
+    "fail_means": "An imbalance means a shorted or open winding or a bad joint, so repair or replace the exciter rotor. If it tests good, check the diodes, the exciter stator and the main rotor."
+   },
+   "applies_to": "Brushless alternators only. The exciter rotor is usually a three-phase winding feeding a six-diode rectifier. There is none on brush-type machines.",
+   "safety": [
+    "Do all tests with the set stopped, isolated, locked out and the battery disconnected.",
+    "Disconnect the rectifier before insulation testing, or you will destroy the diodes.",
+    "Keep hands away from the rotating assembly and make sure the shaft cannot turn.",
+    "Discharge the windings after an insulation test."
+   ],
+   "id": "alternator/exciter-rotor",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Rotating diodes / rectifier",
+   "aliases": [
+    "Rotating rectifier",
+    "Diode bridge",
+    "Rectifier assembly",
+    "Diode wheel",
+    "Rotating rectifier assembly"
+   ],
+   "function": "Converts the AC from the exciter rotor into DC for the main rotor field, so no brushes are needed.",
+   "how_it_works": "A set of power diodes, usually six in a three-phase bridge on two mounting plates (positive and negative), rotates on the shaft. Each diode conducts in one direction only, so the exciter's AC becomes DC. The assembly is mounted with a surge suppressor across the DC side to protect it from voltage spikes. It needs good mounting, good connections and low temperatures, and it supplies the main rotor field current.",
+   "failure_modes": [
+    "Diode short circuit (conducts both ways)",
+    "Diode open circuit (conducts neither way)",
+    "Diode damage from voltage spikes or a failed suppressor",
+    "Overheating or loose mounting from vibration",
+    "Failure from a shorted main rotor, overload or bad paralleling",
+    "Loose or broken leads"
+   ],
+   "symptoms": [
+    "Low or no output voltage",
+    "Output voltage drops sharply under load",
+    "Very high AVR or exciter field current",
+    "Exciter rotor overheating",
+    "Unstable voltage",
+    "Repeated failure after replacement"
+   ],
+   "not_the_part": "Low output may be due to the AVR, the exciter stator, the exciter rotor, the main rotor or the speed. A short-circuit diode loads the exciter and may look like an AVR problem. If the diodes test good, look at the other parts. Repeated diode failure points to the rotor, the suppressor or an overload.",
+   "basic_test": {
+    "tools": [
+     "Multimeter with diode test function",
+     "Screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock it out and disconnect the battery.",
+     "Inspect the rectifier for burn marks, cracks, loose mounting and damaged leads.",
+     "Disconnect the rotor and exciter leads from the diodes as the manufacturer allows, or lift one end of each diode.",
+     "Set the multimeter to the diode test and test each diode in one direction.",
+     "Reverse the leads and test it again.",
+     "Record the results for all the diodes."
+    ],
+    "pass": "Each diode reads a normal forward drop in one direction and open (OL) in the other, and all the diodes read similarly.",
+    "fail_means": "A diode reading in both directions is shorted. A diode reading open both ways is open. Replace the whole set of diodes as the manufacturer directs, and check the suppressor and the main rotor to find the cause."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Insulation resistance tester",
+     "Milliohm meter",
+     "Oscilloscope",
+     "Clamp meter"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Isolate the diodes from the windings by lifting the leads.",
+     "Test each diode with the diode function in both directions and record the forward voltage drops.",
+     "Compare the drops between diodes and with the manufacturer's value for this model.",
+     "Check the surge suppressor across the DC side.",
+     "Test the main rotor and exciter rotor windings to find the cause of any failure.",
+     "Check the mounting torque and the condition of the thermal paste or contact surfaces.",
+     "Where the manufacturer allows, run the set and measure the exciter field current and the output."
+    ],
+    "pass": "All the diodes show a similar forward drop and block in reverse, the suppressor is good, and the windings are within the manufacturer's values.",
+    "fail_means": "Any failed diode needs replacing as a set per the manufacturer. Fit a new suppressor if it is damaged. Do not run the set until the cause (rotor short, spikes, overload) is found, or the new parts will fail again."
+   },
+   "applies_to": "Brushless alternators only, usually with six diodes in two groups of three (some have a single three-phase module). Brush-type machines use a fixed rectifier or the AVR.",
+   "safety": [
+    "Test with the set stopped, isolated, locked out and the battery disconnected.",
+    "Never apply insulation test voltage across the diodes. Disconnect them first.",
+    "Keep hands clear of the rotating parts and make sure the shaft cannot turn.",
+    "Tighten the diodes to the manufacturer's torque. A loose diode can fly off on a running set.",
+    "Never run the set with the rectifier cover removed."
+   ],
+   "id": "alternator/rotating-diodes-rectifier",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Surge suppressor (varistor)",
+   "aliases": [
+    "Varistor",
+    "MOV",
+    "Metal oxide varistor",
+    "Rotating suppressor",
+    "Surge arrester"
+   ],
+   "function": "Protects the rotating diodes and the rotor winding from short voltage spikes by clamping them to a safe level.",
+   "how_it_works": "A varistor has very high resistance at normal voltage and becomes conductive above a threshold, so it absorbs spike energy. It is connected across the DC output of the rectifier, or across the exciter AC lines. It needs no supply or control. It can age or fail if it absorbs too much energy, and then it can no longer protect the diodes.",
+   "failure_modes": [
+    "Short circuit after absorbing a large surge",
+    "Open circuit or cracked body",
+    "Overheating or burn marks",
+    "Ageing, with a drifting clamp voltage",
+    "Loose or broken leads from vibration"
+   ],
+   "symptoms": [
+    "Rotating diodes failing again",
+    "Low output voltage or a heavily loaded exciter if the varistor is shorted",
+    "Burnt or blackened component or a smell",
+    "Voltage spikes or unstable voltage",
+    "No obvious symptom if it fails open, which is the danger"
+   ],
+   "not_the_part": "A shorted varistor mimics a diode or rotor fault and gives low excitation. Rule out the diodes and the windings, and check the suppressor with the leads disconnected. A good suppressor does not prove the spikes are not there. The cause may be load switching, a paralleling fault or a winding fault.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Torch",
+     "Screwdriver"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock it out and disconnect the battery.",
+     "Look at the varistor for cracks, burn marks, discolouration and loose leads.",
+     "Disconnect one lead from the circuit.",
+     "Measure the resistance across the varistor with the multimeter on its highest range.",
+     "Compare it with the manufacturer's guidance for this model."
+    ],
+    "pass": "There is no visible damage and the resistance is very high or open on the multimeter.",
+    "fail_means": "A low reading or short means the varistor has failed, so replace it with the correct type. A multimeter cannot check its clamp voltage, so an apparently good one may still be degraded. Look for the cause of the surge."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation resistance tester or varistor tester",
+     "Multimeter",
+     "Oscilloscope"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Disconnect one lead so the varistor is out of the circuit.",
+     "Apply a rising test voltage to it with a suitable tester.",
+     "Record the voltage at which it begins to conduct.",
+     "Compare it with the manufacturer's value for this model.",
+     "Check the leakage current below that voltage.",
+     "Where safe, check the rotating DC waveform for spikes with a scope and a suitable test arrangement.",
+     "Refit with the correct type and rating."
+    ],
+    "pass": "The varistor blocks below its rated voltage with negligible leakage and clamps at the manufacturer's value for this model.",
+    "fail_means": "A low clamp voltage, high leakage or a short means it has failed and needs replacing with the exact specified type. Then check the diodes and the cause of the spikes."
+   },
+   "applies_to": "Brushless alternators with a rotating rectifier, where the varistor is fitted on the rotating assembly. The type and position vary by model. Some machines use it on the AVR input instead.",
+   "safety": [
+    "Test only with the set stopped, isolated, locked out and the battery disconnected.",
+    "Use only the specified replacement type, because the wrong rating gives no protection.",
+    "A failed varistor can crack or burst, so wear eye protection.",
+    "Do not apply test voltage with the diodes connected.",
+    "Keep hands away from the rotating parts."
+   ],
+   "id": "alternator/surge-suppressor-varistor",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "AVR (automatic voltage regulator)",
+   "aliases": [
+    "Voltage regulator",
+    "AVR card",
+    "Regulator",
+    "Excitation controller"
+   ],
+   "function": "Holds the generator output voltage steady by controlling the DC current to the exciter field.",
+   "how_it_works": "The AVR measures the output voltage through its sensing leads and compares it with a setpoint. If the voltage is low, it raises the exciter field current. If high, it lowers it. It is powered from the alternator output (self-excited) or from a PMG. Most have adjustments for voltage, stability, and an under-frequency roll-off (UFRO) that reduces voltage at low speed to protect the machine. Some have droop or paralleling inputs. It depends on correct sensing, supply, a sound exciter field and the right speed.",
+   "failure_modes": [
+    "Output stage failure (open or shorted)",
+    "Blown fuse",
+    "Burnt components or tracks from heat or surges",
+    "Loose or corroded connections and trimmer wear",
+    "Setting drift or wrong adjustment",
+    "Moisture or dirt damage"
+   ],
+   "symptoms": [
+    "No voltage build-up",
+    "Voltage too high or too low",
+    "Unstable or hunting voltage",
+    "Voltage collapses under load",
+    "No response to the voltage adjustment",
+    "Burnt smell or visible damage on the card",
+    "Over-voltage trip or shutdown"
+   ],
+   "not_the_part": "Many AVR-looking faults are elsewhere. Check engine speed, sensing and supply wiring, the fuse, the exciter field, the rotating diodes, the rotor and the PMG first. Hunting may be an engine governor problem or a wrong stability setting. Low voltage may be low speed or the UFRO working. Replacing the AVR is justified only when its supply and sensing are present and its output stays wrong with a healthy field.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "With the set stopped, isolated and locked out, inspect the AVR for burn marks, damage, moisture and loose connections.",
+     "Check the fuse and the connections to the sensing, supply and field terminals.",
+     "Check the settings against the manufacturer's data for this model and note the trimmer positions.",
+     "Check the engine speed and the frequency with the set running, by a reliable means.",
+     "Following the manufacturer's procedure, check the AVR supply and sensing voltage at the terminals, with the precautions below.",
+     "Compare the voltages with the manufacturer's values for this model."
+    ],
+    "pass": "The AVR is undamaged, the supply and sensing are present and in range, the fuse is intact, and the field output responds to the voltage adjustment.",
+    "fail_means": "No supply or sensing means a wiring, PMG or fuse fault, not the AVR. If the supply and sensing are correct and the field output is absent or does not respond, the AVR may be faulty, but test the exciter field first."
+   },
+   "expert_test": {
+    "tools": [
+     "True-RMS multimeter",
+     "Oscilloscope",
+     "Clamp meter",
+     "Manufacturer's AVR test procedure or test unit",
+     "Separate DC supply (current-limited)"
+    ],
+    "steps": [
+     "Stop the set, isolate and lock out. Mark and photograph the wiring.",
+     "Check the AVR's supply (PMG or output) and sensing voltages at the terminals while the set runs at the correct speed, with all the live-work precautions.",
+     "Measure the DC voltage and current at the exciter field terminals (F+ and F−) with a clamp or meter.",
+     "Turn the voltage adjustment slowly and check that the field output follows.",
+     "Check the UFRO knee frequency and the stability setting against the manufacturer's data for this model.",
+     "Check the wave shape of the supply and field output with the oscilloscope.",
+     "Stop the set. Test the exciter field resistance with the AVR disconnected.",
+     "If a manufacturer's AVR tester is available, run it per the manual."
+    ],
+    "pass": "The supply and sensing are correct and the field output responds in a controlled way. The output voltage reaches and holds the setpoint, with the settings per the manufacturer's data.",
+    "fail_means": "If the inputs are good and the field output is missing, fixed at maximum or does not respond, the AVR is faulty. If the field is stuck high and the field winding is good, check the sensing. Replace with the exact type and set it up per the manual."
+   },
+   "applies_to": "Self-excited (output-powered) AVRs, PMG-powered AVRs, and AVRs with droop or paralleling. The terminals, settings and features differ by make and model, so use the manufacturer's diagram. Digital AVRs also need configuration software.",
+   "safety": [
+    "Sensing and supply terminals are live and can be at lethal voltage when the set runs. Test only with the correct insulated probes and PPE, and keep one hand clear.",
+    "Isolate and lock out the set before touching or removing the AVR.",
+    "Never short or disconnect the sensing leads on a running set, because the AVR may drive to full output and cause over-voltage.",
+    "Never bypass or disable the over-voltage protection or the UFRO.",
+    "Use the exact replacement type and set it before the first start.",
+    "Keep guards fitted over rotating parts when testing."
+   ],
+   "id": "alternator/avr-automatic-voltage-regulator",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "PMG (permanent magnet generator)",
+   "aliases": [
+    "Permanent magnet generator",
+    "Pilot exciter",
+    "PMG exciter",
+    "Permanent magnet alternator"
+   ],
+   "function": "Gives the AVR an independent, stable power supply that does not depend on the main output voltage, so the set can build up and hold excitation under load or fault.",
+   "how_it_works": "A set of permanent magnets rotates on the shaft past a small stator winding, producing a single-phase or three-phase AC voltage that rises with speed. This AC feeds the AVR's power input. Because it is independent of the main output, the AVR keeps supplying the exciter field during short circuits and heavy motor starts. It needs correct speed, a sound winding, good wiring to the AVR and magnets that hold their strength.",
+   "failure_modes": [
+    "Open circuit or short in the stator winding",
+    "Broken, loose or corroded leads and connectors",
+    "Weakened or damaged magnets, or loose magnets on the rotor",
+    "Insulation breakdown",
+    "Overheating or contamination",
+    "Mechanical damage or air gap rubbing"
+   ],
+   "symptoms": [
+    "No voltage build-up",
+    "Voltage low or lost under load or a short circuit",
+    "AVR with no supply",
+    "Unstable voltage",
+    "No fault current support",
+    "Burnt smell"
+   ],
+   "not_the_part": "No AVR supply may be due to wiring, a fuse, a connector or low speed, not the PMG. Check these first. A PMG fault shows a wrong or unbalanced winding resistance, or low voltage when the speed is correct and the wiring is good. A bad AVR can also draw the supply down, so measure the voltage with the AVR input disconnected.",
+   "basic_test": {
+    "tools": [
+     "Multimeter",
+     "Screwdriver",
+     "Torch"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock it out and disconnect the battery.",
+     "Find the PMG leads at the AVR and check the wiring, connectors and fuse for damage and looseness.",
+     "Disconnect the PMG leads from the AVR.",
+     "Measure the resistance between each pair of leads with the multimeter.",
+     "Compare the readings with each other and with the manufacturer's value for this model.",
+     "Check from each lead to earth for any continuity."
+    ],
+    "pass": "The resistances are equal (or match the manufacturer's value for this model) and there is no connection to earth.",
+    "fail_means": "An open circuit, unequal readings or earth contact points to a PMG winding or wiring fault. Check the connectors and leads before condemning the PMG. If the resistance is good but there is no voltage when running, suspect the magnets or the speed."
+   },
+   "expert_test": {
+    "tools": [
+     "True-RMS multimeter",
+     "Milliohm meter",
+     "Insulation resistance tester",
+     "Oscilloscope",
+     "Frequency meter or tachometer"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Disconnect the PMG leads from the AVR and measure the winding resistance with the milliohm meter.",
+     "Run an insulation test to earth at the voltage the manufacturer allows.",
+     "Reconnect the leads except at the AVR input, and take live-work precautions.",
+     "Run the set at the correct speed and measure the PMG output voltage between each pair of leads.",
+     "Check that the three voltages are equal, and that the frequency matches the speed.",
+     "Check the wave shape with the oscilloscope.",
+     "Compare the voltage with the manufacturer's value for this model, then stop and reconnect."
+    ],
+    "pass": "The windings and insulation are within the manufacturer's values and the voltages are balanced and steady at the correct speed, within the manufacturer's value for this model.",
+    "fail_means": "Low or unbalanced voltage with good wiring and correct speed means a winding or magnet fault, so repair or replace the PMG. If the PMG voltage is good, look at the AVR and the exciter."
+   },
+   "applies_to": "Alternators fitted with a PMG, single or three-phase, usually brushless. Self-excited machines have no PMG and take the AVR supply from the output instead.",
+   "safety": [
+    "Do resistance and insulation tests only with the set stopped, isolated, locked out and the battery disconnected.",
+    "The PMG produces voltage whenever the shaft turns, even with the controls off, so keep the shaft from turning during work.",
+    "Live voltage tests on a running set need insulated probes and PPE, and guards fitted over rotating parts.",
+    "Strong magnets can trap fingers and hurt pacemaker users, so take care when the rotor is removed.",
+    "Do not test with the AVR connected during the insulation test."
+   ],
+   "id": "alternator/pmg-permanent-magnet-generator",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Auxiliary winding",
+   "aliases": [
+    "Aux winding",
+    "AREP winding",
+    "Auxiliary excitation winding",
+    "Booster winding"
+   ],
+   "function": "Provides a separate power source for the AVR on AREP-type and similar alternators, so the AVR keeps getting excitation power even when the main output voltage collapses under a short circuit or heavy motor starting.",
+   "how_it_works": "A dedicated winding is laid in the main stator slots. It produces a voltage from the rotating main field flux and its output is fed to the AVR power input, usually alongside a sensing winding or the main output. The AVR rectifies and controls this power to feed the exciter field. Because its output rises with load current and field flux, it supports short-circuit current. It depends on residual magnetism at start-up, a rotating field, correct drive speed and intact leads to the AVR. The AVR and exciter depend on it.",
+   "failure_modes": [
+    "Open circuit in winding or at a lead",
+    "Winding short circuit between turns",
+    "Insulation breakdown to earth",
+    "Overheating damage from overload or poor cooling",
+    "Loose or burnt connection at the terminal block or AVR",
+    "Contamination by oil, moisture or dust"
+   ],
+   "symptoms": [
+    "Voltage does not build up, or stays at a low residual level",
+    "Voltage collapses when load or a motor is applied",
+    "No short-circuit support, so the set trips on voltage collapse",
+    "Unstable or hunting voltage",
+    "Burnt smell or discoloured leads",
+    "Low insulation resistance reading"
+   ],
+   "not_the_part": "The same signs can come from a faulty AVR, a failed exciter field or armature, rotating diodes, wrong speed, lost residual magnetism, or loose AVR connections. If the winding resistance and insulation are good and the leads are sound but the voltage is still wrong, suspect the AVR or exciter. If the AVR gets correct supply on its input terminals, the winding is not the problem.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Basic multimeter",
+     "Screwdriver and spanners"
+    ],
+    "steps": [
+     "Stop the set, isolate it, lock out and disconnect the starting battery.",
+     "Open the terminal box or AVR cover and look at the auxiliary winding leads for burning, chafing or loose lugs.",
+     "Check the leads are tight at the AVR and at the terminal block.",
+     "Identify the auxiliary winding leads from the manufacturer's wiring diagram.",
+     "Disconnect the leads from the AVR.",
+     "Set the multimeter to low ohms and measure across the two auxiliary leads.",
+     "Note the reading and compare it to the manufacturer's value for this model."
+    ],
+    "pass": "Leads are clean and tight, and the winding shows a low, steady resistance matching the manufacturer's value for this model.",
+    "fail_means": "Open circuit or a reading far from the specified value points to a broken lead or a damaged winding. Recheck the connections and the meter leads first. If confirmed, go to the expert test before declaring the stator bad."
+   },
+   "expert_test": {
+    "tools": [
+     "Low-resistance ohmmeter or good digital multimeter",
+     "Insulation resistance tester",
+     "Clamp meter or true-RMS meter for live voltage checks",
+     "Manufacturer wiring diagram and data"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out, disconnect the battery and discharge any capacitors.",
+     "Disconnect the auxiliary winding leads from the AVR and from other windings.",
+     "Measure winding resistance with a low-ohm meter and compare to the manufacturer's value for this model, allowing for temperature.",
+     "Test insulation from the winding to earth with the insulation tester at the voltage the manufacturer allows, with AVR and electronics disconnected.",
+     "Compare with the readings of similar windings if data is missing.",
+     "If safe and trained, run the set with the AVR disconnected from other power, then measure the auxiliary output voltage at the AVR input terminals at rated speed, following the manufacturer's procedure.",
+     "Compare the output voltage with the manufacturer's value for this model, and check it rises with load."
+    ],
+    "pass": "Resistance and insulation match the manufacturer's values, and the winding gives the expected output at rated speed and under load.",
+    "fail_means": "Wrong resistance or poor insulation means a faulty winding, which usually needs a rewind or a stator replacement. Low output with good resistance suggests low speed, weak magnetism or a field or exciter fault. Rule these out first."
+   },
+   "applies_to": "Brushless alternators with AREP or auxiliary winding excitation. PMG alternators use a permanent magnet generator instead, and shunt-excited alternators have no auxiliary winding.",
+   "safety": [
+    "Isolate, lock out and disconnect the battery before touching windings.",
+    "The set must not start during resistance or insulation tests.",
+    "Live output tests are hazardous: use rated meters and leads, insulated tools and a trained person.",
+    "Disconnect the AVR and electronics before insulation testing to avoid damage.",
+    "Do not run the set with the terminal box or AVR cover open unless the procedure requires it, and keep clear of rotating parts."
+   ],
+   "id": "alternator/auxiliary-winding",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Alternator bearing",
+   "aliases": [
+    "Generator bearing",
+    "DE bearing",
+    "NDE bearing",
+    "Rotor bearing"
+   ],
+   "function": "Supports the alternator rotor and keeps it centred in the stator so it turns freely with a small, even air gap.",
+   "how_it_works": "Most alternators use a sealed or re-greasable ball or roller bearing in the non-drive end bracket. Single-bearing sets carry the other end on the engine crankshaft through the flywheel. Two-bearing sets have a bearing at each end and a flexible coupling. Grease forms a film that separates the rolling parts. Alignment, correct grease, clean conditions and a balanced rotor keep it healthy. A failed bearing can let the rotor touch the stator.",
+   "failure_modes": [
+    "Wear and fatigue pitting",
+    "Lack of grease or old, dried grease",
+    "Too much or the wrong grease",
+    "Contamination by dirt or water",
+    "Misalignment or belt/coupling forces",
+    "Shaft current damage (fluting)",
+    "Overheating",
+    "Rotor imbalance or vibration"
+   ],
+   "symptoms": [
+    "Rumbling, growling or whining noise from the alternator",
+    "Squealing or chirping at the bearing",
+    "Excess heat at the bearing housing",
+    "Grease leaking or discoloured",
+    "Vibration at the alternator end",
+    "Rotor rubbing marks on the stator in severe cases",
+    "Sudden seizure or a burnt smell"
+   ],
+   "not_the_part": "Noise or vibration may come from engine misfire, a loose coupling, misalignment, a damaged cooling fan, a loose mounting or the engine itself. Run the set with the load off. If the noise is at the alternator end and goes with shaft speed regardless of engine condition, suspect the bearing. Use a stethoscope or long screwdriver to check where the noise is loudest. If the coupling or fan checks out, the bearing becomes more likely.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Mechanic's stethoscope or long screwdriver",
+     "Infrared thermometer or the back of the hand for rough warmth",
+     "Spanners"
+    ],
+    "steps": [
+     "Look around the alternator for grease leaks or dirty housings.",
+     "Check the mounting bolts and guards are tight.",
+     "With the set stopped and locked out, turn the rotor by hand where it is safe and possible, and feel for roughness or a tight spot.",
+     "Try to move the shaft end up and down and in and out to feel for free play, if accessible.",
+     "Start the set with no load and stand clear of rotating parts.",
+     "Hold the stethoscope on the bearing housing and listen for rumbling or scraping.",
+     "Compare the sound with the engine and the other end of the alternator.",
+     "Check the housing temperature with an infrared thermometer or a quick hand touch, keeping clear of rotating parts."
+    ],
+    "pass": "The rotor turns smoothly, there is no free play, the noise is smooth, and the bearing runs at a steady warm temperature in line with the manufacturer's guidance.",
+    "fail_means": "Roughness, rumbling, free play or abnormal heat points to a worn bearing. First rule out coupling, alignment, fan and mounting faults. Stop the set if the bearing is hot or noisy, and use the expert test or replace the bearing."
+   },
+   "expert_test": {
+    "tools": [
+     "Vibration analyser",
+     "Infrared thermometer or thermal camera",
+     "Dial indicator",
+     "Feeler gauges",
+     "Ultrasonic bearing detector"
+    ],
+    "steps": [
+     "Run the set at no load and record vibration at both bearing housings at rated speed.",
+     "Look for bearing defect frequencies and for imbalance or misalignment signs in the spectrum.",
+     "Measure the bearing housing temperature at steady state and compare it with the manufacturer's limit for this model.",
+     "With the set stopped and locked out, check shaft end float and radial play with a dial indicator.",
+     "Check the air gap with feeler gauges where access allows, comparing top, bottom and sides.",
+     "Check alignment between the engine and alternator with a dial indicator or laser tool.",
+     "Inspect the grease for metal, discolouration or water, if the bearing can be opened."
+    ],
+    "pass": "Vibration, temperature, play and air gap are within the manufacturer's values for this model, and alignment is correct.",
+    "fail_means": "Bearing defect frequencies, high temperature or excess play confirm bearing damage. Uneven air gap or poor alignment may be the cause as well as the effect, so correct them when you replace the bearing."
+   },
+   "applies_to": "Single-bearing and two-bearing alternators. Single-bearing units depend on the engine crankshaft and flywheel housing for alignment. Two-bearing units add a coupling and alignment requirement.",
+   "safety": [
+    "Stop the set, isolate, lock out and disconnect the battery before any work on the rotating parts.",
+    "Keep hands, clothing and tools away from rotating shafts and fans when running tests.",
+    "Support the rotor properly if the end bracket is removed.",
+    "Bearing housings can be hot, so wear gloves.",
+    "Alternators are heavy: use correct lifting equipment."
+   ],
+   "id": "alternator/alternator-bearing",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Alternator coupling",
+   "aliases": [
+    "Flexible coupling",
+    "Drive disc",
+    "Flex plate",
+    "Drive coupling"
+   ],
+   "function": "Transfers torque from the engine flywheel to the alternator rotor while allowing for small misalignment and absorbing torsional shocks.",
+   "how_it_works": "On single-bearing alternators, steel drive discs are bolted between the flywheel and the rotor hub. On two-bearing sets, a flexible element such as rubber blocks, a spider or a gear type joins the two shafts. The element flexes slightly to take up misalignment and damp engine pulses. It needs correct alignment, correct bolt tightness and a matching engine and alternator pair. Failure breaks the drive or causes vibration and damage to bearings.",
+   "failure_modes": [
+    "Cracked or fatigued drive discs",
+    "Loose or sheared bolts",
+    "Worn, hardened or torn rubber elements",
+    "Misalignment causing early wear",
+    "Torsional resonance damage",
+    "Overload or short-circuit shock damage",
+    "Wrong parts or incorrect assembly"
+   ],
+   "symptoms": [
+    "Knocking or rattling noise, especially at start, stop or load changes",
+    "Vibration that changes with speed or load",
+    "Visible rubber dust or fragments",
+    "Loose or damaged bolts",
+    "Loss of drive, with the engine running but no alternator output",
+    "Bearing failure or cracked end bracket in the longer term"
+   ],
+   "not_the_part": "Vibration may be from engine misfire, a failed bearing, an unbalanced fan, loose mountings or a failed anti-vibration mount. If the noise is at the coupling region and changes at start-up or load changes, and the parts look worn, the coupling is likely. If the rotor turns easily by hand with the coupling disconnected and the engine runs smooth, look at the coupling next, not the engine.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanners and torque wrench",
+     "Pry bar or screwdriver",
+     "Inspection access to the coupling guard or adaptor"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Remove the inspection cover or guard to see the coupling.",
+     "Look for cracks, rust dust, rubber damage and signs of overheating.",
+     "Check that all bolts are present and not loose or stretched.",
+     "Turn the rotor by hand and watch for movement play between the engine and alternator.",
+     "Check tightness with a torque wrench to the manufacturer's value for this model.",
+     "Refit the guard before restarting."
+    ],
+    "pass": "The coupling parts are intact, bolts are tight at the correct torque, and there is only the slight movement the design allows.",
+    "fail_means": "Cracks, loose bolts, excess play or damaged rubber mean the coupling must be replaced. Also check alignment and the bearings, since they can cause or result from coupling damage."
+   },
+   "expert_test": {
+    "tools": [
+     "Dial indicators or laser alignment tool",
+     "Vibration analyser",
+     "Torque wrench",
+     "Feeler gauges"
+    ],
+    "steps": [
+     "Stop and lock out the set.",
+     "Measure coupling alignment (angular and offset) with a dial indicator or laser tool.",
+     "Compare the results with the manufacturer's tolerance for this model.",
+     "Check flywheel housing face and bore run-out where specified.",
+     "Measure the rotor end float and compare it with the manufacturer's value for this model.",
+     "Run the set at no load and capture vibration at the coupling area.",
+     "Look for vibration at once-per-rev and twice-per-rev, and compare across speeds."
+    ],
+    "pass": "Alignment and run-out are within the manufacturer's tolerance, vibration is low and bolts hold torque.",
+    "fail_means": "Out-of-tolerance alignment or high vibration confirms a coupling or mounting problem. Correct alignment and mounts, replace the worn parts, and check for torsional issues if damage repeats."
+   },
+   "applies_to": "Single-bearing sets with drive discs between flywheel and rotor, and two-bearing sets with a flexible coupling. Details and parts differ by manufacturer and set size.",
+   "safety": [
+    "Isolate, lock out and disconnect the battery before opening any guard.",
+    "Never run the set with the coupling guard removed.",
+    "Prevent the engine from turning when working on the coupling.",
+    "Use correct lifting equipment for the alternator or adaptor.",
+    "Replace damaged bolts with the correct grade, and use the specified torque."
+   ],
+   "id": "alternator/alternator-coupling",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Alternator cooling fan",
+   "aliases": [
+    "Generator fan",
+    "Rotor fan",
+    "Alternator blower"
+   ],
+   "function": "Moves cooling air through the alternator to carry heat away from the windings, rotor and bearings.",
+   "how_it_works": "A fan, mounted on the rotor shaft or integrated with the coupling, pulls or pushes air through the end bracket openings and across the windings, then out through the outlet. Airflow depends on shaft speed, a clean air path and a correct fan direction. Dust, blocked screens or a damaged fan reduce airflow. Reduced cooling raises winding temperature and shortens insulation life.",
+   "failure_modes": [
+    "Cracked or broken blades",
+    "Loose fan on the shaft",
+    "Dirt or debris blocking the fan or air path",
+    "Blocked inlet screens or outlet",
+    "Fan fitted backwards or wrong speed or rotation",
+    "Bent blades from impact",
+    "Corrosion"
+   ],
+   "symptoms": [
+    "High winding or alternator temperature",
+    "Overheating alarms or derating under load",
+    "Unusual noise, rattle or whistling",
+    "Vibration from an unbalanced fan",
+    "Weak airflow at the outlet",
+    "Burnt insulation smell in severe cases"
+   ],
+   "not_the_part": "High temperature can also come from overload, high ambient temperature, poor room ventilation, a blocked radiator or air path, a poor power factor, harmonics or a faulty temperature sensor. Check the load and room airflow first. If the air path is clean and the load is normal but airflow is weak or the fan looks damaged, the fan is the cause.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Screwdriver and spanners",
+     "Soft brush or compressed air at a safe pressure",
+     "Piece of paper or light tape to check airflow"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Inspect the inlet and outlet openings and clean any dust or debris.",
+     "Remove inspection covers if needed and look at the fan blades for cracks or bends.",
+     "Check the fan is tight on the shaft and does not wobble when turned by hand.",
+     "Refit all covers and guards.",
+     "Start the set, stand clear and hold a light piece of paper near the air outlet to confirm airflow.",
+     "Check the direction of airflow matches the arrow or the manufacturer's design."
+    ],
+    "pass": "The air path is clear, the fan is intact and secure, and there is a steady airflow in the correct direction.",
+    "fail_means": "Cracked blades, a loose fan or weak airflow means the fan or air path needs repair or replacement. Rule out blocked screens, room ventilation and overload before replacing parts."
+   },
+   "expert_test": {
+    "tools": [
+     "Vane anemometer",
+     "Infrared thermometer or thermal camera",
+     "Vibration analyser",
+     "Winding temperature sensor readings or insulation tester"
+    ],
+    "steps": [
+     "Run the set at a steady load and record winding and bearing temperatures.",
+     "Measure airflow at the outlet with an anemometer and compare it with the manufacturer's value for this model.",
+     "Check ambient temperature and room airflow and note them.",
+     "Check fan vibration and balance with a vibration analyser.",
+     "With the set stopped and locked out, inspect fan fixings and measure blade run-out if possible.",
+     "If overheating has occurred, test winding insulation resistance following the manufacturer's procedure."
+    ],
+    "pass": "Airflow and temperatures are within the manufacturer's limits for this model, vibration is low and insulation is healthy.",
+    "fail_means": "Low airflow with a clear air path indicates a fan problem. Imbalance or damage means repair or replacement. Check windings for heat damage after severe overheating."
+   },
+   "applies_to": "Air-cooled alternators with a shaft-mounted fan. Some designs use ducted or externally fed cooling air, and large sets may use water or heat exchanger cooling, which has different checks.",
+   "safety": [
+    "Keep clear of the fan and rotating parts when the set runs.",
+    "Never run the set with guards or covers removed.",
+    "Isolate, lock out and disconnect the battery before cleaning or inspecting.",
+    "Wear eye protection when using compressed air and keep pressure low.",
+    "Fan fragments can be thrown out: stand to the side during tests."
+   ],
+   "id": "alternator/alternator-cooling-fan",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Alternator terminal box and connections",
+   "aliases": [
+    "Terminal box",
+    "Output terminal box",
+    "Junction box",
+    "Alternator output terminals"
+   ],
+   "function": "Houses the alternator output terminals, links, and often the AVR and sensing connections, and provides a safe, enclosed point to connect the load cables.",
+   "how_it_works": "Stator leads come into the box and join to bus bars or terminals. Output cables connect through lugs and bolts, often with links set for a given voltage and star or delta configuration. The box may carry the AVR, current transformers, sensing wires and earth connection. Good connections need clean mating surfaces, correct torque, the right cable size and a dry enclosure. Poor connections create heat and voltage drop.",
+   "failure_modes": [
+    "Loose terminals causing heat and arcing",
+    "Burnt or discoloured lugs and insulators",
+    "Corrosion from moisture or poor sealing",
+    "Cracked terminal blocks",
+    "Wrong link settings for the voltage",
+    "Damaged cable insulation or chafing",
+    "Missing or poor earth connection",
+    "Water, dust or rodent ingress"
+   ],
+   "symptoms": [
+    "Output voltage dropping or fluctuating",
+    "Hot terminals or a burning smell",
+    "Visible burn marks or melted plastic",
+    "Phase imbalance or a missing phase",
+    "Tripped protection",
+    "Sparking or buzzing sounds",
+    "Intermittent loss of output"
+   ],
+   "not_the_part": "Voltage or phase faults may come from the alternator windings, AVR, load imbalance, breaker, cables downstream or wrong settings. If connections at the box are loose, hot or burnt, and fixing them restores normal output, they were the cause. If the connections are tight and clean and voltage is wrong at the stator leads, look at the winding, the AVR or excitation.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Screwdrivers and spanners",
+     "Basic multimeter",
+     "Camera for before and after notes"
+    ],
+    "steps": [
+     "Stop the set, isolate the load, lock out and disconnect the battery.",
+     "Prove dead with a multimeter at the terminals before touching.",
+     "Open the terminal box and take a photo of the layout.",
+     "Look for burn marks, melted insulation, corrosion and moisture.",
+     "Check each terminal and link is tight, using the correct tool and torque to the manufacturer's value for this model.",
+     "Check the link configuration matches the wiring diagram and the voltage needed.",
+     "Check the earth connection is secure and clean.",
+     "Close and seal the box properly."
+    ],
+    "pass": "Connections are clean, dry, tight and correctly linked, with no signs of heat or damage.",
+    "fail_means": "Loose, burnt or corroded connections must be cleaned or replaced and torqued correctly. Wrong links need correcting to the wiring diagram. If damage is widespread, test the windings and cables before restarting."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation resistance tester",
+     "Low-resistance ohmmeter",
+     "Thermal camera",
+     "Clamp meter",
+     "Power quality analyser"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery, and prove dead.",
+     "Disconnect the load cables and the AVR electronics as needed.",
+     "Test insulation of the windings and cables to earth with the insulation tester at the manufacturer's allowed test voltage.",
+     "Measure contact resistance across main joints with a low-resistance ohmmeter and compare similar joints.",
+     "Check winding resistance between phases and compare with the manufacturer's value for this model.",
+     "After repair, run the set under load and scan the terminals with a thermal camera.",
+     "Measure phase currents and voltages with a clamp meter or analyser to check balance."
+    ],
+    "pass": "Insulation and joint resistance are healthy, phases balance, and the thermal scan shows no hot spots.",
+    "fail_means": "Low insulation points to damaged cables or windings. High resistance joints or hot spots mean connections need remaking. Phase imbalance with good connections points to load imbalance or a winding or AVR fault."
+   },
+   "applies_to": "All brushless alternators. Layout, number of leads, links and AVR mounting vary by manufacturer and by voltage configuration (star, delta, series, parallel).",
+   "safety": [
+    "Lock out and prove dead before touching terminals; stored energy and backfeed from the mains or other sets are possible.",
+    "Make sure the ATS or breaker cannot feed the alternator from another source.",
+    "Use insulated tools and correct PPE.",
+    "Torque terminals to the manufacturer's value for this model.",
+    "Reseal the box to keep out water and prevent contact with live parts.",
+    "Only competent electricians should do work on live equipment, following local rules."
+   ],
+   "id": "alternator/alternator-terminal-box-and-connections",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Voltage sensing circuit",
+   "aliases": [
+    "AVR sensing",
+    "Sensing leads",
+    "Voltage feedback circuit",
+    "Sense wires"
+   ],
+   "function": "Feeds a sample of the alternator output voltage back to the AVR so it can adjust excitation and hold the output at the set voltage.",
+   "how_it_works": "Sensing wires run from the output terminals or a sensing winding to the AVR sensing inputs, sometimes through fuses or a transformer. The AVR compares the sensed voltage with its internal reference, and raises or lowers the exciter field current. It depends on sound wiring, correct phase connection, healthy fuses and correct settings. An open or wrong sense signal makes the AVR drive the field to the wrong level, causing over or under voltage.",
+   "failure_modes": [
+    "Open circuit or loose sense wire",
+    "Blown or corroded sensing fuse",
+    "Wrong phase or terminal connection",
+    "Corroded or burnt terminals",
+    "Damaged sensing transformer",
+    "Chafed or shorted wiring",
+    "Voltage adjust or remote trimmer fault"
+   ],
+   "symptoms": [
+    "Output voltage too high, sometimes dangerously so",
+    "Output voltage too low",
+    "Unstable or hunting voltage",
+    "Voltage collapses or goes to full excitation after a change",
+    "Protection trips on overvoltage",
+    "Intermittent voltage changes with vibration"
+   ],
+   "not_the_part": "Voltage problems can also come from the AVR itself, the exciter, rotating diodes, speed, load or the main winding. If the actual output voltage is correct at the terminals but the AVR reads something different, the sensing circuit is the problem. If sensing at the AVR terminals matches the actual output and the voltage is still wrong, move to AVR settings and the AVR.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Screwdriver",
+     "Basic multimeter with rated leads",
+     "Wiring diagram"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Identify the sensing leads and any fuse using the wiring diagram.",
+     "Check each lead for tightness, corrosion, chafing and correct terminal.",
+     "Check the sensing fuse by looking and by continuity with the meter, with power off.",
+     "Check the connections at the AVR sensing terminals and at the source terminals.",
+     "Confirm the voltage selection link or setting on the AVR matches the alternator voltage.",
+     "Refit covers before restarting."
+    ],
+    "pass": "Wires are sound and tight on the correct terminals, fuses have continuity, and the voltage setting matches the wiring.",
+    "fail_means": "A loose lead, blown fuse or wrong connection can cause wrong voltage and must be corrected. If everything is correct yet voltage is wrong, move to the expert test and check the AVR."
+   },
+   "expert_test": {
+    "tools": [
+     "True-RMS multimeter or power quality analyser",
+     "Insulation tester",
+     "Wiring diagram and manufacturer's data",
+     "Clamp meter"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and prove dead, then check continuity of each sensing lead end to end.",
+     "Check insulation of the sensing wiring to earth with the AVR disconnected.",
+     "If a sensing transformer is fitted, check its winding resistance against the manufacturer's value for this model.",
+     "If trained and competent, run the set and measure the output voltage at the main terminals with a rated meter.",
+     "Measure the voltage at the AVR sensing terminals at the same time and compare with the expected ratio.",
+     "Check phase sequence and which phases are sensed.",
+     "Check the waveform for distortion or noise if the voltage hunts."
+    ],
+    "pass": "Sensed voltage matches the output voltage in the expected ratio, wiring is continuous and insulated, and the signal is clean.",
+    "fail_means": "A mismatch means a wiring, fuse, transformer or connection fault. If sensing is correct and the output still drifts, the AVR, excitation or load is the next suspect."
+   },
+   "applies_to": "Brushless alternators with an AVR. Single-phase and three-phase sensing differ, and some use a sensing winding, a transformer or remote sensing at the load. Digital controllers may also use their own voltage inputs.",
+   "safety": [
+    "Open sensing wires can cause dangerous overvoltage, so never run the set with sensing disconnected unless the manufacturer says it is safe.",
+    "Do not bypass protection or the AVR sensing to force output.",
+    "Isolate and lock out before working on wiring.",
+    "Live tests must use rated meters, insulated probes and a competent person.",
+    "Fit the correct fuse rating, never a larger one."
+   ],
+   "id": "alternator/voltage-sensing-circuit",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Residual magnetism",
+   "aliases": [
+    "Remanent magnetism",
+    "Residual field",
+    "Remanence"
+   ],
+   "function": "Leaves a small magnetic field in the exciter and rotor iron after shutdown, which lets a self-excited alternator start building voltage.",
+   "how_it_works": "Iron in the exciter stator and rotor keeps a weak magnetic field. When the set turns, this field induces a small voltage in the exciter armature, rectified by the rotating diodes, which feeds the main field. The AVR senses the small voltage and increases excitation until the rated voltage is reached. Without enough residual magnetism a self-excited machine may not build up. It can be lost after long storage, strong shocks, reverse current or heavy faults.",
+   "failure_modes": [
+    "Loss after long storage or standstill",
+    "Loss after short circuit, reverse current or work on the field",
+    "Demagnetisation by a wrong flash polarity",
+    "Weak residual from vibration or heat",
+    "Interference from AVR electronics that need a minimum voltage to start"
+   ],
+   "symptoms": [
+    "Voltage does not build up after start, with only a few volts at the output",
+    "Voltage stays at a low residual level",
+    "Set has been idle or repaired and now will not excite",
+    "Build-up fails intermittently"
+   ],
+   "not_the_part": "No voltage build-up can also be caused by a faulty AVR, open exciter field, failed rotating diodes, broken sensing, low speed, open windings, tripped breakers or protection lockout. Check for the residual voltage at the output terminals while running. If residual voltage is present but the AVR does not raise it, suspect the AVR, wiring or exciter. If almost zero volts is present, residual loss is possible, but rule out the other faults first.",
+   "basic_test": {
+    "tools": [
+     "Multimeter with rated leads",
+     "Wiring diagram",
+     "Torch"
+    ],
+    "steps": [
+     "Check the engine runs at the correct speed and the breaker is open with no load connected.",
+     "Check AVR fuse, wiring and sensing connections are intact with the set stopped and locked out.",
+     "Restart the set and stand clear of rotating parts.",
+     "Measure the output voltage at the alternator terminals using a rated meter, following the safe procedure.",
+     "Compare the reading with the manufacturer's residual voltage guide for this model.",
+     "Stop the set if the voltage stays at a low residual level and go to the expert test."
+    ],
+    "pass": "A small residual voltage is present at the terminals when running at correct speed, and the AVR then builds the voltage to the set value.",
+    "fail_means": "Almost zero volts with a good AVR, wiring and speed suggests weak or lost residual magnetism, but also check the exciter, diodes and windings before deciding."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter or power quality analyser",
+     "Insulation tester",
+     "Low-resistance ohmmeter",
+     "Manufacturer's flashing procedure and DC source as specified"
+    ],
+    "steps": [
+     "Stop the set, isolate, lock out and disconnect the battery.",
+     "Test exciter field resistance, rotating diodes, main rotor and stator against the manufacturer's values for this model.",
+     "Check the AVR is healthy and wired correctly, using the manufacturer's test method.",
+     "Only if all are good and the manufacturer allows it, restore the field by flashing following the written procedure for this model.",
+     "Use the specified DC source, polarity and time, since the wrong method can damage the AVR or diodes.",
+     "Disconnect the AVR as the procedure requires before flashing.",
+     "Restart and check that the voltage builds up and holds."
+    ],
+    "pass": "Voltage builds up normally after restoring magnetism, and all windings and diodes test within the manufacturer's values for this model.",
+    "fail_means": "If flashing does not work or the voltage loses again quickly, there is an underlying fault such as the diodes, the exciter, the AVR or the windings, and it must be found and repaired."
+   },
+   "applies_to": "Self-excited brushless alternators with a shunt or AREP AVR. PMG-excited alternators do not depend on residual magnetism for start-up, and some AVRs have built-in field flash.",
+   "safety": [
+    "Never flash the field with the wrong polarity, voltage or time, as it can destroy the AVR and diodes.",
+    "Disconnect the AVR before flashing if the manufacturer's procedure requires it.",
+    "Isolate, lock out and disconnect the battery before touching wiring.",
+    "Keep the set unloaded and the breaker open during tests.",
+    "Live voltage measurements need rated equipment and a competent person.",
+    "Do not bypass protection or the AVR to force voltage."
+   ],
+   "id": "alternator/residual-magnetism",
+   "system": "alternator",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

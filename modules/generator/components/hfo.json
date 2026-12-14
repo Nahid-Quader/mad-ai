@@ -1,0 +1,886 @@
+{
+ "system": "hfo",
+ "title": "Heavy fuel oil (HFO) system",
+ "records": [
+  {
+   "name": "HFO settling tank",
+   "aliases": [
+    "Settling tank",
+    "HFO bunker settling tank",
+    "Day settling tank"
+   ],
+   "function": "Holds heavy fuel oil at a raised temperature so water and heavy solids settle out by gravity before the oil goes to the separator. It is the first cleaning stage after bulk storage.",
+   "how_it_works": "Oil is kept warm by a heating coil (steam, thermal oil or electric), typically well above storage temperature but below the flash point margin set by the manufacturer. Warm oil is less viscous and less dense, so water and sludge sink to the bottom. Oil is drawn from an upper suction point and water and sludge are drained from the bottom drain. Tank temperature is controlled by a thermostat or control valve. Depends on a working heater, a correct level and drains, and a vent. The separator supply pump takes its suction from this tank.",
+   "failure_modes": [
+    "Heating coil leak letting steam, thermal oil or water into the fuel",
+    "Heating coil scaled or blocked, or control valve stuck, giving poor temperature",
+    "Sludge and water build-up because drains were not opened regularly",
+    "Overheating from a failed thermostat or control",
+    "Blocked or damaged vent",
+    "Level switch or sensor faulty",
+    "Suction strainer blocked",
+    "Tank leak or corroded bottom"
+   ],
+   "symptoms": [
+    "Water or sludge in the separator or filters",
+    "Separator discharging often or alarming for water",
+    "Low tank temperature alarm or oil too thick to pump",
+    "Level in the tank rising without fuel added (coil leak)",
+    "Fuel smell or vapour at the vent when overheated",
+    "Poor combustion and smoke from water-contaminated fuel"
+   ],
+   "not_the_part": "Water in the fuel can come from the bunker delivery, not this tank. Check the bunker delivery note and fuel samples first. A thick-oil or low-temperature problem may be a failed heat supply (boiler, thermal oil unit, power) or closed valves rather than the tank. A blocked suction may be a strainer or valve, not the tank itself. Rising level without fuel added points to a coil leak; check the heating return for oil and the supply for water.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean sample container",
+     "Thermometer or tank temperature gauge"
+    ],
+    "steps": [
+     "Check the tank temperature gauge against the setpoint for the fuel grade as given by the manufacturer.",
+     "Look at the level gauge and compare it with the expected level from fuel transfers.",
+     "Open the bottom drain slowly into a container and collect a sample.",
+     "Check the sample for water and sludge, and note how much comes out.",
+     "Check the vent for blockage and the tank for leaks.",
+     "Look at the heating return line sight glass or sample for oil or water contamination."
+    ],
+    "pass": "Temperature is steady near the setpoint, the drain gives little water or sludge, the level matches the records, and the vent is clear.",
+    "fail_means": "Lots of water or sludge means the drain interval is too long or the fuel is poor, so drain and check the bunker quality. Low temperature means check the heat supply, valve and thermostat. Contamination in the heating return means a coil leak, so isolate the coil and have it pressure tested."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated temperature sensor",
+     "Fuel sample kit with water-in-fuel test",
+     "Coil pressure test equipment",
+     "Laboratory fuel analysis"
+    ],
+    "steps": [
+     "Compare the tank temperature sensor with a calibrated reference at the tank.",
+     "Test the thermostat or control valve across its range.",
+     "Isolate the heating coil, drain it and pressure test it to the manufacturer's value for this tank.",
+     "Take samples from the top, middle and bottom and send them for water and sediment analysis.",
+     "Check the level sensor against a manual sounding."
+    ],
+    "pass": "Sensor agrees with the reference, the coil holds pressure, and the samples show low water and sediment.",
+    "fail_means": "A coil that loses pressure is leaking and needs repair or replacement. A sensor that disagrees needs calibration or replacement. High water in the samples after drains means check the bunker supplier and the separator performance. Rule out sampling error before blaming the tank."
+   },
+   "applies_to": "HFO engines with a settling plus service tank arrangement. Heating medium differs (steam, thermal oil, electric). Smaller plants may combine the settling and service function in one tank.",
+   "safety": [
+    "Hot oil and steam: let the coil and tank cool or isolate and depressurise before opening",
+    "HFO vapour is flammable: no flames, sparks or smoking",
+    "Drained sludge and water must be collected and disposed of correctly",
+    "Hydrogen sulphide may be present: ventilate and use a gas detector when opening tanks",
+    "Lock out heating supply before working on the coil",
+    "Confined space rules apply for tank entry"
+   ],
+   "id": "hfo/hfo-settling-tank",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "HFO service tank",
+   "aliases": [
+    "Day tank",
+    "Daily service tank",
+    "Clean oil tank"
+   ],
+   "function": "Holds clean, separated heavy fuel oil at the correct temperature ready for the engine fuel system. It gives a steady buffer supply to the booster and circulation system.",
+   "how_it_works": "Clean oil from the separator is pumped into the tank. A heating coil keeps it warm so it stays pumpable. Oil leaves through a suction connection set above the bottom, and the bottom drain removes any remaining water and sludge. The tank has a vent, level switch and temperature control. The booster pump draws from the tank and the engine return line may also feed back to it. Depends on a working separator, heating, level control and valves. A small overflow returns surplus to the settling tank.",
+   "failure_modes": [
+    "Heating coil leak or poor heat control",
+    "Water or sludge carried over from a poor separator",
+    "Level switch or transmitter fault",
+    "Blocked vent",
+    "Blocked suction strainer or valve not fully open",
+    "Overflow line blocked",
+    "Tank leak",
+    "Low temperature causing wax or thick oil"
+   ],
+   "symptoms": [
+    "Low level alarm or the engine running out of fuel",
+    "Fuel pressure drops or air in the booster suction",
+    "Water in the filters or engine fuel",
+    "Cold fuel and high viscosity alarms",
+    "Tank overflowing",
+    "Fuel smell near the tank"
+   ],
+   "not_the_part": "Low fuel pressure at the engine may be a pump, filter or valve problem, not an empty tank. Check the level by hand first. Water in the service tank means the separator is not doing its job, or the settling tank carried over. A low-level alarm may be a faulty switch, so confirm with the level gauge or sounding.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Sample container",
+     "Thermometer or tank gauge"
+    ],
+    "steps": [
+     "Read the level gauge and compare it with a manual sounding.",
+     "Read the temperature gauge and compare it with the setpoint for this fuel.",
+     "Open the bottom drain slowly into a container and check for water.",
+     "Check the vent and overflow line are clear.",
+     "Check the suction valve is fully open.",
+     "Look for leaks around the tank, fittings and coil connections."
+    ],
+    "pass": "Level matches the sounding, temperature is steady at the setpoint, the drain gives clean oil, and valves and vents are clear.",
+    "fail_means": "Water at the drain means check the separator and settling tank. Wrong level reading means check the float or sensor. Low temperature means check the heat supply and control valve. A closed or blocked suction means fix that before testing the pumps."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated thermometer",
+     "Multimeter",
+     "Coil pressure test kit",
+     "Fuel analysis sample kit"
+    ],
+    "steps": [
+     "Check the level switch and transmitter operation by raising and lowering the level safely, with the manufacturer's procedure.",
+     "Check the transmitter signal with a multimeter after ruling out wiring faults.",
+     "Compare the temperature sensor against a reference.",
+     "Pressure test the heating coil, isolated and drained, to the manufacturer's value.",
+     "Take samples for water and cleanliness analysis."
+    ],
+    "pass": "Sensors match the references, the coil holds pressure and the fuel is clean and dry.",
+    "fail_means": "A sensor that disagrees needs calibration or replacement after checking wiring. A leaking coil needs repair. Poor fuel quality means check the separator performance and settings."
+   },
+   "applies_to": "HFO engine plants with a separate service tank. Some plants use a single combined tank. Heating can be steam, thermal oil or electric.",
+   "safety": [
+    "Hot oil: allow to cool or isolate and depressurise before opening",
+    "No flames or sparks near HFO vapour",
+    "Lock out and isolate heating before coil work",
+    "Ventilate and gas test before entering a tank",
+    "Collect and dispose of drained oil correctly",
+    "Overflow can create a slip and fire risk: clean up spills at once"
+   ],
+   "id": "hfo/hfo-service-tank",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "HFO separator",
+   "aliases": [
+    "Centrifuge",
+    "Fuel oil purifier",
+    "Clarifier",
+    "Centrifugal separator"
+   ],
+   "function": "Removes water and fine solids from heavy fuel oil using centrifugal force. It protects injectors, pumps and filters from abrasive catalytic fines and water.",
+   "how_it_works": "Oil is heated to the separation temperature specified by the manufacturer and fed into a rapidly spinning bowl. Heavier water and solids move to the outside and lighter clean oil moves to the centre and leaves through an outlet. Solids collect in the bowl and are discharged by a timed or sensor-triggered cycle that opens the bowl. Needs a stable feed temperature, correct feed flow, a bowl running at full speed, and a correct water seal or sensor setup. Depends on the supply pump, heater, and control unit. Clean oil goes to the service tank.",
+   "failure_modes": [
+    "Bowl vibration from imbalance, dirt or worn bearings",
+    "Worn seals leaking oil or water",
+    "Water seal lost, so oil is lost with the water",
+    "Incorrect gravity disc or setting for the oil density",
+    "Wrong feed temperature or flow",
+    "Discharge system failure (valve or operating water issue)",
+    "Drive belt, clutch or motor problems",
+    "Dirty bowl from missed cleaning"
+   ],
+   "symptoms": [
+    "Water or fines in the clean oil",
+    "Frequent water alarms or oil in the sludge outlet",
+    "Strong vibration or noise",
+    "Slow run-up or low bowl speed",
+    "Leaking from the bowl cover",
+    "Heavy fines found in filters or fuel analysis",
+    "Overflowing or no discharge"
+   ],
+   "not_the_part": "Poor separation may come from wrong oil temperature, flow rate, or the wrong disc selection, rather than a worn separator. Check the feed temperature and flow first. Vibration can come from a bowl assembled wrongly or not cleaned, not just worn bearings. Water in the clean oil can also be from a leaking heater or tank coil.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner set",
+     "Sample container",
+     "Thermometer"
+    ],
+    "steps": [
+     "Check the feed temperature gauge against the manufacturer's value for this fuel.",
+     "Check feed flow is set as the manufacturer states.",
+     "Listen and feel the separator for vibration or unusual noise while it runs, from a safe distance with guards fitted.",
+     "Look for leaks at the bowl cover and sludge outlet.",
+     "Take a sample of clean oil and check for water.",
+     "Stop the separator, isolate and check the bowl, disc and seals were assembled and cleaned as per the manual."
+    ],
+    "pass": "Temperature and flow are correct, running is smooth and quiet, no leaks and the clean oil sample is clear and dry.",
+    "fail_means": "Water in the clean oil means check the settings, disc, seals and feed temperature. Vibration means stop and inspect the bowl assembly and bearings. Leaks mean replace the seals. Rule out upstream causes first."
+   },
+   "expert_test": {
+    "tools": [
+     "Vibration meter",
+     "Tachometer",
+     "Multimeter",
+     "Fuel lab analysis",
+     "Calibrated thermometer"
+    ],
+    "steps": [
+     "Compare feed temperature sensor with a calibrated reference.",
+     "Measure the bowl speed and run-up time and compare with the manufacturer's value.",
+     "Measure vibration at the bearings and compare with the manufacturer's limit.",
+     "Check the motor current against the nameplate.",
+     "Check the discharge cycle operation and the operating water pressure.",
+     "Send before and after oil samples for water and fines analysis."
+    ],
+    "pass": "Speed, vibration and current are in limits and lab results show a good reduction of water and fines.",
+    "fail_means": "Low speed means drive or friction problems. High vibration means rebalance or replace bearings. Poor lab results with correct settings mean the bowl is worn or dirty. Check supply conditions first."
+   },
+   "applies_to": "HFO plants with centrifugal separators. Two-stage purifier and clarifier arrangements or modern self-adjusting units differ in water seal and disc needs. Not for filter-only systems.",
+   "safety": [
+    "Never open or work on the machine until the bowl has fully stopped and it has been locked out",
+    "The bowl spins at very high speed and stores a lot of energy: follow the manual",
+    "Hot oil and surfaces",
+    "Handle heavy bowl parts with lifting equipment",
+    "No flames near fuel vapour",
+    "Dispose of sludge and water correctly",
+    "Isolate and lock out electrical supply before any work"
+   ],
+   "id": "hfo/hfo-separator",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel preheater",
+   "aliases": [
+    "HFO heater",
+    "Fuel oil heater",
+    "Viscosity heater",
+    "Fuel heater"
+   ],
+   "function": "Heats heavy fuel oil to the temperature that gives the correct injection viscosity. Without it HFO is too thick to atomise and burn properly.",
+   "how_it_works": "Oil flows through a heat exchanger or electric element heated by steam, thermal oil or electricity. The heat input is regulated by a control valve or electric element controller, usually from the viscosity controller or a temperature controller. Needs oil flow, a heating supply and a working control. Depends on the viscosity controller and sensors, and the engine depends on it for correct injection.",
+   "failure_modes": [
+    "Scaled or fouled heating surfaces from carbon deposits",
+    "Leak between heating medium and oil",
+    "Control valve stuck",
+    "Electric element failure or contactor fault",
+    "Thermostat or sensor fault",
+    "Blocked oil passages",
+    "Safety thermostat tripped"
+   ],
+   "symptoms": [
+    "Fuel too cold or too hot at the engine",
+    "Viscosity alarm",
+    "Black smoke, poor combustion or hard starting",
+    "Heater taking a long time to warm up",
+    "Oil in the steam or thermal oil return, or water in the fuel",
+    "Injection pump sticking from overheated or thin oil"
+   ],
+   "not_the_part": "Wrong temperature may come from a faulty sensor or viscosity controller, or from no heating supply, rather than the heater itself. Compare with a reference thermometer. Poor flow can look like a heater fault. Check pumps, filters and valves first.",
+   "basic_test": {
+    "tools": [
+     "Thermometer",
+     "Torch",
+     "Basic multimeter (electric heaters)"
+    ],
+    "steps": [
+     "Check heating supply is available and valves are open.",
+     "Read the oil temperature before and after the heater.",
+     "Check the temperature rise against the expected value for the fuel and flow as per the manufacturer's value.",
+     "Look at the control valve movement as the setpoint is changed, if safe to do so.",
+     "Look for oil or water leaks.",
+     "For electric heaters, isolate and check the element supply and contactor by eye."
+    ],
+    "pass": "Oil temperature rises to the setpoint with steady control and no leaks.",
+    "fail_means": "No rise means check the heat supply, valve and control signal first, then the heater fouling. Excess temperature means check the sensor and control valve. A leak means isolate the heater for repair."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated temperature sensors",
+     "Multimeter and insulation tester",
+     "Pressure test kit",
+     "Clamp meter"
+    ],
+    "steps": [
+     "Compare the temperature sensor with a calibrated reference.",
+     "Check the control signal to the valve and its movement.",
+     "For electric elements, isolate and lock out then measure resistance and insulation to earth against the manufacturer's values.",
+     "Measure the pressure drop across the oil side and compare with the manufacturer's value.",
+     "Pressure test the heating side for leaks with the oil side drained, isolated and as per the manual."
+    ],
+    "pass": "Sensors agree, the valve responds, elements are healthy, the pressure drop is normal and there is no leakage.",
+    "fail_means": "High pressure drop means fouling and cleaning. Low insulation or open elements mean replace the element. Leak between sides needs the heater repaired or replaced. Check the control and sensor first."
+   },
+   "applies_to": "HFO engines. Steam, thermal oil and electric heater types differ in the control and test methods. Light diesel engines normally do not need it.",
+   "safety": [
+    "Hot surfaces and hot oil: allow to cool and depressurise before opening",
+    "Steam or thermal oil can cause severe burns",
+    "Isolate and lock out heating and electricity before work",
+    "Electric heater insulation tests only when isolated and discharged",
+    "Fire risk from oil leaks on hot surfaces",
+    "Never bypass the safety thermostat"
+   ],
+   "id": "hfo/fuel-preheater",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Viscosity controller",
+   "aliases": [
+    "Viscotherm",
+    "Viscosity regulator",
+    "Viscometer controller",
+    "VAF unit"
+   ],
+   "function": "Measures the fuel viscosity and adjusts the heater so the engine receives oil at the correct injection viscosity. It keeps combustion stable when fuel grade or temperature changes.",
+   "how_it_works": "A viscosity sensor in the fuel line measures resistance to flow, for example with a vibrating element or a capillary pressure drop. The controller compares the reading with the setpoint and signals the heater control valve or electric heater to raise or lower the temperature. Needs electrical supply, steady oil flow past the sensor and a clean sensor. The heater and engine depend on it. It often has a temperature fallback mode and alarms.",
+   "failure_modes": [
+    "Fouled or coated sensor",
+    "Sensor or cable fault",
+    "Drift out of calibration",
+    "Controller electronics fault",
+    "Control valve or actuator fault",
+    "Wrong setpoint or settings",
+    "Air in the line causing unstable readings",
+    "Low flow past the sensor"
+   ],
+   "symptoms": [
+    "Viscosity reading unstable or constantly hunting",
+    "Viscosity alarm",
+    "Fuel too hot or too cold",
+    "Black smoke or poor combustion",
+    "Controller on fallback or manual mode",
+    "Heater always full on or off"
+   ],
+   "not_the_part": "Hunting can come from air in the oil, poor flow, a sticking heater valve or a wrong setpoint, not only the controller. Check the heater and its valve with a reference thermometer first. A wrong reading can come from a dirty sensor or a wrong fuel setting.",
+   "basic_test": {
+    "tools": [
+     "Thermometer",
+     "Torch",
+     "Basic multimeter",
+     "Manual"
+    ],
+    "steps": [
+     "Check the setpoint matches the manufacturer's value for the fuel and engine.",
+     "Check for alarms and the operating mode on the controller.",
+     "Compare the oil temperature at the heater outlet with the expected temperature for the viscosity.",
+     "Check the heater valve moves when the setpoint is changed, if safe.",
+     "Check the sensor cable and connector by eye for damage.",
+     "Check there is oil flow and no air in the line."
+    ],
+    "pass": "Reading is stable, the valve responds, and the temperature matches the expected value with no alarms.",
+    "fail_means": "No valve response means check the control signal and valve first. An unstable reading means check for air and flow, then clean or test the sensor. A wrong setpoint means correct it per the manual."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Signal calibrator",
+     "Laboratory viscosity sample test",
+     "Calibrated temperature sensor",
+     "Manufacturer software or test unit"
+    ],
+    "steps": [
+     "Take an oil sample and have its viscosity measured at a known temperature in a lab.",
+     "Compare the controller reading with the lab result.",
+     "Check the sensor against the manufacturer's test procedure or test unit.",
+     "Check the output signal to the valve with a multimeter or calibrator.",
+     "Check the sensor and supply wiring for continuity with power off, as per the manual."
+    ],
+    "pass": "Controller matches the lab, the output signal follows the error, and wiring is good.",
+    "fail_means": "A wrong reading with a clean sensor and good wiring means recalibrate or replace the sensor. A good reading but no valve response means the valve or actuator is at fault. Rule out air and flow first."
+   },
+   "applies_to": "HFO engines with automatic viscosity control. Sensor type (vibrating, capillary) and signal differ. Simple plants may use a temperature controller only.",
+   "safety": [
+    "Hot oil under pressure: isolate and depressurise before removing the sensor",
+    "Hot surfaces",
+    "Isolate the electrical supply before wiring checks",
+    "Never leave the system in a mode that removes alarms or protection",
+    "Take care with fuel spills and fire risk"
+   ],
+   "id": "hfo/viscosity-controller",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel booster pump",
+   "aliases": [
+    "Booster pump",
+    "Supply pump",
+    "Fuel feed pump (HFO)",
+    "Mixing unit pump"
+   ],
+   "function": "Raises fuel oil pressure to feed the engine injection system and keeps it above vapour pressure at high temperature. It prevents the hot oil from flashing to gas.",
+   "how_it_works": "A motor-driven pump (often screw or gear type) draws oil from the service tank or mixing tank and delivers it at a regulated pressure to the heater, filter and engine. A pressure regulating or relief valve controls the pressure. Needs electrical supply, a flooded suction with oil thin enough to pump, and correct rotation. The engine's injection pumps and the circulation system depend on it. A standby pump often exists.",
+   "failure_modes": [
+    "Worn rotors, gears or casing",
+    "Shaft seal leak",
+    "Suction blockage or air leak",
+    "Cold, thick oil",
+    "Relief valve stuck or set wrong",
+    "Motor or starter fault",
+    "Coupling failure",
+    "Wrong rotation"
+   ],
+   "symptoms": [
+    "Low or fluctuating fuel pressure",
+    "Noise or vibration",
+    "Air or foam in the fuel",
+    "Oil leaks at the shaft",
+    "Motor overload trips",
+    "Engine loses power or stops",
+    "Standby pump starting"
+   ],
+   "not_the_part": "Low pressure can be from a blocked filter or strainer, closed valve, cold oil, or an air leak, not a worn pump. Check suction and filters first. A pressure gauge fault may also give a false reading. A stuck relief valve can look like a pump fault.",
+   "basic_test": {
+    "tools": [
+     "Pressure gauge on the system",
+     "Torch",
+     "Basic multimeter",
+     "Spanner set"
+    ],
+    "steps": [
+     "Check the tank level and open the suction valves.",
+     "Check the oil temperature is high enough to pump.",
+     "Check the strainer and filter differential indicator.",
+     "Start the pump and check rotation direction against the arrow.",
+     "Read the discharge pressure and compare with the manufacturer's value.",
+     "Listen for noise and look for leaks at the shaft and joints."
+    ],
+    "pass": "Pressure is steady and correct, the pump runs quietly, with no leaks and a normal motor current.",
+    "fail_means": "Low pressure with clean filters and good suction means pump wear or relief valve fault. Noise with air means check suction leaks. Wrong rotation means correct the motor phases after isolation."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated pressure gauge",
+     "Clamp meter",
+     "Vibration meter",
+     "Flow meter",
+     "Insulation tester"
+    ],
+    "steps": [
+     "Compare the system gauge with a calibrated reference.",
+     "Measure the suction vacuum and compare with the manufacturer's limit.",
+     "Measure the discharge pressure and the flow against the pump curve.",
+     "Measure motor current and compare with the nameplate.",
+     "Test the relief valve opening pressure on a bench.",
+     "Measure vibration at the bearings.",
+     "With the motor isolated and locked out, test winding insulation."
+    ],
+    "pass": "Flow and pressure match the pump curve, current and vibration are within limits, and the relief valve opens at its setting.",
+    "fail_means": "Low flow at normal suction means worn internals. High suction vacuum means blockage or cold oil. Rule out the relief valve and bypass before condemning the pump."
+   },
+   "applies_to": "HFO plants with a booster or supply pump set (often duplex pumps with standby). Some plants merge the booster and circulation function. Pump types differ in noise and wear.",
+   "safety": [
+    "Hot, pressurised oil: depressurise and isolate before opening",
+    "Hot oil spray is a burn and fire risk",
+    "Lock out the motor before work on the pump",
+    "Guard the coupling",
+    "Do not run the pump dry",
+    "Never loosen high-pressure fuel lines on a running engine",
+    "Clean up leaks at once"
+   ],
+   "id": "hfo/fuel-booster-pump",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fuel circulation pump",
+   "aliases": [
+    "Circulating pump",
+    "Circ pump",
+    "Booster circulating pump",
+    "Fuel oil circulation pump"
+   ],
+   "function": "Circulates heated fuel through the heater, filter and engine fuel rail at a steady flow and pressure. It keeps the fuel at the right temperature and viscosity at the injection equipment.",
+   "how_it_works": "A motor-driven pump (usually screw or gear) draws oil from the mixing tank or booster loop and pushes it round the circuit through the heater, viscosity sensor, filter and engine, with surplus returning. A pressure control or relief valve holds the circuit pressure. Needs power, oil that is warm enough to flow, and correct rotation. The viscosity controller, heater and engine depend on its flow. Often has a standby pump.",
+   "failure_modes": [
+    "Worn internals reducing flow",
+    "Shaft seal leak",
+    "Air ingress",
+    "Blocked suction strainer",
+    "Relief valve fault",
+    "Motor or starter fault",
+    "Coupling failure",
+    "Cold oil overloading the motor"
+   ],
+   "symptoms": [
+    "Low circuit pressure or flow",
+    "Fuel temperature or viscosity swinging",
+    "Noise or vibration",
+    "Leaks at the seal",
+    "Motor overload",
+    "Standby pump starting",
+    "Engine fuel pressure alarms"
+   ],
+   "not_the_part": "Low circulation can come from clogged filters, closed valves, cold thick oil, or a faulty pressure control valve. Check the filter differential and the valves first. Hunting temperature may be a heater or viscosity controller problem, not the pump.",
+   "basic_test": {
+    "tools": [
+     "Pressure gauge",
+     "Torch",
+     "Basic multimeter",
+     "Spanner set"
+    ],
+    "steps": [
+     "Open the suction and discharge valves and check the strainer is clean.",
+     "Check the oil is warm enough to flow.",
+     "Start the pump and check the rotation arrow.",
+     "Read the pressure and compare with the manufacturer's value.",
+     "Listen for noise and look for leaks.",
+     "Check the filter differential pressure indicator."
+    ],
+    "pass": "Pressure and flow are steady, the pump is quiet, there are no leaks and the motor runs normally.",
+    "fail_means": "Low pressure with a clear circuit means a worn pump or relief valve fault. Noise with air means check the suction joints and level. Overload means check for cold oil, blocked lines or a motor fault."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated pressure gauges",
+     "Clamp meter",
+     "Flow meter",
+     "Vibration meter",
+     "Insulation tester"
+    ],
+    "steps": [
+     "Compare the system gauge with a calibrated reference.",
+     "Measure suction and discharge pressure and flow against the pump curve.",
+     "Measure motor current against the nameplate.",
+     "Check the relief valve setting on a bench.",
+     "Measure bearing vibration.",
+     "With the motor isolated and locked out, check winding insulation to earth."
+    ],
+    "pass": "Flow, pressure, current and vibration are within the manufacturer's limits.",
+    "fail_means": "Low flow with a good suction means internal wear. High current with normal flow means check the motor, bearings and alignment. Rule out the relief valve and filter blockage before replacing the pump."
+   },
+   "applies_to": "HFO engines with a separate circulation loop after the booster pump. Some systems combine booster and circulation duties in one set.",
+   "safety": [
+    "Hot pressurised oil: depressurise and let cool before opening",
+    "Lock out the motor before any work",
+    "Fit the coupling guard before starting",
+    "Do not run the pump dry",
+    "Hot oil leaks are a fire hazard",
+    "Never loosen fuel lines at pressure on a running engine"
+   ],
+   "id": "hfo/fuel-circulation-pump",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Duplex filter",
+   "aliases": [
+    "Duplex fuel filter",
+    "Changeover filter",
+    "Twin filter",
+    "Fuel oil duplex filter"
+   ],
+   "function": "Filters heavy fuel oil before the engine and lets one filter chamber be cleaned while the other stays in service. This keeps fuel flowing without stopping the engine.",
+   "how_it_works": "Two filter chambers sit side by side with a changeover cock or valve that directs flow to either one. Oil passes through the element or basket, which traps dirt and particles. A differential pressure gauge or switch across the filter shows blockage. A vent and fill valve let the standby chamber be filled and purged of air and equalised in pressure before changeover. Depends on correct changeover procedure and clean elements. The engine and injection equipment depend on it.",
+   "failure_modes": [
+    "Elements clogged",
+    "Element damaged or bypassed by torn mesh",
+    "Changeover valve leaking internally or stuck",
+    "Cover seal leak",
+    "Vent or fill valve blocked",
+    "Differential gauge or switch fault",
+    "Hot oil solidifying in the standby chamber",
+    "Elements wrongly fitted"
+   ],
+   "symptoms": [
+    "High differential pressure",
+    "Falling fuel pressure at the engine",
+    "Frequent filter changeovers",
+    "Fuel pressure drop during changeover",
+    "Leaks at the cover",
+    "Dirt reaching injectors",
+    "Engine power loss"
+   ],
+   "not_the_part": "Low fuel pressure can also be from the pump, a closed valve or a bad pressure regulator, not a blocked filter. Check the differential reading and pressure upstream and downstream. A high differential with a clean element may be a faulty gauge or cold thick oil.",
+   "basic_test": {
+    "tools": [
+     "Spanner set",
+     "Torch",
+     "Clean container",
+     "Manual"
+    ],
+    "steps": [
+     "Read the differential pressure gauge or indicator and note which chamber is in use.",
+     "Compare the reading with the manufacturer's alarm value.",
+     "Check for leaks at the covers, vent and drain.",
+     "Fill and vent the standby chamber as the manual says.",
+     "Change over to the clean chamber using the correct sequence.",
+     "Open the dirty chamber only after it has been isolated, drained and depressurised, and inspect the element."
+    ],
+    "pass": "Differential is low, there are no leaks, changeover is smooth with no pressure dip, and the removed element is intact.",
+    "fail_means": "High differential means a clogged element, so clean or replace it. A pressure dip at changeover means the standby was not filled and vented. A damaged element means find the cause upstream. If differential stays high on a clean element, check the gauge and oil temperature."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated pressure gauges",
+     "Differential pressure tester",
+     "Fuel sample kit",
+     "Particle counter"
+    ],
+    "steps": [
+     "Measure the pressure upstream and downstream with calibrated gauges.",
+     "Compare the differential gauge or switch reading with them.",
+     "Test the changeover valve for internal leakage as per the manual.",
+     "Take upstream and downstream fuel samples for particle analysis.",
+     "Inspect the element for particle type and size."
+    ],
+    "pass": "The gauge matches the measured differential, the valve seals, and the downstream fuel is cleaner than upstream.",
+    "fail_means": "A gauge mismatch means replace or recalibrate. An internal valve leak means repair the valve. Particles downstream mean a damaged element or bypass. Find the source of heavy contamination upstream, such as the separator."
+   },
+   "applies_to": "HFO and heavy fuel systems with duplex changeover filters. Element type differs (basket, cartridge, automatic backflushing). Smaller diesel systems may use a single filter.",
+   "safety": [
+    "Hot oil under pressure: isolate, depressurise and cool the chamber before opening",
+    "Never open the chamber in service",
+    "Fill and vent the standby chamber before changeover",
+    "Never bypass the filter",
+    "Fire risk from hot oil spills: clean up at once",
+    "Dispose of used elements and oil correctly",
+    "Wear gloves and eye protection"
+   ],
+   "id": "hfo/duplex-filter",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fine filter",
+   "aliases": [
+    "HFO fine filter",
+    "last chance filter",
+    "engine-mounted fuel oil filter",
+    "duplex fine filter",
+    "fuel oil fine filter"
+   ],
+   "function": "Removes the last fine particles (catalytic fines, ash, scale, sludge) from heated HFO just before it reaches the injection pumps and injectors. It protects the injection equipment from abrasive wear and sticking.",
+   "how_it_works": "Heated, pressurised fuel from the circulation module passes through a filter element (often a duplex unit or an automatic back-flushing type) rated to a fine micron size set by the engine maker. Dirt collects on the element and pressure drop across it rises. A duplex housing lets the operator change over to the clean side and service the dirty one without stopping. A differential pressure gauge or switch shows loading. It depends on correct fuel temperature (viscosity), upstream separation and coarse filtering, and on the circulation pump supplying flow. The engine injection system and fuel pressure alarms depend on it.",
+   "failure_modes": [
+    "Element blocked by fines, sludge or cold wax-like fuel",
+    "Element torn, collapsed or wrong grade, letting dirt through",
+    "Leaking cover seals or drain valves",
+    "Changeover valve stuck, leaking across, or left in an in-between position",
+    "Back-flush mechanism stuck or constantly flushing (automatic type)",
+    "Differential pressure gauge or switch faulty or its sensing lines blocked",
+    "Filter run too cold so fuel is too thick to pass"
+   ],
+   "symptoms": [
+    "High differential pressure alarm or reading",
+    "Low fuel pressure after the filter",
+    "Engine loses power, hunts or cannot reach full load",
+    "Smoke or poor combustion from starved injection",
+    "Rapid filter blocking after a bunker change or poor separator performance",
+    "Fuel leak or fuel smell at the housing",
+    "Short element life",
+    "Premature injection pump or nozzle wear if elements are damaged"
+   ],
+   "not_the_part": "High pressure drop can also come from fuel that is too cold or too viscous, a wrong heater setpoint, a faulty differential pressure gauge or switch, or a closed valve. Low pressure after the filter can come from a failing circulation pump, a stuck pressure regulating valve or an upstream blockage; check pressure before the filter too. If pressure before the filter is also low, the filter is not the cause. A fouled element that returns soon after replacement points to separator or tank contamination, not the filter.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rags",
+     "Spanner set",
+     "Gloves and eye protection"
+    ],
+    "steps": [
+     "Check the engine is at a safe temperature and read the differential pressure gauge or alarm status.",
+     "Confirm the fuel temperature is at the value the manufacturer gives for the current fuel viscosity.",
+     "Look over the housing, cover, drain and vent plugs for leaks or weeps.",
+     "Check the duplex changeover lever is fully on one side and not half-way.",
+     "With the set stopped and the circuit cooled, depressurised and isolated per procedure, open the standby chamber vent and look for fuel flow when it is filled.",
+     "Open and inspect the removed element for heavy dirt, tears, sludge or metal particles."
+    ],
+    "pass": "Differential pressure is within the manufacturer's value for this model at normal temperature, no leaks, lever fully seated, and the element looks evenly loaded without damage.",
+    "fail_means": "High differential pressure with correct fuel temperature means a loaded element: change it and investigate the source of dirt (separator, bunker quality, tank sludge). A torn element means check downstream for dirt damage. If the pressure drop is normal but engine pressure is low, check the pump and regulating valve."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated pressure gauges or transmitters before and after the filter",
+     "Temperature measuring device",
+     "Diagnostic software or controller trend log",
+     "Test pressure gauge for the differential switch",
+     "Fuel sample kit and lab analysis"
+    ],
+    "steps": [
+     "Record fuel temperature, flow condition and pressure before and after the filter at stable load.",
+     "Compare the differential pressure with the manufacturer's value for this model and the element state.",
+     "Cross-check the installed gauge or transmitter against a calibrated reference gauge.",
+     "Check the differential switch trip point with a controlled pressure source and compare with the manufacturer's setting.",
+     "Check the changeover valve for internal leakage by isolating a chamber and watching pressure and flow.",
+     "On automatic types, observe flush cycle frequency and check the control and flush valve operation.",
+     "Take a fuel sample before and after the filter and send for analysis of particles and catalytic fines."
+    ],
+    "pass": "Pressures, temperature and instruments agree with the manufacturer's value for this model, the changeover valve does not leak across, flush cycles are normal, and the fuel after the filter is clean to the required level.",
+    "fail_means": "High differential pressure with confirmed instruments means a loaded or wrong element; frequent flushing means heavy contamination upstream. Disagreement between gauges means faulty instrumentation rather than a filter problem. Dirt downstream means a failed element or seal bypass, so replace the parts and inspect the injection equipment."
+   },
+   "applies_to": "HFO engines with circulation systems. Duplex manual changeover filters are common on smaller sets; automatic self-cleaning (back-flush) filters are common on larger plants. Fine rating and setpoints are set by the engine maker.",
+   "safety": [
+    "Fuel is hot and under pressure: stop the circulation, let it cool and relieve pressure before opening any housing",
+    "Hot HFO causes severe burns; wear heat-resistant gloves, face shield and protective clothing",
+    "Never open a filter on a running or pressurised system",
+    "Never bypass or remove the filter or disable the differential pressure alarm",
+    "Clean up spills at once to avoid slips and fire; keep ignition sources away",
+    "Dispose of used elements and sludge as hazardous waste",
+    "Use lockout on pumps and heaters before servicing"
+   ],
+   "id": "hfo/fine-filter",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Automatic fuel changeover system",
+   "aliases": [
+    "HFO/MDO changeover",
+    "fuel changeover valve",
+    "fuel switching system",
+    "three-way changeover valve",
+    "HFO to diesel changeover"
+   ],
+   "function": "Switches the engine fuel supply between heavy fuel oil and light fuel (MDO or diesel), and brings temperature and viscosity through a controlled change. This allows starting, stopping, flushing and long shutdowns on light fuel without thermal shock or fuel incompatibility.",
+   "how_it_works": "A changeover valve, often a three-way or a pair of interlocked valves, driven by a pneumatic, electric or solenoid actuator selects which fuel feeds the circulation system. A control sequence, from the engine controller or a fuel module PLC, changes fuel gradually and limits the rate of temperature change to protect injection pumps from sticking or scuffing. It uses signals from viscosity and temperature sensors, valve position switches, engine state (start, stop, load) and tank levels. It needs actuator supply (air or electric), control power and correct sensor values. Heaters, the circulation pump and engine start permission depend on it.",
+   "failure_modes": [
+    "Valve stuck or sluggish due to dirt, gum or carbon",
+    "Actuator failure (no air, burnt coil, jammed motor, worn linkage)",
+    "Valve internal leakage mixing fuels",
+    "Position feedback switch faulty or misadjusted",
+    "Wiring, connector or relay fault in the control circuit",
+    "Temperature or viscosity sensor giving wrong readings that block the sequence",
+    "Control logic timing or setpoints wrongly configured",
+    "Leaking seals or flanges"
+   ],
+   "symptoms": [
+    "Engine will not change fuel or the sequence stalls with an alarm",
+    "Engine runs on the wrong fuel or on a mix",
+    "Smoke, rough running or pressure swings during changeover",
+    "Injection pump sticking after changeover",
+    "Alarm for valve position fault or viscosity out of range",
+    "Fuel leak at valve",
+    "Cannot start after a stop because the system will not select light fuel",
+    "Cold HFO stays in lines because the changeover did not happen"
+   ],
+   "not_the_part": "A stalled sequence is often caused by a sensor fault, a heater or temperature limit, low air or control supply, an open interlock, or low tank level rather than the valve itself. A valve that moves by hand but not on command points to the actuator, wiring or controller. Mixed fuel problems can also come from a leaking valve elsewhere, a check valve or a return line, so confirm the valve actually leaks internally before replacing it. Viscosity alarms can be from the viscometer, not the changeover.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Multimeter",
+     "Screwdrivers",
+     "Spanners"
+    ],
+    "steps": [
+     "Check the engine state and read the active alarms and the selected fuel on the controller or panel.",
+     "Confirm the air or electrical supply to the actuator is present and at the manufacturer's value for this model.",
+     "Look at the valve, actuator and linkage for leaks, damage, loose parts and signs of heat.",
+     "With the system safe and isolated per procedure, use the manual override to move the valve through its travel and feel for sticking.",
+     "Watch the position indicator and check it follows the valve movement.",
+     "With power safely applied as per procedure, command a changeover and listen for the actuator and see whether it moves and the indicator follows."
+    ],
+    "pass": "The valve moves freely by hand and on command, the indicator and feedback match, no leaks, and the changeover sequence completes without alarm.",
+    "fail_means": "If it moves by hand but not on command, check supply, fuses, wiring and the actuator coil or motor. If it is stiff or stuck by hand, clean or replace the valve after isolation. If the indicator is wrong while the valve moves, check the feedback switch and wiring. If everything moves but the sequence stalls, check sensors, interlocks and settings."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter",
+     "Pressure gauge",
+     "Diagnostic software or PLC viewer",
+     "Calibrated temperature and viscosity reference",
+     "Test equipment for the actuator"
+    ],
+    "steps": [
+     "Read the sequence status and input and output states in the diagnostic software.",
+     "Verify the actuator supply, coil or motor voltage and current while commanded, with all precautions for live work.",
+     "Compare the actuator current with the manufacturer's value for this model to find binding or a weak actuator.",
+     "Check the position feedback signal at the controller against the real valve position.",
+     "Check the viscosity and temperature sensor readings against a reference measurement.",
+     "Check the valve for internal leakage by isolating it and watching pressure and flow, or by sampling fuel downstream.",
+     "Verify timing and ramp settings of the changeover against the engine maker's procedure."
+    ],
+    "pass": "Outputs, supply, feedback and sensor values agree, the valve seals, and the sequence timing and ramp rates match the manufacturer's value for this model.",
+    "fail_means": "Command present but no motion means actuator or valve mechanical fault. High actuator current means binding. A feedback mismatch means a switch or wiring fault. Sensor disagreement means calibrate or replace the sensor. Wrong timing means correct the settings with the approved procedure."
+   },
+   "applies_to": "HFO engines with light fuel (MDO or diesel) for start, stop and flushing. Valve types and sequence logic vary: manual, pneumatic, electric or PLC-controlled. Dual-fuel gas/HFO systems may have an additional gas changeover.",
+   "safety": [
+    "Fuel lines are hot and pressurised: let cool and relieve pressure before working on valves",
+    "Hot fuel causes burns and spills create fire and slip hazards",
+    "Lock out and isolate electrical and air supply before opening the actuator, except for live tests done with the proper precautions",
+    "Do not force the valve while the actuator may start; isolate first",
+    "Never bypass the changeover sequence, interlocks or viscosity protection",
+    "Never switch fuel abruptly by hand on a hot engine unless the manufacturer's procedure allows it",
+    "Keep ignition sources away and clean spills at once"
+   ],
+   "id": "hfo/automatic-fuel-changeover-system",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "HFO heating pipes and insulation",
+   "aliases": [
+    "heat tracing",
+    "steam tracing",
+    "trace heating",
+    "thermal oil tracing",
+    "fuel line lagging",
+    "jacketed pipes"
+   ],
+   "function": "Keeps heavy fuel oil hot in pipes, filters and tanks so it stays at the right viscosity to flow and be pumped and atomised. Insulation reduces heat loss and protects people from hot surfaces.",
+   "how_it_works": "Heat is supplied by steam, hot thermal oil, hot water or electric trace cables running along the pipe or by jacketed pipe. Insulation with a weatherproof cladding wraps pipe and tracing so heat stays in. Electric tracing is controlled by thermostats or controllers with sensors; steam or oil tracing is controlled by valves and traps. It depends on a heat source, supply of steam, oil or electricity, working controls and condensate return where relevant. HFO flow, pump suction, filters and injection viscosity depend on it.",
+   "failure_modes": [
+    "Tracing line blocked, leaking or air-locked (steam, oil or water)",
+    "Steam trap stuck open or closed",
+    "Electric trace cable open circuit, short, damaged insulation or burnt section",
+    "Thermostat, sensor or controller fault",
+    "Wet, damaged or missing insulation giving cold spots",
+    "Poor contact between tracing and pipe",
+    "Cold spots near valves, flanges and supports where lagging is missing",
+    "Overheating leading to fuel coking"
+   ],
+   "symptoms": [
+    "Fuel too thick, low pressure at pump suction or filter blocking",
+    "Pump cavitation or high suction vacuum",
+    "Fuel temperature low or uneven along the line",
+    "Fuel hard or solid in a section of pipe",
+    "Visible leaks, steam or oil at tracing",
+    "Hot spots or burnt lagging, or smell of burning",
+    "Tripped heater circuits or alarms",
+    "Poor starting and unstable combustion on cold fuel"
+   ],
+   "not_the_part": "Low fuel temperature at the engine can also come from a failed main heater, a faulty temperature sensor, a wrong setpoint or low circulation flow. Pump or filter problems can look like cold fuel. Check actual pipe temperature with a surface thermometer before blaming the tracing, and check the controller and supply before the cable or pipe. Overheating can come from a stuck control valve or controller, not the pipe.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Infrared or contact surface thermometer",
+     "Gloves and eye protection",
+     "Multimeter",
+     "Screwdrivers"
+    ],
+    "steps": [
+     "Look along the pipes for wet, torn, missing or crushed insulation and for leaks or staining.",
+     "Check for heat at accessible points by safe means such as the surface thermometer, not bare hands.",
+     "Compare surface temperatures along the line and note cold spots and hot spots.",
+     "For steam or oil tracing, check supply valves are open and look at traps and drains for correct operation.",
+     "For electric tracing, check the supply is on and breaker or fuse is closed, and look at controller indication.",
+     "With the supply isolated and locked out, check electric trace continuity with a multimeter at the cable ends."
+    ],
+    "pass": "Insulation intact and dry, surface temperatures even and at the manufacturer's value for this model, no leaks, supply on and controls operating, and the cable shows continuity.",
+    "fail_means": "A cold section means check supply, control and the local tracing or damaged lagging. An open circuit means a broken cable or connection; test further with expert instruments. A stuck trap or blocked line means clean or replace it. Overheated areas mean check the control and sensor."
+   },
+   "expert_test": {
+    "tools": [
+     "Insulation resistance tester",
+     "Multimeter",
+     "Clamp meter",
+     "Thermal imaging camera",
+     "Calibrated temperature sensor",
+     "Pressure gauge for steam or oil circuits"
+    ],
+    "steps": [
+     "With supply isolated and locked out, measure the electric trace resistance and compare with the manufacturer's value for this model.",
+     "Measure insulation resistance between the conductor and the metal sheath or earth with the correct test voltage for the cable.",
+     "Energise under proper precautions and measure the current with the clamp meter and compare with the manufacturer's value.",
+     "Scan with thermal imaging to find cold spots, hot spots and heat loss through wet or missing insulation.",
+     "Check controller and sensor readings against a calibrated reference and verify setpoints.",
+     "For steam or oil tracing, check supply pressure, temperature and trap operation and look for blocked sections.",
+     "Verify that the fuel temperature at the engine meets the viscosity requirement."
+    ],
+    "pass": "Resistance, insulation and current match the manufacturer's value for this model, thermal image shows even heating, sensors agree with the reference, and fuel is at the required temperature.",
+    "fail_means": "High or open resistance means a broken or damaged cable. Low insulation resistance means moisture or cable damage; replace the section. Low current with cold pipe means supply or control fault. Cold spots in imaging mean poor contact or missing insulation. Sensor error means recalibrate or replace the sensor."
+   },
+   "applies_to": "HFO plant with steam, thermal oil, hot water or electric trace heating. Steam and oil systems depend on traps, valves and boiler or heater supply. Electric systems depend on cables, thermostats and electrical protection. Requirements differ by plant design.",
+   "safety": [
+    "Pipes, steam and thermal oil are very hot: allow to cool and depressurise before work",
+    "Steam and hot oil leaks cause severe burns; do not open live tracing circuits",
+    "Isolate and lock out electrical supply before testing or repairing cable, and prove dead",
+    "Insulation tests only on isolated, disconnected cable",
+    "Use heat-resistant gloves and eye protection",
+    "Do not overheat HFO as it can coke or ignite; never bypass temperature limits or thermostats",
+    "Take care when removing wet or old lagging; some old materials contain hazardous fibres",
+    "Wear fall protection when working on elevated pipes and keep clear of slip hazards from fuel"
+   ],
+   "id": "hfo/hfo-heating-pipes-and-insulation",
+   "system": "hfo",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

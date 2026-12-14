@@ -1,0 +1,766 @@
+{
+ "system": "cooling",
+ "title": "Cooling system",
+ "records": [
+  {
+   "name": "Radiator",
+   "aliases": [
+    "Heat exchanger",
+    "Core",
+    "Radiator core"
+   ],
+   "function": "Transfers heat from the engine coolant to the air passing through it, keeping the engine at its working temperature.",
+   "how_it_works": "Hot coolant from the engine flows through narrow tubes with fins. Air pulled or pushed by the cooling fan carries the heat away. Needs coolant flow from the water pump, open thermostat when hot, clean airflow and a sealed system. The engine temperature depends on it. Some sets use a remote radiator or a heat exchanger with raw water instead.",
+   "failure_modes": [
+    "Tubes blocked inside by scale, sludge or corrosion",
+    "Fins blocked outside by dust, leaves, oil or debris",
+    "Leaks at tubes, tanks or seams from corrosion, vibration or damage",
+    "Bent or crushed fins reducing airflow",
+    "Cracked plastic tanks"
+   ],
+   "symptoms": [
+    "Engine overheats, mostly under load or in hot weather",
+    "Coolant loss or visible drips and stains",
+    "Cold patches on the core while the engine is hot",
+    "Low coolant level that keeps recurring",
+    "Coolant mixed with oil only if another part leaks, not the radiator"
+   ],
+   "not_the_part": "Overheating can also come from a stuck thermostat, a slipping fan belt, a weak or wrong-rotation fan, a worn water pump, low coolant, a faulty cap, air in the system, a blocked air inlet or outlet in the room, or an overloaded set or a leaking head gasket. Suspect the radiator when the core is visibly blocked or leaking, or has big temperature differences across it, and the other items check good.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Soft brush or low-pressure air or water",
+     "Gloves"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully.",
+     "Look at the front and back of the core for dirt, debris, oil film and bent fins.",
+     "Look for wet stains, white or green crusts and drips on the tanks, seams and tubes.",
+     "Check the coolant level in the reservoir or tank when cold.",
+     "Clean the fins from the back to the front with a soft brush or low-pressure air or water if dirty.",
+     "Run the engine at a safe load and, with care, feel across the core for cold patches while the temperature is up."
+    ],
+    "pass": "Core is clean, fins are straight, no leaks, and the temperature is even across the core.",
+    "fail_means": "Dirty fins mean clean and retest. Leaks mean repair or replace the radiator. Cold patches suggest internal blockage, so do the expert test. If the core looks fine, check thermostat, fan, belt, pump and cap."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure tester with cap adapter",
+     "Infrared thermometer or thermal camera",
+     "Flow or temperature differential check",
+     "Coolant tester"
+    ],
+    "steps": [
+     "With the engine cold, fit the pressure tester to the filler neck.",
+     "Pump up to the cap pressure rating, the manufacturer's value for this model, and hold for several minutes.",
+     "Watch the gauge for a drop and look for the leak point.",
+     "Run the engine to working temperature under load at a safe level.",
+     "Scan the core surface and note the inlet to outlet temperature difference and any cold streaks.",
+     "Compare the temperature drop with the manufacturer's value for this model.",
+     "Test the coolant for condition and contamination, including exhaust gases in the coolant if the head gasket is suspected."
+    ],
+    "pass": "Pressure holds and the temperature drop across the core is even and within the manufacturer's value for this model.",
+    "fail_means": "A pressure drop with a leak at the core means repair or replace the radiator. A small drop and no visible leak means check hoses, pump seal, cap and head gasket. Cold streaks or a small drop point to internal blockage, so flush or replace. Confirm fan, belt, thermostat and airflow first."
+   },
+   "applies_to": "Diesel, petrol, gas and HFO sets with an engine-mounted or remote air-cooled radiator. Heat-exchanger systems with raw water cooling have a different layout and check the raw water side too.",
+   "safety": [
+    "Never open the cap or any coolant connection on a hot engine; hot coolant under pressure causes severe scalds.",
+    "Stop and lock out the set before working near the fan and belts.",
+    "Wear gloves and eye protection when cleaning; fins are sharp.",
+    "Use low pressure when cleaning so the fins are not damaged.",
+    "Pressure test only to the cap rating; excess pressure can burst the tanks.",
+    "Dispose of coolant safely; it is toxic."
+   ],
+   "id": "cooling/radiator",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Water pump",
+   "aliases": [
+    "Coolant pump",
+    "Circulating pump",
+    "Jacket water pump"
+   ],
+   "function": "Circulates coolant through the engine block, head and radiator.",
+   "how_it_works": "Usually driven by a belt or gear from the crankshaft. A spinning impeller moves coolant from the radiator bottom into the block. It needs a good drive, an intact impeller and a sealed shaft. Flow rate depends on engine speed. Some sets use an electric auxiliary pump for remote radiators or after-cooling circuits.",
+   "failure_modes": [
+    "Shaft seal leak, showing at the weep hole",
+    "Worn or noisy bearing",
+    "Impeller corroded, eroded, cracked or loose on the shaft",
+    "Drive belt or gear problem",
+    "Cavitation damage from air or wrong coolant",
+    "Seized pump"
+   ],
+   "symptoms": [
+    "Coolant dripping from the weep hole or pump body",
+    "Whining, grinding or rumbling noise from the front of the engine",
+    "Overheating with a good radiator and thermostat",
+    "Shaft wobble",
+    "Hot engine but upper hose not getting hot, or no flow seen at the filler neck"
+   ],
+   "not_the_part": "Overheating can come from a slipping belt, thermostat, radiator, cap or low coolant. Noise can come from the belt tensioner, idler or alternator bearing. Leaks can come from hoses or gaskets near the pump. Suspect the pump when there is weep-hole leakage, play in the shaft or no flow with a good belt.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Gloves",
+     "Mirror"
+    ],
+    "steps": [
+     "Stop the engine and let it cool; lock out the start.",
+     "Check the belt condition and tension first.",
+     "Look at the weep hole and body for coolant traces or stains.",
+     "Grip the pulley and try to rock it; any play indicates a worn bearing.",
+     "Turn the pulley by hand if the belt is removed; it should turn smoothly.",
+     "With the engine cold and the cap off carefully, run the engine briefly and look for coolant movement once warm, using the manufacturer's method for this model."
+    ],
+    "pass": "No leak at the weep hole, no play, smooth rotation, and good flow.",
+    "fail_means": "A leak or play means replace the pump. Rough turning means a bad bearing. No flow with a good drive may mean an impeller fault, but rule out air lock, a closed thermostat and a blocked system."
+   },
+   "expert_test": {
+    "tools": [
+     "Infrared thermometer",
+     "Pressure gauge on the system",
+     "Stethoscope",
+     "Flow meter if available"
+    ],
+    "steps": [
+     "Run the engine to working temperature and listen to the pump with a stethoscope.",
+     "Measure the temperature difference between the radiator inlet and outlet.",
+     "Check the thermostat opening with the engine at temperature.",
+     "Compare the temperatures and pressure with the manufacturer's value for this model.",
+     "Remove the pump if needed and inspect the impeller for erosion and shaft play."
+    ],
+    "pass": "Quiet bearing, no leak, a stable temperature drop across the radiator, and a good impeller.",
+    "fail_means": "Noise or a poor temperature difference with a good belt, thermostat and radiator means pump wear. Replace the pump and look for the cause, for example wrong coolant or air."
+   },
+   "applies_to": "Engine-driven pumps on all engine types. Some sets have electric auxiliary pumps for aftercooler or remote radiator circuits, which are tested for supply voltage and rotation first.",
+   "safety": [
+    "Stop and lock out the engine before touching belts or pulleys.",
+    "Do not open the system when hot.",
+    "Keep hands and loose clothing away from belts and fans when running.",
+    "Support the pulley and belts when removing parts.",
+    "Collect and dispose of coolant correctly."
+   ],
+   "id": "cooling/water-pump",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Thermostat",
+   "aliases": [
+    "Coolant thermostat",
+    "Temperature regulator"
+   ],
+   "function": "Controls coolant flow to the radiator so the engine warms up quickly and then stays at its working temperature.",
+   "how_it_works": "A wax element expands when heated and opens a valve at a set temperature, allowing coolant to flow to the radiator. When cold it stays closed and coolant circulates inside the engine through the bypass. It needs coolant contact with the element. Engine temperature, heater output and warm-up time depend on it. Some engines use two thermostats, or electronic control.",
+   "failure_modes": [
+    "Stuck closed, causing overheating",
+    "Stuck open or opening too early, so the engine runs cold",
+    "Slow or partial opening",
+    "Corroded or damaged valve or seal",
+    "Wrong thermostat fitted"
+   ],
+   "symptoms": [
+    "Rapid overheating with upper hose cold or the radiator cold",
+    "Engine slow to reach temperature or running cold",
+    "Hoses with big temperature differences",
+    "Temperature swings",
+    "Poor load acceptance or white smoke with a cold engine"
+   ],
+   "not_the_part": "Overheating can come from the pump, belt, fan, radiator, cap or low coolant, or an air lock. A cold-running reading can be a faulty temperature sensor or gauge. Suspect the thermostat when the upper hose stays cold while the temperature gauge is high, or the engine never warms up and the gauge reading is confirmed.",
+   "basic_test": {
+    "tools": [
+     "Gloves",
+     "Pan of water",
+     "Cooking thermometer",
+     "Heat source",
+     "Wire"
+    ],
+    "steps": [
+     "Run the engine from cold and feel the upper radiator hose carefully.",
+     "Note if the hose stays cold while the engine heats up, then suddenly gets hot.",
+     "With the engine cold and stopped, remove the thermostat as directed by the manual.",
+     "Suspend it in a pan of water on a heat source with a thermometer.",
+     "Heat slowly and watch the valve open.",
+     "Compare the opening temperature to the temperature stamped on the thermostat."
+    ],
+    "pass": "Valve is closed when cold, opens near the stamped temperature, and closes again when cooled.",
+    "fail_means": "Failure to open, or opening far from the stamped value, means replace it. If it tests good, check pump, belt, fan, radiator and sensors. Never run the engine with the thermostat removed as a fix."
+   },
+   "expert_test": {
+    "tools": [
+     "Thermometer or thermal camera",
+     "Diagnostic software for coolant temperature",
+     "Calibrated heat bath",
+     "Ruler or depth gauge"
+    ],
+    "steps": [
+     "Compare the coolant temperature reading from the ECU with an infrared reading to confirm the sensor.",
+     "Watch the temperature curve on warm-up for the opening point.",
+     "Remove the thermostat and test in a heat bath with a calibrated thermometer.",
+     "Measure the lift at the specified temperature.",
+     "Compare the opening temperature and lift with the manufacturer's value for this model."
+    ],
+    "pass": "Opens at the rated temperature and reaches full lift as stated.",
+    "fail_means": "Late or low lift means replace the thermostat. An early opening means a cold engine, so replace it. If the thermostat is good, look at sensors, fan control and flow."
+   },
+   "applies_to": "All liquid-cooled engines. Some have two-stage or dual thermostats, and some have an electronically controlled thermostat. Replace with the correct temperature rating for this model.",
+   "safety": [
+    "Allow the engine to cool before opening the system.",
+    "Hot coolant causes scalds.",
+    "Do not run the engine without a thermostat as a permanent fix.",
+    "Do not run the engine with the system low on coolant.",
+    "Dispose of coolant safely."
+   ],
+   "id": "cooling/thermostat",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Cooling fan",
+   "aliases": [
+    "Radiator fan",
+    "Engine fan",
+    "Fan blade",
+    "Fan assembly"
+   ],
+   "function": "Moves air through the radiator to remove heat from the coolant.",
+   "how_it_works": "Most gen-set fans are driven by a belt or directly from the crankshaft, and push or pull air across the radiator. Some have a viscous clutch, or an electric or hydraulic motor with temperature control. It needs a good drive, intact blades, correct rotation and a shroud. Radiator cooling depends on it.",
+   "failure_modes": [
+    "Cracked, bent or broken blades",
+    "Loose or damaged hub or mounting",
+    "Viscous clutch failure",
+    "Electric motor fault, relay or fuse fault, or control fault",
+    "Missing or damaged shroud",
+    "Fan fitted for the wrong rotation",
+    "Belt slip"
+   ],
+   "symptoms": [
+    "Overheating especially at idle or in hot weather",
+    "Vibration or noise from the front of the engine",
+    "Blade damage seen",
+    "Fan not turning or turning slowly",
+    "Weak airflow"
+   ],
+   "not_the_part": "Overheating can also come from a blocked radiator, thermostat, pump, low coolant or blocked air path. A fan that does not run on an electric system can be a fuse, relay, sensor, wiring or control fault, not the motor. Suspect the fan if it is damaged or the airflow is weak when the drive is good.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Gloves",
+     "Hand"
+    ],
+    "steps": [
+     "Stop the engine and lock out the start.",
+     "Inspect each blade for cracks, bends and missing parts.",
+     "Check the fan mounting bolts and the hub for looseness.",
+     "Spin the fan by hand and listen for rubbing or a rough bearing.",
+     "Check the shroud position and the clearance around the fan.",
+     "Run the engine and check with care that the fan turns in the correct direction and moves air through the radiator."
+    ],
+    "pass": "Blades intact, mounting tight, smooth rotation, and good airflow in the correct direction.",
+    "fail_means": "Damaged blades mean replace the fan. A loose fan means stop and repair. Weak airflow with a good fan means check belt, clutch and drive. An electric fan that does not run means check supply, fuse and relay first."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter",
+     "Tachometer",
+     "Anemometer",
+     "Diagnostic software"
+    ],
+    "steps": [
+     "For an electric fan, check the supply voltage at the motor while commanded on.",
+     "Check fuses, relays and the control signal from the temperature switch or controller.",
+     "Measure the motor current and compare with the manufacturer's value for this model.",
+     "Measure the fan speed with a tachometer and compare with the specified speed.",
+     "For a viscous clutch, check the engagement when hot as per the manual.",
+     "Measure the air speed across the radiator if the instrument is available."
+    ],
+    "pass": "Fan runs at the specified speed, draws normal current, and the airflow is good.",
+    "fail_means": "Good supply with no run or high current means motor fault. No supply means check wiring, relay and control. Low speed with a good drive means a clutch fault."
+   },
+   "applies_to": "Belt or crank-driven fans on most sets; viscous clutch, electric and hydraulic fans on some. Testing differs by type.",
+   "safety": [
+    "Never work near a fan while the engine can start; lock out and disconnect the battery.",
+    "Keep guards in place and never remove them to run the engine.",
+    "Never put hands near a running fan.",
+    "Electric fans may start automatically without warning.",
+    "Isolate the supply before touching an electric fan motor."
+   ],
+   "id": "cooling/cooling-fan",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Fan belt",
+   "aliases": [
+    "Drive belt",
+    "V-belt",
+    "Serpentine belt",
+    "Poly-V belt",
+    "Water pump belt"
+   ],
+   "function": "Transfers drive from the crankshaft to the water pump, cooling fan, charging alternator and sometimes other accessories.",
+   "how_it_works": "A belt runs around pulleys and relies on tension and grip. Correct tension is set by adjustment or an automatic tensioner. Pulley alignment and groove condition matter. The pump, fan and charging alternator depend on it.",
+   "failure_modes": [
+    "Wear, glazing or cracking",
+    "Stretched or loose",
+    "Oil or coolant contamination",
+    "Frayed or broken belt",
+    "Misaligned or worn pulleys",
+    "Tensioner failure",
+    "Age hardening"
+   ],
+   "symptoms": [
+    "Squealing, especially at start or under load",
+    "Overheating",
+    "Battery charging fault or low charge warning",
+    "Belt dust around the pulleys",
+    "Belt jumps or breaks",
+    "Fan or pump slowing"
+   ],
+   "not_the_part": "Squeal can come from a seized pulley, alternator, pump or tensioner bearing. Overheating or low charge can come from the pump, fan, alternator or sensing faults. Suspect the belt when it is damaged, loose or glazed, or slipping on the pulleys.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Gloves",
+     "Straight edge",
+     "Belt tension gauge if available"
+    ],
+    "steps": [
+     "Stop the engine and lock out the start.",
+     "Look at the belt for cracks, fraying, glazing and oil contamination.",
+     "Check the belt sits correctly in all pulley grooves.",
+     "Press the belt midway between pulleys and compare the deflection with the manufacturer's value for this model.",
+     "Check pulleys by eye for wear, wobble and alignment with a straight edge.",
+     "Turn the pulleys by hand where possible to find any that are seized."
+    ],
+    "pass": "Belt is in good condition, correctly seated, correct tension and all pulleys turn freely and are aligned.",
+    "fail_means": "Damage or glazing means replace the belt. Too loose means adjust or check the tensioner. A seized pulley means repair that component. Contamination means find and fix the leak."
+   },
+   "expert_test": {
+    "tools": [
+     "Belt tension gauge",
+     "Sonic tension meter",
+     "Laser alignment tool",
+     "Tachometer or strobe",
+     "Wear gauge"
+    ],
+    "steps": [
+     "Measure the belt tension with a gauge and compare with the manufacturer's value for this model.",
+     "Check the pulley alignment with a laser or straight edge.",
+     "Check the groove wear with a gauge.",
+     "Run the engine and check the pulley speeds with a tachometer to find slip.",
+     "Check the automatic tensioner movement and spring force."
+    ],
+    "pass": "Tension and alignment are within the manufacturer's value for this model, no slip, and pulleys not worn.",
+    "fail_means": "Slip with correct tension means worn belt or pulleys. Out of alignment means correct the mounting. A weak tensioner means replace it."
+   },
+   "applies_to": "Belt-driven accessories on most engines. V-belts are tensioned by adjustment, serpentine belts typically use an automatic tensioner. Some engines use gear-driven pumps and have no belt.",
+   "safety": [
+    "Stop and lock out the set before touching belts.",
+    "Never adjust or inspect a belt while the engine is running.",
+    "Keep hands, hair and clothing away.",
+    "Replace belts in matched sets where fitted in pairs.",
+    "Do not use belt dressing as a repair."
+   ],
+   "id": "cooling/fan-belt",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Coolant hoses",
+   "aliases": [
+    "Radiator hoses",
+    "Upper hose",
+    "Lower hose",
+    "Bypass hose",
+    "Heater hoses"
+   ],
+   "function": "Carry coolant between the engine, radiator and other parts of the cooling circuit.",
+   "how_it_works": "Reinforced rubber or silicone hoses clamped to pipes carry coolant under system pressure. The lower hose often has an inner support to resist collapse under pump suction. They flex to allow engine movement.",
+   "failure_modes": [
+    "Cracks, splits and swelling with age and heat",
+    "Soft or collapsed hose",
+    "Leaks at the clamps",
+    "Internal deterioration and blockage",
+    "Chafing against other parts",
+    "Oil contamination softening the rubber"
+   ],
+   "symptoms": [
+    "Coolant leaks or drips",
+    "Overheating from a collapsed hose",
+    "Low coolant level",
+    "Bulging hose",
+    "Hose that is hard or very soft",
+    "Steam from a split hose"
+   ],
+   "not_the_part": "Coolant loss can also come from the radiator, pump, cap, head gasket or heater. Overheating can come from the thermostat, pump or radiator. Suspect the hose when it is visibly damaged, leaking or collapsing.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Gloves",
+     "Rag"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully.",
+     "Look along each hose for cracks, bulges, wet marks and chafing.",
+     "Squeeze each hose when cold; it should feel firm but flexible.",
+     "Check the clamps are tight and the hose ends are not cracked.",
+     "Wipe the hose joints dry and run the engine briefly to see if the leak returns.",
+     "With the engine running and hot, check for a collapsed lower hose with care."
+    ],
+    "pass": "Hoses are firm, undamaged, dry and the clamps are secure.",
+    "fail_means": "Splits, swelling, softness or leaks mean replace the hose. A leak only at the clamp means check the clamp and hose end. A collapsed hose means find the cause, such as a blocked radiator or a worn hose."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure tester",
+     "UV dye kit",
+     "Torch",
+     "Thermal camera"
+    ],
+    "steps": [
+     "Fit the pressure tester to the cold system and pressurise to the cap rating, the manufacturer's value for this model.",
+     "Check each hose and joint for leaks and swelling.",
+     "Use UV dye if the leak is hard to find.",
+     "Check hose temperature along its length with a thermal camera when running.",
+     "Inspect internally if a hose is removed for blockage or lining damage."
+    ],
+    "pass": "The system holds pressure, hoses do not swell, and no leaks are found.",
+    "fail_means": "Leaks or swelling mean replace the hose. If hoses hold, look at the radiator, pump, cap and gasket."
+   },
+   "applies_to": "All liquid-cooled engines. Remote radiators have longer pipework with flexible joints and more clamps to check.",
+   "safety": [
+    "Never touch or remove hoses on a hot engine; scalding coolant may spray.",
+    "Release the pressure correctly before removing the clamps.",
+    "Do not exceed the pressure rating in testing.",
+    "Use the correct clamps and hose type.",
+    "Dispose of coolant safely."
+   ],
+   "id": "cooling/coolant-hoses",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Coolant reservoir",
+   "aliases": [
+    "Expansion tank",
+    "Overflow bottle",
+    "Header tank",
+    "Recovery tank",
+    "Coolant overflow tank"
+   ],
+   "function": "Holds spare coolant and allows it to expand when hot and return when cold, keeping the system full and free of air.",
+   "how_it_works": "As the coolant heats it expands and flows into the tank through the cap's overflow valve or a hose, and is drawn back on cooling. A header tank on some sets sits at the highest point and gives a place for air to separate. Some tanks have a level switch or sensor for the controller.",
+   "failure_modes": [
+    "Cracked or leaking tank",
+    "Blocked or split overflow hose",
+    "Level sensor failure",
+    "Cap fault",
+    "Discoloured or contaminated coolant",
+    "Low coolant from a leak elsewhere"
+   ],
+   "symptoms": [
+    "Coolant level repeatedly low",
+    "Coolant leaking near the tank",
+    "Low coolant alarm or shutdown",
+    "Overflowing tank",
+    "Bubbles or oil in the coolant",
+    "Overheating"
+   ],
+   "not_the_part": "A low level usually means a leak or loss elsewhere, such as hoses, radiator, pump or head gasket. A false low-level alarm can come from a sensor, wiring or the controller. Overflow can come from air or exhaust gas in the system, or a faulty cap.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Gloves",
+     "Clean rag"
+    ],
+    "steps": [
+     "With the engine cold, check the coolant level against the cold mark.",
+     "Look at the tank and hoses for cracks, leaks and stains.",
+     "Check the colour and condition of the coolant, looking for oil, rust and sludge.",
+     "Check the overflow hose is connected and not blocked.",
+     "Run the engine to temperature and watch for bubbles or overflow.",
+     "If the set has a low-level alarm, check the sensor connector and wiring."
+    ],
+    "pass": "Level is correct when cold, tank is sound, coolant is clean, and nothing bubbles or overflows.",
+    "fail_means": "A cracked tank means replace it. A repeating low level means find the leak. Oil, bubbles or overflow suggest a head gasket or cap fault. Do not top up repeatedly without finding the loss."
+   },
+   "expert_test": {
+    "tools": [
+     "Pressure tester",
+     "Combustion gas test kit",
+     "Multimeter",
+     "Coolant tester",
+     "Diagnostic software"
+    ],
+    "steps": [
+     "Pressure test the system and the tank to the cap rating, the manufacturer's value for this model.",
+     "Test the coolant for combustion gases to check for a head gasket leak.",
+     "Check the coolant concentration and condition.",
+     "Check the level sensor resistance or signal with a multimeter against the manufacturer's value for this model, with the set stopped.",
+     "Check the controller reads the level input correctly."
+    ],
+    "pass": "The system holds pressure, no combustion gases, the coolant is in good condition and the sensor works correctly.",
+    "fail_means": "A pressure drop means find the leak. Gases in the coolant mean a head gasket or cracked head. A bad sensor reading with good wiring means replace the sensor."
+   },
+   "applies_to": "Pressurised systems with an expansion tank or an unpressurised recovery bottle. Some radiators have a built-in header tank. Check the type for this model.",
+   "safety": [
+    "Do not open a pressurised tank when hot.",
+    "Coolant is toxic; keep it from skin and animals and dispose of it correctly.",
+    "Do not remove level sensors or bypass low-coolant protection.",
+    "Use the correct coolant mix and type."
+   ],
+   "id": "cooling/coolant-reservoir",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Radiator cap",
+   "aliases": [
+    "Pressure cap",
+    "Filler cap",
+    "Header tank cap"
+   ],
+   "function": "Seals the cooling system and holds it at a set pressure, which raises the coolant boiling point, and releases excess pressure and vacuum safely.",
+   "how_it_works": "A spring-loaded valve holds pressure until it reaches the cap rating, then opens to vent to the overflow. A second vacuum valve lets coolant return as the system cools. A rubber seal seals against the filler neck. The system pressure and boiling point depend on it.",
+   "failure_modes": [
+    "Weak spring, releasing pressure too early",
+    "Worn or hardened seal leaking",
+    "Stuck valve",
+    "Vacuum valve stuck, collapsing the hoses",
+    "Wrong pressure rating fitted",
+    "Damaged filler neck sealing surface"
+   ],
+   "symptoms": [
+    "Coolant boiling or overflow at normal temperature",
+    "Coolant loss with no visible leak",
+    "Collapsed hoses after shutdown",
+    "Steam from the overflow",
+    "Overheating",
+    "Hissing at the cap"
+   ],
+   "not_the_part": "Overflow or overheating can come from a blocked radiator, thermostat, pump, belt, fan or a head gasket leak. Suspect the cap when it leaks, the seal is damaged or it fails a pressure test, and other causes are ruled out.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Gloves",
+     "Rag"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully before touching the cap.",
+     "Check the cap's pressure rating stamped on it against the manufacturer's value for this model.",
+     "Inspect the seal and valve for damage, cracks and deposits.",
+     "Check the filler neck sealing surface for dents and corrosion.",
+     "Check the spring pushes the valve and the seal back when pressed.",
+     "Fit the cap and check that it seals when tightened correctly."
+    ],
+    "pass": "Correct rating, seal soft and undamaged, valves move freely, and the neck is clean.",
+    "fail_means": "Damage or the wrong rating means replace the cap. A damaged neck means repair or replace the neck. If the cap looks good, test it with a pressure tester."
+   },
+   "expert_test": {
+    "tools": [
+     "Cap pressure tester with adapter"
+    ],
+    "steps": [
+     "Fit the cap to the tester adapter.",
+     "Pump up until the cap releases and note the pressure.",
+     "Compare the release pressure with the cap rating and the manufacturer's value for this model.",
+     "Hold at just under the rating and watch for a drop.",
+     "Check the vacuum valve opens freely when pushed."
+    ],
+    "pass": "The cap opens at its rated pressure, holds just below it and the vacuum valve moves.",
+    "fail_means": "Low opening pressure or a drop means replace the cap. Use only the correct rating, and if the cap passes, look at the rest of the system for the leak or overheating cause."
+   },
+   "applies_to": "Pressurised cooling systems. Some have the cap on a header tank or an expansion tank rather than on the radiator. Unpressurised systems have a plain vented cap.",
+   "safety": [
+    "Never open the cap on a hot or pressurised system; scalding steam and coolant can cause severe burns.",
+    "Let the system cool, then cover the cap with a thick cloth and turn slowly to the first stop to release pressure.",
+    "Do not use a cap with the wrong rating.",
+    "Do not tamper with or block the pressure relief valve."
+   ],
+   "id": "cooling/radiator-cap",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Heat exchanger",
+   "aliases": [
+    "Shell and tube heat exchanger",
+    "Plate heat exchanger",
+    "Cooler",
+    "Heat exchanger cooler",
+    "HX"
+   ],
+   "function": "Transfers heat from the engine coolant (jacket water) to a second cooling circuit, such as raw water, sea water or a cooling tower loop, without mixing the two fluids. It lets the engine run with a closed, treated coolant circuit.",
+   "how_it_works": "Hot engine coolant flows through one side (tubes or plates) and the secondary cooling fluid flows through the other. Heat moves through the metal walls from the hot fluid to the cooler one. It needs enough flow on both sides, clean surfaces and a cooler secondary fluid. The coolant pump drives the primary side and a raw water pump, fan or external supply drives the secondary side. The thermostat sets how much coolant goes through it. Engine temperature, and in some sets charge air or oil temperature, depends on it.",
+   "failure_modes": [
+    "Fouling or scale on the secondary side (raw water, sea water, hard water)",
+    "Blocked tubes or plates from debris, shells, silt or marine growth",
+    "Internal leak between the two circuits from corrosion or cracked tubes or plates",
+    "External leak from gaskets, end cap seals or drain plugs",
+    "Corroded tubes or end covers, often from missing or worn sacrificial anodes",
+    "Internal fouling or sludge on the coolant side from poor coolant quality",
+    "Air locked in the primary or secondary side"
+   ],
+   "symptoms": [
+    "Engine runs hot or trips on high coolant temperature, especially at high load or in hot weather",
+    "Large temperature difference between inlet and outlet on the secondary side, or almost none at all",
+    "Coolant level falls with no external leak, or coolant looks milky or contaminated",
+    "Raw water side shows oil or coolant traces, or secondary water has anti-freeze or corrosion inhibitor in it",
+    "Coolant level rises, or secondary fluid enters the coolant",
+    "Visible weeping at end caps or gaskets",
+    "Low secondary flow at the discharge"
+   ],
+   "not_the_part": "High temperature can also come from a low coolant level, a stuck thermostat, a weak coolant pump, a slipping fan belt, a blocked radiator, a failed raw water pump or impeller, closed valves, a blocked strainer, a faulty temperature sensor or an overloaded engine. Check secondary flow, coolant level, thermostat and the sensor first. If the secondary outlet is hot and flows well but the engine is still hot, suspect the heat exchanger or the primary flow. Coolant loss is only the heat exchanger if no external leak exists and the secondary side shows contamination.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Hand infrared thermometer or careful hand touch on cool surfaces",
+     "Basic spanner set",
+     "Clean container"
+    ],
+    "steps": [
+     "Stop the set and let it cool fully before opening anything.",
+     "Check the coolant level in the expansion tank and top up with the correct coolant if low.",
+     "Look over the heat exchanger body, end caps and gaskets for wet marks, crusting or drips.",
+     "Check the secondary side strainer, valves and impeller pump are clear and open.",
+     "Restart the set and run it on load as the manufacturer allows.",
+     "Check that secondary water is flowing at the outlet and note whether it feels warm, not cold and not scalding.",
+     "Compare the temperature of the pipes at the inlet and outlet of each side with a thermometer.",
+     "Look at a sample of secondary discharge water for oil, foam or coolant colour."
+    ],
+    "pass": "No leaks, correct coolant level, steady secondary flow and a clear temperature drop across the primary side, with the engine holding its normal temperature under load.",
+    "fail_means": "Low flow on the secondary side points to the pump, strainer, valves or hoses before the heat exchanger. A good flow and a small temperature difference suggests a fouled heat exchanger. Coolant in secondary water or secondary water in the coolant means an internal leak. Confirm with the expert test."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated temperature probes or thermometer",
+     "Flow meter or measured bucket and timer",
+     "Pressure test pump and gauges",
+     "Pressure drop gauge or two gauges",
+     "Combustion gas or coolant test kit",
+     "Borescope",
+     "Descaling equipment and flush pump"
+    ],
+    "steps": [
+     "Run the set at stable load and record primary inlet and outlet temperatures and secondary inlet and outlet temperatures.",
+     "Measure primary and secondary flow rates, or confirm they match the manufacturer's values for this model.",
+     "Calculate the heat removed on each side and compare with the manufacturer's value for this model.",
+     "Measure the pressure drop across each side and compare with the manufacturer's value for this model.",
+     "With the set stopped and cold, isolate and drain one side, then pressure test that side to the manufacturer's value for this model and watch for a pressure drop.",
+     "Inspect the other side for leakage at the open ports or drain.",
+     "Check the coolant for secondary fluid contamination with a lab test or test kit.",
+     "Open the end caps and inspect tubes or plates with a torch and borescope; check anodes.",
+     "If fouled, clean or descale as the manufacturer allows, then repeat the temperature and flow readings."
+    ],
+    "pass": "Heat transfer, flow and pressure drop are within the manufacturer's values for this model, both sides hold the test pressure and the coolant is clean.",
+    "fail_means": "A high pressure drop with low flow means blockage or fouling. Poor heat transfer with good flow means scaling or internal fouling. A pressure loss on the pressure test or cross-contamination means an internal leak and the core needs repair or replacement. Rule out pump, valve, thermostat and sensor faults first."
+   },
+   "applies_to": "Diesel, petrol, natural gas and HFO engines with closed-circuit cooling. Shell and tube types are common on larger and marine sets and plate types on compact sets. Sets with radiators and fans do not use one for the main circuit, but may have heat exchangers for oil, charge air or a remote cooling loop.",
+   "safety": [
+    "Let the engine and coolant cool before opening any cap or drain; hot coolant under pressure can scald",
+    "Isolate and lock out the set so it cannot start while the heat exchanger is worked on",
+    "Isolate and relieve pressure on both circuits before opening fittings",
+    "Wear gloves and eye protection; used coolant and descaling chemicals are harmful",
+    "Use correct pressure test equipment and do not exceed the manufacturer's test pressure",
+    "Dispose of coolant and chemicals as the local rules require",
+    "Support heavy heat exchangers properly when removing them"
+   ],
+   "id": "cooling/heat-exchanger",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Jacket-water heater",
+   "aliases": [
+    "Coolant heater",
+    "Engine block heater",
+    "Water jacket heater",
+    "Immersion heater",
+    "Thermosiphon heater",
+    "Preheater"
+   ],
+   "function": "Keeps the engine coolant and block warm while the set is stopped so that it starts quickly, takes load sooner and wears less. It is common on standby sets that must start within seconds.",
+   "how_it_works": "An electric heating element heats coolant in a small chamber mounted low on the engine. It is controlled by a thermostat. Warm coolant rises into the jacket and cooler coolant is drawn in, either by thermosiphon or by a small circulating pump. It needs a dedicated AC supply, usually from the site mains, and a coolant-filled circuit. The thermostat switches it off at the set temperature. Some heaters are switched off by the controller or a contactor when the engine runs. Starting reliability and cold start smoke depend on it.",
+   "failure_modes": [
+    "Burnt out or open circuit heating element",
+    "Failed or stuck thermostat, so it never heats or never switches off",
+    "Tripped breaker, blown fuse or lost supply",
+    "Loose or corroded terminals and connectors",
+    "Air lock or low coolant level, so the element overheats",
+    "Failed circulating pump, where fitted",
+    "Leaking hoses, gaskets or element seal",
+    "Scale or sludge on the element",
+    "Failed contactor or relay in the supply"
+   ],
+   "symptoms": [
+    "Hard starting, white smoke or slow warm-up in cold conditions",
+    "Cold coolant hoses or block when the set is stopped",
+    "Controller shows a low coolant temperature or heater fault alarm",
+    "Tripping of the heater breaker",
+    "Coolant leaking near the heater",
+    "Heater too hot, steam or coolant boiling in the heater",
+    "Cold-start alarm on sets that require a minimum temperature"
+   ],
+   "not_the_part": "Low block temperature can also come from a lost mains supply, a tripped breaker or fuse, a failed thermostat or relay, closed isolating valves, an air lock or blocked hoses, a faulty temperature sensor or a very cold room. Confirm there is supply at the heater terminals and that the thermostat is calling for heat first. If the supply is present, the thermostat is closed and the heater stays cold, the element is faulty. Hard starting can also be fuel, battery or starter trouble.",
+   "basic_test": {
+    "tools": [
+     "Basic multimeter",
+     "Insulated screwdrivers",
+     "Torch",
+     "Hand infrared thermometer or careful hand touch"
+    ],
+    "steps": [
+     "Check the set is in standby with the heater breaker or fuse on.",
+     "Feel the heater body and the hoses with the back of your hand, taking care as they may be hot.",
+     "If cold, check the engine coolant level and look for leaks around the heater.",
+     "Switch off and isolate the heater supply, lock it out and prove it dead with a multimeter.",
+     "Check the connections for looseness, burning and corrosion and tighten as needed.",
+     "Measure the element resistance across its terminals with the supply disconnected.",
+     "Restore the supply, with the thermostat calling for heat, and confirm the heater warms the coolant within a reasonable time.",
+     "Check the temperature rise at the outlet hose after a while."
+    ],
+    "pass": "The supply is present, the element shows a finite resistance and the heater and hoses warm up steadily and the thermostat switches it off at temperature.",
+    "fail_means": "An open circuit (infinite) reading across a disconnected element suggests a burnt element. No supply points to the breaker, fuse, contactor or wiring. A good element with supply that stays cold suggests the thermostat, a pump or an air lock. Confirm with the expert test."
+   },
+   "expert_test": {
+    "tools": [
+     "Multimeter",
+     "Clamp meter",
+     "Insulation resistance tester",
+     "Thermometer or infrared thermometer",
+     "Thermostat test rig or controlled water bath",
+     "Pressure test equipment"
+    ],
+    "steps": [
+     "With the supply isolated and locked out, remove the element wires and measure its resistance; compare with the manufacturer's value for this model.",
+     "Measure insulation resistance from the element terminals to earth and compare with the manufacturer's minimum for this model.",
+     "Check the thermostat in a water bath for opening and closing temperatures against the manufacturer's values for this model.",
+     "Reconnect, restore supply and measure the supply voltage at the heater terminals under load.",
+     "Measure the current with a clamp meter and compare with the manufacturer's rating for this model.",
+     "Check the contactor, relay and controller output that switch the heater.",
+     "If a pump is fitted, check its supply, rotation and flow.",
+     "Record the coolant temperature rise over time and compare with the manufacturer's value for this model."
+    ],
+    "pass": "Resistance, insulation, current and thermostat switching points all match the manufacturer's values for this model, and the coolant reaches and holds the correct standby temperature.",
+    "fail_means": "Low or infinite resistance or low insulation means a failed element. Correct supply voltage but no current means an open circuit element or thermostat. Low voltage points to supply or wiring faults. A thermostat outside its limits needs replacement. Rule out supply, wiring, coolant level and air locks before condemning the heater."
+   },
+   "applies_to": "Diesel, petrol, natural gas and HFO engines used for standby or in cold sites. Thermosiphon types need no pump and are simpler, while pumped types suit larger engines or long runs. Some sets also have separate oil or alternator heaters.",
+   "safety": [
+    "Isolate and lock out the heater supply and prove it dead before touching terminals; mains voltage is present even when the set is stopped",
+    "Do not run the heater without coolant around the element; it will burn out and may overheat",
+    "Surfaces and coolant can be hot, so allow to cool before removal",
+    "Relieve pressure and let the coolant cool before opening the circuit",
+    "Do not bypass the thermostat or overheat protection",
+    "Make sure the supply earth is intact and use RCD protection where the rules require",
+    "Make sure the set cannot start automatically during the work"
+   ],
+   "id": "cooling/jacket-water-heater",
+   "system": "cooling",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}

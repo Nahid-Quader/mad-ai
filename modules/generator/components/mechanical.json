@@ -1,0 +1,1012 @@
+{
+ "system": "mechanical",
+ "title": "Mechanical engine",
+ "records": [
+  {
+   "name": "Cylinder head and head gasket",
+   "aliases": [
+    "Head",
+    "Head gasket",
+    "HG",
+    "Cylinder head gasket"
+   ],
+   "function": "The head closes the top of the cylinders and carries the valves, injectors or spark plugs and the gas and coolant passages. The gasket seals the head to the block against combustion pressure, coolant and oil.",
+   "how_it_works": "Head bolts are tightened in sequence to the manufacturer's torque or angle so the gasket is clamped evenly. The gasket keeps combustion gas in the cylinder and keeps coolant and oil in their own galleries. It depends on a flat head and block face, correct bolt stretch and normal engine temperature. Overheating, detonation or a loosened bolt can break the seal.",
+   "failure_modes": [
+    "Blown gasket between cylinder and coolant passage",
+    "Blown gasket between two cylinders",
+    "Gasket leak from coolant or oil gallery to outside",
+    "Cracked head from overheating or frozen coolant",
+    "Warped head face",
+    "Stretched or loose head bolts",
+    "Cracked valve seat or injector pocket"
+   ],
+   "symptoms": [
+    "White smoke with sweet coolant smell",
+    "Coolant level dropping with no external leak",
+    "Bubbles or pressure surge in the radiator or expansion tank",
+    "Oil looks milky or coolant looks oily",
+    "Overheating",
+    "Low compression on one or two cylinders",
+    "Misfire or rough running",
+    "Visible leak at head to block joint"
+   ],
+   "not_the_part": "Coolant loss can also come from hoses, water pump, radiator, oil cooler or a leaking liner seal. White smoke can be unburnt fuel at cold start or a faulty injector. Overheating can be caused by a blocked radiator, low coolant, a faulty thermostat or fan, so confirm the cooling system is sound first. Milky oil can also be an oil cooler leak. Gas in the coolant with a pressure test points to the head, gasket or liner.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rag",
+     "Radiator cap or coolant pressure tester",
+     "Spanner for dipstick access"
+    ],
+    "steps": [
+     "Stop the engine and let it cool fully before opening any cap.",
+     "Check the oil on the dipstick for a milky or creamy look.",
+     "Check the coolant for oil film or a burnt smell.",
+     "Look along the head to block joint for wet seepage, coolant stains or oil.",
+     "With the engine cold, open the cap, fill the coolant and fit a pressure tester if available.",
+     "Pump to the cap rating shown on the cap and watch for a falling gauge.",
+     "Run the engine to temperature with the cap off safely or tester fitted by trained staff and watch for bubbles or surging coolant."
+    ],
+    "pass": "Oil and coolant look clean, no external seepage, system holds pressure and no bubbles appear in the coolant.",
+    "fail_means": "Milky oil, oily coolant, bubbles or surging point to a gasket, head, liner or oil cooler leak. Rule out hoses, pump and radiator, then do a cylinder leak-down or combustion gas test."
+   },
+   "expert_test": {
+    "tools": [
+     "Combustion gas (block) tester",
+     "Compression tester",
+     "Cylinder leak-down tester",
+     "Cooling system pressure tester",
+     "Straight edge and feeler gauges",
+     "Torque wrench",
+     "Oil and coolant analysis"
+    ],
+    "steps": [
+     "Do a cooling system pressure test with the engine cold and note any pressure drop.",
+     "Use a combustion gas tester at the filler neck and check for a colour change showing exhaust gas in the coolant.",
+     "Do a compression test on all cylinders to the manufacturer's method and compare cylinders.",
+     "Do a leak-down test on any low cylinder with the piston at top dead centre on compression, and listen or look for air at the coolant filler, oil filler, adjacent cylinder or intake and exhaust.",
+     "Send oil and coolant samples for analysis if available.",
+     "After head removal, check head flatness with a straight edge and feeler gauges against the manufacturer's limit.",
+     "Inspect the head for cracks and replace the head bolts if the manufacturer requires it, then refit to the manufacturer's torque sequence and procedure."
+    ],
+    "pass": "Cylinders are within the manufacturer's allowed spread, the coolant shows no combustion gas, leak-down is low with no air in the coolant or between cylinders, and the head is flat within limit.",
+    "fail_means": "Air or gas in the coolant or an adjacent cylinder confirms a gasket or head fault. Low compression with air at the exhaust or intake points to valves. Air at the crankcase points to rings or liners. Find and fix the cause of overheating or detonation before refitting."
+   },
+   "applies_to": "All reciprocating engines: diesel, petrol, natural gas and HFO. Large engines often have a separate head per cylinder with individual gaskets and liner seals, while smaller engines use one head for several cylinders. Torque method (angle, stretch bolts) differs by model.",
+   "safety": [
+    "Allow the engine to cool fully before opening the radiator or expansion cap, as hot coolant under pressure scalds.",
+    "Lock out the set and disconnect the battery before any work.",
+    "Use the manufacturer's torque sequence and procedure; never reuse bolts that must be replaced.",
+    "Support heavy heads with proper lifting gear.",
+    "Dispose of coolant and oil correctly."
+   ],
+   "id": "mechanical/cylinder-head-and-head-gasket",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Cylinder liner",
+   "aliases": [
+    "Cylinder sleeve",
+    "Wet liner",
+    "Dry liner",
+    "Liner"
+   ],
+   "function": "The liner is the wear surface the piston and rings slide in. It also contains combustion pressure and, in wet liners, transfers heat to the coolant.",
+   "how_it_works": "Dry liners are pressed into the block bore. Wet liners sit in the block and are surrounded by coolant, sealed with O-rings at the bottom and a gasket or flange at the top. A fine honed pattern on the bore holds an oil film for the rings. Liner protrusion above the block is set so the head gasket clamps it. It depends on clean oil, correct cooling and good air and fuel filtering.",
+   "failure_modes": [
+    "Bore wear and taper",
+    "Glazed bore from light load running",
+    "Scuffing or scoring from overheating or lubrication failure",
+    "Cracked liner",
+    "Cavitation pitting on the coolant side of wet liners",
+    "Failed lower O-ring seal letting coolant into the oil",
+    "Wrong liner protrusion",
+    "Wear from dust entering through a faulty air filter or intake leak"
+   ],
+   "symptoms": [
+    "High oil consumption",
+    "Blue smoke",
+    "Blow-by and oil mist from the breather",
+    "Low compression",
+    "Hard starting",
+    "Loss of power",
+    "Coolant in the oil from a liner seal leak",
+    "Coolant loss with no external leak",
+    "Metal particles in the oil"
+   ],
+   "not_the_part": "Oil use and blue smoke can also be from worn valve guides or seals, turbocharger seals or a blocked breather. Low compression can be valves or head gasket instead. Compare with a leak-down test to find where the air goes. Glazing is often from long light load running, so check the duty of the set.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rag",
+     "Inspection access to breather"
+    ],
+    "steps": [
+     "Check the oil level and note consumption between checks.",
+     "With the engine warm and at normal load, look at the breather outlet for heavy blow-by or oil mist.",
+     "Check the exhaust for blue smoke.",
+     "Check oil and coolant for cross-contamination.",
+     "If a head is already off, look at the bores with a torch for scoring, a polished glaze or a missing honing pattern, and feel for a wear ridge at the top of travel."
+    ],
+    "pass": "Normal oil use, light blow-by, clean oil and coolant, and a clean bore with visible honing marks and no ridge.",
+    "fail_means": "Heavy blow-by, blue smoke and high oil use suggest worn liners or rings, after ruling out the turbo, valve seals and breather. Do a compression or leak-down test next."
+   },
+   "expert_test": {
+    "tools": [
+     "Compression tester",
+     "Leak-down tester",
+     "Bore gauge or inside micrometer",
+     "Dial indicator with liner hold-down",
+     "Oil analysis",
+     "Borescope"
+    ],
+    "steps": [
+     "Do a compression test on all cylinders to the manufacturer's method.",
+     "Do a leak-down test and note where air escapes. Air at the crankcase or breather points to rings or liner.",
+     "Use a borescope to view the bore through the injector or plug hole.",
+     "With the head removed, measure each bore at the manufacturer's measuring points, across and along the engine, for wear, taper and out-of-round.",
+     "Compare readings with the manufacturer's limits for this model.",
+     "For wet liners measure liner protrusion with a dial indicator to the manufacturer's value.",
+     "Check the coolant side for cavitation pitting and the seal area for damage."
+    ],
+    "pass": "Bore size, taper and out-of-round within the manufacturer's limits, protrusion correct and no cracks, scoring or pitting.",
+    "fail_means": "Out-of-limit wear, scoring or cracks mean the liner needs replacing, usually with new rings. Find the cause (dirt ingress, overheating, poor oil, coolant additive level) so the fault does not repeat."
+   },
+   "applies_to": "Engines with replaceable liners (most medium and large diesel, gas and HFO engines, wet or dry). Some smaller engines have the bore cut directly in the block with no liner, where wear is fixed by boring or replacing the block.",
+   "safety": [
+    "Isolate and lock out the set, and disconnect the battery.",
+    "Allow the engine to cool before work.",
+    "Use lifting gear for heavy components.",
+    "Wear gloves; liner edges and ground surfaces are sharp.",
+    "Do not use compressed air to blow dust and oil into the open."
+   ],
+   "id": "mechanical/cylinder-liner",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Piston and piston rings",
+   "aliases": [
+    "Piston",
+    "Rings",
+    "Compression rings",
+    "Oil control ring",
+    "Gudgeon pin",
+    "Wrist pin"
+   ],
+   "function": "The piston turns gas pressure into force on the connecting rod. The rings seal the combustion gas, control the oil film on the liner and pass heat to the liner.",
+   "how_it_works": "The piston is linked to the rod by the gudgeon pin. The top compression rings seal against the liner using ring tension and gas pressure behind them. The oil control ring scrapes surplus oil back to the sump. Oil jets in many engines cool the piston underside. It depends on clean oil, good cooling and correct fuel and air supply.",
+   "failure_modes": [
+    "Worn or stuck rings from carbon or varnish",
+    "Broken ring lands or rings",
+    "Piston crown burning or holing from bad injection, overload or detonation",
+    "Scuffed piston skirt from overheating or poor lubrication",
+    "Cracked piston",
+    "Worn ring grooves",
+    "Seized piston",
+    "Gudgeon pin or circlip failure"
+   ],
+   "symptoms": [
+    "Blue smoke and high oil use",
+    "Heavy blow-by",
+    "Low compression and hard starting",
+    "Power loss",
+    "Knocking or piston slap noise, often louder when cold",
+    "Metal in oil or filter",
+    "Black or white smoke if the crown is damaged",
+    "Sudden severe noise or seizure"
+   ],
+   "not_the_part": "Blue smoke and oil use can also come from valve stem seals, turbo seals or a blocked breather. Low compression can be valves or head gasket. Knocking can be a rod or main bearing, or injector or timing problems. A leak-down test shows whether air escapes through the rings or elsewhere.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Clean rag",
+     "Oil sample bottle",
+     "Magnet"
+    ],
+    "steps": [
+     "Check the oil level and the history of oil consumption.",
+     "Run the engine warm and look at the breather for heavy fumes.",
+     "Look at the exhaust for blue smoke on load changes and idle.",
+     "Cut open or inspect the oil filter and wipe a drop of oil on a clean rag with a magnet to check for metal.",
+     "Listen with a stethoscope or long screwdriver on the block for ticking or slap noise that changes with temperature.",
+     "Look at the piston crown through the injector or plug hole if a borescope is available."
+    ],
+    "pass": "Normal oil use, light blow-by, no smoke excess, no metal in oil and no unusual noise.",
+    "fail_means": "Heavy blow-by, blue smoke and metal point to worn rings, pistons or liners after ruling out the turbo, valve seals and breather. Do a compression and leak-down test."
+   },
+   "expert_test": {
+    "tools": [
+     "Compression tester",
+     "Leak-down tester",
+     "Borescope",
+     "Micrometer and bore gauge",
+     "Ring gap feeler gauges",
+     "Oil analysis"
+    ],
+    "steps": [
+     "Do a compression test on all cylinders to the manufacturer's method and compare.",
+     "Do a leak-down test with the piston at top dead centre, and note air from the crankcase or breather for rings.",
+     "Inspect the crown and liner through the borescope.",
+     "Send oil for analysis for wear metals and fuel dilution.",
+     "With the piston removed, check the crown for burning, cracks and erosion.",
+     "Measure ring end gaps in a clean new part of the bore and ring side clearance in the groove against the manufacturer's limits.",
+     "Measure piston skirt diameter and clearance in the bore and check pin fit."
+    ],
+    "pass": "Compression and leak-down within the manufacturer's limits, no damage on the crown or skirt, ring gaps, side clearance and piston clearance all within limits.",
+    "fail_means": "Out-of-limit clearances or damaged crowns need new pistons or rings, and a check of the liner. Correct the root cause: fuel injection fault, overheating, poor air filtration, oil quality or detonation."
+   },
+   "applies_to": "All reciprocating engines. Diesel pistons are more highly loaded with deep bowls and often oil-cooled by jets. Gas and petrol engines have lower compression ratios with different crown shapes. Large engines can use multi-piece or articulated pistons.",
+   "safety": [
+    "Isolate and lock out the set and disconnect the battery.",
+    "Let the engine cool before opening.",
+    "Never turn the engine by starter with injectors or plugs removed and eyes close, as fluid can spray out.",
+    "Use ring compressors and correct tools, as ring edges are sharp.",
+    "Support heavy pistons and rods when removing."
+   ],
+   "id": "mechanical/piston-and-piston-rings",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Connecting rod and bearings",
+   "aliases": [
+    "Con rod",
+    "Big end bearing",
+    "Rod bearing",
+    "Small end bush"
+   ],
+   "function": "The connecting rod links the piston to the crankshaft and transfers force between them. The big end bearing shells and small end bush let it turn freely under heavy load.",
+   "how_it_works": "The big end clamps around the crank pin with two shell bearings held by the rod cap bolts tightened to the manufacturer's torque or angle. Pressurised oil from the crankshaft forms a thin film so metal does not touch metal. The small end bush runs on the gudgeon pin. It depends on oil pressure, oil cleanliness and correct bolt tension.",
+   "failure_modes": [
+    "Worn or wiped bearing shells from low oil pressure or oil starvation",
+    "Spun bearing",
+    "Dirt scoring of the bearing surface",
+    "Fatigue cracking of the bearing",
+    "Bent or cracked rod from hydraulic lock or overspeed",
+    "Stretched or loose rod bolts",
+    "Small end bush wear"
+   ],
+   "symptoms": [
+    "Deep knocking from the lower engine, worse under load or after a drop in oil pressure",
+    "Low oil pressure",
+    "Metal particles or copper and lead coloured sparkle in the oil",
+    "Sudden loud noise or a broken rod through the block",
+    "Oil pressure falling when hot"
+   ],
+   "not_the_part": "A knock can also come from piston slap, a loose flywheel, an injector or gear train problem or a main bearing. Low oil pressure can be from a faulty pump, relief valve, sender, thin or diluted oil or low oil level. Check these first. A rod knock usually disappears or reduces when one cylinder is cut out.",
+   "basic_test": {
+    "tools": [
+     "Mechanic's stethoscope or long screwdriver",
+     "Torch",
+     "Clean rag",
+     "Magnet",
+     "Oil pressure gauge if fitted"
+    ],
+    "steps": [
+     "Check the oil level and condition.",
+     "Check the oil pressure on the panel or fitted gauge at idle and rated speed.",
+     "Listen with a stethoscope along the sump area for a deep rhythmic knock.",
+     "Note whether the knock changes with load or speed.",
+     "Cut open the oil filter and check for bearing metal.",
+     "Rub oil on a rag and look for shiny flakes."
+    ],
+    "pass": "Oil pressure is normal for the engine, there is no knock and no bearing metal in the oil or filter.",
+    "fail_means": "A deep knock with low oil pressure or bearing metal means serious bearing damage. Stop the engine and do not run it. Check the pump, relief valve, oil level and sender first, then do expert checks."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated oil pressure gauge",
+     "Micrometer and bore gauge or Plastigauge",
+     "Torque wrench",
+     "Oil analysis",
+     "Dial indicator"
+    ],
+    "steps": [
+     "Fit a calibrated gauge and record oil pressure at idle and rated speed, hot, against the manufacturer's value for this model.",
+     "Rule out the pump, relief valve, oil quality and sender if pressure is low.",
+     "Send an oil sample for wear metal analysis.",
+     "Drop the sump and remove the rod cap, using the manufacturer's procedure.",
+     "Inspect the shells for scoring, wiping, fatigue and embedded dirt.",
+     "Measure crank pin diameter and bearing clearance with a micrometer and bore gauge or Plastigauge.",
+     "Check rod straightness, bolt condition and big end bore roundness against the manufacturer's limits."
+    ],
+    "pass": "Oil pressure normal, shells in good condition, clearances within the manufacturer's limits and no scoring on the pin.",
+    "fail_means": "Excess clearance, scoring or a damaged pin needs new shells and crank regrind or replacement. Find the cause such as dirty oil, low pressure or overload before rebuilding."
+   },
+   "applies_to": "All reciprocating engines. Large engines may use marine-type split big ends with thin shells and a separate small end bush, while small engines can have a plain small end.",
+   "safety": [
+    "Do not run an engine with a suspected rod knock; a failed rod can break out of the block and throw parts.",
+    "Isolate, lock out and disconnect the battery.",
+    "Cool the engine before draining hot oil.",
+    "Replace rod bolts if the manufacturer requires it and torque as specified.",
+    "Keep parts clean and in order so caps are matched to their rods."
+   ],
+   "id": "mechanical/connecting-rod-and-bearings",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Crankshaft and main bearings",
+   "aliases": [
+    "Crank",
+    "Main bearings",
+    "Thrust bearing",
+    "Crank thrust washers",
+    "Crankshaft journals"
+   ],
+   "function": "The crankshaft converts the up and down motion of the pistons into rotation to drive the alternator. The main bearings support it in the block, and the thrust bearing controls end float.",
+   "how_it_works": "The crank sits in split shell bearings clamped by main caps. Oil from the main gallery feeds the journals and passes through drilled holes to the big ends. A thrust bearing or washers limits movement along the shaft. A vibration damper at the front reduces torsional vibration, and the flywheel at the rear smooths the power pulses. It depends on oil pressure, clean oil and correct alignment with the alternator.",
+   "failure_modes": [
+    "Worn or wiped main bearings from low oil pressure or dirt",
+    "Scored or out-of-round journals",
+    "Excess end float from worn thrust bearing",
+    "Cracked or bent crankshaft",
+    "Failed vibration damper",
+    "Crank seal leak at front or rear",
+    "Misalignment with the alternator causing bearing loads",
+    "Spun bearing"
+   ],
+   "symptoms": [
+    "Deep rumble or knock from the lower engine",
+    "Low oil pressure",
+    "Metal in oil",
+    "Vibration",
+    "Oil leak at the crank seals",
+    "Visible end float when the crank is pushed with a bar",
+    "Severe noise before seizure",
+    "Clutch or alternator coupling wear from end float"
+   ],
+   "not_the_part": "Low oil pressure can be pump, relief valve, level, oil dilution or sender faults. Vibration can come from the alternator coupling, engine mounts, bad injectors, a misfiring cylinder or a failed damper. Oil leaks at the seal can be seal wear or blocked breather pressure. Check these before blaming bearings.",
+   "basic_test": {
+    "tools": [
+     "Mechanic's stethoscope",
+     "Torch",
+     "Clean rag",
+     "Magnet",
+     "Pry bar if safe access exists"
+    ],
+    "steps": [
+     "Check the oil level and condition.",
+     "Read the oil pressure at idle and rated speed.",
+     "Listen along the block with a stethoscope for rumble or knock.",
+     "Inspect the oil filter for bearing metal.",
+     "Check the front and rear crank seals for oil leaks.",
+     "With the set stopped, locked out and barring access safe, check for crank end float by prying the crank forward and back and watching for movement."
+    ],
+    "pass": "Normal oil pressure, smooth running, clean oil and filter, dry seals and end float not noticeable.",
+    "fail_means": "Low pressure, rumble, metal in oil or noticeable end float indicate bearing or thrust damage. Stop the engine. Check the pump and relief valve and then do the expert checks."
+   },
+   "expert_test": {
+    "tools": [
+     "Calibrated oil pressure gauge",
+     "Dial indicator with magnetic base",
+     "Micrometer and bore gauge or Plastigauge",
+     "Crank deflection gauge",
+     "Vibration analyser",
+     "Oil analysis"
+    ],
+    "steps": [
+     "Record oil pressure hot at idle and rated speed against the manufacturer's value.",
+     "Rule out the pump, relief valve, oil quality and sender.",
+     "Measure crank end float with a dial indicator while levering the shaft, and compare with the manufacturer's value.",
+     "Take an oil sample for wear metals.",
+     "Remove caps one at a time as the manufacturer allows and inspect the shells and journals.",
+     "Measure journal diameter, taper and out-of-round, and bearing clearance.",
+     "Check crank straightness and deflection and the alternator alignment.",
+     "Inspect the damper for rubber damage or fluid leak."
+    ],
+    "pass": "Oil pressure normal, end float and clearances within limits, journals smooth and round and no cracks.",
+    "fail_means": "Out-of-limit values or damaged journals need new bearings and grinding or replacement of the crank. Fix the oil supply or alignment fault that caused it."
+   },
+   "applies_to": "All reciprocating engines. Inline engines have fewer mains while V engines share crank pins between two rods. Large engines have heavy cranks with counterweights, dampers and a separate thrust bearing, and they may have a bearing at the alternator end for single-bearing alternators.",
+   "safety": [
+    "Isolate, lock out and disconnect the battery; make sure the set cannot be started or barred over unexpectedly.",
+    "Do not run an engine with suspected main bearing damage.",
+    "Crankshafts are very heavy, so use proper lifting gear.",
+    "Cover and keep clean any open bearing surfaces.",
+    "Follow the manufacturer's bolt torque and tightening order exactly."
+   ],
+   "id": "mechanical/crankshaft-and-main-bearings",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Camshaft",
+   "aliases": [
+    "Cam",
+    "Cam lobes",
+    "Camshaft bearings",
+    "Timing gear drive"
+   ],
+   "function": "The camshaft opens the inlet and exhaust valves at the right time. In many diesels it also drives the mechanical fuel injection pumps or unit injectors.",
+   "how_it_works": "Lobes on the shaft push on tappets or followers, which move push rods and rocker arms or act directly on the valves. The camshaft turns at half crank speed and is driven by gears, a chain or a belt. Timing marks keep cam and crank in step. It depends on oil to the cam bearings and lobes, and on the drive staying correct.",
+   "failure_modes": [
+    "Worn or pitted lobes",
+    "Worn cam bearings",
+    "Broken or slack timing chain, belt or worn gears",
+    "Timing mark mismatch after repair",
+    "Cracked or broken cam",
+    "Damaged cam drive gear",
+    "Poor lubrication from oil starvation"
+   ],
+   "symptoms": [
+    "Ticking or tapping noise",
+    "Loss of power",
+    "Misfire on one cylinder from a worn lobe",
+    "Rough running",
+    "Poor valve opening, high exhaust temperature",
+    "Hard starting",
+    "Engine stops or will not run on a broken drive",
+    "Metal in the oil"
+   ],
+   "not_the_part": "A worn lobe is shown by a valve that is not lifting as far as it should, but a loose clearance, worn rocker or bent push rod can give the same result. Check valve clearance and the rest of the train first. Poor starting and power loss can also be fuel, air or injector faults. Timing errors can be from a wrongly fitted drive.",
+   "basic_test": {
+    "tools": [
+     "Spanners and sockets",
+     "Feeler gauges",
+     "Torch",
+     "Barring tool"
+    ],
+    "steps": [
+     "Make sure the set is locked out and the battery disconnected.",
+     "Remove the rocker cover.",
+     "Turn the engine over slowly by hand with the barring tool.",
+     "Watch each valve and rocker lift in turn and check that all move by a similar amount.",
+     "Look for a rocker or push rod that moves less than the others.",
+     "Check valve clearance is correct and look at the rocker area for metal.",
+     "Check timing marks line up as the manufacturer shows."
+    ],
+    "pass": "All valves lift evenly, clearances are correct, timing marks align, and no metal or heavy wear is seen.",
+    "fail_means": "A valve with low lift after clearance, rocker and push rod are confirmed good indicates a worn lobe. A mark mismatch points to a drive or timing fault. Do the expert checks before removing the cam."
+   },
+   "expert_test": {
+    "tools": [
+     "Dial indicator with magnetic base",
+     "Degree wheel or barring pointer",
+     "Micrometer",
+     "Timing marks tool set",
+     "Oil analysis"
+    ],
+    "steps": [
+     "Rule out clearance, rocker, tappet and push rod faults first.",
+     "With the set locked out, set a dial indicator on the tappet or push rod of each valve.",
+     "Turn the engine slowly by hand and record the maximum lift for each lobe.",
+     "Compare lift between cylinders and against the manufacturer's lift value.",
+     "Check cam timing against the crank using the degree wheel and the manufacturer's valve timing.",
+     "Measure cam journal and lobe size with a micrometer on the removed cam.",
+     "Measure cam end float and gear backlash.",
+     "Inspect cam bearings for wear and scoring."
+    ],
+    "pass": "Lift equal on all lobes and within the manufacturer's value, timing correct, and end float, backlash and bearing clearances within limits.",
+    "fail_means": "Low lift, out-of-limit journals or damage need a new camshaft and bearings, and the followers are normally replaced with them. Timing error means correcting the drive and checking for damage to valves or pistons."
+   },
+   "applies_to": "Engines with a block-mounted camshaft driven by gears (most diesels) and overhead cam engines driven by chain, belt or gears. Many diesel camshafts also drive the injection pumps or unit injectors, so wear affects fuel delivery. Engines with common rail or electronic injection usually only drive the valves from the cam.",
+   "safety": [
+    "Lock out the set and disconnect the battery before barring the engine.",
+    "Keep hands clear of moving parts while barring and refit guards.",
+    "Never turn the engine with the starter to check timing.",
+    "Timing belts and chains must be set to the manufacturer's marks to avoid piston to valve contact.",
+    "Use correct lifting gear for the camshaft."
+   ],
+   "id": "mechanical/camshaft",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Valves and valve springs",
+   "aliases": [
+    "Inlet valves",
+    "Exhaust valves",
+    "Poppet valves",
+    "Valve seats",
+    "Valve guides",
+    "Valve stem seals",
+    "Valve rotators"
+   ],
+   "function": "Valves open and close the ports to let air or the air and fuel mixture in and exhaust gas out, and seal the cylinder during compression and combustion. Springs close them and keep them following the cam.",
+   "how_it_works": "The cam, via tappet, push rod and rocker or directly, pushes the valve open and the spring closes it onto its seat. The seat and face seal against gas leakage and pass heat to the head. Guides keep the stem in line and stem seals limit oil entering the cylinder. Exhaust valves run very hot and some have rotators or special alloys. They depend on correct clearance, spring force, clean fuel and good combustion.",
+   "failure_modes": [
+    "Burnt or leaking valve face or seat from overheating or poor seating",
+    "Valve seat recession, especially in gas engines",
+    "Bent valve from piston contact or timing fault",
+    "Broken or weak spring",
+    "Worn guides",
+    "Hardened or leaking stem seals",
+    "Carbon build-up holding the valve open",
+    "Valve stem seizure or broken valve head",
+    "Valve clearance too tight leading to burning"
+   ],
+   "symptoms": [
+    "Low compression on one cylinder",
+    "Misfire or rough running",
+    "Loss of power",
+    "Hard starting",
+    "Popping back through the intake or exhaust",
+    "Blue smoke from worn guides or seals",
+    "High exhaust temperature on one cylinder",
+    "Clatter from the rocker area or loud noise from broken parts",
+    "Sudden failure with severe damage"
+   ],
+   "not_the_part": "Low compression can also be rings, liners or head gasket. A misfire can be from injectors, spark plugs, ignition or fuel supply. Valve clearance, a worn cam lobe or bent push rod can give the same signs as a burnt valve. Run a leak-down test to see where air escapes: the intake, exhaust, crankcase or coolant.",
+   "basic_test": {
+    "tools": [
+     "Spanners and sockets",
+     "Feeler gauges",
+     "Torch",
+     "Barring tool",
+     "Compression tester"
+    ],
+    "steps": [
+     "Lock out the set and disconnect the battery.",
+     "Remove the rocker cover and look at springs, retainers and rockers for breakage or damage.",
+     "Check valve clearance on all valves as the manufacturer describes.",
+     "Check that each valve moves freely and returns fully.",
+     "Fit a compression tester and crank the engine to read each cylinder, after confirming safe conditions such as fuel cut off.",
+     "Compare cylinders, and add a small amount of oil only if the manufacturer allows to see whether rings or valves are the cause."
+    ],
+    "pass": "Springs are intact, clearances are right and compression is even between cylinders and within the manufacturer's value.",
+    "fail_means": "A low cylinder where oil addition does not raise the reading points to valves, seats or the head gasket. A low reading that improves with oil points to rings. Do a leak-down test to confirm."
+   },
+   "expert_test": {
+    "tools": [
+     "Leak-down tester",
+     "Borescope",
+     "Valve spring tester",
+     "Micrometer and dial gauge",
+     "Valve seat and guide measuring tools",
+     "Straight edge"
+    ],
+    "steps": [
+     "Do a leak-down test with the piston at top dead centre on compression and both valves closed.",
+     "Listen at the intake or exhaust for escaping air, which points to the inlet or exhaust valve.",
+     "Look through the borescope at the valve faces if access allows.",
+     "With the head removed, inspect the valve faces and seats for burning, pitting, cracks and wear.",
+     "Measure valve stem and guide clearance, and valve margin against the manufacturer's limits.",
+     "Test spring free length, squareness and load with a spring tester.",
+     "Check valve seat width and recession, and the valve stem height.",
+     "Fit new stem seals when valves or guides are reworked."
+    ],
+    "pass": "Seats and faces are sound with an even contact band, guide clearance, margin, spring load and length all within the manufacturer's limits.",
+    "fail_means": "Burnt or worn valves, seats or guides need rework or replacement. Find the cause: wrong clearance, overheating, poor fuel or gas quality, overload or lean mixture."
+   },
+   "applies_to": "All reciprocating engines. Diesels usually have two to four valves per cylinder. Gas engines run hotter exhaust valves and often need hardened seats and valve rotators. HFO engines often use rotators and special alloy exhaust valves to resist deposits and corrosion.",
+   "safety": [
+    "Lock out the set and disconnect the battery.",
+    "Valve springs store energy; use a proper spring compressor and keep your face away.",
+    "Let the engine cool before work.",
+    "Wear eye protection when removing retainers and springs.",
+    "Never turn the engine by starter with the head or rocker gear partly removed."
+   ],
+   "id": "mechanical/valves-and-valve-springs",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Rocker arms, push rods and tappets (valve clearance)",
+   "aliases": [
+    "Rocker gear",
+    "Valve train",
+    "Cam followers",
+    "Lifters",
+    "Cam followers and pushrods",
+    "Valve lash",
+    "Tappet clearance",
+    "Valve lash adjusters"
+   ],
+   "function": "This train carries the camshaft motion to the valves. Valve clearance is the small gap in the train that allows for heat expansion so the valves always close fully.",
+   "how_it_works": "The cam lifts the tappet, which moves the push rod, which tilts the rocker arm to press on the valve stem. On an engine with solid tappets, a clearance (lash) is set cold or hot with an adjuster screw and locknut using a feeler gauge. Hydraulic tappets take up clearance automatically using oil pressure. Clearance depends on wear, so it must be checked at the manufacturer's intervals and values.",
+   "failure_modes": [
+    "Clearance too tight leading to valves not seating and burning",
+    "Clearance too loose causing noise and reduced valve lift",
+    "Worn rocker tips, pads or shaft bushes",
+    "Bent or broken push rods",
+    "Worn or collapsed tappets and followers",
+    "Loose adjuster locknut",
+    "Blocked oil feed to rockers",
+    "Hydraulic tappets failing to pump up from dirty or aerated oil"
+   ],
+   "symptoms": [
+    "Ticking or clattering from the top of the engine",
+    "Loss of power and rough running",
+    "Low compression if too tight",
+    "Misfire on one cylinder",
+    "Hard starting",
+    "Rocker shaft or tip wear and metal in the oil",
+    "Broken push rod or sudden noise",
+    "Tick that goes away as oil pressure builds on hydraulic tappets"
+   ],
+   "not_the_part": "Top end noise can also be an injector tick, exhaust leak, loose cover or fuel pump. Low compression can be rings or head gasket. A noise from a lifter may be due to low oil pressure or aerated oil, and not the lifter itself. Check oil level and pressure and measure clearance before replacing parts.",
+   "basic_test": {
+    "tools": [
+     "Spanners and sockets",
+     "Feeler gauges",
+     "Screwdriver",
+     "Barring tool",
+     "Torch"
+    ],
+    "steps": [
+     "Lock out the set and disconnect the battery. Let the engine cool if the manufacturer requires a cold setting.",
+     "Remove the rocker cover.",
+     "Look at the rockers, push rods and springs for wear, bending or loose parts.",
+     "Turn the engine by hand to the position the manufacturer gives for each valve.",
+     "Check clearance with the correct feeler gauge against the manufacturer's value for this model.",
+     "Adjust with the screw and locknut where clearances are wrong and tighten the locknut.",
+     "Recheck after tightening and refit the cover with a good seal."
+    ],
+    "pass": "All clearances are within the manufacturer's value, parts are straight with light even wear and oil is reaching all rockers.",
+    "fail_means": "Out-of-range clearance can be adjusted, but repeated closing up means seat recession or valve damage. Bent push rods, worn tips or no oil at a rocker need replacement and an oil feed check."
+   },
+   "expert_test": {
+    "tools": [
+     "Feeler gauges",
+     "Dial indicator with magnetic base",
+     "Oil pressure gauge",
+     "Micrometer",
+     "V-blocks and straight edge for push rods",
+     "Oil analysis"
+    ],
+    "steps": [
+     "Confirm oil pressure is normal, since hydraulic lifters and rocker shafts depend on it.",
+     "Measure clearance at each valve in the manufacturer's firing sequence and engine temperature.",
+     "With a dial indicator on the push rod or tappet, check valve lift per cylinder.",
+     "Remove push rods and roll them on a flat surface or check in V-blocks for bends.",
+     "Check rocker tip and pad wear, shaft and bush clearance with a micrometer against the manufacturer's limits.",
+     "Check tappets and followers for pitting, flat spots or collapse.",
+     "Test hydraulic tappets for leak-down or free pumping as the manufacturer describes.",
+     "Check oil passages are clear."
+    ],
+    "pass": "Valve lift is even, clearance and wear are within the manufacturer's limits, push rods are straight and oil flows freely to every rocker.",
+    "fail_means": "Worn or bent parts must be replaced, and a worn follower often means the cam lobe should be inspected too. Poor oil flow or aerated oil needs the oil system fixed before new parts are fitted."
+   },
+   "applies_to": "Overhead valve engines with push rods and solid or hydraulic tappets. Overhead cam engines act directly on the valve with bucket tappets or finger followers, and clearance is set with shims or screws. Some engines use hydraulic lash adjusters that need no routine setting, while others need regular checks. Cold or hot setting values differ by model.",
+   "safety": [
+    "Lock out the set and disconnect the battery before removing the cover.",
+    "Let the engine cool; hot parts and oil burn.",
+    "Do not turn the engine by starter with the cover off, as oil sprays out.",
+    "Keep fingers clear of rockers and springs when barring the engine.",
+    "Use the right feeler and adjust only to the manufacturer's value."
+   ],
+   "id": "mechanical/rocker-arms-push-rods-and-tappets-valve-clearance",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Timing gears, chain or belt",
+   "aliases": [
+    "Timing drive",
+    "Cam drive",
+    "Timing train",
+    "Timing chain",
+    "Timing belt",
+    "Cambelt",
+    "Gear train"
+   ],
+   "function": "Keeps the crankshaft and camshaft (and often the fuel injection pump and balance shaft) turning in exact step, so valves open and fuel is delivered at the right piston position.",
+   "how_it_works": "The crankshaft drives the camshaft at half crank speed through meshed gears, a roller chain or a toothed rubber belt. Many diesels use a gear train, some use a chain, and belts are common on smaller engines. Gears and chains are lubricated by engine oil; belts run dry. Tensioners and idlers keep chain or belt tight. The cam drive in turn operates the valves, and often the injection pump or pump drive. Timing marks or locking pin positions show correct alignment.",
+   "failure_modes": [
+    "Gear tooth wear or pitting, and backlash growing beyond limit",
+    "Chain stretch and worn tensioner or guides",
+    "Belt cracked, oil soaked, glazed or with stripped teeth",
+    "Belt or chain broken or jumped a tooth",
+    "Idler or tensioner bearing seized or noisy",
+    "Loose or sheared gear key or hub",
+    "Oil starvation to the gear train"
+   ],
+   "symptoms": [
+    "Rattle, whine or knocking from the front or gear cover",
+    "Hard starting, rough running, loss of power, white or black smoke from wrong timing",
+    "Engine will not start or stops suddenly after a bang or squeal (broken belt or chain)",
+    "Metal particles in the oil or filter",
+    "Timing fault or speed signal mismatch codes on electronic engines",
+    "Oil leak at front cover"
+   ],
+   "not_the_part": "Rattle from the front may be the accessory belt, water pump, fan hub or alternator bearing. Poor starting and smoke can come from fuel supply, injectors, air intake or low compression with correct timing. Speed or position sensor codes can be a sensor or wiring fault, so check timing alignment before blaming the drive. A worn drive usually shows excess backlash, play or misaligned marks; a healthy drive with these symptoms points elsewhere.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner and socket set for the barring tool or cover",
+     "Manufacturer's timing mark information",
+     "Marker pen"
+    ],
+    "steps": [
+     "Stop the engine, isolate the starting system, disconnect the battery and lock out.",
+     "Look for oil leaks, damage or cracks at the front cover and inspect any accessible belt for cracks, glazing, fraying or oil.",
+     "Remove the inspection cover or access plug per the manual so marks can be seen.",
+     "Turn the engine slowly by hand using the barring tool in its normal direction only.",
+     "Align the crank timing mark to its reference (TDC) and check the cam or pump mark lines up as the manual shows.",
+     "Feel for free play by gently rocking the gear or checking the chain slack as the manual describes; turn the crank slightly back and forth and note lost motion before the camshaft moves.",
+     "Listen and feel for rough spots or tight points when turning."
+    ],
+    "pass": "Marks align at the reference position, there is no visible damage, no abnormal looseness, and the engine turns smoothly.",
+    "fail_means": "Marks off, a skipped tooth, excess slack or visible damage means the drive is worn, jumped or broken. Do not start the engine. Check oil level and condition and the tensioner next, and arrange a proper timing repair with the manufacturer's procedure."
+   },
+   "expert_test": {
+    "tools": [
+     "Dial gauge or feeler gauges for gear backlash",
+     "Chain stretch gauge or manufacturer's method",
+     "Belt tension gauge",
+     "Oscilloscope or diagnostic software for crank and cam signals",
+     "Compression tester or borescope",
+     "Oil analysis"
+    ],
+    "steps": [
+     "Stop, isolate and lock out the engine. Disconnect the battery.",
+     "Set the engine at TDC with the manufacturer's locking pins or tools and check that all alignment points match.",
+     "Measure gear backlash with a dial gauge, or chain stretch and tensioner extension, against the manufacturer's value for this model.",
+     "Check belt tension or tensioner operation against the manufacturer's value for this model, and inspect the idler and tensioner bearings for roughness.",
+     "Inspect the oil and filter for metal particles and send a sample if needed.",
+     "If the engine can be run, compare crank and cam sensor waveforms on a scope or in diagnostic software to see the phase relationship, after first checking the sensors and wiring are good.",
+     "Where valve timing is in doubt, check the valve lift or injection pump timing against the manual."
+    ],
+    "pass": "Backlash, stretch and tension are within the manufacturer's values, locking tools fit, the phase between crank and cam signals is correct, and oil is clean.",
+    "fail_means": "Values out of limits or a phase error confirm drive wear or a jump in timing, once sensor and wiring faults are ruled out. Replace worn parts as a set, find out why it failed (oil, tensioner, bearing seizure) and check for valve or piston damage before restart."
+   },
+   "applies_to": "All engine types (diesel, petrol, gas, HFO). Large diesels and HFO engines mostly use gear trains with backlash limits; mid-size engines often use chains with tensioners; small diesels and petrol sets often use rubber belts with a replacement interval. Belts must never be lubricated; chains and gears depend on oil.",
+   "safety": [
+    "Stop the engine, disconnect the battery and lock out the starter before turning the crank.",
+    "Use the proper barring tool and keep hands clear of gears, chains and belts when turning.",
+    "Never run the engine with the timing cover or inspection cover removed.",
+    "Do not turn the engine backwards on belt or chain drives unless the manual allows it.",
+    "Support heavy covers and wear gloves when handling sharp or oily parts.",
+    "Do not start the engine after suspected jump or breakage; valves may hit pistons."
+   ],
+   "id": "mechanical/timing-gears-chain-or-belt",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Flywheel",
+   "aliases": [
+    "Flywheel and ring gear",
+    "Starter ring gear",
+    "Flywheel housing",
+    "Drive plate"
+   ],
+   "function": "Stores rotational energy to smooth out the power pulses of the engine, carries the starter ring gear, and connects the engine to the alternator through the coupling or drive plate.",
+   "how_it_works": "A heavy disc bolted to the crankshaft rear flange. Its inertia evens out speed variation between firing strokes, which helps steady frequency. A toothed ring gear is shrunk onto its rim, and the starter pinion meshes with it during cranking. On many sets the flywheel carries the flexible coupling or drive plates that drive the alternator, and may carry timing marks or a speed sensor target. It sits in the flywheel housing, which aligns the engine and the alternator.",
+   "failure_modes": [
+    "Ring gear teeth worn, chipped or broken from repeated starts",
+    "Flywheel bolts loose or stretched",
+    "Cracks or heat checking on the face",
+    "Loose ring gear on the rim",
+    "Crankshaft rear seal leak oiling the flywheel",
+    "Out of balance or damaged by overspeed",
+    "Drive plate or coupling bolt damage",
+    "Sensor target teeth damaged"
+   ],
+   "symptoms": [
+    "Grinding or clashing noise on cranking",
+    "Starter spins but does not turn the engine, or turns only at certain positions",
+    "Knocking or heavy vibration at the rear of the engine",
+    "Oil around the housing",
+    "Speed signal loss or erratic speed readings",
+    "Alternator coupling noise or vibration"
+   ],
+   "not_the_part": "Starter spinning freely is often a starter drive or solenoid fault, not the ring gear. Slow cranking is usually battery, cable or starter, not the flywheel. Vibration at the rear may be an alternator bearing, coupling or misalignment, or engine mounts. Engine stops at the same crank position may be a starter or a mechanical lock. Check the starter and electrical supply before blaming the flywheel.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Inspection mirror",
+     "Barring tool",
+     "Spanner set",
+     "Marker pen"
+    ],
+    "steps": [
+     "Stop the engine, disconnect the battery and lock out the starter.",
+     "Remove the starter inspection cover or starter per the manual to see the ring gear.",
+     "Look at the ring gear teeth all the way round while turning the engine slowly by hand with the barring tool.",
+     "Look for chipped, flattened or heavily worn teeth, and for any gear that has moved on the rim.",
+     "Check around the housing for oil leaks from the rear seal.",
+     "Check visible flywheel bolts for looseness, marks or movement using a witness mark.",
+     "Listen and feel for roughness during hand turning."
+    ],
+    "pass": "Teeth are even with only light polish, the ring is tight, no oil leaks or cracks, and the bolts have unbroken witness marks.",
+    "fail_means": "Damaged teeth or a loose ring mean the flywheel or ring gear needs repair. Loose bolts or cracks mean stop use and refer to the manufacturer's procedure. If teeth are good, check the starter drive and the electrical supply next."
+   },
+   "expert_test": {
+    "tools": [
+     "Dial gauge",
+     "Magnetic base",
+     "Straight edge",
+     "Feeler gauges",
+     "Torque wrench",
+     "Diagnostic software or oscilloscope",
+     "Vibration analyser"
+    ],
+    "steps": [
+     "Stop, isolate and lock out the engine and disconnect the battery.",
+     "Mount a dial gauge and measure flywheel face runout and bore runout against the manufacturer's value for this model.",
+     "Check the face for flatness and for cracks or hot spots.",
+     "Check the flywheel housing alignment and the engine to alternator alignment per the manufacturer's method.",
+     "Check bolt torque only where the manual allows reuse; replace stretch bolts as specified.",
+     "Inspect the speed sensor target teeth and the sensor gap against the manufacturer's value.",
+     "With the engine running, use a vibration analyser to look for once-per-revolution imbalance at the rear."
+    ],
+    "pass": "Runout, alignment and bolt condition are within the manufacturer's values, the face is smooth, and vibration is normal.",
+    "fail_means": "Out-of-limit runout, cracks or movement mean the flywheel, bolts or housing need correcting. Rule out coupling, alternator bearing and engine mounts before blaming the flywheel for vibration."
+   },
+   "applies_to": "All gensets. Flywheel size, bolt pattern and housing differ between engines; some use a drive plate with flexible discs (close-coupled alternators), others a flywheel with a coupling. Gas and HFO engines may use larger flywheels for stability. Electronic engines often read speed from teeth on the flywheel.",
+   "safety": [
+    "Flywheels are heavy; use lifting equipment and support.",
+    "Isolate and lock out the starter, and disconnect the battery before reaching in.",
+    "Keep hands, tools and clothing clear while barring the engine.",
+    "Never run the engine with covers or guards removed.",
+    "Replace damaged flywheels; do not weld or repair cracks.",
+    "Wear eye protection when working near the ring gear and housing."
+   ],
+   "id": "mechanical/flywheel",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Engine mounts and anti-vibration mounts",
+   "aliases": [
+    "AVMs",
+    "Rubber mounts",
+    "Anti-vibration mounts",
+    "Spring isolators",
+    "Engine feet",
+    "Skid mounts"
+   ],
+   "function": "Support the engine and alternator on the base frame and isolate vibration from the frame, building and floor, while holding the set in position under torque reaction.",
+   "how_it_works": "Rubber blocks, steel springs or combined units sit between the engine and alternator feet, or the skid, and the base. They flex to absorb engine vibration and the twisting reaction when load changes. Some sets are mounted rigid-to-frame, and the whole skid then sits on isolators. The mounts are selected for the set weight and speed. They must be loaded evenly so the set remains aligned with the alternator.",
+   "failure_modes": [
+    "Rubber cracked, perished, oil soaked or split",
+    "Rubber separated from its metal plate",
+    "Spring broken, rusted or collapsed",
+    "Mount compressed (sagging) or set uneven",
+    "Loose or missing fasteners",
+    "Mounts bridged by rigid pipes, conduits or a bolt",
+    "Wrong mount for the set weight",
+    "Chafing on stops"
+   ],
+   "symptoms": [
+    "Increased vibration or noise in the room or the building",
+    "Set visibly leaning or sitting low on one corner",
+    "Excessive movement when starting or stopping, or when load changes",
+    "Cracked pipe, hose or cable connections, or loose fittings",
+    "Alignment problems, coupling wear or alternator bearing wear",
+    "Rubbing marks on the frame"
+   ],
+   "not_the_part": "High vibration can also come from misfiring cylinders, imbalance, a damaged damper or flywheel, a worn coupling, a bad alternator bearing, or a resonance with the building. Test engine and alternator before blaming the mounts. If vibration is gone at idle but appears under load, look at engine combustion first. Mounts give visible damage or sag; if they look good, look elsewhere.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Spanner set",
+     "Straight edge or spirit level",
+     "Tape measure",
+     "Marker pen"
+    ],
+    "steps": [
+     "Stop the engine, isolate the starting system and lock out.",
+     "Look at each mount for cracks, splits, oil contamination, separation and rust.",
+     "Check springs for broken coils and rust.",
+     "Check that all nuts and bolts are present and tight, using witness marks.",
+     "Measure or compare the height of each mount, and check the set with a level.",
+     "Look for rigid connections such as pipes, conduits and cables that bridge the mount and restrict movement.",
+     "Check flexible connections on fuel, exhaust, coolant and cable are slack enough."
+    ],
+    "pass": "Mounts are undamaged, level, evenly loaded, fasteners tight, and nothing rigid is bridging the isolation.",
+    "fail_means": "Damaged, collapsed or uneven mounts need replacement, usually as a full set and with the proper lifting support. Bridging connections must be fitted with flexible sections. If mounts look good and vibration persists, check engine and alternator condition."
+   },
+   "expert_test": {
+    "tools": [
+     "Vibration analyser",
+     "Dial gauge",
+     "Laser alignment tool",
+     "Shore hardness gauge where applicable",
+     "Spring load data",
+     "Camera or notes for baseline"
+    ],
+    "steps": [
+     "Stop, isolate and lock out the set. Support the set before disturbing any mount.",
+     "Record mount heights and deflection and compare with the manufacturer's value for this model.",
+     "Check engine to alternator alignment and soft foot with dial gauges or laser alignment.",
+     "With the engine running, measure vibration at the engine feet, base frame and floor with the analyser.",
+     "Compare the levels above and below the mounts to see the isolation effect.",
+     "Check the frequency of the dominant vibration against the running speed and firing frequency.",
+     "Compare readings with baseline records and the manufacturer's limits for this model."
+    ],
+    "pass": "Deflection is even and as specified, alignment is correct, and vibration after the mount is much lower than before it, within the manufacturer's limits.",
+    "fail_means": "Poor isolation or uneven deflection means worn or wrong mounts. High vibration at the engine feet itself means an engine or alternator problem first. Resonance at a particular speed may need different mounts or a changed base."
+   },
+   "applies_to": "All gensets. Small sets often use rubber mounts; large sets use spring isolators, sometimes with inertia bases or concrete plinths. Mobile and canopied sets may use skid mounts. Rigidly bolted sets have no isolation between frame and floor.",
+   "safety": [
+    "The set is heavy; use rated lifting gear and supports before releasing mounts.",
+    "Never place hands under a raised set.",
+    "Stop, isolate and lock out before working near the set.",
+    "Do not remove the mounts one by one without support and a plan.",
+    "Keep fuel, exhaust and coolant connections flexible and check them after any movement.",
+    "Wear safety boots and gloves."
+   ],
+   "id": "mechanical/engine-mounts-and-anti-vibration-mounts",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  },
+  {
+   "name": "Vibration damper",
+   "aliases": [
+    "Torsional vibration damper",
+    "Crankshaft damper",
+    "Harmonic balancer",
+    "Crank pulley damper",
+    "Viscous damper"
+   ],
+   "function": "Reduces torsional (twisting) vibration of the crankshaft to protect the crankshaft, gear train and drive from fatigue damage.",
+   "how_it_works": "A heavy inertia ring is attached to the front of the crankshaft, either through rubber (rubber damper) or floating in silicone fluid inside a sealed housing (viscous damper). When the crankshaft twists at certain speeds, the ring lags and absorbs the energy as heat in the rubber or fluid. The damper is tuned to the engine. It often carries the drive pulley and timing marks, and is held by the crank nose bolt.",
+   "failure_modes": [
+    "Rubber perished, cracked or sheared, so the ring slips",
+    "Viscous fluid leaking, thickened or overheated",
+    "Housing dented, bulged or distorted",
+    "Timing marks moved relative to the hub",
+    "Loose or damaged centre bolt",
+    "Wobbling damper",
+    "Damper aged past its service life"
+   ],
+   "symptoms": [
+    "Vibration or shaking at certain speeds",
+    "Wobble of the pulley or damper when running",
+    "Belt squeal, belt wear or misalignment",
+    "Timing mark no longer lines up",
+    "Visible leaking fluid, bulging or cracked rubber",
+    "In bad cases a cracked crankshaft or worn gear train, or a broken front drive",
+    "Noise at the front of the engine"
+   ],
+   "not_the_part": "Belt noise can be a worn belt, tensioner or pulley bearing. Shaking can come from misfire, flywheel, mounts or alternator coupling. A pulley that wobbles may be a bent pulley or loose bolt, not a failed damper. Timing mark movement can also be a mis-marked damper. A bad damper usually shows rubber damage, leakage or a slipped ring.",
+   "basic_test": {
+    "tools": [
+     "Torch",
+     "Marker pen or paint pen",
+     "Spanner set",
+     "Straight edge"
+    ],
+    "steps": [
+     "Stop the engine, disconnect the battery and lock out the starter.",
+     "Look at the damper rubber and housing for cracks, bulges, perishing or separation.",
+     "Check for fluid leaks or dents on a viscous damper.",
+     "Check that the centre bolt is in place and the marks on the hub and ring are aligned.",
+     "If there is no mark, ask for the manual method of checking before any removal.",
+     "Rotate the engine by hand with the barring tool and look for wobble or runout of the damper.",
+     "Compare timing marks with the manufacturer's reference."
+    ],
+    "pass": "Rubber is intact, no leaks or dents, marks align, and there is no visible wobble.",
+    "fail_means": "Cracks, slipped marks, leaks, dents or wobble mean the damper should be replaced. Do not run the engine with a suspect damper. If it looks good, check belts, pulleys, and other vibration sources."
+   },
+   "expert_test": {
+    "tools": [
+     "Dial gauge",
+     "Torsional vibration analyser where available",
+     "Infrared thermometer",
+     "Torque wrench",
+     "Manufacturer's service data"
+    ],
+    "steps": [
+     "Stop, isolate and lock out the engine.",
+     "Measure damper runout radially and axially with a dial gauge and compare with the manufacturer's value for this model.",
+     "Check the relative position of ring and hub using the manufacturer's marks.",
+     "Check the centre bolt torque only if the manual allows reuse.",
+     "Check the damper age against the manufacturer's replacement guidance.",
+     "Where a torsional vibration analysis is required, take measurements per the engine maker's method.",
+     "On a viscous damper, check for temperature rise or leakage after a run, per the manufacturer's guidance."
+    ],
+    "pass": "Runout and mark position are within the manufacturer's values, there is no leakage, and the damper is within its service life.",
+    "fail_means": "Out-of-limit readings or ring slippage mean the damper has failed. Replace it as specified, then investigate the cause, such as crank damage, misfire or overheating. A new damper must be the correct type for the engine."
+   },
+   "applies_to": "Diesel, gas and petrol engines, mainly multi-cylinder engines of medium and large size. Rubber dampers are common on smaller engines; viscous dampers on larger diesels. Some engines have both a damper and a pulley. Not all small single-cylinder engines have one.",
+   "safety": [
+    "Stop the engine, disconnect the battery and lock out the starter before working at the front.",
+    "Keep clear of belts, pulleys and the damper during any run.",
+    "The crank bolt can be very tight and needs the correct tools; do not use a hammer on the damper.",
+    "Silicone fluid can irritate skin; wear gloves.",
+    "Do not run an engine with a damaged damper.",
+    "Use the barring tool safely and keep hands away from pinch points."
+   ],
+   "id": "mechanical/vibration-damper",
+   "system": "mechanical",
+   "source": "AI draft (claude-sonnet-5-5), general engineering knowledge"
+  }
+ ]
+}
