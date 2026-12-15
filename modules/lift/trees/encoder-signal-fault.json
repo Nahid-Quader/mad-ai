@@ -1,0 +1,142 @@
+{
+ "problem_name": "Encoder signal fault",
+ "concept": "encoder-signal-fault",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E38, manual page 196; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Encoder wiring or connector loose, damaged or wrongly connected",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect the encoder cable and connectors at the encoder and at the controller for looseness, damage, bent pins or wrong connection; check continuity of each core."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Motor phase sequence does not match the encoder direction (pulses count the wrong way)",
+   "source": "this_manual",
+   "check": "Compare the pulse count direction shown on the controller with the actual car direction in inspection mode; if the count goes down when moving up, or the reverse, the phase sequence or the encoder direction is wrong."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Encoder type or setting in the controller does not match the encoder fitted",
+   "source": "this_manual",
+   "check": "Compare the encoder type, pulses per revolution and direction setting in the controller with the encoder nameplate and the commissioning record."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Control mode not suitable for distance control (open loop mode used where closed loop is required)",
+   "source": "this_manual",
+   "check": "Check that the control mode is set to closed loop (with encoder) for distance control, as the manual requires."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Brake does not release, so the motor does not turn and no pulses arrive",
+   "source": "this_manual",
+   "check": "In inspection mode, listen and watch whether the brake opens fully when a run is commanded; check the brake coil supply and the brake gap on both sides."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Poor grounding or electrical noise on the encoder signal",
+   "source": "this_manual",
+   "check": "Check that the system earth and the encoder cable shield are firmly connected at the correct end only, and that the encoder cable is routed away from motor power cables."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Encoder faulty, or loose or slipping on the motor shaft or its coupling",
+   "source": "general",
+   "check": "With power off, check the encoder mounting, coupling and shaft for play or slipping; turn the motor shaft by hand if safe and check that the pulse count changes; try a known good encoder."
+  },
+  {
+   "id": "c8",
+   "parent": "c1",
+   "cause": "Cable shield or core broken inside the cable, or water or dirt in the connector",
+   "source": "general",
+   "check": "Check continuity of every core and shield with power off, and look for moisture, oil or corrosion in the connector."
+  },
+  {
+   "id": "c9",
+   "parent": "c5",
+   "cause": "Mechanical jam or very heavy load stops the motor from turning",
+   "source": "general",
+   "check": "Check for car or counterweight obstruction, safety gear partly applied, or a rope or guide problem that stops the movement."
+  }
+ ],
+ "opening": [
+  {
+   "text": "Fault log-এ subcode কত? (1, 2, 3 নাকি 4) নম্বরটি লিখুন।",
+   "answer_type": "number",
+   "unit": "",
+   "min": "1",
+   "max": "4",
+   "call_if": "always",
+   "why": "Subcode দেখে বোঝা যায় pulse আসছে না, উল্টো দিকে গুনছে, নাকি mode ভুল।",
+   "cause_ids": [
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করে encoder cable ও connector দেখুন। Loose, damaged বা ভিজা আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Wiring বা connector-এর সমস্যা এই fault-এর সবচেয়ে সহজ কারণ।",
+   "cause_ids": [
+    "c1",
+    "c8",
+    "c6"
+   ]
+  },
+  {
+   "text": "Inspection mode-এ run দিলে Brake পুরোপুরি open হয় কি? Car এর চারপাশ clear রাখুন।",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Brake না খুললে motor ঘোরে না, তাই encoder pulse আসে না।",
+   "cause_ids": [
+    "c5",
+    "c9"
+   ]
+  },
+  {
+   "text": "Inspection mode-এ Car উপরে গেলে controller-এর pulse count বাড়ে কি? নিচে গেলে কমে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Count-এর দিক উল্টো হলে phase sequence বা encoder direction ভুল।",
+   "cause_ids": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "text": "Encoder-এর nameplate-এর type ও pulses per revolution কি controller-এর setting-এর সাথে মেলে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Setting না মিললে signal ভুলভাবে পড়া হয়।",
+   "cause_ids": [
+    "c3",
+    "c4"
+   ]
+  }
+ ]
+}

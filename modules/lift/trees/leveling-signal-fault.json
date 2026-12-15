@@ -1,0 +1,138 @@
+{
+ "problem_name": "Leveling signal fault",
+ "concept": "leveling-signal-fault",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E22, manual page 191; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Leveling or door zone sensor faulty, dirty or not switching properly",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect sensors for dirt, damage and mounting. In inspection mode move the car by hand-free steps past the plate and watch the sensor input indicator change on and off."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Leveling plates not vertical, wrong depth or loose in the shaft",
+   "source": "this_manual",
+   "check": "Check each plate is straight, tight and sits at the correct depth inside the sensor slot without touching it; check the gap is the same at all landings."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Loose, damaged or wet wiring or connector between the sensors and the controller",
+   "source": "general",
+   "check": "With power off, check sensor cable, traveling cable joints and connectors for looseness, chafing, water or corrosion; do a continuity check."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Leveling signal input point of the main control board faulty",
+   "source": "this_manual",
+   "check": "Compare the input indicator on the board with the real sensor state; if the sensor output is good but the board input does not show it, suspect the input."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Hoist rope slipping on the traction sheave, giving a large position pulse deviation",
+   "source": "this_manual",
+   "check": "Look for marks or polished rope grooves, worn grooves, uneven rope tension or oil on the ropes; compare the car position with the display after a trip."
+  },
+  {
+   "id": "c6",
+   "parent": "c5",
+   "cause": "Worn sheave grooves or oily, uneven ropes",
+   "source": "general",
+   "check": "Inspect grooves and ropes visually with the machine stopped and locked out; measure rope tension difference."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Position pulse feedback (encoder) or its wiring unreliable, so the position count drifts",
+   "source": "general",
+   "check": "Check encoder mounting, coupling and cable; watch whether the displayed position drifts from the real position over several trips."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Supply, interference or earthing problem disturbing the sensor signal",
+   "source": "general",
+   "check": "Check sensor supply voltage, shield and earth connections, and whether sensor cables run beside power cables."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Recent work: plates or sensors moved, shaft data out of date",
+   "source": "general",
+   "check": "Ask about recent sensor, plate, rope or controller changes; if there were any, shaft learning may need repeating."
+  }
+ ],
+ "opening": [
+  {
+   "text": "ফল্ট লগে subcode কত? 1 (stuck), 2 (lost) নাকি 3 (position pulse deviation)?",
+   "answer_type": "number",
+   "unit": "",
+   "min": "1",
+   "max": "3",
+   "call_if": "always",
+   "why": "subcode দেখে কোন দিকে খুঁজতে হবে বোঝা যায়।",
+   "cause_ids": [
+    "c1",
+    "c5"
+   ]
+  },
+  {
+   "text": "ফল্টটি কি সব landing-এ হয়, নাকি শুধু one landing-এ?",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "এক landing-এ হলে সেখানকার plate বা sensor সমস্যা হতে পারে।",
+   "cause_ids": [
+    "c2",
+    "c1"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করে leveling sensor ও plate দেখুন। Sensor-এ ময়লা, ভাঙা বা plate বাঁকা/ঢিলা আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "ময়লা বা ঢিলা plate-এ signal হারায় বা আটকে যায়।",
+   "cause_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "text": "Power off অবস্থায় sensor cable ও connector-এ ঢিলা, ছেঁড়া বা ভেজা ভাব আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "খারাপ wiring-এ signal মাঝে মাঝে হারায়।",
+   "cause_ids": [
+    "c3"
+   ]
+  },
+  {
+   "text": "Rope-এ slip-এর দাগ বা sheave groove-এ ক্ষয় বা তেল দেখা যায় কি? Machine বন্ধ ও lock out রাখুন।",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Rope slip করলে position pulse-এর deviation বেড়ে যায়।",
+   "cause_ids": [
+    "c5",
+    "c6"
+   ]
+  }
+ ]
+}

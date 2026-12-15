@@ -1,0 +1,142 @@
+{
+ "problem_name": "Door lock circuit opens while running",
+ "concept": "door-lock-circuit-opens-while-running",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E42, manual page 197; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Hall door or car door lock not making good contact (misaligned, worn or dirty lock contacts)",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect each hall and car door lock contact for alignment, wear, burning and dirt, and check the door closes fully without bouncing."
+  },
+  {
+   "id": "c2",
+   "parent": "c1",
+   "cause": "Hall door lock at one landing loose, misadjusted or worn",
+   "source": "general",
+   "check": "Look at the lock at each landing; gently move the closed door by hand and see if the lock contact opens or the hook slips."
+  },
+  {
+   "id": "c3",
+   "parent": "c1",
+   "cause": "Car door lock or door coupler misadjusted or worn",
+   "source": "general",
+   "check": "Inspect car door lock and its contact; check door vane and coupler engagement with hall door rollers."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Loose, damaged or corroded wiring or connector in the door lock circuit (including traveling cable)",
+   "source": "general",
+   "check": "With power off and locked out, check the door lock circuit wiring and connectors for loose or burnt terminals, damage and water; test continuity of each section with doors closed."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Door lock contactor not acting properly (sticking, worn contacts or weak coil)",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect the contactor and press it by hand to see that it moves freely; check contacts for burning and measure continuity when pressed."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Feedback contact of the door lock contactor has wrong type (normally open versus normally closed) or is wired wrongly",
+   "source": "this_manual",
+   "check": "With power off, measure the feedback contact at rest and when pressed; compare with the controller input requirement and wiring drawing."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "External power supply for the door lock circuit abnormal (low, unstable or lost)",
+   "source": "this_manual",
+   "check": "Check the power supply output voltage against its rating, and the fuse or breaker on the door lock circuit, with insulated probes and hands clear."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Vibration or door movement during running briefly opens the lock circuit",
+   "source": "general",
+   "check": "Ask whether the fault happens at certain landings or speeds; check for door rattle, worn guide shoes or rail joints near that landing."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Recent work or adjustment on doors, lock bypass or wiring left incorrect",
+   "source": "general",
+   "check": "Ask about recent door, lock or wiring work and check for any temporary jumper or bypass left in place."
+  }
+ ],
+ "opening": [
+  {
+   "text": "Fault টি কি সব landing-এ হয়, নাকি শুধু এক landing-এ বা এক দিকে চলার সময় হয়?",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "কোন door lock সমস্যা করছে তা সংকুচিত করতে সাহায্য করে।",
+   "cause_ids": [
+    "c1",
+    "c2",
+    "c3",
+    "c8"
+   ]
+  },
+  {
+   "text": "Fault log-এ subcode কত দেখাচ্ছে?",
+   "answer_type": "number",
+   "unit": "",
+   "min": "1",
+   "max": "2",
+   "call_if": "always",
+   "why": "subcode দেখে কোন feedback সমস্যা তা বোঝা যায়।",
+   "cause_ids": [
+    "c5",
+    "c6",
+    "c7"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করার পর, সব hall door ও car door lock-এ contact নষ্ট, ময়লা বা ঢিলা আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Door lock contact-এর দুর্বল সংযোগ সবচেয়ে সাধারণ কারণ।",
+   "cause_ids": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "text": "Power off থাকা অবস্থায় door lock contactor হাত দিয়ে চেপে দেখুন, এটি আটকে যায় বা contact পুড়ে গেছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Contactor-এর সমস্যা lock feedback নষ্ট করে।",
+   "cause_ids": [
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "text": "Door lock circuit-এর external power supply voltage কত? Insulated probe ব্যবহার করুন, হাত দূরে রাখুন।",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Supply কম বা অস্থির হলে lock feedback হারিয়ে যায়।",
+   "cause_ids": [
+    "c7"
+   ]
+  }
+ ]
+}

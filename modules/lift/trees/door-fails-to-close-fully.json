@@ -1,0 +1,142 @@
+{
+ "problem_name": "Door fails to close fully",
+ "concept": "door-fails-to-close-fully",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E49, manual page 199; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Door obstruction: foreign object, dirt or debris in the door sill track, or a blocked or bent door panel",
+   "source": "general",
+   "check": "With power off and locked out, look along the sill and hanger track, move the doors by hand and feel for binding or any object in the way"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Door close limit signal or door lock signal not made when the door is fully closed",
+   "source": "this_manual",
+   "check": "Close the door fully by hand with power off, then check that the limit switch and door lock contact actuate and that their input indicators change as the door closes"
+  },
+  {
+   "id": "c3",
+   "parent": "c2",
+   "cause": "Limit switch or sensor misaligned, damaged or dirty",
+   "source": "general",
+   "check": "Inspect position, gap and mounting of the close limit device and door lock; actuate it by hand and watch its input indicator"
+  },
+  {
+   "id": "c4",
+   "parent": "c2",
+   "cause": "Loose, damaged or wet wiring or connector in the limit or door lock circuit",
+   "source": "general",
+   "check": "With power off, inspect the wiring, connectors and travelling cable for the door circuit, and wiggle test with the input indicator watched"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Door operator system not working properly: motor, door drive or its settings",
+   "source": "this_manual",
+   "check": "Give a door close command from the car top or inspection panel and see if the operator moves, at normal speed and with no alarm on the door drive"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Door close command not reaching the operator: car top box (CTB) output abnormal or communication fault",
+   "source": "this_manual",
+   "check": "Check the CTB output indicator when a close command is given, and check the CTB communication status and its supply"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Mechanical wear or misadjustment: worn door rollers, hanger, belt or chain, loose drive belt, dry or stiff door linkage, or door lock hook misaligned",
+   "source": "general",
+   "check": "With power off, move the door by hand over its full travel and check effort, belt tension, rollers, hanger and the lock hook engagement"
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Door safety edge, light curtain or reopen device keeps the door reopening",
+   "source": "general",
+   "check": "Check whether the door reopens on its own at the end of closing; test the safety edge and light curtain input and cleanliness of the sensors"
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Door operator supply problem: blown fuse, low supply voltage or recent work on the door settings",
+   "source": "general",
+   "check": "With power off, check the door supply fuse; with insulated probes and hands clear, measure the operator supply voltage; ask about recent work or setting changes"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Fault log-এ subcode কী দেখাচ্ছে, আর কতবার পরপর এসেছে? লিখুন।",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "কোন ধরনের door close ব্যর্থতা তা বুঝতে সাহায্য করে।",
+   "cause_ids": [
+    "c2",
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "text": "Lift বন্ধ ও power lock out করে দেখুন: door sill track-এ কোনো বাধা, ময়লা বা আটকে থাকা জিনিস আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "বাধা থাকলে door পুরো close হয় না।",
+   "cause_ids": [
+    "c1",
+    "c7"
+   ]
+  },
+  {
+   "text": "Power off অবস্থায় হাত দিয়ে door পুরো বন্ধ করুন। Door কি হালকা ও মসৃণভাবে পুরো বন্ধ হয়?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Mechanical আটকে যাওয়া বা wear ধরা পড়ে।",
+   "cause_ids": [
+    "c1",
+    "c7"
+   ]
+  },
+  {
+   "text": "Door পুরো বন্ধ থাকা অবস্থায় close limit ও door lock-এর input indicator কি ON হয়?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Limit বা lock signal না এলে controller close fault দেয়।",
+   "cause_ids": [
+    "c2",
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "text": "Inspection mode-এ close command দিলে door operator কি নড়ে? হাত সরিয়ে রাখুন।",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Operator বা CTB output ঠিক আছে কি না বোঝা যায়।",
+   "cause_ids": [
+    "c5",
+    "c6",
+    "c9"
+   ]
+  }
+ ]
+}

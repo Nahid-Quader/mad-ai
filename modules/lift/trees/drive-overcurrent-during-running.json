@@ -1,0 +1,179 @@
+{
+ "problem_name": "Drive overcurrent during running",
+ "concept": "drive-overcurrent-during-running",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E01, manual page 184; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Motor output wiring or motor winding shorted or grounded (damaged cable jacket, wet or damaged terminal box)",
+   "source": "this_manual",
+   "check": "With power off and locked out, disconnect motor cables from the drive and measure insulation resistance phase to phase and phase to earth on cable and motor; inspect cable jacket and terminal box."
+  },
+  {
+   "id": "c2",
+   "parent": "c1",
+   "cause": "Damaged or wet motor cable",
+   "source": "this_manual",
+   "check": "Megger the cable alone with both ends disconnected; look for crushed or burnt jacket along the run."
+  },
+  {
+   "id": "c3",
+   "parent": "c1",
+   "cause": "Motor winding insulation failure or incorrect motor grounding",
+   "source": "this_manual",
+   "check": "Megger the motor alone; check earth connection of the motor frame and drive."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Motor contactors (shorting stator contactor or RUN contactor) stuck, welded or not operating correctly, shorting the drive output",
+   "source": "this_manual",
+   "check": "Power off: check contactor contacts and auxiliary feedback by hand and with a meter; with the contactor open there must be no continuity between output phases."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Loose or burnt motor or drive output terminals and connectors",
+   "source": "general",
+   "check": "Power off and locked out: visually check and tighten the output terminals; look for discoloration, burn marks or loose lugs."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Encoder signal abnormal (wrong pulse count setting, interference, poor mounting or coupling, loose wiring, poor grounding)",
+   "source": "this_manual",
+   "check": "Check the encoder pulse setting against the nameplate, cable routing away from power cables, shield grounded at one end, firm mounting and coupling, and secure connectors; check encoder feedback while turning the motor by hand."
+  },
+  {
+   "id": "c7",
+   "parent": "c6",
+   "cause": "Encoder cable interference, long cable, or shield or system grounding fault",
+   "source": "this_manual",
+   "check": "Inspect cable routing in a separate duct, shield grounding at one end only, and the earth connection of the system."
+  },
+  {
+   "id": "c8",
+   "parent": "c6",
+   "cause": "Encoder loose on shaft, slipping coupling, or loose or damaged encoder wiring",
+   "source": "this_manual",
+   "check": "Power off: check encoder mounting and coupling for play; wiggle-test the connector and wiring."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Motor phase sequence wrong or motor auto-tuning not done or done incorrectly (often after recent work on motor, encoder or drive)",
+   "source": "this_manual",
+   "check": "Ask about recent work; compare the motor data entered with the nameplate; check whether the phase order matches the encoder direction; repeat auto-tuning properly."
+  },
+  {
+   "id": "c10",
+   "parent": "",
+   "cause": "Acceleration or deceleration rate set too aggressive",
+   "source": "this_manual",
+   "check": "Review the acceleration and deceleration settings against a normal reference; check whether the fault occurs only at start or stop."
+  },
+  {
+   "id": "c11",
+   "parent": "",
+   "cause": "Braking circuit or braking resistor fault causing overcurrent",
+   "source": "this_manual",
+   "check": "Power off and wait for the DC bus to discharge: check the resistor value, wiring and braking unit for damage or short circuit."
+  },
+  {
+   "id": "c12",
+   "parent": "",
+   "cause": "Input supply voltage too high",
+   "source": "this_manual",
+   "check": "Read the DC bus voltage on the drive display and the supply voltage; compare with the normal range for the nominal supply."
+  },
+  {
+   "id": "c13",
+   "parent": "",
+   "cause": "Mechanical overload or drag (brake not fully opening, guide shoes tight, car stuck) causing high current",
+   "source": "general",
+   "check": "Check that the brake lifts fully and the car moves freely; compare running current with normal and check for brake drag or noise."
+  },
+  {
+   "id": "c14",
+   "parent": "",
+   "cause": "Drive power module or output stage faulty",
+   "source": "general",
+   "check": "Power off and locked out: with the motor cables removed, test the output module with a diode test; if the fault persists with the motor disconnected, suspect the drive."
+  }
+ ],
+ "opening": [
+  {
+   "text": "কখন fault আসে: start-এ, full speed-এ, নাকি stop-এর সময়? আর fault log-এ কোন subcode আছে?",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "কোন অবস্থায় fault হয় তা জানলে কারণ দ্রুত ছোট হয়।",
+   "cause_ids": [
+    "c6",
+    "c9",
+    "c10",
+    "c13"
+   ]
+  },
+  {
+   "text": "কোনো motor, encoder বা drive-এর কাজ বা auto-tuning সম্প্রতি হয়েছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "সাম্প্রতিক কাজের পর ভুল setting বা wiring হতে পারে।",
+   "cause_ids": [
+    "c9",
+    "c6",
+    "c8"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করে motor cable খুলে megger করুন। Phase-to-phase ও phase-to-earth insulation কত MΩ?",
+   "answer_type": "number",
+   "unit": "MΩ",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "কম insulation মানে output short বা ground fault।",
+   "cause_ids": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "text": "Power off থাকা অবস্থায় motor terminal, contactor contact আর encoder connector কি ঢিলা, পোড়া বা ভেজা দেখা যায়?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "ঢিলা বা নষ্ট সংযোগ overcurrent ও signal fault ঘটায়।",
+   "cause_ids": [
+    "c4",
+    "c5",
+    "c8"
+   ]
+  },
+  {
+   "text": "Drive display-তে DC bus voltage কত? Lift চলছে না এমন অবস্থায় শুধু display দেখুন।",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "বেশি input voltage overcurrent ঘটাতে পারে।",
+   "cause_ids": [
+    "c12",
+    "c11"
+   ]
+  }
+ ]
+}

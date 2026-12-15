@@ -1,0 +1,141 @@
+{
+ "problem_name": "Door lock fault",
+ "concept": "door-lock-fault",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E53, manual page 200; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Door lock shorting circuit (bypass) stuck or shorted, so feedback stays active with the door open",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect the shorting contactor/relay contacts and wiring for welded contacts or a wire short across the door lock circuit; compare feedback state with door open."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Door lock feedback setting (contact type, normally open/closed, number of lock channels) does not match the actual wiring",
+   "source": "this_manual",
+   "check": "Compare the configured feedback type and channel count with the actual door lock wiring and contacts; correct any mismatch."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Door lock contacts inconsistent: lock 1 and lock 2 (or multi-way contacts) in different states",
+   "source": "this_manual",
+   "check": "With the door slowly opened and closed by hand (lift stopped, power off or locked out), check that every lock contact changes together using a meter in continuity mode."
+  },
+  {
+   "id": "c4",
+   "parent": "c3",
+   "cause": "One door lock contact is dirty, worn, misaligned or stuck",
+   "source": "general",
+   "check": "Look at each contact and roller on the car and landing doors for dirt, wear, bent parts or poor alignment; test continuity of each contact when closed."
+  },
+  {
+   "id": "c5",
+   "parent": "c3",
+   "cause": "Door lock mechanism misadjusted so one lock closes earlier or later than the other",
+   "source": "general",
+   "check": "Check the lock engagement and the order of contact closing while moving the door by hand; compare with the door maker's adjustment."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Shorting feedback signal wire not connected, broken or loose",
+   "source": "this_manual",
+   "check": "With power off and locked out, check continuity of the shorting feedback cable end to end and the tightness of the connectors."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "High-voltage and low-voltage door lock signals arrive at different times (one signal line has a fault or is delayed)",
+   "source": "this_manual",
+   "check": "Check both signal lines for loose wiring and measure the supply to the door lock circuit; reset by power off and on and see if the fault returns."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Damaged wiring, connectors or traveling cable in the door lock circuit, including water or dirt",
+   "source": "general",
+   "check": "Inspect the door lock circuit wiring, junction boxes and traveling cable for damage, moisture, corrosion and loose terminals; test insulation and continuity with power off."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Controller input board or feedback circuit fault",
+   "source": "general",
+   "check": "If wiring and contacts are good, swap in a known-good input or test the input with the lock closed and open; replace the board if the reading is wrong."
+  }
+ ],
+ "opening": [
+  {
+   "text": "এই fault আসার আগে কি door lock বা door operator এ কোনো কাজ বা adjustment করা হয়েছিল?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "সাম্প্রতিক কাজ থেকে wiring বা setting ভুল হতে পারে।",
+   "cause_ids": [
+    "c2",
+    "c8"
+   ]
+  },
+  {
+   "text": "Fault log এ কোন subcode দেখাচ্ছে? Subcode নম্বরটি লিখুন।",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Subcode দেখে কোন অংশে সমস্যা তা বোঝা যায়।",
+   "cause_ids": [
+    "c1",
+    "c3",
+    "c6",
+    "c7"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করার পর, door হাত দিয়ে ধীরে খুলে বন্ধ করুন। সব door lock contact একসাথে change হয় কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "একটি contact আলাদা হলে lock বা contact এ সমস্যা আছে।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "text": "Power off অবস্থায় shorting contactor বা relay এর contact আটকে বা পুড়ে গেছে কি? দেখে বলুন।",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "আটকে থাকা bypass contact এ feedback সবসময় active থাকে।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করে door lock feedback wire এর continuity test করুন। Meter এ continuity PASS হলে wire ঠিক আছে।",
+   "answer_type": "test",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "ছেঁড়া বা ঢিলা wire এ feedback পাওয়া যায় না।",
+   "cause_ids": [
+    "c6",
+    "c8"
+   ]
+  }
+ ]
+}

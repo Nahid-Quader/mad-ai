@@ -1,0 +1,136 @@
+{
+ "problem_name": "Limit or slow-down switch fault",
+ "concept": "limit-or-slowdown-switch-fault",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E45, manual page 198; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Slow-down switch poor contact, stuck, or not operating cleanly",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect each up and down slow-down switch and its roller or actuator; operate by hand and watch the input indicator on the controller for a clean on/off change"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Switch type wrong (normally open vs normally closed) for the controller setting",
+   "source": "this_manual",
+   "check": "Compare the switch contact type with the controller input setting; confirm the input indicator state when the car is clear of the switch matches the expected state"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Slow-down distance too short for the lift speed (switch placed too close to the terminal landing)",
+   "source": "this_manual",
+   "check": "Measure the distance from the switch to the terminal floor level and compare it with the required slow-down distance for the rated speed"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Extra slow-down switch sets wired wrongly or wrong contact type (multi-speed or high-speed lifts)",
+   "source": "this_manual",
+   "check": "Check the wiring and contact type of the second and third slow-down switch pairs against the wiring diagram, and that up and down are not swapped"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Loose, damaged or wet wiring or connectors on the slow-down switch circuit",
+   "source": "general",
+   "check": "With power off, inspect the shaft cable, junction boxes and terminals for loose, chafed, corroded or wet connections; check continuity of the circuit"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Switch actuator (cam or striker) bent, loose, misaligned or dirty",
+   "source": "general",
+   "check": "Visually check that the cam or striker is firmly fixed, straight and strikes the switch at the correct point along the full guide rail"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Controller input fault or supply problem to the switch circuit",
+   "source": "general",
+   "check": "Swap the wire to a spare input or check the input supply voltage with insulated probes; see if the indicator follows the switch"
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Recent work or shaft auto-tuning done with switches moved or wrong travel direction",
+   "source": "general",
+   "check": "Ask what was changed recently (switch moved, replaced, rewired, parameters reset) and repeat the shaft auto-tuning after correcting"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Fault log-এ subcode কত? (যেমন 1, 2, 3, 6 বা 7)",
+   "answer_type": "number",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Subcode দেখে বোঝা যায় সমস্যা auto-tuning নাকি normal running এ।",
+   "cause_ids": [
+    "c1",
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "text": "Fault কি shaft auto-tuning চলার সময় এসেছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Auto-tuning এর সময় হলে distance, wiring বা সাম্প্রতিক কাজ বেশি সন্দেহজনক।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c8"
+   ]
+  },
+  {
+   "text": "Power off ও lock out করে up ও down slow-down switch হাত দিয়ে চালান। Controller input indicator কি পরিষ্কারভাবে on/off হয় (PASS)?",
+   "answer_type": "test",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Switch বা wiring খারাপ কিনা বোঝার সহজ উপায়।",
+   "cause_ids": [
+    "c1",
+    "c2",
+    "c5",
+    "c7"
+   ]
+  },
+  {
+   "text": "Switch এর contact type (NO বা NC) কি controller setting ও wiring diagram এর সাথে মেলে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "ভুল NO/NC হলে signal উল্টো আসে।",
+   "cause_ids": [
+    "c2",
+    "c4"
+   ]
+  },
+  {
+   "text": "Terminal floor level থেকে slow-down switch পর্যন্ত দূরত্ব কত? (Lift বন্ধ রেখে মাপুন)",
+   "answer_type": "number",
+   "unit": "mm",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Lift এর speed এর জন্য দূরত্ব যথেষ্ট কিনা দেখতে।",
+   "cause_ids": [
+    "c3",
+    "c6"
+   ]
+  }
+ ]
+}

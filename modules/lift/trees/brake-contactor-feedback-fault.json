@@ -1,0 +1,140 @@
+{
+ "problem_name": "Brake contactor feedback fault",
+ "concept": "brake-contactor-feedback-fault",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E37, manual page 195; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Brake contactor not opening or closing properly (stuck, welded or sluggish contacts, weak coil)",
+   "source": "this_manual",
+   "check": "With power off and locked out, inspect the brake contactor for burnt or welded contacts and free plunger movement; compare the feedback contact state with the contactor state by hand-pressing it, and check the coil resistance."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Feedback contact type (normally open / normally closed) set wrongly in the controller for the brake contactor, brake travel switch 1 or 2",
+   "source": "this_manual",
+   "check": "Compare the actual contact type of the feedback contact (at rest, power off) with the controller setting; correct it if they differ."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Faulty feedback circuit of the brake contactor (loose, broken or shorted wire, bad connector, worn auxiliary contact)",
+   "source": "this_manual",
+   "check": "With power off, check continuity of the feedback contact and wiring to the controller input in both states of the contactor; check terminals and connectors for looseness."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Faulty feedback circuit of the brake travel switch 1 or 2 (wiring, connector, switch)",
+   "source": "this_manual",
+   "check": "With power off, check the switch operation and the wiring continuity to the controller input; check that the switch changes state when the brake is lifted by hand."
+  },
+  {
+   "id": "c5",
+   "parent": "c4",
+   "cause": "Brake travel switch out of adjustment, so it does not change state when the brake opens or closes",
+   "source": "general",
+   "check": "Check the switch gap and mounting; with the brake opened by hand, confirm the switch changes state."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Second brake contactor or second brake feedback circuit fault (where two brakes are fitted)",
+   "source": "this_manual",
+   "check": "Check the second contactor, its feedback contact and wiring in the same way as the first; compare the fault log subcode."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Brake mechanically not lifting or not dropping (stuck armature, worn lining, wrong air gap), so feedback differs from command",
+   "source": "general",
+   "check": "Watch the brake during a run command: both brakes must lift and drop fully; check the air gap and moving parts for dirt, rust or wear."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Brake supply or coil problem (low or missing brake voltage, blown fuse, rectifier fault, damaged coil)",
+   "source": "general",
+   "check": "Check the brake fuse and rectifier; measure the brake coil resistance with power off; check the brake voltage while it opens, using insulated probes."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Recent work, water or dirt on the contacts and wiring (wires swapped, moisture, dust)",
+   "source": "general",
+   "check": "Ask about recent work; inspect the contactor, switches and terminals for water, dust, corrosion and swapped wires."
+  }
+ ],
+ "opening": [
+  {
+   "text": "ফল্ট লগে subcode কত দেখাচ্ছে? (যেমন 1, 3, 10, 11)",
+   "answer_type": "number",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Subcode দেখে বোঝা যায় কোন brake বা switch এর feedback এ সমস্যা।",
+   "cause_ids": [
+    "c1",
+    "c4",
+    "c6"
+   ]
+  },
+  {
+   "text": "Power off ও lockout করে brake contactor দেখুন: contacts পোড়া, আটকে থাকা বা hand-press করলে আটকাচ্ছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Contactor আটকে গেলে বা পুড়ে গেলে feedback ও output মিলবে না।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Feedback contact এর type (NO/NC) কি controller এর setting এর সাথে মেলে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Setting ভুল হলে feedback উল্টো পড়ে ও fault আসে।",
+   "cause_ids": [
+    "c2"
+   ]
+  },
+  {
+   "text": "Power off করে feedback contact ও brake travel switch এর wiring এ continuity test করুন। PASS: contact state অনুযায়ী open/closed ঠিক থাকবে।",
+   "answer_type": "test",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Wiring বা contact খারাপ হলে controller ভুল feedback পায়।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c6"
+   ]
+  },
+  {
+   "text": "Run command দিলে brake পুরো খুলছে ও বন্ধ হচ্ছে কি? Brake এর কাছ থেকে হাত দূরে রাখুন।",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Brake mechanical বা supply সমস্যা হলে feedback মিলবে না।",
+   "cause_ids": [
+    "c7",
+    "c8",
+    "c5"
+   ]
+  }
+ ]
+}

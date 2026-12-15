@@ -18,6 +18,25 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: starter trees for the 10 most common lift faults, from the Smile3000 manual (15 Dec)
+- Nahid's decision: starting from checked-quality trees helps more than it hurts; they grow
+  anyway. `modules/lift/trees/*.json`: door lock opens while running (E42), door lock fault (E53),
+  safety circuit open (E41), door fails to close (E49) / open (E48), leveling signal fault (E22,
+  also E30, E50), drive overcurrent (E01, also E04, E12), encoder signal fault (E38, also E17), brake
+  contactor feedback (E37), limit or slow-down switch fault (E45, also E43, E44). Chosen as the
+  faults most common in lift practice (no field statistics yet: ask the client which codes are
+  most frequent).
+- Each is built from the manual's own fault entry first (causes marked "this_manual", page noted
+  in the file), then real-world causes the manual does not list; controller-neutral, because one
+  tree serves every controller whose code means the same fault. 8 to 14 causes, 5 opening
+  questions in Bangla script.
+- `scripts/make_starter_trees.py lift --equipment smile3000 --codes ...` (Sonnet 5.5, 0.23 US
+  dollars for 10). Its instructions now demand Bangla script (a first run wrote romanised Bangla),
+  never naming the fault code in the opening questions, and power-off checks first; one question
+  in the E42 tree was edited by hand to drop the code and Smile3000's subcode values.
+- Loaded like the generator starter trees: only for faults without a tree yet. All 30 lift test
+  cases pass with them (12 instead of 14 US cents).
+
 ### Added: import (merge) another computer's exported data (Nahid's request, 15 Dec)
 - The client tests on their own laptop; what their copy learns must come back. "Export data"
   already holds the whole database; now it can be merged into this one: admin page → "📥 Import"

@@ -1,0 +1,139 @@
+{
+ "problem_name": "Door fails to open fully",
+ "concept": "door-fails-to-open-fully",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E48, manual page 199; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Door operator not working properly (no movement, weak or slow movement)",
+   "source": "this_manual",
+   "check": "With the lift locked out, move the door by hand to feel for binding. Then give an open command in inspection or door test mode and watch whether the operator drives the door."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Door open limit signal missing or abnormal (switch, sensor or wiring)",
+   "source": "this_manual",
+   "check": "Open the door fully and check the limit device changes state on the controller input indicator or the monitor display."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Door lock signal abnormal (lock contact not changing state, wrong feedback)",
+   "source": "this_manual",
+   "check": "Check the door lock contact state with the door open and closed on the monitor display. Inspect the contacts for dirt or damage."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Car top board (CTB) door open output not normal",
+   "source": "this_manual",
+   "check": "Give an open command and check the door open output indicator on the car board. Check that the signal reaches the door operator."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Door mechanical obstruction or friction (dirty sill, bent door, worn rollers or guides, foreign object)",
+   "source": "general",
+   "check": "With power off, move the door by hand along its full travel. Look for dirt in the sill, bent panels, worn parts and objects in the track."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Loose, damaged or wet wiring and connectors in the door and travelling cable circuit",
+   "source": "general",
+   "check": "With power off, inspect connectors, terminals and the travelling cable at the door operator, limit device and car board for looseness, damage or water."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Door operator supply or settings problem (low supply voltage, wrong open limit position or learning, door time setting too short)",
+   "source": "general",
+   "check": "Check the door operator supply is within rating. Check the door limit position, learning and open time settings. Ask whether any recent adjustment was done."
+  },
+  {
+   "id": "c8",
+   "parent": "c2",
+   "cause": "Limit switch or sensor misaligned, loose, or dirty",
+   "source": "general",
+   "check": "Check the mounting and the gap or position of the limit device when the door is fully open. Clean it."
+  },
+  {
+   "id": "c9",
+   "parent": "c2",
+   "cause": "Open limit wire broken or shorted between the operator and the controller",
+   "source": "general",
+   "check": "With power off, test the wire continuity and look for damage along its route."
+  }
+ ],
+ "opening": [
+  {
+   "text": "Door কি fully open হওয়ার আগেই থেমে যায় বা একদমই নড়ে না? (এটা দেখতে lift এর কাছে নিরাপদ দূরত্বে থাকুন)",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Door এর সমস্যা operator, mechanical না signal এর দিকে, সেটা বোঝা যায়।",
+   "cause_ids": [
+    "c1",
+    "c5",
+    "c4"
+   ]
+  },
+  {
+   "text": "Lift বন্ধ করে lock-out করুন। হাত দিয়ে door পুরো travel এ সহজে চলে কি? কোথাও আটকায় না তো?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Mechanical আটকে থাকা বা ময়লা থাকলে door খুলতে পারে না।",
+   "cause_ids": [
+    "c5"
+   ]
+  },
+  {
+   "text": "Fault log এ subcode কত দেখাচ্ছে? Door fully open হলে monitor এ open limit signal পরিবর্তন হয় কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Limit signal না এলে controller মনে করে door খোলেনি।",
+   "cause_ids": [
+    "c2",
+    "c8",
+    "c9"
+   ]
+  },
+  {
+   "text": "Door fully open অবস্থায় monitor এ door lock signal পরিবর্তন হচ্ছে কি? (Lift lock-out করে হাত দিয়ে door সরান)",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Door lock signal ঠিক না থাকলে একই fault হতে পারে।",
+   "cause_ids": [
+    "c3"
+   ]
+  },
+  {
+   "text": "Open command দিলে car board এর door open output indicator জ্বলে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Output না এলে operator এ command পৌঁছায় না।",
+   "cause_ids": [
+    "c4",
+    "c6"
+   ]
+  }
+ ]
+}

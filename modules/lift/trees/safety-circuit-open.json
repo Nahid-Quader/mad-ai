@@ -1,0 +1,140 @@
+{
+ "problem_name": "Safety circuit open",
+ "concept": "safety-circuit-open",
+ "lang": "bn",
+ "equipment_id": "smile3000",
+ "source": "starter tree (claude-sonnet-5-5) from smile3000 E41, manual page 197; needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "A safety circuit switch is open (e.g. pit stop, car top stop, governor, final limit, buffer, safety gear switch)",
+   "source": "this_manual",
+   "check": "With power off and locked out, check each switch in the series chain for position and continuity; find the first point where the chain is open."
+  },
+  {
+   "id": "c2",
+   "parent": "c1",
+   "cause": "A switch was left activated or reset is needed after recent work (stop switch pressed, inspection or governor/safety gear not reset)",
+   "source": "general",
+   "check": "Visually check all stop switches, governor, safety gear and inspection switches are in normal position and reset."
+  },
+  {
+   "id": "c3",
+   "parent": "c1",
+   "cause": "A switch is worn, misaligned or dirty so that it opens by vibration or travel",
+   "source": "general",
+   "check": "Check the switch actuation, alignment and contacts; test continuity while operating it by hand with power off."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Loose, corroded or damaged wiring or connector in the safety chain",
+   "source": "general",
+   "check": "With power off, inspect and tug-test terminals and connectors along the chain; measure continuity of each wire section."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Safety circuit supply is abnormal (external power supply missing, low or fuse blown)",
+   "source": "this_manual",
+   "check": "Check the safety circuit supply fuse and supply voltage at the controller with a meter, using insulated probes and hands clear."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Safety circuit contactor does not act properly (sticking, burnt contacts, coil not pulling in)",
+   "source": "this_manual",
+   "check": "With power off, inspect the contactor for burnt contacts and free movement of the armature; check the coil operates when powered."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Feedback contact of the safety contactor has the wrong type (NO/NC) or is faulty or wired wrongly",
+   "source": "this_manual",
+   "check": "Compare the feedback contact state with the contactor state using a meter with power off; confirm it matches the controller's expected NO/NC type."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Water, dirt or moisture in the pit or hoistway causing intermittent opening of the chain",
+   "source": "general",
+   "check": "Inspect the pit and hoistway devices for water, dust or oil; check whether the fault happens at one landing or position only."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Controller safety input board or signal circuit faulty",
+   "source": "general",
+   "check": "If the chain and the contactor are confirmed good, check the input state on the controller display against the real chain state."
+  }
+ ],
+ "opening": [
+  {
+   "text": "লিফটের পাওয়ার বন্ধ ও lock out করুন। Pit, car top ও machine room-এর সব stop switch কি normal অবস্থায় আছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "কোনো switch চাপা বা খোলা থাকলে safety circuit কাটা থাকে।",
+   "cause_ids": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "text": "Governor, safety gear, buffer ও final limit switch কি সব reset অবস্থায় আছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "এগুলো trip করে থাকলে chain খোলা থাকে।",
+   "cause_ids": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "text": "Fault কি সব সময় আসে, নাকি শুধু কোনো এক landing বা চলার সময় আসে?",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Intermittent হলে loose wiring বা switch alignment সন্দেহ করা যায়।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c8"
+   ]
+  },
+  {
+   "text": "Power চালু করে insulated probe দিয়ে, হাত দূরে রেখে safety circuit supply voltage মাপুন। Voltage কত?",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Supply না থাকলে বা কম হলে circuit off দেখায়।",
+   "cause_ids": [
+    "c5"
+   ]
+  },
+  {
+   "text": "Power বন্ধ করে safety contactor-এর contact ও feedback contact test করুন। Contactor কি free চলে এবং feedback ঠিক আছে?",
+   "answer_type": "test",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Contactor বা feedback contact খারাপ হলে signal off হয়।",
+   "cause_ids": [
+    "c6",
+    "c7"
+   ]
+  }
+ ]
+}
