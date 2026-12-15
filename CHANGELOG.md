@@ -18,6 +18,25 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: import (merge) another computer's exported data (Nahid's request, 15 Dec)
+- The client tests on their own laptop; what their copy learns must come back. "Export data"
+  already holds the whole database; now it can be merged into this one: admin page → "📥 Import"
+  (upload the export zip) or `python scripts/import_data.py <zip>` (`app/merge.py`).
+- Rules: their cases come over with the whole chat, evidence, state, feedback and experience (a
+  case they continued after an earlier merge replaces the older copy); problem trees: the same
+  version is reused, a new or different one is added as the next version of that fault's tree
+  (nothing here is overwritten, links from cases are renumbered); knowledge rows: new or newer
+  ones; generator records: per field, the newer value wins; service log, missing information, new
+  checking methods: added when not there; reviews: the newer decision wins; translations: added.
+  Old 👍/👎 ratings are not moved.
+- Safe: this database is copied to `data/backups/before-merge-<time>.sqlite3` first; the merge is
+  all or nothing; merging the same export twice changes nothing; an older database copy is first
+  brought to this version's tables.
+- Tested with two test databases (ours and a client's with a different learned E42 tree, a
+  generator case, record fields, a service and missing information): both cases merged, the
+  client's tree became version 2, the record merged per field, no broken tree links, the second
+  import changed nothing, a case continued on the client's side was updated.
+
 ### Fixed: named alarms on machines without a fault list now get a saved tree (15 Dec)
 - Seen in the starter tree test: on a generator without its controller's manual, an alarm named in
   words ("Low oil pressure", "High temperature") ran as an error-code case without a fault list

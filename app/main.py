@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, config, db, engine, knowledge, maintenance, manuals, modules, report
+from . import ai, config, db, engine, knowledge, maintenance, manuals, merge, modules, report
 
 app = FastAPI(title="MAD AI prototype")
 db.init()
@@ -444,6 +444,10 @@ td,th{{border:1px solid #ccc;padding:4px 6px;vertical-align:top}}.unsafe{{backgr
 <h1>MAD AI cases</h1>
 <p><a class=btn href="/admin/export.zip?code={e(code)}">📦 সব ডেটা এক্সপোর্ট করুন (Export all data)</a>
  one file with the database, the cases, and the unsolved cases as test cases.</p>
+<form method=post enctype=multipart/form-data action="/admin/import?code={e(code)}">
+ <b>Import data:</b> merge another computer's export zip (for example the client's test laptop) into this one:
+ cases, problem trees, experience, knowledge, generator records. A backup is made first.
+ <input type=file name=file accept=".zip,.sqlite3" required> <button>📥 Import</button></form>
 <p><a href="/admin/faults?code={e(code)}">Fault codes from the manuals</a> ·
  <a href="/admin/trees?code={e(code)}">Saved problem trees and experience</a> ·
  <a href="/admin/tables?code={e(code)}">Knowledge tables</a> ·
@@ -468,6 +472,26 @@ def _cases_csv():
     w.writeheader()
     w.writerows(rows)
     return "\ufeff" + buf.getvalue()  # BOM so Excel shows Bangla correctly
+
+
+@app.post("/admin/import", response_class=HTMLResponse, dependencies=[Depends(check_admin)])
+async def admin_import(file: UploadFile = File(...), code: str = ""):
+    """Merge another computer's "Export data" zip into this database (app/merge.py)."""
+    import html
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp:
+        tmp.write(await file.read())
+    try:
+        counts = await run_in_threadpool(merge.merge_file, tmp.name)
+        text = ", ".join(f"{v} {k}" for k, v in counts.items() if v) or "nothing new (already merged)"
+        ok = True
+    except Exception as e:  # noqa: BLE001: shown to the admin; this database is unchanged
+        text, ok = f"Import failed, nothing was changed: {e}", False
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+    return (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+            f"<body style='font-family:system-ui;margin:16px'><h1>{'Import done' if ok else 'Import failed'}</h1>"
+            f"<p>{html.escape(text)}</p><p>A copy of the database from before the import is in data/backups/.</p>"
+            f"<p><a href='/admin?code={html.escape(code)}'>← Admin</a></p></body>")
 
 
 @app.get("/admin/cases.csv", dependencies=[Depends(check_admin)])
@@ -500,6 +524,9 @@ def _feedback_test_cases():
 
 
 EXPORT_README = """MAD AI data export
+To merge this into another MAD AI (for example the developer's computer): admin page → "Import data"
+(or: python scripts/import_data.py <this zip>). Cases, problem trees, experience, knowledge,
+generator records and the service log are added; nothing there is overwritten.
 - mad_ai.sqlite3: the whole database (cases, every message with photos, summaries, feedback,
   each case's evidence and problem tree, the saved trees and the workflow versions)
 - cases.csv: one row per case (opens in Excel)

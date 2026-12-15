@@ -189,6 +189,8 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   QR page in `data/demo_link.html`, cloudflared downloaded to `tools/`). The .bat installs Python if missing;
   codes are generated. Client package: `scripts/make_client_zip.py` (zip with a ready .env; contains a key).
 - Admin page (cases and feedback): set `ADMIN_CODE` in `.env`, open `/admin?code=...`.
+- Client test data: their "Export data" zip is merged here with admin → "Import data" or
+  `scripts/import_data.py <zip>` (`app/merge.py`; backup first, trees added as new versions).
 - Feedback only at the end of a case (Nahid, 2026-12-13: no 👍/👎 under answers): solved yes / partly /
   no, the real cause and comments, both with 🎤. The admin page and the QR page have "Export data"
   (`/admin/export.zip`): database copy, cases CSV, and the not (fully) solved cases as
