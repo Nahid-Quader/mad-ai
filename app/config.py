@@ -56,7 +56,9 @@ INTERNET_SITES = [s.strip() for s in os.getenv(
 INTERNET_USES_PER_CASE = 2
 
 # How the manufacturer support email is signed (client's document, Module 1, stage 11).
-ESCALATION_SIGNATURE = os.getenv("ESCALATION_SIGNATURE", "HEMS Engineering Team\\nBangladesh").replace("\\n", "\n")
+# Empty = the technician's name from the case and "[please fill in: company and phone]": MAD AI is
+# for any user and company, not one company (Nahid, 15 Dec).
+ESCALATION_SIGNATURE = os.getenv("ESCALATION_SIGNATURE", "").strip().replace("\\n", "\n")
 
 # MOCK_AI=1 answers with canned text instead of calling the AI (no cost, for testing the screens).
 MOCK_AI = os.getenv("MOCK_AI", "0") == "1"

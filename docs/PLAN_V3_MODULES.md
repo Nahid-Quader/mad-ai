@@ -282,7 +282,7 @@ What the Generator document adds:
   version (Nahid, 2026-12-14).
 - The client reviews the generic component records (G6) when needed.
 
-## What the client sells (from hemsbd.com, read 2026-12-14; decides which manuals come first)
+## The first users' equipment (the client's business, hemsbd.com, read 2026-12-14; only decides which manuals come first: MAD AI itself is for any user and company)
 - Diesel generator sets 20-2000 kVA (prime), 50 / 60 Hz, assembled in China; one gas range ("MWM
   Gas"). Options: canopy, ATS / AMF, battery charger.
 - Engines: Cummins, Perkins, Ricardo, Volvo, Deutz, MAN, Doosan, Mitsubishi, Scania, Jichai, Kofo,

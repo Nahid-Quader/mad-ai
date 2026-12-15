@@ -1,20 +1,154 @@
 {
   "_note": "Suggestions for the generator record form. Add or remove names freely: the form also accepts any other value. Restart the app after a change.",
-  "fuel_type": ["Diesel", "Petrol / Gasoline", "Natural gas", "HFO (Heavy Fuel Oil)", "Dual fuel"],
-  "application": ["Standby", "Prime", "Continuous"],
-  "generator_brand": ["HEMS", "Cummins", "Perkins", "FG Wilson", "Caterpillar", "Kohler", "SDMO", "Atlas Copco", "Aksa", "Denyo", "Ricardo", "Volvo Penta", "MTU", "Jichai", "Kofo", "Lovol", "Weichai", "Yuchai"],
-  "engine_brand": ["Cummins", "Perkins", "Ricardo", "Volvo Penta", "Deutz", "MAN", "Doosan", "Mitsubishi", "Scania", "Jichai", "Kofo", "Lovol", "Ningdong", "Quanchai", "Wandi", "Weichai", "Yuchai", "Caterpillar", "MTU", "John Deere", "Kubota", "Yanmar", "Isuzu", "Iveco / FPT", "MWM", "Honda", "Briggs & Stratton"],
-  "engine_type": ["Mechanical", "Electronic (ECM)"],
-  "fuel_system": ["Mechanical inline pump", "Mechanical rotary / distributor pump", "Electronic pump", "Common rail", "Unit injector / unit pump", "Carburettor", "EFI (petrol)", "Gas admission / mixer", "HFO system"],
-  "aspiration": ["Naturally aspirated", "Turbocharged", "Turbocharged + aftercooled / intercooled"],
-  "cooling": ["Water / radiator", "Air", "Heat exchanger"],
-  "alternator_brand": ["Stamford", "Leroy Somer", "Marathon", "Mecc Alte", "Engga", "Siemens", "Linz", "Faraday", "Kaixuan", "Weg", "AVK"],
-  "excitation_type": ["Self-excited (shunt)", "Auxiliary winding", "PMG (Permanent Magnet Generator)", "Brushed / static excitation"],
-  "avr_brand": ["Stamford", "Leroy Somer", "Mecc Alte", "Marathon", "DSE", "Kutai", "Engga", "Basler"],
-  "frequency": ["50 Hz", "60 Hz"],
-  "phases": ["3 phase", "1 phase"],
-  "winding_connection": ["Star (Y)", "Delta", "Series star", "Parallel star", "Zig-zag"],
-  "controller_brand": ["Deep Sea Electronics (DSE)", "ComAp", "SmartGen", "Woodward", "Datakom", "Lovato", "Harsen", "Cummins PowerCommand", "Kohler Decision-Maker"],
-  "ats": ["None", "ATS", "AMF (controller with mains failure)", "Manual changeover"],
-  "parallel": ["Single generator", "Generators in parallel", "Parallel with mains"]
+  "fuel_type": [
+    "Diesel",
+    "Petrol / Gasoline",
+    "Natural gas",
+    "HFO (Heavy Fuel Oil)",
+    "Dual fuel"
+  ],
+  "application": [
+    "Standby",
+    "Prime",
+    "Continuous"
+  ],
+  "generator_brand": [
+    "Cummins",
+    "Perkins",
+    "FG Wilson",
+    "Caterpillar",
+    "Kohler",
+    "SDMO",
+    "Atlas Copco",
+    "Aksa",
+    "Denyo",
+    "Ricardo",
+    "Volvo Penta",
+    "MTU",
+    "Jichai",
+    "Kofo",
+    "Lovol",
+    "Weichai",
+    "Yuchai"
+  ],
+  "engine_brand": [
+    "Cummins",
+    "Perkins",
+    "Ricardo",
+    "Volvo Penta",
+    "Deutz",
+    "MAN",
+    "Doosan",
+    "Mitsubishi",
+    "Scania",
+    "Jichai",
+    "Kofo",
+    "Lovol",
+    "Ningdong",
+    "Quanchai",
+    "Wandi",
+    "Weichai",
+    "Yuchai",
+    "Caterpillar",
+    "MTU",
+    "John Deere",
+    "Kubota",
+    "Yanmar",
+    "Isuzu",
+    "Iveco / FPT",
+    "MWM",
+    "Honda",
+    "Briggs & Stratton"
+  ],
+  "engine_type": [
+    "Mechanical",
+    "Electronic (ECM)"
+  ],
+  "fuel_system": [
+    "Mechanical inline pump",
+    "Mechanical rotary / distributor pump",
+    "Electronic pump",
+    "Common rail",
+    "Unit injector / unit pump",
+    "Carburettor",
+    "EFI (petrol)",
+    "Gas admission / mixer",
+    "HFO system"
+  ],
+  "aspiration": [
+    "Naturally aspirated",
+    "Turbocharged",
+    "Turbocharged + aftercooled / intercooled"
+  ],
+  "cooling": [
+    "Water / radiator",
+    "Air",
+    "Heat exchanger"
+  ],
+  "alternator_brand": [
+    "Stamford",
+    "Leroy Somer",
+    "Marathon",
+    "Mecc Alte",
+    "Engga",
+    "Siemens",
+    "Linz",
+    "Faraday",
+    "Kaixuan",
+    "Weg",
+    "AVK"
+  ],
+  "excitation_type": [
+    "Self-excited (shunt)",
+    "Auxiliary winding",
+    "PMG (Permanent Magnet Generator)",
+    "Brushed / static excitation"
+  ],
+  "avr_brand": [
+    "Stamford",
+    "Leroy Somer",
+    "Mecc Alte",
+    "Marathon",
+    "DSE",
+    "Kutai",
+    "Engga",
+    "Basler"
+  ],
+  "frequency": [
+    "50 Hz",
+    "60 Hz"
+  ],
+  "phases": [
+    "3 phase",
+    "1 phase"
+  ],
+  "winding_connection": [
+    "Star (Y)",
+    "Delta",
+    "Series star",
+    "Parallel star",
+    "Zig-zag"
+  ],
+  "controller_brand": [
+    "Deep Sea Electronics (DSE)",
+    "ComAp",
+    "SmartGen",
+    "Woodward",
+    "Datakom",
+    "Lovato",
+    "Harsen",
+    "Cummins PowerCommand",
+    "Kohler Decision-Maker"
+  ],
+  "ats": [
+    "None",
+    "ATS",
+    "AMF (controller with mains failure)",
+    "Manual changeover"
+  ],
+  "parallel": [
+    "Single generator",
+    "Generators in parallel",
+    "Parallel with mains"
+  ]
 }

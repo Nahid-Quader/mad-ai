@@ -339,7 +339,7 @@ const unitPath = () => `/api/units/${encodeURIComponent(state.module)}/${encodeU
 
 function renderMaint(r) {
   $("maintSchedules").innerHTML = r.schedules.length
-    ? r.schedules.map((s) => `${esc(s.title)}${s.policy ? " · <b>HEMS policy (maker-এর নয়)</b>" : ""}`
+    ? r.schedules.map((s) => `${esc(s.title)}${s.policy ? " · <b>company policy (maker-এর নয়)</b>" : ""}`
         + (s.status === "verified" ? "" : " · যাচাই বাকি (needs review)") + ` · <i>${esc(s.source || "")}</i>`).join("<br>")
     : "এই জেনারেটরের ইঞ্জিনের maintenance schedule এখনো নেই। রেকর্ডে engine brand ও model লিখুন; "
       + "schedule না থাকলে manual থেকে যোগ করতে হবে। (No schedule for this engine yet.)";

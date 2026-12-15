@@ -652,7 +652,7 @@ def escalation_email(record, module_id=modules.DEFAULT):
         return {"subject": "Technical Support Required – (TEST MODE)",
                 "body": "Dear Technical Support Team,\n\n(TEST MODE: the real AI writes this email "
                         "from the case record.)\n\n" + record[:1500] + "\n\nBest regards,\n"
-                        + config.ESCALATION_SIGNATURE}
+                        + record.split("Signature: ", 1)[-1].split("\nController:")[0].split("\nEquipment:")[0]}
     response = _call_with_errors(lambda: client().messages.create(
         model=config.SUMMARY_MODEL, max_tokens=8000,
         system=prompts.escalation_system(module_id),

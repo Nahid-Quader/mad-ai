@@ -22,10 +22,11 @@ one; do not use tricks to get around it):
 | AVR Mecc Alte | meccalte.com → Downloads | check | DSR / DER1 manuals |
 | Engine Cummins | quickserve.cummins.com | account | Operation and Maintenance manual of the engine family |
 | Engine Perkins | perkins.com / dealer | check | Operation and Maintenance manual (1100, 1300, 2000 series) |
-| Engine Ricardo / Chinese makes | the generator supplier | ask HEMS | Operation manual with alarm and maintenance tables |
+| Engine Ricardo / Chinese makes | the generator supplier | ask the supplier | Operation manual with alarm and maintenance tables |
 
-HEMS sells sets with ComAp or DSE controllers and Stamford, Leroy Somer, Marathon or Mecc Alte
-alternators (hemsbd.com): start with those.
+MAD AI is for any user in any country: over time, add the makes your users have. For the first
+users (the client's sets: ComAp or DSE controllers; Stamford, Leroy Somer, Marathon or Mecc Alte
+alternators) start with those.
 
 ## 2. Put it in its own folder
 
@@ -92,7 +93,7 @@ into a schedule file (every generator whose record fits then gets its due list):
     --match engine_brand=perkins,engine_model=1104D
 ```
 
-Then open `/admin/maintenance`, compare it with the manual page, and approve it. A HEMS service
+Then open `/admin/maintenance`, compare it with the manual page, and approve it. A company's own service
 policy can be written as its own file with `"policy": true`: it is shown as the client's policy,
 never as the maker's requirement.
 

@@ -19,7 +19,7 @@
     "electrical",
     "control"
   ],
-  "site_placeholder": "প্রজেক্টের নাম, যেমন: Gulshan Tower",
+  "site_placeholder": "প্রজেক্ট বা সাইটের নাম, যেমন: Central Hospital, Factory 2",
   "internet_sites": [
     "cummins.com",
     "perkins.com",
@@ -46,7 +46,7 @@
   "units": {
     "label": "Product Number",
     "label_bn": "জেনারেটর (Product Number)",
-    "placeholder": "Product Number, যেমন: HEMS-G-0123",
+    "placeholder": "Product Number বা serial, যেমন: G-0123",
     "required": true
   },
   "internet_early": true,

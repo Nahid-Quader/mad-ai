@@ -774,7 +774,9 @@ def escalation(case):
     equipment, fault, the technician's messages and answers, causes checked, steps done."""
     state = db.get_state(case["id"]) or {"tree": [], "fault_code": "", "versions": {}}
     eq = manuals.get_equipment(case["equipment_id"]) or {}
-    lines = [f"Signature: {config.ESCALATION_SIGNATURE}",
+    signature = config.ESCALATION_SIGNATURE or "\n".join(
+        x for x in ((case.get("technician") or "").strip(), "[please fill in: company and phone]") if x)
+    lines = [f"Signature: {signature}",
              f"{'Controller' if module_of(case) == modules.DEFAULT else 'Equipment'}: "
              f"{eq.get('name', case['equipment_name'])} "
              f"(brand {eq.get('brand', '-')}, model {eq.get('model', '-')})",

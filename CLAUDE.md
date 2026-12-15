@@ -3,7 +3,8 @@
 ## What this is
 MAD AI (Machine AI Diagnostics) is an AI assistant that helps field technicians diagnose and
 repair equipment, starting with elevators (lifts). It is for **any country**; the first release is
-in Bangladesh (Nahid, 2026-12-14). Never write Bangladesh-only assumptions into the app: the
+in Bangladesh (Nahid, 2026-12-14), and for **any user and company**, not only the client's business (Nahid,
+2026-12-15): no company names or company-specific defaults in the app. Never write Bangladesh-only assumptions into the app: the
 server's country and emergency number are settings (`COUNTRY`, `EMERGENCY_NUMBER`, default
 Bangladesh / 999; later they come from the user's country, see `docs/PLAN_V3_MODULES.md`), and internet searches (the app's, and our own research for manuals and parts)
 use sources from any country. This folder is the **Phase 1

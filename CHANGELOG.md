@@ -18,6 +18,18 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Changed: no company-specific defaults; MAD AI is for any user and company (Nahid, 15 Dec)
+- The client is building MAD AI for general use, in any country, not only for his own business.
+- Manufacturer email signature: no default company any more (`ESCALATION_SIGNATURE` empty in
+  `app/config.py` and `.env.example`). The email is signed with the technician's name from the
+  case and "[please fill in: company and phone]", or with the signature set in `.env`.
+- Lift workflow `workflows/error_code.v2.md`: the example email ends with "<the technician's name
+  and company>" instead of the client's company (v1 is kept, as always).
+- Generator brand suggestions without the client's own brand; examples neutral: project
+  "Central Tower, Lift 2" / "Central Hospital, Factory 2", Product Number "G-0123"; the maintenance
+  window says "company policy" instead of the client's name; docs reworded (the client's equipment
+  only decides which manuals come first).
+
 ### Added: starter trees for the 10 most common lift faults, from the Smile3000 manual (15 Dec)
 - Nahid's decision: starting from checked-quality trees helps more than it hurts; they grow
   anyway. `modules/lift/trees/*.json`: door lock opens while running (E42), door lock fault (E53),
