@@ -18,6 +18,14 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: the demo did not start when port 8000 was taken on the laptop (15 Dec)
+- `START_DEMO` stopped with "error while attempting to bind on address ('127.0.0.1', 8000): only
+  one usage of each socket address" when another program (or a stuck old process) held port
+  8000 (Nahid's test of the check build). The check before only caught a running MAD AI.
+- `scripts/start_demo.py` now checks whether the port is free (`port_free`) and, when 8000 is
+  taken, uses the next free port (8001, 8002, ...) and says so; the QR page, the admin link and
+  the tunnel follow it. A running MAD AI on 8000 still gets "close the other MAD AI window".
+
 ### Added: admin overview of all generators (14 Dec)
 - `/admin/units` ("Generators (records and maintenance)"): every generator by project with its
   record (technician-given fields marked), number of cases, the part manuals that fit it, and its

@@ -17,6 +17,7 @@ import os
 import platform
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
@@ -199,6 +200,16 @@ ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
     return page
 
 
+def port_free(port):
+    """True when nothing on this laptop holds the port (another program, or a stuck old one)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
 def reachable(url, timeout=5):
     try:
         with urllib.request.urlopen(url + "/api/config", timeout=timeout) as r:
@@ -215,9 +226,20 @@ def main():
     settings = check_settings()
     cloudflared = get_cloudflared()
 
+    global PORT, LOCAL
     if reachable(LOCAL, 2):
-        stop(f"Something is already running on port {PORT}. Close the other MAD AI window first.",
+        stop(f"MAD AI is already running on port {PORT}. Close the other MAD AI window first.",
              "আরেকটি MAD AI জানালা খোলা আছে। আগে সেটি বন্ধ করুন।")
+    # Port 8000 can be taken by another program on the laptop: use the next free port instead of
+    # stopping (seen on a client-style laptop, 15 Dec: "only one usage of each socket address").
+    if not port_free(PORT):
+        free = next((p for p in range(PORT + 1, PORT + 50) if port_free(p)), None)
+        if free is None:
+            stop(f"Ports {PORT}-{PORT + 49} are all in use. Restart the laptop and try again.",
+                 "সব port ব্যস্ত। ল্যাপটপ restart করে আবার চেষ্টা করুন।")
+        say(f"Port {PORT} is used by another program: using port {free}.",
+            f"Port {PORT} অন্য প্রোগ্রাম ব্যবহার করছে: port {free} ব্যবহার হবে।")
+        PORT, LOCAL = free, f"http://127.0.0.1:{free}"
     say("Starting MAD AI...", "MAD AI চালু হচ্ছে...")
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app",
                                "--host", "127.0.0.1", "--port", str(PORT), "--log-level", "warning"])
