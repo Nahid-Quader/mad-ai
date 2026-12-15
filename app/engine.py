@@ -99,6 +99,17 @@ def _adopt_fault(case, state, code, evidence):
         return None
     state["fault_code"] = knowledge.normalize_code(code)
     entry = knowledge.find_fault(manuals.case_ids(case), code)
+    if not entry and not knowledge.fault_codes(manuals.case_ids(case)):
+        # No fault list for this machine at all (a generator without its controller's manual): an
+        # alarm named in words ("Low oil pressure") is treated as a problem, so it gets a saved
+        # tree and the next case of it starts the same way (gap found in the 15 Dec test).
+        concept = modules.problem_prefix(module_of(case)) + _slug(code)
+        saved = db.active_tree(concept)
+        if saved and not state["tree"]:
+            state["concept_id"], state["tree_id"] = concept, saved["id"]
+            state["tree"] = [dict(c, status="open") for c in saved["causes"]]
+            evidence.append(("cause", f"Started from saved tree v{saved['version']} for alarm '{code}'"))
+        return {"code": state["fault_code"], "missing": True, "no_list": True}
     if not entry:
         return {"code": state["fault_code"], "missing": True}
     state["concept_id"] = entry.get("concept_id") or ""
@@ -332,7 +343,12 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
             else "No earlier cases of this project."))
         lines += history
     lines += part_manual_lines(case, state)
-    if fault_entry and fault_entry.get("missing"):
+    if fault_entry and fault_entry.get("no_list"):
+        lines.append(f"Alarm or code {fault_entry['code']}: there is no fault list for this machine "
+                     "yet, so its meaning is not confirmed. Treat it as the problem: give problem_name "
+                     "(a short general English name) so its tree is saved; ask for a photo of the "
+                     "alarm screen or the manual page only if the meaning matters.")
+    elif fault_entry and fault_entry.get("missing"):
         lines.append(f"Fault code {fault_entry['code']} is not in this controller's fault list: "
                      "check the manual, and ask the technician to confirm the code if needed.")
     elif fault_entry:
@@ -512,6 +528,18 @@ def _apply(case, state, reply):
         saved = db.active_tree(state["concept_id"])
         if saved:
             state["tree_id"] = saved["id"]  # this problem already has its standard start
+    elif (not state["concept_id"] and state["fault_code"]
+          and not knowledge.fault_codes(manuals.case_ids(case))
+          and reply["workflow"] in modules.fault_workflows(module_of(case))):
+        # A named alarm on a machine without a fault list: saved like a problem (see _adopt_fault).
+        title = reply["problem_name"].strip() or state["fault_code"].title()
+        prefix = modules.problem_prefix(module_of(case))
+        known = {v.lower(): k for k, v in db.problem_names(prefix).items()}
+        state["concept_id"] = (known.get(title.lower()) or
+                               prefix + _slug(reply["problem_name"].strip() or state["fault_code"]))
+        saved = db.active_tree(state["concept_id"])
+        if saved:
+            state["tree_id"] = saved["id"]
     elif state["fault_code"]:
         title = (knowledge.find_fault(manuals.case_ids(case), state["fault_code"]) or {}).get("concept", "")
 
@@ -804,7 +832,9 @@ def handle_message(case, text, photo_blocks):
     evidence = [("message", (text or "(photo)")
                  + (f" [{len(photo_blocks)} photo(s)]" if photo_blocks else ""))]
     fault_entry = _adopt_fault(case, state, code, evidence)
-    problem = None if code else _adopt_problem(case, state, problem_id, evidence)
+    # A known problem is also looked for when the code has no fault list entry (a named alarm).
+    problem = (_adopt_problem(case, state, problem_id, evidence)
+               if not code or (fault_entry or {}).get("no_list") else None)
     msg = {"role": "user", "api_content": content, "display_text": text,
            "photo_count": len(photo_blocks)}
     return _ai_turn(case, state, history, [msg], fault_entry, evidence, problem), False

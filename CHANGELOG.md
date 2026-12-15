@@ -18,6 +18,16 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: named alarms on machines without a fault list now get a saved tree (15 Dec)
+- Seen in the starter tree test: on a generator without its controller's manual, an alarm named in
+  words ("Low oil pressure", "High temperature") ran as an error-code case without a fault list
+  entry, and then no tree was saved, so later cases of it had no standard start.
+- `app/engine.py`: when the case's machine has no fault list at all, such an alarm is saved like a
+  problem without a code (under the AI's problem name, or the alarm text), and the next case
+  finds it by the alarm text or as a known problem. The AI's note says "there is no fault list for
+  this machine yet ... treat it as the problem". Machines with a fault list (the Smile3000 lift) are
+  unchanged: an unknown code is still "not in this controller's fault list".
+
 ### Added: starter problem trees for 10 common generator problems, after a test (15 Dec)
 - Test (Nahid's request): 10 common generator problems without a fault code
   (`tests/starter_tree_cases.json`), each run as a first case 3 separate times, without and with
