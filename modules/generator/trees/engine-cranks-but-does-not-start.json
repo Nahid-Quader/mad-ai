@@ -1,0 +1,128 @@
+{
+ "problem_name": "Engine cranks but does not start",
+ "concept": "p-engine-cranks-but-does-not-start",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "No fuel reaching the engine (empty tank, closed valve, or gas supply off)",
+   "source": "general",
+   "check": "Check the tank level or gas supply pressure and that the fuel valve is open"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Fuel stop or fuel solenoid not energised or stuck closed",
+   "source": "general",
+   "check": "With the engine stopped, listen for a click or feel the fuel solenoid when start is commanded; check the voltage at its coil with a meter"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Blocked fuel filter, air in the fuel line, or a weak lift pump",
+   "source": "general",
+   "check": "Inspect the filter and sight bowl for water, dirt or air; prime by hand and see if the engine starts"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Cranking speed too low to start (weak battery, poor cable connections)",
+   "source": "general",
+   "check": "Measure battery voltage while cranking and check cable terminals for looseness and corrosion"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Active shutdown or fault lockout in the controller or ECM",
+   "source": "general",
+   "check": "Read the alarm and fault list on the controller and see if the fuel output is commanded during cranking"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Engine speed or position signal missing (sensor, wiring or connector)",
+   "source": "general",
+   "check": "Check the sensor wiring, connector and air gap with the engine stopped, and see if the controller shows an RPM reading while cranking"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Air intake restricted or not enough compression or heat (cold start aid failed, blocked air filter)",
+   "source": "general",
+   "check": "Inspect the air filter and intake path; check the glow plug or air heater operation in cold weather"
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "No spark on a petrol or gas engine (plug, coil, magneto, kill switch lead)",
+   "source": "general",
+   "check": "With the engine stopped, inspect the plug and lead, and check the spark with a proper spark tester; check the kill lead is not shorted to earth"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Engine crank করার সময় controller এ কোনো alarm বা shutdown message দেখাচ্ছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Alarm থাকলে সরাসরি কারণ বা lockout বোঝা যায়।",
+   "cause_ids": [
+    "c5"
+   ]
+  },
+  {
+   "text": "Fuel tank বা gas supply তে যথেষ্ট fuel আছে এবং fuel valve open আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Fuel না থাকলে engine cranks কিন্তু start হয় না।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Cranking এর সময় battery voltage কত? (Voltmeter দিয়ে battery terminal এ মাপুন)",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Voltage কমে গেলে cranking speed কম হয় ও controller reset হতে পারে।",
+   "cause_ids": [
+    "c4"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ রেখে start command দিলে fuel solenoid এ click শব্দ হয় বা energise হয় কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Solenoid না খুললে fuel engine এ পৌঁছায় না।",
+   "cause_ids": [
+    "c2",
+    "c5"
+   ]
+  },
+  {
+   "text": "Fuel filter এবং sight bowl এ water, dirt বা air দেখা যাচ্ছে কি? (Engine বন্ধ রেখে দেখুন)",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Filter blocked বা air থাকলে fuel flow কমে যায়।",
+   "cause_ids": [
+    "c3"
+   ]
+  }
+ ]
+}

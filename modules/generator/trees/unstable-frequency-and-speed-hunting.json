@@ -1,0 +1,141 @@
+{
+ "problem_name": "Unstable frequency and speed (hunting)",
+ "concept": "p-unstable-frequency-and-speed-hunting",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Fuel supply problem: low fuel, blocked filter, air in fuel or water in fuel",
+   "source": "general",
+   "check": "Check fuel level, look for air bubbles in clear hose or filter bowl, drain water from separator, check filter condition and pressure at low-pressure side"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Unstable or swinging load (large motor, welder, faulty load or loose load connection)",
+   "source": "general",
+   "check": "Watch if hunting changes when load is reduced or removed; check if kW or current swings with the frequency"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Governor settings (gain, stability or droop) wrongly adjusted",
+   "source": "general",
+   "check": "Compare current gain and stability settings with commissioning record; note if hunting started after a setting change or service"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Weak or noisy speed pickup signal",
+   "source": "general",
+   "check": "Inspect pickup mounting, air gap, tip debris, cable and shield earthing; with engine stopped check coil resistance; compare speed shown with a separate tachometer"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Fuel actuator or linkage sticking, loose or worn",
+   "source": "general",
+   "check": "With engine stopped and safely isolated, move linkage by hand through full travel; check for stiffness, play, weak return spring and loose joints"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Wiring or supply voltage fault to governor and actuator",
+   "source": "general",
+   "check": "Check connectors for corrosion or looseness, wiggle test with engine stopped, measure battery and governor supply voltage for dips while cranking and running"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Engine mechanical or combustion fault (worn injection pump, bad injector, misfire, low compression or gas mixture problem)",
+   "source": "general",
+   "check": "Check for uneven exhaust note, misfire, smoke, hot or cold cylinder exhaust temperatures; test injectors or ignition and mixture control as applicable"
+  },
+  {
+   "id": "c8",
+   "parent": "c7",
+   "cause": "Faulty injector or ignition component on one cylinder",
+   "source": "general",
+   "check": "Compare cylinder exhaust temperatures or cut out one cylinder at a time and see if hunting changes"
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Governor unit or controller electronics fault",
+   "source": "general",
+   "check": "Only after speed signal, supply, actuator and fuel are good: swap with known good unit or restore saved settings and compare"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Hunting কি no load এও হয়, নাকি শুধু load দিলে হয়?",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Load এর ওপর নির্ভর করলে load বা fuel সমস্যা বোঝা যায়।",
+   "cause_ids": [
+    "c2",
+    "c1",
+    "c7"
+   ]
+  },
+  {
+   "text": "Frequency কত Hz এর মধ্যে উঠানামা করছে? Lowest ও highest value লিখুন।",
+   "answer_type": "text",
+   "unit": "Hz",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Swing কত বড় তা দেখে কারণ আলাদা করা যায়।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "text": "Fuel tank-এ পর্যাপ্ত fuel আছে এবং filter বা clear hose-এ air bubble নেই, তাই কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Fuel কম বা air থাকলে speed hunting করে।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "সম্প্রতি কি governor setting, service বা wiring এর কাজ হয়েছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Setting বা connection পরিবর্তনের পর hunting হতে পারে।",
+   "cause_ids": [
+    "c3",
+    "c6"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ করে speed pickup ও actuator এর connector ঢিলা বা corroded কিনা দেখুন। Photo তুলুন।",
+   "answer_type": "photo",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Wiring ও connector সমস্যা সহজে ধরা যায়।",
+   "cause_ids": [
+    "c4",
+    "c6",
+    "c5"
+   ]
+  }
+ ]
+}

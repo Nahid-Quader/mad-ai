@@ -1,0 +1,141 @@
+{
+ "problem_name": "Engine starts then stops",
+ "concept": "p-engine-starts-then-stops",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Controller shutdown alarm (protection trip or false alarm from a sensor or its wiring)",
+   "source": "general",
+   "check": "Read the alarm or shutdown message on the controller after the stop; check whether the named sensor and its wiring are healthy"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Fuel supply problem (low fuel, blocked filter, air in the fuel line, weak lift pump or blocked tank vent)",
+   "source": "general",
+   "check": "Check the tank level and the fuel filter condition; look for air bubbles or a dry bowl in the fuel line; bleed the system and see if the run time improves"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Fuel shutoff or gas solenoid drops out (weak coil, loose wiring or low supply voltage)",
+   "source": "general",
+   "check": "With the engine stopped, check the solenoid wiring and connector; during a run, check that the solenoid keeps its supply voltage and that the plunger stays held"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Speed signal lost after crank disconnect (speed pickup fault, wrong gap or loose wiring)",
+   "source": "general",
+   "check": "Check the pickup mounting, gap, cable and connector; compare the speed shown on the controller with the actual engine speed"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Low battery or poor supply to the controller (loose terminals, weak battery, failed charger) causing a reset when cranking ends",
+   "source": "general",
+   "check": "Measure the battery voltage at rest and while cranking; check the terminals and earth for looseness or corrosion; check that the charger works"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Real engine protection fault (low oil pressure, high coolant temperature or overspeed)",
+   "source": "general",
+   "check": "Check the oil level and the coolant level; compare the gauge reading with the alarm; check the engine for overheating or unstable speed"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Governor or speed control instability (hunting or overspeed), or a failed actuator",
+   "source": "general",
+   "check": "Watch the engine speed after starting for hunting or a surge; check the governor and actuator wiring and linkage"
+  },
+  {
+   "id": "c8",
+   "parent": "c2",
+   "cause": "Air leak in the suction side of the fuel line",
+   "source": "general",
+   "check": "Look for air bubbles in a clear line; check the fittings and the filter seals for seepage"
+  },
+  {
+   "id": "c9",
+   "parent": "c2",
+   "cause": "Blocked filter or tank vent restricting fuel flow",
+   "source": "general",
+   "check": "Change the filter or open the vent to see if the run time improves"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Engine stop howar por controller-e kono alarm ba shutdown message dekhachhe ki? Thakle message ta likhun.",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Alarm dekhe shutdown-er karon dhorte shubidha hoy.",
+   "cause_ids": [
+    "c1",
+    "c6"
+   ]
+  },
+  {
+   "text": "Engine koto second cholar por bondho hoy?",
+   "answer_type": "number",
+   "unit": "seconds",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Bondho howar somoy dekhe fuel, speed signal ba protection-er dike bojha jay.",
+   "cause_ids": [
+    "c2",
+    "c4",
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "text": "Fuel tank-e porjapto fuel ache ebong fuel filter porishkar ache ki? (Engine bondho obosthay dekhun)",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Fuel kom ba filter bondho hole engine cholar por theme jay.",
+   "cause_ids": [
+    "c2",
+    "c8",
+    "c9"
+   ]
+  },
+  {
+   "text": "Engine bondho thakle Battery voltage koto? Battery terminal tight ache ki dekhun.",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Kom battery voltage-e controller reset hoye engine bondho hote pare.",
+   "cause_ids": [
+    "c5",
+    "c3"
+   ]
+  },
+  {
+   "text": "Engine bondho obosthay oil level ebong coolant level thik ache ki?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Oil ba coolant kom hole protection engine bondho kore dey.",
+   "cause_ids": [
+    "c6"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "problem_name": "Breaker trips when load is applied",
+ "concept": "p-breaker-trips-when-load-is-applied",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Real overload: connected load higher than the set or breaker rating",
+   "source": "general",
+   "check": "Compare load current and kW on the controller or a clamp meter with the set and breaker rating; try with a smaller load"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Breaker trip settings wrong or changed (current or time setting too low)",
+   "source": "general",
+   "check": "Compare trip unit settings with the rated current of the set and the cable; check whether the settings were changed"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Short circuit or earth fault in the load cable or the load",
+   "source": "general",
+   "check": "With the set stopped and isolated, insulation test and continuity check of the cable and load; look at the trip indication (overcurrent, short circuit or earth fault)"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Loose or overheated breaker terminal or damaged breaker contacts",
+   "source": "general",
+   "check": "With everything isolated, look for burnt marks or a discolored moulding and check terminal tightness; use a thermal camera under load if available"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Engine speed or frequency drops under load, causing high current or an under-frequency trip",
+   "source": "general",
+   "check": "Watch frequency and voltage on the controller while load is applied; check fuel, air filters and governor response"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Voltage low or unstable under load (AVR, excitation or alternator problem), giving high current for the same power",
+   "source": "general",
+   "check": "Measure voltage on all phases with no load and with load; check AVR sensing and supply connections and the excitation condition"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Unbalanced load or phase fault causing high current on one phase",
+   "source": "general",
+   "check": "Compare current on each phase with a clamp meter; check phase voltages and loose connections"
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Protection relay or controller tripping the breaker (wrong settings, CT wiring fault or false reading)",
+   "source": "general",
+   "check": "Read the fault log or alarm on the relay or controller; check CT wiring, relay settings and the trip signal to the shunt trip coil"
+  },
+  {
+   "id": "c9",
+   "parent": "c8",
+   "cause": "Wrong CT ratio or CT wiring fault gives a false high current reading",
+   "source": "general",
+   "check": "Compare the controller current reading with a clamp meter reading; check CT ratio setting and wiring"
+  },
+  {
+   "id": "c10",
+   "parent": "c8",
+   "cause": "Shunt trip or undervoltage release fed by a wrong signal or faulty wiring",
+   "source": "general",
+   "check": "Check the trip circuit wiring and control supply for stray or unwanted signals with the breaker isolated"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Breaker ট্রিপ করার পর breaker বা controller এ কোন trip indication বা alarm দেখাচ্ছে কি? (যেমন overload, short circuit, earth fault)",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Trip এর ধরন থেকে কারণ দ্রুত আলাদা করা যায়।",
+   "cause_ids": [
+    "c1",
+    "c3",
+    "c8"
+   ]
+  },
+  {
+   "text": "Load দেওয়ার আগে controller এ Voltage (V) এবং Frequency (Hz) কত দেখাচ্ছে?",
+   "answer_type": "number",
+   "unit": "V, Hz",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Voltage বা speed ঠিক না থাকলে load এ current বেড়ে trip হতে পারে।",
+   "cause_ids": [
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "text": "Trip হওয়ার ঠিক আগে প্রতি phase এর Current (A) কত ছিল, এবং তা breaker এর rating এর চেয়ে বেশি কি?",
+   "answer_type": "number",
+   "unit": "A",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Real overload নাকি false trip তা বোঝা যায়।",
+   "cause_ids": [
+    "c1",
+    "c7",
+    "c9"
+   ]
+  },
+  {
+   "text": "ছোট load দিলেও কি breaker trip করে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "ছোট load এ trip হলে short circuit, setting বা breaker এর সমস্যা হতে পারে।",
+   "cause_ids": [
+    "c2",
+    "c3",
+    "c4",
+    "c8"
+   ]
+  },
+  {
+   "text": "Set বন্ধ ও breaker isolate করে দেখুন: breaker terminal এ পোড়া দাগ, গলে যাওয়া বা ঢিলা connection আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "ঢিলা বা গরম terminal এ breaker নিজে থেকেই trip করতে পারে।",
+   "cause_ids": [
+    "c4"
+   ]
+  }
+ ]
+}

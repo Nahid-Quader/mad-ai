@@ -1,0 +1,138 @@
+{
+ "problem_name": "Output voltage too high",
+ "concept": "p-output-voltage-too-high",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Engine running too fast (overspeed or governor setting high)",
+   "source": "general",
+   "check": "Read frequency on the controller or a meter; if well above rated, the speed is the cause and voltage rises with it."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "AVR voltage setting drifted or wrongly adjusted",
+   "source": "general",
+   "check": "Compare the voltage adjust trimmer or remote pot position and the set value with the nameplate voltage; check for worn or loose trimmer."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Voltage sensing to the AVR lost or wrong (open, loose, blown fuse, wrong connection)",
+   "source": "general",
+   "check": "With engine stopped and isolated, check sensing fuse, wires and terminals for looseness, corrosion or damage; compare voltage at the AVR sensing terminals with the actual output."
+  },
+  {
+   "id": "c4",
+   "parent": "c3",
+   "cause": "Sensing wire open or loose connection",
+   "source": "general",
+   "check": "Inspect and continuity test the sensing wires and terminals with the engine stopped."
+  },
+  {
+   "id": "c5",
+   "parent": "c3",
+   "cause": "Sensing fuse blown or corroded",
+   "source": "general",
+   "check": "Test the fuse for continuity with the engine stopped and the system isolated."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "AVR output stage failed (full excitation)",
+   "source": "general",
+   "check": "If speed and sensing are correct and voltage stays high and does not respond to the adjust trimmer, suspect the AVR; look for burnt parts."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Alternator terminal link set for wrong voltage or connection",
+   "source": "general",
+   "check": "Compare the link arrangement in the terminal box with the nameplate and the wiring diagram for the required voltage."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Controller or meter reading falsely high (display or measurement fault)",
+   "source": "general",
+   "check": "Measure the output with a calibrated multimeter at the breaker and compare it with the controller display."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Very light or no load with a leading power factor (e.g. capacitor banks) raising voltage",
+   "source": "general",
+   "check": "Check connected loads and power factor correction equipment; see if the voltage drops when the capacitors are switched off or load is added."
+  }
+ ],
+ "opening": [
+  {
+   "text": "Controller এ frequency কত Hz দেখাচ্ছে?",
+   "answer_type": "number",
+   "unit": "Hz",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Speed বেশি হলে voltage ও বেশি হয়।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Multimeter দিয়ে breaker এ মাপা actual output voltage কত? (Insulated probe ব্যবহার করুন)",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Controller reading ঠিক কি না এবং voltage সত্যিই বেশি কি না জানতে।",
+   "cause_ids": [
+    "c8",
+    "c2",
+    "c6"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ করে AVR এর voltage adjust trimmer বা remote pot এর position কি nameplate setting থেকে সরে গেছে বা loose?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Setting drift হলে voltage বেড়ে যেতে পারে।",
+   "cause_ids": [
+    "c2"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ ও isolated অবস্থায় AVR এর sensing fuse, wire বা terminal কি loose, পোড়া বা নষ্ট?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Sensing হারালে AVR full excitation দেয়।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "text": "Terminal box এর link connection কি nameplate এর voltage diagram এর সাথে মেলে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "ভুল link হলে output voltage বেশি হয়।",
+   "cause_ids": [
+    "c7"
+   ]
+  }
+ ]
+}

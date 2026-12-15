@@ -1,0 +1,129 @@
+{
+ "problem_name": "Low oil pressure shutdown",
+ "concept": "p-low-oil-pressure-shutdown",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Low engine oil level",
+   "source": "general",
+   "check": "With engine stopped and level for a few minutes, check dipstick level against min and max marks; look for leaks under engine"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Faulty oil pressure sensor/switch or its wiring (false alarm)",
+   "source": "general",
+   "check": "Compare controller reading with a mechanical gauge; with engine stopped and battery disconnected, check sensor wiring and connector for damage, corrosion, open or short circuit"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Wrong, thin or diluted oil (fuel or coolant in oil)",
+   "source": "general",
+   "check": "Check oil grade against the engine requirement; check oil smell, colour and thickness on the dipstick; look for milky oil or fuel smell"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Blocked oil filter or oil cooler",
+   "source": "general",
+   "check": "Check filter service hours and age; replace with a new filter and recheck pressure; check cooler pressure drop if gauges are fitted"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Oil pressure relief valve stuck open or weak spring",
+   "source": "general",
+   "check": "Compare pressure at idle and rated speed with a mechanical gauge; if low at all speeds, remove and inspect the valve for debris, scoring and spring condition with engine stopped"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Oil pump pickup strainer blocked or air leak on suction side",
+   "source": "general",
+   "check": "Inspect pickup tube, strainer and joints for sludge, debris or loose fittings; look for foaming oil or erratic pressure"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Worn oil pump or worn engine bearings",
+   "source": "general",
+   "check": "Confirm low pressure on a mechanical gauge when hot with correct oil and a good filter; check for metal particles in oil, bearing knock and high oil temperature"
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "High oil temperature or engine overheating thinning the oil",
+   "source": "general",
+   "check": "Check oil and coolant temperature readings; check coolant level, radiator airflow and cooler condition; compare pressure when cold and hot"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Engine stopped অবস্থায় dipstick-এ oil level কি MIN ও MAX mark-এর মধ্যে আছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Oil কম থাকলে pressure কমে যায়, এটা সবচেয়ে সহজ check।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Dipstick-এর oil-এ কি পানি (milky), diesel/fuel-এর গন্ধ, বা খুব পাতলা ভাব আছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Oil পাতলা বা diluted হলে pressure কমে।",
+   "cause_ids": [
+    "c3"
+   ]
+  },
+  {
+   "text": "Engine start করে mechanical gauge-এ idle speed-এ actual oil pressure কত? (Gauge না থাকলে skip করুন)",
+   "answer_type": "number",
+   "unit": "bar",
+   "min": "0",
+   "max": "10",
+   "call_if": "if_outside",
+   "why": "Controller-এর reading ঠিক কিনা বোঝা যায়: sensor না engine সমস্যা।",
+   "cause_ids": [
+    "c2",
+    "c5",
+    "c7"
+   ]
+  },
+  {
+   "text": "Oil filter শেষ কবে change করা হয়েছে? কত running hour আগে?",
+   "answer_type": "number",
+   "unit": "hours",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Filter blocked হলে pressure কমতে পারে।",
+   "cause_ids": [
+    "c4"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ, battery disconnected: oil pressure sensor-এর connector ও wiring কি ঠিক আছে (corrosion, ছেঁড়া বা ভেজা নেই)?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Wiring বা connector fault-এ false low pressure shutdown হয়।",
+   "cause_ids": [
+    "c2"
+   ]
+  }
+ ]
+}

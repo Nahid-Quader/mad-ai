@@ -1,0 +1,142 @@
+{
+ "problem_name": "Engine overheating",
+ "concept": "p-engine-overheating",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Low coolant level or coolant leak",
+   "source": "general",
+   "check": "With engine stopped and cold, check coolant level in radiator and expansion tank; look for leaks at hoses, pump, radiator and joints, and for wet or stained areas."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Radiator airflow blocked or weak (dirty fins, blocked louvres, hot air recirculation, poor room ventilation)",
+   "source": "general",
+   "check": "Look at radiator fins and louvres for dirt or blockage with a torch; check that air flows freely in and out and hot air is not returning to the intake."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Cooling fan or fan drive fault",
+   "source": "general",
+   "check": "With engine stopped and locked out, check blades for damage, the hub and mounting, and belt tension; with the engine running, confirm strong airflow through the radiator."
+  },
+  {
+   "id": "c4",
+   "parent": "c3",
+   "cause": "Belt slipping or loose",
+   "source": "general",
+   "check": "Press the belt for deflection and look for glazing, cracks or squeal at start or load."
+  },
+  {
+   "id": "c5",
+   "parent": "c3",
+   "cause": "Electric fan motor, relay, fuse or control fault (where fitted)",
+   "source": "general",
+   "check": "Check fuse and relay, and whether the fan starts when coolant is hot."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Engine overloaded or running above rated load",
+   "source": "general",
+   "check": "Compare kW and current with the set rating; check whether the temperature rises with load and eases when load is reduced."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Thermostat stuck closed or opening late",
+   "source": "general",
+   "check": "With the engine warm, feel the upper and lower radiator hoses; a hot upper hose with a cold lower hose suggests a stuck thermostat. Confirm by removing the thermostat and testing it in heated water once cold."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Coolant pump weak, or coolant passages or radiator core blocked",
+   "source": "general",
+   "check": "With the engine warm, check for coolant flow in the radiator, with the cap off only when cold; look for pump shaft leaks or play, and for scale or sludge; compare hose temperatures across the radiator."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "False reading from faulty temperature sensor, gauge or wiring",
+   "source": "general",
+   "check": "Compare the controller reading with an infrared thermometer on the thermostat housing or a mechanical gauge; wiggle the harness and check connectors for a changing reading."
+  },
+  {
+   "id": "c10",
+   "parent": "",
+   "cause": "Combustion gas or air in coolant, or oil cooler or head gasket leak",
+   "source": "general",
+   "check": "With the engine cold, look for bubbles, oil film or milky coolant, milky oil on the dipstick, and coolant loss with white smoke."
+  }
+ ],
+ "opening": [
+  {
+   "text": "ইঞ্জিন বন্ধ ও ঠান্ডা থাকা অবস্থায় radiator ও expansion tank-এ coolant level কি ঠিক আছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Coolant কম হলে ইঞ্জিন সবচেয়ে সহজে overheat করে।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Hose, radiator, pump বা joint-এ কোথাও coolant leak বা ভেজা দাগ দেখা যায় কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Leak থাকলে coolant কমে যায়।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Radiator-এর fins বা louvre কি ময়লা, ধুলা বা কিছু দিয়ে বন্ধ হয়ে আছে? Torch দিয়ে দেখুন।",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "বাতাস কম গেলে radiator তাপ ফেলতে পারে না।",
+   "cause_ids": [
+    "c2"
+   ]
+  },
+  {
+   "text": "ইঞ্জিন বন্ধ ও lock out করে fan blade ও belt দেখুন। Blade ভাঙা বা belt ঢিলা কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Fan বা belt-এর সমস্যায় বাতাস কমে যায়।",
+   "cause_ids": [
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "text": "Overheat হওয়ার সময় generator-এর load কত kW? Rating-এর সাথে মিলিয়ে দেখুন।",
+   "answer_type": "number",
+   "unit": "kW",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Overload হলে ইঞ্জিন বেশি গরম হয়।",
+   "cause_ids": [
+    "c6"
+   ]
+  }
+ ]
+}

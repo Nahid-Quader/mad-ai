@@ -1,0 +1,144 @@
+{
+ "problem_name": "Low power and black smoke on load",
+ "concept": "p-low-power-and-black-smoke-on-load",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Generator is overloaded or load is higher than the rating",
+   "source": "general",
+   "check": "Compare the kW and current on the load with the set rating; reduce load and see if smoke and power recover"
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Restricted air intake (clogged or wet air filter)",
+   "source": "general",
+   "check": "Check the air filter restriction indicator and inspect the element; compare smoke with a clean element fitted"
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Charge-air leak or restriction between turbo and engine (hoses, clamps, intercooler)",
+   "source": "general",
+   "check": "With engine stopped, inspect hoses, clamps and intercooler for cracks, oil, looseness or collapse; look for oil or soot streaks at joints"
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Turbocharger not giving boost (worn, dirty or damaged)",
+   "source": "general",
+   "check": "Read boost pressure on load and compare with normal; listen for whine and check for shaft play with engine stopped"
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Exhaust restriction (blocked silencer or exhaust pipe)",
+   "source": "general",
+   "check": "Measure exhaust back pressure or compare exhaust temperature; inspect silencer and pipe for blockage or collapsed packing"
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Fuel injection fault (worn, dirty or leaking injectors, wrong timing)",
+   "source": "general",
+   "check": "Check for one cylinder with high exhaust temperature or rough running; have injectors tested for spray pattern and opening pressure"
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Fuel supply starvation (blocked filter, air leak, weak lift pump)",
+   "source": "general",
+   "check": "Check fuel filter condition and fuel pressure on load; look for air bubbles in a clear hose or bowl"
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Poor fuel quality or contaminated fuel",
+   "source": "general",
+   "check": "Drain a sample from the filter bowl or tank bottom and check for water, dirt or odd colour"
+  },
+  {
+   "id": "c9",
+   "parent": "c6",
+   "cause": "Single or few injectors dirty or leaking",
+   "source": "general",
+   "check": "Compare exhaust temperature of each cylinder; cut out one injector at a time on a stopped, safe setup and compare the result"
+  },
+  {
+   "id": "c10",
+   "parent": "c6",
+   "cause": "Injection pump timing or delivery out of adjustment",
+   "source": "general",
+   "check": "Check timing marks and pump setting against the manual; look for recent work on the pump"
+  }
+ ],
+ "opening": [
+  {
+   "text": "Generator-er load koto kW ba koto Amp cholche, ar set-er rating-er shathe milaye dekhun.",
+   "answer_type": "number",
+   "unit": "kW",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Overload hole kalo dhoa ar power kombe.",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Load komale ba bondho korle dhoa ar power thik hoy ki?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Thik hole overload ba load shomoshsha.",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Air filter-er restriction indicator ki red/tripped, ba element ki moila, bhija ba blocked?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Air kom gele fuel purtay na, kalo dhoa hoy.",
+   "cause_ids": [
+    "c2"
+   ]
+  },
+  {
+   "text": "Engine bondho kore, turbo theke manifold porjonto intake hose, clamp ar intercooler-e crack, loose ba oil/soot-er dag ache ki?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "Charge-air leak hole boost kombe.",
+   "cause_ids": [
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "text": "Full load-e boost pressure koto, ar exhaust temperature ki ek cylinder-e beshi?",
+   "answer_type": "number",
+   "unit": "bar",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Boost ar cylinder temperature theke turbo, air ba injector bojha jay.",
+   "cause_ids": [
+    "c4",
+    "c5",
+    "c6"
+   ]
+  }
+ ]
+}

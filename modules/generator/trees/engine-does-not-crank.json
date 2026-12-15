@@ -1,0 +1,139 @@
+{
+ "problem_name": "Engine does not crank",
+ "concept": "p-engine-does-not-crank",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Weak, discharged or poorly connected starting battery",
+   "source": "general",
+   "check": "Measure battery voltage at rest and while cranking; inspect terminals for looseness and corrosion; a drop to very low voltage on cranking means a weak battery or bad connection."
+  },
+  {
+   "id": "c2",
+   "parent": "c1",
+   "cause": "Loose or corroded battery terminals or cables",
+   "source": "general",
+   "check": "With the set stopped, inspect and wiggle the terminals; look for heat marks, white or green corrosion; compare voltage at the post and at the starter feed."
+  },
+  {
+   "id": "c3",
+   "parent": "c1",
+   "cause": "Battery low in charge or failed cells",
+   "source": "general",
+   "check": "Measure resting voltage and electrolyte or charger status; load test the battery; check if the charger is working."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "Emergency stop pressed or a start-inhibit/safety interlock active",
+   "source": "general",
+   "check": "Check the emergency stop buttons are released, look at the controller for active shutdown alarms or inhibit messages, and reset them."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Controller not sending a start command (controller, mode or start output fault)",
+   "source": "general",
+   "check": "Check the controller is in the correct mode, the display is on, and the start command appears on screen; check for a start output signal at the start relay coil."
+  },
+  {
+   "id": "c6",
+   "parent": "",
+   "cause": "Blown fuse or faulty starter relay in the start circuit",
+   "source": "general",
+   "check": "Stop the set, check the fuse continuity, and inspect the relay for heat marks; listen for a relay click when start is pressed and test relay contacts."
+  },
+  {
+   "id": "c7",
+   "parent": "",
+   "cause": "Faulty starter motor or solenoid",
+   "source": "general",
+   "check": "With a good battery and a start signal present, listen for a solenoid click and see whether the starter turns; check voltage at the solenoid when start is pressed."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Engine mechanically locked or hard to turn (seized, hydrolock, oil or fuel in cylinder, jammed driven load)",
+   "source": "general",
+   "check": "With the engine stopped and the starter locked out, try turning the engine by hand with the proper tool; check that the alternator is not jammed; check for fluid in the cylinders."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Starter pinion or flywheel ring gear damaged, so the starter spins but does not turn the engine",
+   "source": "general",
+   "check": "Listen for the starter spinning freely or grinding; with the engine stopped, inspect the ring gear teeth and starter pinion through the inspection port."
+  }
+ ],
+ "opening": [
+  {
+   "text": "Start চাপলে controller display চালু থাকে এবং কোনো alarm বা Emergency Stop message দেখায় কি?",
+   "answer_type": "text",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Alarm বা Emergency Stop থাকলে start command যায় না।",
+   "cause_ids": [
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "text": "Emergency Stop button কি পুরোপুরি released (ছাড়া) অবস্থায় আছে?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "চাপা Emergency Stop থাকলে engine crank করবে না।",
+   "cause_ids": [
+    "c4"
+   ]
+  },
+  {
+   "text": "Battery voltage কত? Engine stopped অবস্থায় multimeter দিয়ে battery terminal-এ মাপুন।",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Battery দুর্বল বা discharged হলে starter ঘোরে না।",
+   "cause_ids": [
+    "c1",
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "text": "Start চাপলে starter বা relay থেকে click শব্দ শোনা যায় কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "Click থাকলে start signal পৌঁছাচ্ছে; না থাকলে control circuit দেখতে হবে।",
+   "cause_ids": [
+    "c5",
+    "c6",
+    "c7"
+   ]
+  },
+  {
+   "text": "Engine stopped ও start locked out করে, battery disconnect রেখে, নির্দিষ্ট tool দিয়ে engine হাতে ঘোরানো যায় কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "হাতে না ঘুরলে engine mechanically locked থাকতে পারে।",
+   "cause_ids": [
+    "c8"
+   ]
+  }
+ ]
+}

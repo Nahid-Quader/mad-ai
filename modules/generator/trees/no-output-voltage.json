@@ -1,0 +1,138 @@
+{
+ "problem_name": "No output voltage",
+ "concept": "p-no-output-voltage",
+ "lang": "bn",
+ "equipment_id": "generator-any",
+ "source": "starter tree (claude-sonnet-5-5), needs review",
+ "causes": [
+  {
+   "id": "c1",
+   "parent": "",
+   "cause": "Engine speed too low or wrong, so the alternator cannot build voltage",
+   "source": "general",
+   "check": "Read engine speed or frequency on the controller; it should be at rated value. Low speed points to a fuel or governor problem."
+  },
+  {
+   "id": "c2",
+   "parent": "",
+   "cause": "Output breaker open, tripped or an undervoltage release or control supply preventing it from closing; or loose or broken output cable",
+   "source": "general",
+   "check": "Look at the breaker position and trip flag. With the set stopped, check the cables and the control supply to the breaker coil. Measure voltage before and after the breaker with a meter."
+  },
+  {
+   "id": "c3",
+   "parent": "",
+   "cause": "Voltage sensing or AVR supply lost (blown fuse, loose or broken wire)",
+   "source": "general",
+   "check": "With the set stopped and isolated, check the sensing and AVR fuses and wire connections for continuity, looseness and corrosion."
+  },
+  {
+   "id": "c4",
+   "parent": "",
+   "cause": "AVR faulty, wrongly set or not powered",
+   "source": "general",
+   "check": "With supply and sensing proven present, check whether the AVR gives any output to the exciter field. Check the voltage setting and the under-frequency protection (UFRO) setting. Check for burnt parts."
+  },
+  {
+   "id": "c5",
+   "parent": "",
+   "cause": "Loss of residual magnetism or exciter field circuit fault",
+   "source": "general",
+   "check": "Stop the set and isolate it. Check the exciter field winding resistance and its leads. Check for open circuit or wrong connection."
+  },
+  {
+   "id": "c6",
+   "parent": "c5",
+   "cause": "Open or loose exciter field wiring between the AVR and the exciter",
+   "source": "general",
+   "check": "Check continuity of the field leads and the terminals with the AVR disconnected."
+  },
+  {
+   "id": "c7",
+   "parent": "c5",
+   "cause": "Exciter field winding open, shorted or earthed",
+   "source": "general",
+   "check": "Measure winding resistance and insulation to earth with the set stopped and the leads disconnected."
+  },
+  {
+   "id": "c8",
+   "parent": "",
+   "cause": "Rotating rectifier (diodes) or exciter rotor failed",
+   "source": "general",
+   "check": "With the set stopped, test each rotating diode with a multimeter (conducts one way only). Check the exciter rotor winding resistance."
+  },
+  {
+   "id": "c9",
+   "parent": "",
+   "cause": "Main rotor or main stator winding open, shorted or earthed",
+   "source": "general",
+   "check": "With the set stopped and isolated, measure winding resistance and insulation resistance of the rotor and stator. Do this only after the AVR, exciter and diodes are proven good."
+  }
+ ],
+ "opening": [
+  {
+   "text": "Controller এ engine speed বা frequency কত দেখাচ্ছে? (Engine চালু অবস্থায়, শুধু display দেখুন)",
+   "answer_type": "number",
+   "unit": "Hz",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Speed কম হলে alternator voltage তৈরি করতে পারে না।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Output breaker কি ON অবস্থায় আছে, এবং কোনো trip flag বা alarm আছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Breaker open বা trip করলে load এ voltage যায় না।",
+   "cause_ids": [
+    "c2"
+   ]
+  },
+  {
+   "text": "Controller এ বা alternator terminal এ voltage কত দেখাচ্ছে? Insulated meter ব্যবহার করুন, live terminal ধরবেন না।",
+   "answer_type": "number",
+   "unit": "V",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Alternator এ voltage আছে কিনা, নাকি শুধু breaker এর পরে নেই, বোঝার জন্য।",
+   "cause_ids": [
+    "c2",
+    "c4",
+    "c9"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ ও battery disconnect করে AVR এর sensing fuse ও wire দেখুন। Fuse কি ঠিক আছে, wire কি tight?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Sensing বা supply না থাকলে AVR excitation দেয় না।",
+   "cause_ids": [
+    "c3"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ অবস্থায় AVR এর কাছের burnt, loose বা corroded অংশের photo তুলুন।",
+   "answer_type": "photo",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "always",
+   "why": "AVR ও wiring এর দৃশ্যমান damage দেখার জন্য।",
+   "cause_ids": [
+    "c3",
+    "c4",
+    "c6"
+   ]
+  }
+ ]
+}

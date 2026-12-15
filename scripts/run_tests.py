@@ -235,6 +235,7 @@ def main():
         config.DIAGNOSIS_EFFORT = args.effort
     db.init()
     knowledge.load_workflows()
+    knowledge.load_starter_trees()  # as the app does at start-up
 
     cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
     cases = [c for c in cases if isinstance(c.get("problem"), str) and c["problem"].strip()]

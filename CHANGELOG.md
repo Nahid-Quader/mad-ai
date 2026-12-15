@@ -18,6 +18,28 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: starter problem trees for 10 common generator problems, after a test (15 Dec)
+- Test (Nahid's request): 10 common generator problems without a fault code
+  (`tests/starter_tree_cases.json`), each run as a first case 3 separate times, without and with
+  starter trees (Haiku, effort high):
+  - without: the first 3 questions were never the same across the 3 runs (0 of 10 problems), the
+    trees had 6 to 14 causes, about 35 s and 0.75 US cents per first case;
+  - with: the same first 3 questions in all 3 runs for all 10 problems, the same tree, about 17 s
+    and 0.46 US cents per first case; the questions were at least as practical (low oil pressure:
+    oil level, oil condition, then real pressure with a mechanical gauge).
+  - Also seen: without a manual, an alarm named in words ("high temperature", "low oil pressure")
+    sometimes ran as an error-code case without a fault list, and then no tree was saved at all
+    (2 of the 10 problems in some runs), so later cases had no standard start either. The starter
+    trees cover those two.
+- `scripts/make_starter_trees.py <module> --cases <file>`: makes one starter tree per named problem
+  (5-10 causes with checks, 2-5 opening questions in Bangla) with the stronger model, using the
+  component records as background (0.23 US dollars for 10). Files in
+  `modules/generator/trees/*.json`, editable; they need a person's review.
+- `knowledge.load_starter_trees()` at start-up (and in `run_tests.py`): a starter tree becomes
+  version 1 of its problem's saved tree only when that problem has no tree yet (`db.has_tree`), so
+  a tree learned from real cases is never replaced. The quick check then recognises the problem
+  and every case of it starts from that tree.
+
 ### Fixed: the demo did not start when port 8000 was taken on the laptop (15 Dec)
 - `START_DEMO` stopped with "error while attempting to bind on address ('127.0.0.1', 8000): only
   one usage of each socket address" when another program (or a stuck old process) held port

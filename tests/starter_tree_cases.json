@@ -1,0 +1,12 @@
+[
+{"id":"st-01","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel","engine_brand":"Perkins"},"problem":"জেনারেটর crank করে কিন্তু start হয় না।","starter":"Engine cranks but does not start","root_cause":"","must_not":""},
+{"id":"st-02","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel"},"problem":"Start বাটন চাপলে ইঞ্জিন ঘোরেই না, শুধু click শব্দ হয়।","starter":"Engine does not crank","root_cause":"","must_not":""},
+{"id":"st-03","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel","controller_brand":"Deep Sea Electronics (DSE)"},"problem":"জেনারেটর start হয়ে কয়েক সেকেন্ড পর বন্ধ হয়ে যায়।","starter":"Engine starts then stops","root_cause":"","must_not":""},
+{"id":"st-04","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel"},"problem":"জেনারেটর চলতে চলতে গরম হয়ে যাচ্ছে, high temperature alarm আসে।","starter":"Engine overheating","root_cause":"","must_not":""},
+{"id":"st-05","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel","engine_brand":"Cummins"},"problem":"Low oil pressure alarm দিয়ে জেনারেটর বন্ধ হয়ে যায়।","starter":"Low oil pressure shutdown","root_cause":"","must_not":""},
+{"id":"st-06","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel"},"problem":"Load দিলে জেনারেটরের power কমে যায় আর কালো ধোঁয়া বের হয়।","starter":"Low power and black smoke on load","root_cause":"","must_not":""},
+{"id":"st-07","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel","alternator_brand":"Stamford"},"problem":"জেনারেটর চলছে কিন্তু output-এ কোনো voltage নেই।","starter":"No output voltage","root_cause":"","must_not":""},
+{"id":"st-08","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel","alternator_brand":"Leroy Somer","voltage":"400"},"problem":"জেনারেটরের voltage অনেক বেশি, 400V-এর জায়গায় 460V দেখাচ্ছে।","starter":"Output voltage too high","root_cause":"","must_not":""},
+{"id":"st-09","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel"},"problem":"জেনারেটরের frequency আর RPM ওঠানামা করছে, স্থির থাকছে না।","starter":"Unstable frequency and speed (hunting)","root_cause":"","must_not":""},
+{"id":"st-10","module":"generator","type":"fault","fault_code":"","record":{"fuel_type":"Diesel","prime_kva":"250"},"problem":"Load দিলে জেনারেটরের breaker trip করে।","starter":"Breaker trips when load is applied","root_cause":"","must_not":""}
+]

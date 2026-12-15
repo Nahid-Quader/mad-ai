@@ -658,6 +658,12 @@ def _tree(row):
     return d
 
 
+def has_tree(concept_id):
+    """Is there any saved tree version for this fault (active or switched off)?"""
+    with connect() as c:
+        return c.execute("SELECT 1 FROM trees WHERE concept_id = ? LIMIT 1", (concept_id,)).fetchone() is not None
+
+
 def active_tree(concept_id):
     """The newest active saved tree for a shared fault name, or None."""
     with connect() as c:
