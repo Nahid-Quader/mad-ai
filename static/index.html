@@ -242,6 +242,14 @@
   </div>
 </dialog>
 
+<!-- Shown while a slow step runs (finishing a case: the AI writes the summary, 5-20 s), so the
+     app does not look frozen. Cannot be closed by the user; the code closes it. -->
+<dialog id="busyDialog" class="confirm busy">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="busyText"></p>
+  <p class="muted">একটু অপেক্ষা করুন (Please wait)…</p>
+</dialog>
+
 <!-- How to turn the microphone on: steps for this phone / browser (filled by app.js) -->
 <dialog id="micDialog" class="confirm michelp">
   <h2>🎤 মাইক্রোফোন চালু করুন</h2>

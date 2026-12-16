@@ -893,9 +893,18 @@ $("composer").onsubmit = async (ev) => {
 $("finishBtn").onclick = () => $("finishDialog").showModal();
 $("finishNo").onclick = () => $("finishDialog").close();
 
+// A window with a spinner while something slow runs, so the app never looks frozen.
+function busy(text) {
+  $("busyText").textContent = text;
+  if (!$("busyDialog").open) $("busyDialog").showModal();
+}
+const notBusy = () => { if ($("busyDialog").open) $("busyDialog").close(); };
+$("busyDialog").oncancel = (e) => e.preventDefault();  // the phone's back / Esc must not hide it
+
 $("finishYes").onclick = async () => {
   $("finishDialog").close();
-  $("finishBtn").disabled = true; $("typing").hidden = false;
+  $("finishBtn").disabled = true;
+  busy(L("কেস শেষ হচ্ছে: MAD AI সারাংশ লিখছে…", "Finishing the case: MAD AI is writing the summary…"));
   try {
     const r = await api(`/api/cases/${state.caseId}/close`, { method: "POST" });
     $("summary").innerHTML = renderMarkdown(r.summary);
@@ -904,7 +913,7 @@ $("finishYes").onclick = async () => {
     setupFeedbackForm();
     show("viewEnd");
   } catch (e) { toast(e.message); }
-  finally { $("finishBtn").disabled = false; $("typing").hidden = true; }
+  finally { $("finishBtn").disabled = false; notBusy(); }
 };
 
 // End-of-case feedback: the two text boxes get a 🎤, so technicians can speak the real cause.

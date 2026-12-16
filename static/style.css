@@ -185,3 +185,10 @@ dialog.unitdlg .row button { margin-top: 0; }
 .due .what { flex: 1; } .due .when { color: #44505c; font-size: 12px; }
 .badge { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; margin-left: 4px; }
 .badge.overdue { background: #c62828; color: #fff; } .badge.soon { background: #f0ad00; color: #1f2a35; }
+
+/* "Working" window while a case is being finished (Nahid, 16 Dec: looked frozen) */
+.busy { text-align: center; }
+.busy p { margin: 8px 0 0; }
+.spinner { width: 42px; height: 42px; margin: 4px auto 6px; border: 4px solid #dde3e8;
+           border-top-color: #1565c0; border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

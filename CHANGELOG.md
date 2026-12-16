@@ -18,6 +18,13 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: a "working" window while a case is finished (Nahid's phone test, 16 Dec)
+- After "Finish case" the AI writes the case summary (5-20 s); only a small grey "MAD AI ভাবছে…"
+  showed, so the app looked frozen. Now a centred window with a spinner says "কেস শেষ হচ্ছে: MAD
+  AI সারাংশ লিখছে… একটু অপেক্ষা করুন" (English in English cases) until the summary is there; it
+  cannot be closed by mistake. `busy()` / `notBusy()` in `static/app.js`, `#busyDialog` in
+  `static/index.html`, spinner in `static/style.css`. The delay itself is the AI call, not the link.
+
 ### Changed: record form explains the yellow "টেকনিশিয়ান" label only when it is shown (Nahid, 16 Dec)
 - The sentence "টেকনিশিয়ান = কেসে টেকনিশিয়ান বলেছেন (এখনো যাচাই হয়নি)" was always shown and
   read as confusing on a record without such fields. Now it appears only when at least one field
