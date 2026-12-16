@@ -525,8 +525,9 @@ _TOPIC_SCHEMA = {
     "additionalProperties": False,
 }
 
-# Used when the topic check is off or fails: a typed code like "E42", "e 42" or "E-42".
-_CODE = re.compile(r"(?<![A-Za-z])([Ee])\s*-?\s*(\d{1,3})(?!\d)")
+# Used when the topic check is off or fails: a typed code like "E42", "e 42" or "E-42". Not a
+# part of a longer name: an engine model "1104D-E44TAG" is not fault code E44.
+_CODE = re.compile(r"(?<![A-Za-z0-9-])([Ee])\s*-?\s*(\d{1,3})(?![\dA-Za-z])")
 
 
 def _code_in(text):

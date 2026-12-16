@@ -75,11 +75,14 @@ def _slug(text):
     return "-".join(re.findall(r"[a-z0-9]+", text.lower()))[:60]
 
 
-def _adopt_problem(case, state, problem_id, evidence):
+def _adopt_problem(case, state, problem_id, evidence, replace=False):
     """A known problem without a fault code (recognised by the quick check): start from its
-    saved tree, like a fault code. Returns the problem's name for the state note."""
+    saved tree, like a fault code. Returns the problem's name for the state note.
+    replace: the case has a fault entry whose fault has no saved tree yet; the problem's tree is
+    used instead (see handle_message)."""
     names = db.problem_names(modules.problem_prefix(module_of(case)))
-    if not problem_id or problem_id not in names or state["tree"] or state["concept_id"]:
+    if (not problem_id or problem_id not in names or state["tree"]
+            or (state["concept_id"] and not replace)):
         return None
     saved = db.active_tree(problem_id)
     if not saved:
@@ -88,6 +91,18 @@ def _adopt_problem(case, state, problem_id, evidence):
     state["tree"] = [dict(c, status="open") for c in saved["causes"]]
     evidence.append(("cause", f"Started from saved tree v{saved['version']} for problem '{names[problem_id]}'"))
     return names[problem_id]
+
+
+def _alarm_as_problem(case, code):
+    """Is this code handled like a problem without a code (saved under its name)? Yes when the
+    machine's fault lists do not have it and it is not a lift: a generator's lists come from its
+    part manuals (controller, AVR) and never cover every alarm, so an engine alarm named in words
+    ("Over Crank") must still get a saved tree (scan of 16 Dec: once a part manual matched, such
+    alarms lost it). A lift keeps "not in the list" (a misread E-code)."""
+    ids = manuals.case_ids(case)
+    if knowledge.find_fault(ids, code):
+        return False
+    return module_of(case) != modules.DEFAULT or not knowledge.fault_codes(ids)
 
 
 def _adopt_fault(case, state, code, evidence):
@@ -99,10 +114,11 @@ def _adopt_fault(case, state, code, evidence):
         return None
     state["fault_code"] = knowledge.normalize_code(code)
     entry = knowledge.find_fault(manuals.case_ids(case), code)
-    if not entry and not knowledge.fault_codes(manuals.case_ids(case)):
-        # No fault list for this machine at all (a generator without its controller's manual): an
-        # alarm named in words ("Low oil pressure") is treated as a problem, so it gets a saved
-        # tree and the next case of it starts the same way (gap found in the 15 Dec test).
+    if not entry and _alarm_as_problem(case, code):
+        # Not in this machine's fault lists (a generator without its controller's manual, or an
+        # alarm its lists do not have): an alarm named in words ("Low oil pressure") is treated as
+        # a problem, so it gets a saved tree and the next case of it starts the same way (gap
+        # found in the 15 Dec test).
         concept = modules.problem_prefix(module_of(case)) + _slug(code)
         saved = db.active_tree(concept)
         if saved and not state["tree"]:
@@ -209,7 +225,7 @@ def maintenance_lines(case):
     if not items:
         return []
     late = [i for i in items if i["status"] in ("overdue", "soon")]
-    never = sum(i["status"] == "never" for i in items)
+    never = sum(i["status"] in ("never", "unknown") for i in items)
     src = "; ".join(sorted({f"{i['schedule_title']} [{'client policy' if i['policy'] else 'maker'}, "
                             f"{'verified' if i['schedule_status'] == 'verified' else 'needs review'}]"
                             for i in items}))
@@ -218,7 +234,8 @@ def maintenance_lines(case):
               + (f", next at {i['next_hours']:g} h" if i["next_hours"] else "")
               + (f", by {i['next_date']}" if i["next_date"] else "") for i in late]
     if never:
-        lines.append(f"  No service recorded yet for {never} scheduled tasks.")
+        lines.append(f"  Not known when {never} scheduled tasks are due (no service, or no hour "
+                     "reading, recorded).")
     if not late and not never:
         lines.append("  Nothing overdue.")
     return lines
@@ -344,8 +361,8 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
         lines += history
     lines += part_manual_lines(case, state)
     if fault_entry and fault_entry.get("no_list"):
-        lines.append(f"Alarm or code {fault_entry['code']}: there is no fault list for this machine "
-                     "yet, so its meaning is not confirmed. Treat it as the problem: give problem_name "
+        lines.append(f"Alarm or code {fault_entry['code']}: not in the fault lists of this machine's "
+                     "manuals (or there are none yet), so its meaning is not confirmed. Treat it as the problem: give problem_name "
                      "(a short general English name) so its tree is saved; ask for a photo of the "
                      "alarm screen or the manual page only if the meaning matters.")
     elif fault_entry and fault_entry.get("missing"):
@@ -422,15 +439,18 @@ def final_asks(state, reply, lang=None):
     return [a for i, a in enumerate(opening, 1) if i not in done] + rest
 
 
-_CODE_MENTION = re.compile(r"(?<![A-Za-z0-9])E\s?-?(\d{1,3})(?![0-9])")
+# "E42" in the reply, not inside a longer name (engine model "1104D-E44TAG").
+_CODE_MENTION = re.compile(r"(?<![A-Za-z0-9-])E\s?-?(\d{1,3})(?![0-9A-Za-z])")
 
 
 def unknown_codes(equipment_id, state, reply):
     """Fault codes the reply names that are not in this controller's fault table (a misread or
     invented code: the safety rule says this machine's facts come only from its manual)."""
     valid = {knowledge.normalize_code(c["code"]) for c in knowledge.fault_codes(equipment_id)}
-    if not valid:
-        return []  # no fault list for this equipment: nothing to check against
+    if not any(re.fullmatch(r"E\d+", v) for v in valid):
+        # No "E.." code list for this equipment (none at all, or alarm names such as a generator
+        # controller's "Low Oil Pressure"): nothing to check "E.." mentions against.
+        return []
     reported = {knowledge.normalize_code(c) for c in (state["fault_code"], reply["fault_code"]) if c}
     text = " ".join([reply["say"]] + [a["text"] for a in final_asks(state, reply)])
     named = {f"E{int(m[1]):02d}" for m in _CODE_MENTION.finditer(text)}
@@ -529,7 +549,7 @@ def _apply(case, state, reply):
         if saved:
             state["tree_id"] = saved["id"]  # this problem already has its standard start
     elif (not state["concept_id"] and state["fault_code"]
-          and not knowledge.fault_codes(manuals.case_ids(case))
+          and _alarm_as_problem(case, state["fault_code"])
           and reply["workflow"] in modules.fault_workflows(module_of(case))):
         # A named alarm on a machine without a fault list: saved like a problem (see _adopt_fault).
         title = reply["problem_name"].strip() or state["fault_code"].title()
@@ -835,8 +855,16 @@ def handle_message(case, text, photo_blocks):
                  + (f" [{len(photo_blocks)} photo(s)]" if photo_blocks else ""))]
     fault_entry = _adopt_fault(case, state, code, evidence)
     # A known problem is also looked for when the code has no fault list entry (a named alarm).
-    problem = (_adopt_problem(case, state, problem_id, evidence)
-               if not code or (fault_entry or {}).get("no_list") else None)
+    if not code or (fault_entry or {}).get("no_list"):
+        problem = _adopt_problem(case, state, problem_id, evidence)
+    elif (mod != modules.DEFAULT and fault_entry and not fault_entry.get("missing")
+          and not state["tree"]):
+        # A part manual's alarm ("Low Oil Pressure" of a SmartGen controller) whose fault has no
+        # saved tree yet, that the quick check knows as a problem with one ("Low oil pressure
+        # shutdown"): start from that tree, so the same fault starts the same way on every make.
+        problem = _adopt_problem(case, state, problem_id, evidence, replace=True)
+    else:
+        problem = None
     msg = {"role": "user", "api_content": content, "display_text": text,
            "photo_count": len(photo_blocks)}
     return _ai_turn(case, state, history, [msg], fault_entry, evidence, problem), False

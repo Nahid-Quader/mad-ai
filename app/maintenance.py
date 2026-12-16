@@ -109,7 +109,8 @@ def _number(text):
 
 def due_list(module, unit, today=None):
     """Every task of the machine's schedules with its next due and status:
-    overdue / soon / ok / never (no service of it recorded yet: the due date is unknown)."""
+    overdue / soon / ok / never (no service of it recorded yet: the due date is unknown) /
+    unknown (done before, but the hour reading needed to count is missing)."""
     today = today or datetime.date.today()
     record = unit["record"]
     hours_now = _number((record.get("running_hours") or {}).get("value"))
@@ -143,17 +144,20 @@ def due_list(module, unit, today=None):
                     item["next_date"] = nd.isoformat()
                     left = (nd - today).days
                     states.append("overdue" if left <= 0 else "soon" if left <= SOON_DAYS else "ok")
-                # Whichever comes first: the worst of the two.
-                item["status"] = next((x for x in ("overdue", "soon", "ok") if x in states), "ok")
+                # Whichever comes first: the worst of the two. Nothing to count with (an hours-only
+                # task whose service, or the generator's record, has no hour reading): unknown, never
+                # "OK" (scan of 16 Dec: it showed OK forever).
+                item["status"] = next((x for x in ("overdue", "soon", "ok") if x in states), "unknown")
             out.append(item)
-    order = {"overdue": 0, "soon": 1, "never": 2, "ok": 3, "as_needed": 4}
+    order = {"overdue": 0, "soon": 1, "never": 2, "unknown": 3, "ok": 4, "as_needed": 5}
     return sorted(out, key=lambda x: (order[x["status"]], x["item"]))
 
 
 def summary(module, unit):
-    """Counts for a machine's card: {"overdue", "soon", "never", "tasks", "schedules"}."""
+    """Counts for a machine's card: {"overdue", "soon", "never", "unknown", "tasks", "schedules"}."""
     items = due_list(module, unit)
     return {"overdue": sum(i["status"] == "overdue" for i in items),
             "soon": sum(i["status"] == "soon" for i in items),
             "never": sum(i["status"] == "never" for i in items),
+            "unknown": sum(i["status"] == "unknown" for i in items),
             "tasks": len(items), "schedules": len({i["schedule"] for i in items})}

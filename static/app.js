@@ -349,7 +349,10 @@ $("unitClose").onclick = () => $("unitDialog").close();
 
 // ---------- Preventive maintenance of the chosen machine (M4) ----------
 const DUE_TEXT = { overdue: "⚠ সময় পার (Overdue)", soon: "শীঘ্রই (Due soon)", ok: "ঠিক আছে (OK)",
-                   never: "আগের সার্ভিসের রেকর্ড নেই (No service recorded)", as_needed: "যখন দরকার (When required)" };
+                   never: "আগের সার্ভিসের রেকর্ড নেই (No service recorded)", as_needed: "যখন দরকার (When required)",
+                   unknown: "অজানা: running hours লেখা নেই (Hours not recorded)" };
+// Today in the phone's own time zone (toISOString is UTC: before 6 am in Bangladesh it gave yesterday).
+const localDate = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const unitPath = () => `/api/units/${encodeURIComponent(state.module)}/${encodeURIComponent(state.unit)}`;
 
 function renderMaint(r) {
@@ -378,7 +381,7 @@ $("maintBtn").onclick = async () => {
   try {
     const r = await api(unitPath() + "/maintenance");
     $("maintId").textContent = state.unit;
-    $("maintDate").value = new Date().toISOString().slice(0, 10);
+    $("maintDate").value = localDate();
     $("maintHours").value = ""; $("maintParts").value = ""; $("maintNotes").value = "";
     renderMaint(r);
     $("maintDialog").showModal();

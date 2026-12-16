@@ -18,6 +18,34 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: four generator bugs found in the final scan (Nahid, 16 Dec: "final scan on any bug")
+Each one was reproduced in a throw-away database first, then fixed and tested again (whole
+generator case in test mode through the server, plus one real AI case).
+- **Product Number with "/"** (for example `HEMS/G/01`): the record form and the 🔧 maintenance
+  window answered "not found", because the server read the "/" as a new part of the address. The
+  three generator routes now take the whole number (`{unit_id:path}` in `app/main.py`).
+- **Engine model read as a fault code**: "1104D-E44TAG" was taken as fault code E44 (when the quick
+  topic check is off or fails), and the reply check could reject a reply that named the engine model
+  ("E44 is not a fault code"). The code patterns in `app/ai.py` (`_CODE`) and `app/engine.py`
+  (`_CODE_MENTION`) no longer match inside a longer name, and the "unknown E-code" check
+  (`engine.unknown_codes`) runs only where the fault list has E-codes (the lift), not on generator
+  alarm names.
+- **Alarms lost their saved tree once a part manual matched**: since the SmartGen, Stamford and AVR
+  fault lists were added, a generator with such a part in its record treated an alarm those lists do
+  not have ("Over Crank") as "not in this controller's list": no saved tree, so the next case of it
+  did not start the same way. New `engine._alarm_as_problem`: for every module except the lift, an
+  alarm not in the machine's lists is saved under its name like a problem (as before when there was
+  no list). And a part manual's alarm whose fault has no saved tree yet ("Low Oil Pressure Shutdown"
+  of a SmartGen) now starts from the matching known problem's tree when the quick check recognises it
+  ("Low oil pressure shutdown" starter tree), so the same fault starts the same way on every make.
+  Real AI test: the SmartGen case started from that tree and its first opening question. The lift is
+  unchanged (E42 test).
+- **Maintenance "OK" forever**: a service logged without the hour reading made an hours-only task
+  (for example "every 2000 h") show OK for ever. It now shows "অজানা: running hours লেখা নেই (Hours
+  not recorded)" (`maintenance.due_list` status `unknown`; the AI's note and `/admin/units` count it).
+- The service date in the 🔧 form is today's date on the phone; it was the UTC date (before 6 am
+  in Bangladesh it showed yesterday) (`static/app.js`).
+
 ### Added: five more generator manuals (Nahid, 16 Dec: "search the not searched documents")
 - Searched worldwide for the documents marked "not searched yet". Public copies from the maker, a
   dealer or a generator maker were added with `scripts/update_knowledge.py generator` (entries in

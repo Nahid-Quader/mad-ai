@@ -89,7 +89,8 @@ def unit_list(module: str, project: str = ""):
     return [dict(u, maintenance=maintenance.summary(module, u)) for u in db.list_units(module, project)]
 
 
-@app.get("/api/units/{module}/{unit_id}/maintenance", dependencies=[Depends(check_access)])
+# {unit_id:path}: a Product Number may contain "/" (HEMS/G/01); a plain {unit_id} gave "not found".
+@app.get("/api/units/{module}/{unit_id:path}/maintenance", dependencies=[Depends(check_access)])
 def unit_maintenance(module: str, unit_id: str):
     """M3: a machine's due list (from its schedules and service log) and its service history."""
     unit = db.get_unit(module, unit_id)
@@ -110,7 +111,7 @@ class ServiceIn(BaseModel):
     notes: str = ""
 
 
-@app.post("/api/units/{module}/{unit_id}/service", dependencies=[Depends(check_access)])
+@app.post("/api/units/{module}/{unit_id:path}/service", dependencies=[Depends(check_access)])
 def unit_service(module: str, unit_id: str, body: ServiceIn):
     """M2: log a service (tasks done, running hours, parts). The record's running hours follow."""
     unit = db.get_unit(module, unit_id)
@@ -131,7 +132,7 @@ def unit_service(module: str, unit_id: str, body: ServiceIn):
     return unit_maintenance(module, unit_id)
 
 
-@app.get("/api/units/{module}/{unit_id}", dependencies=[Depends(check_access)])
+@app.get("/api/units/{module}/{unit_id:path}", dependencies=[Depends(check_access)])
 def unit_get(module: str, unit_id: str):
     unit = db.get_unit(module, unit_id)
     if not unit:
@@ -834,7 +835,8 @@ def admin_units(code: str = "", module: str = "generator"):
                               for i in manuals.component_matches(module, u["record"]))
             maint = (f"<b style='color:#c62828'>{m['overdue']} overdue</b> · " if m["overdue"] else "") + \
                     (f"{m['soon']} due soon · " if m["soon"] else "") + \
-                    (f"{m['never']} never recorded" if m["schedules"] else "no schedule for this engine")
+                    (f"{m['never']} never recorded" + (f" · {m['unknown']} hours not recorded" if m["unknown"] else "")
+                     if m["schedules"] else "no schedule for this engine")
             trs += (f"<tr><td><b>{e(u['unit_id'])}</b><br>{e(u['name'])}</td><td>{u['cases']}</td>"
                     f"<td>{e(rec) or '<i>empty</i>'}</td><td>{e(parts) or '-'}</td><td>{maint}</td></tr>")
         blocks.append(f"<h2>{e(project)}</h2><table><tr><th>Product Number</th><th>Cases</th><th>Record</th>"
