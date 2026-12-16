@@ -387,6 +387,16 @@ def case_report(case_id: str):
     return {"html": report.case_report(_open_case(case_id))}
 
 
+@app.get("/report/{case_id}", response_class=HTMLResponse)
+def case_report_page(case_id: str, code: str = ""):
+    """The same report as a real page that the phone opens straight away in a new tab (Nahid,
+    16 Dec: on iPhone the old way, a blank tab filled in later, ended on the start screen). A page
+    link cannot send the access code header, so the code comes in the address."""
+    if config.ACCESS_CODE and not secrets.compare_digest(code, config.ACCESS_CODE):
+        raise HTTPException(401, "access code required")
+    return report.case_report(_open_case(case_id))
+
+
 # ---------- Manual pages for technicians: tap a reference to check the manual ----------
 
 @app.get("/api/manual/{equipment_id}/page", dependencies=[Depends(check_access)])

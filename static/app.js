@@ -951,13 +951,11 @@ function setupFeedbackForm() {
 }
 
 // G9: the printable case report, made by the server from the case record (no AI call).
-$("reportBtn").onclick = async () => {
-  const win = window.open("", "_blank");  // opened now, while the tap still counts (pop-up rules)
-  try {
-    const r = await api(`/api/cases/${state.caseId}/report`);
-    if (win) { win.document.open(); win.document.write(r.html); win.document.close(); }
-    else toast("Pop-up বন্ধ: ব্রাউজারে pop-up চালু করুন। (Allow pop-ups.)");
-  } catch (e) { if (win) win.close(); toast(e.message); }
+// Opened as a real page in a new tab, straight from the tap: on iPhone a blank tab filled in later
+// never got the report (the app tab pauses as soon as the new tab shows) and ended on the start screen.
+$("reportBtn").onclick = () => {
+  const url = `/report/${encodeURIComponent(state.caseId)}?code=${encodeURIComponent(state.code || "")}`;
+  if (!window.open(url, "_blank")) toast("Pop-up বন্ধ: ব্রাউজারে pop-up চালু করুন। (Allow pop-ups.)");
 };
 
 $("newCaseBtn").onclick = () => {

@@ -128,6 +128,8 @@ h1{{font-size:20px}} h2{{font-size:16px;border-bottom:1px solid #ccd;margin-top:
 table{{border-collapse:collapse;width:100%;font-size:14px}} th,td{{border:1px solid #d5dce3;padding:4px 6px;text-align:left;vertical-align:top}}
 th{{width:34%;background:#f4f6f8}} .small{{color:#6b7580;font-size:12px}} pre{{white-space:pre-wrap;font-family:inherit}}
 .noprint{{margin:8px 0}} @media print{{.noprint{{display:none}}}}</style></head><body>
-<p class="noprint"><button onclick="window.print()">🖨 Print / Save as PDF</button></p>
+<p class="noprint"><button onclick="window.print()">🖨 Print / Save as PDF</button>
+<button onclick="window.close()">✕ বন্ধ করুন (Close)</button></p>
+<p class="noprint small">PDF: Print → Save as PDF (Android), or Share → Print → Share → Save to Files (iPhone).</p>
 {"".join(parts)}</body></html>"""
 

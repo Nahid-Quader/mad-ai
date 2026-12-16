@@ -18,6 +18,13 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: "Case report / PDF" on iPhone ended on the start screen (Nahid's phone test, 16 Dec)
+- The button opened a blank tab and filled it in after asking the server; on iPhone the app tab
+  pauses as soon as the new tab shows, so the report never arrived. Now the report is a real page,
+  `GET /report/{case_id}?code=<access code>` (`app/main.py`; a link cannot send the code header),
+  opened straight from the tap (`static/app.js`). The page has Print / Save as PDF, a Close
+  button and a one-line PDF hint for Android and iPhone (`app/report.py`).
+
 ### Added: a "working" window while a case is finished (Nahid's phone test, 16 Dec)
 - After "Finish case" the AI writes the case summary (5-20 s); only a small grey "MAD AI ভাবছে…"
   showed, so the app looked frozen. Now a centred window with a spinner says "কেস শেষ হচ্ছে: MAD
