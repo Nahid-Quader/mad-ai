@@ -18,6 +18,11 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Changed: record form explains the yellow "টেকনিশিয়ান" label only when it is shown (Nahid, 16 Dec)
+- The sentence "টেকনিশিয়ান = কেসে টেকনিশিয়ান বলেছেন (এখনো যাচাই হয়নি)" was always shown and
+  read as confusing on a record without such fields. Now it appears only when at least one field
+  was filled from a case (`static/index.html` `#unitSrcKey`, `openUnitRecord` in `static/app.js`).
+
 ### Fixed: three problems from Nahid's phone test of a generator case (16 Dec)
 - **Reply failed with "undefined is not an object (r.messages.filter)".** The free test link
   (pinggy) put its own warning page in front of the phone browser's request, so the app got a web

@@ -320,6 +320,8 @@ async function openUnitRecord() {
         ${list ? `<datalist id="${list}">${f.options.map((o) => `<option value="${esc(o)}">`).join("")}</datalist>` : ""}</label>`);
     }
   }
+  // The key for the yellow label only when a field has it (Nahid, 16 Dec: confusing otherwise).
+  $("unitSrcKey").hidden = !Object.values(unit.record || {}).some((i) => i && i.source === "technician");
   $("unitDialog").showModal();
 }
 
