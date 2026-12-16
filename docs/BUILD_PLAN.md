@@ -132,8 +132,10 @@ The plan: **Tailscale Funnel** (free plan; still labelled beta by Tailscale).
       add a web app manifest and icon. Later, if wanted, a small Android app file (APK) that opens
       the fixed link, sent to technicians directly (Play Store listing costs 25 US dollars once).
 - [ ] Set a monthly spend limit in the Anthropic Console.
-- [x] (16 Dec) Tested on Nahid's computer (Linux). Then: the client's
-      Windows computer (not tested on Windows yet).
+- [x] (16 Dec) Tested on Nahid's computer (Linux).
+- [x] (16 Dec) Tested on Windows: the installer ran, the computer joined the account with the auth
+      key (no sign-in; Tailscale's own window asked to log in and could just be closed), and the
+      next start worked straight away. Still to do on the client's computer: "Disable key expiry".
 - [x] (16 Dec) New access code on every start; connected phones are asked for it and continue.
 
 What to accept for the prototype: the computer must stay on and online (off = app down for
