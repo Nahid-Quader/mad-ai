@@ -176,7 +176,7 @@ dialog.unitdlg .row button { margin-top: 0; }
 .langswitch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .langswitch button { background: #eef1f4; border: 1px solid #d5dce3; border-radius: 999px; padding: 4px 14px; font-size: 14px; margin: 0; width: auto; color: #1f2a35; }
 .langswitch button.on { background: #1565c0; border-color: #1565c0; color: #fff; }
-.langbtn { float: right; margin: -4px 0 4px; }
+.langbtn { display: block; width: auto; margin: -4px 0 6px auto; }  /* own line: the first message keeps its full width */
 
 /* Preventive maintenance (M4) */
 .due { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: #f4f6f8; font-size: 14px; }

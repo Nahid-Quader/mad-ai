@@ -20,11 +20,15 @@ function toast(msg) {
 }
 
 async function api(path, opts = {}) {
-  opts.headers = Object.assign({ "X-Access-Code": state.code }, opts.headers || {});
+  // X-Pinggy-No-Screen: a free test-link service puts its own warning page in front of browser
+  // requests (16 Dec: a reply came back as that page); the header skips it, other links ignore it.
+  opts.headers = Object.assign({ "X-Access-Code": state.code, "X-Pinggy-No-Screen": "1" }, opts.headers || {});
   const res = await fetch(path, opts);
   if (res.status === 401) { show("viewCode"); throw new Error("ভুল অ্যাক্সেস কোড"); }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || `Error ${res.status}`);
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && data.detail) || `Error ${res.status}`);
+  // Not our JSON (a page from the link service or the network): say so instead of breaking.
+  if (data === null) throw new Error("সংযোগে সমস্যা: উত্তর আসেনি (connection problem). পেজটি reload করে আবার চেষ্টা করুন।");
   return data;
 }
 

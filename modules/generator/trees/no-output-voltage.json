@@ -83,12 +83,24 @@
    ]
   },
   {
-   "text": "Output breaker কি ON অবস্থায় আছে, এবং কোনো trip flag বা alarm আছে কি?",
+   "text": "Output breaker কি ON অবস্থায় আছে?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_no",
+   "why": "Breaker open বা trip করলে load এ voltage যায় না।",
+   "cause_ids": [
+    "c2"
+   ]
+  },
+  {
+   "text": "Controller-এ কোনো trip flag বা alarm দেখাচ্ছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
    "why": "Breaker open বা trip করলে load এ voltage যায় না।",
    "cause_ids": [
     "c2"

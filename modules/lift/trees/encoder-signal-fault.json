@@ -113,7 +113,7 @@
    ]
   },
   {
-   "text": "Inspection mode-এ Car উপরে গেলে controller-এর pulse count বাড়ে কি? নিচে গেলে কমে কি?",
+   "text": "Inspection mode-এ car উপরে গেলে controller-এর pulse count বাড়ে এবং নিচে গেলে কমে কি?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",

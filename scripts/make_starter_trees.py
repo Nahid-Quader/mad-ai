@@ -49,6 +49,9 @@ The opening questions:
 them, written in simple Bangla in Bangla script (বাংলা অক্ষরে; never romanised Bangla such as \
 "ache ki"), with technical terms, part names and units in English. One question \
 or one test each, at most about 25 words, no explanation. Prefer Yes/No and numbers.
+- Never two questions in one (no "X আছে এবং Y দেখায় কি?", no two question marks): the app shows \
+Yes / No buttons, and "No" must have one clear meaning. A number question asks for one value. \
+Use text only when the answer really is a word or a message (then ask a Yes/No first if you can).
 - answer_type: yes_no, number (give unit; min and max only when generic), text, photo, test (a \
 component test with its PASS condition in the question), or done. call_if: always, if_yes, \
 if_no or if_outside. why: one short Bangla line. cause_ids: the causes the question is about.

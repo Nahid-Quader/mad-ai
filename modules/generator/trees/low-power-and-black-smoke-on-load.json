@@ -78,66 +78,78 @@
  ],
  "opening": [
   {
-   "text": "Generator-er load koto kW ba koto Amp cholche, ar set-er rating-er shathe milaye dekhun.",
+   "text": "Generator-এ এখন কত kW load চলছে? (Controller-এর display দেখুন)",
    "answer_type": "number",
    "unit": "kW",
    "min": "",
    "max": "",
    "call_if": "if_outside",
-   "why": "Overload hole kalo dhoa ar power kombe.",
+   "why": "Set-এর rating-এর চেয়ে বেশি load হলে কালো ধোঁয়া হয় আর power কমে।",
    "cause_ids": [
     "c1"
    ]
   },
   {
-   "text": "Load komale ba bondho korle dhoa ar power thik hoy ki?",
+   "text": "Load কমালে কি ধোঁয়া চলে যায় আর power ঠিক হয়?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_yes",
-   "why": "Thik hole overload ba load shomoshsha.",
+   "why": "ঠিক হলে সমস্যাটা overload বা load-এর দিকে।",
    "cause_ids": [
     "c1"
    ]
   },
   {
-   "text": "Air filter-er restriction indicator ki red/tripped, ba element ki moila, bhija ba blocked?",
+   "text": "Air filter-এর restriction indicator কি লাল (tripped), বা element কি ময়লা, ভেজা বা blocked?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_yes",
-   "why": "Air kom gele fuel purtay na, kalo dhoa hoy.",
+   "why": "Air কম গেলে fuel পুরো পোড়ে না, কালো ধোঁয়া হয়।",
    "cause_ids": [
     "c2"
    ]
   },
   {
-   "text": "Engine bondho kore, turbo theke manifold porjonto intake hose, clamp ar intercooler-e crack, loose ba oil/soot-er dag ache ki?",
+   "text": "Engine বন্ধ করে দেখুন: turbo থেকে manifold পর্যন্ত intake hose, clamp বা intercooler-এ crack, ঢিলা অংশ বা oil/soot-এর দাগ আছে কি?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_yes",
-   "why": "Charge-air leak hole boost kombe.",
+   "why": "Charge-air leak হলে boost কমে যায়।",
    "cause_ids": [
     "c3",
     "c4"
    ]
   },
   {
-   "text": "Full load-e boost pressure koto, ar exhaust temperature ki ek cylinder-e beshi?",
+   "text": "Full load-এ boost pressure কত?",
    "answer_type": "number",
    "unit": "bar",
    "min": "",
    "max": "",
    "call_if": "always",
-   "why": "Boost ar cylinder temperature theke turbo, air ba injector bojha jay.",
+   "why": "Boost দেখে turbo বা air-এর দিকের সমস্যা বোঝা যায়।",
    "cause_ids": [
-    "c4",
-    "c5",
-    "c6"
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "text": "Full load-এ কোনো একটি cylinder-এর exhaust temperature কি অন্যগুলোর চেয়ে অনেক বেশি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
+   "why": "এক cylinder বেশি গরম হলে সেই cylinder-এর injector সন্দেহ হয়।",
+   "cause_ids": [
+    "c6",
+    "c9"
    ]
   }
  ]

@@ -78,12 +78,12 @@
  ],
  "opening": [
   {
-   "text": "Breaker ট্রিপ করার পর breaker বা controller এ কোন trip indication বা alarm দেখাচ্ছে কি? (যেমন overload, short circuit, earth fault)",
-   "answer_type": "text",
+   "text": "Breaker trip হওয়ার পর breaker বা controller-এ কোনো trip indication বা alarm দেখাচ্ছে কি? (যেমন overload, short circuit, earth fault)",
+   "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
-   "call_if": "always",
+   "call_if": "if_yes",
    "why": "Trip এর ধরন থেকে কারণ দ্রুত আলাদা করা যায়।",
    "cause_ids": [
     "c1",
@@ -92,9 +92,9 @@
    ]
   },
   {
-   "text": "Load দেওয়ার আগে controller এ Voltage (V) এবং Frequency (Hz) কত দেখাচ্ছে?",
+   "text": "Load দেওয়ার আগে controller-এ Voltage কত দেখাচ্ছে?",
    "answer_type": "number",
-   "unit": "V, Hz",
+   "unit": "V",
    "min": "",
    "max": "",
    "call_if": "if_outside",
@@ -105,13 +105,26 @@
    ]
   },
   {
-   "text": "Trip হওয়ার ঠিক আগে প্রতি phase এর Current (A) কত ছিল, এবং তা breaker এর rating এর চেয়ে বেশি কি?",
+   "text": "Load দেওয়ার আগে controller-এ Frequency কত দেখাচ্ছে?",
+   "answer_type": "number",
+   "unit": "Hz",
+   "min": "",
+   "max": "",
+   "call_if": "if_outside",
+   "why": "Voltage বা speed ঠিক না থাকলে load এ current বেড়ে trip হতে পারে।",
+   "cause_ids": [
+    "c5",
+    "c6"
+   ]
+  },
+  {
+   "text": "Trip হওয়ার ঠিক আগে সবচেয়ে বেশি phase current কত ছিল?",
    "answer_type": "number",
    "unit": "A",
    "min": "",
    "max": "",
-   "call_if": "if_outside",
-   "why": "Real overload নাকি false trip তা বোঝা যায়।",
+   "call_if": "always",
+   "why": "Current breaker-এর rating-এর চেয়ে বেশি হলে আসল overload; কম হলে breaker বা তার setting দেখতে হবে।",
    "cause_ids": [
     "c1",
     "c7",

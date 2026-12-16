@@ -63,8 +63,10 @@ def _load_module_workflows(module_id):
 
 def load_starter_trees():
     """Starter trees (modules/<id>/trees/*.json, made by scripts/make_starter_trees.py and meant to
-    be checked by a person): each becomes version 1 of its fault's saved tree, only when that fault
-    has no tree yet, so a tree learned from real cases is never replaced. Returns the number added."""
+    be checked by a person): each becomes version 1 of its fault's saved tree when that fault has no
+    tree yet. A corrected starter file (16 Dec: double questions split) becomes the next version,
+    but only while the newest version is still the active starter: a tree learned from real cases,
+    or one switched off on /admin/trees, is never replaced. Returns the number added."""
     added = 0
     for module in modules.all_modules():
         folder = modules.MODULES_DIR / module["id"] / "trees"
@@ -72,7 +74,10 @@ def load_starter_trees():
             t = json.loads(f.read_text(encoding="utf-8"))
             concept = modules.concept_id(module["id"], t["concept"])
             if db.has_tree(concept):
-                continue
+                newest = db.newest_tree(concept)
+                if not (newest["source"] == "starter" and newest["active"]
+                        and (newest["causes"], newest["opening"]) != (t["causes"], t["opening"])):
+                    continue
             db.add_tree(concept, t.get("equipment_id", ""), "starter", t["causes"], t["opening"], None,
                         t["problem_name"], t.get("lang", "bn"))
             added += 1

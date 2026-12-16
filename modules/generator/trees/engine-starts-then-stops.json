@@ -71,26 +71,26 @@
  ],
  "opening": [
   {
-   "text": "Engine stop howar por controller-e kono alarm ba shutdown message dekhachhe ki? Thakle message ta likhun.",
-   "answer_type": "text",
+   "text": "Engine বন্ধ হওয়ার পর controller-এ কোনো alarm বা shutdown message দেখাচ্ছে কি?",
+   "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
-   "call_if": "always",
-   "why": "Alarm dekhe shutdown-er karon dhorte shubidha hoy.",
+   "call_if": "if_yes",
+   "why": "Alarm দেখলে shutdown-এর কারণ ধরা সহজ হয়।",
    "cause_ids": [
     "c1",
     "c6"
    ]
   },
   {
-   "text": "Engine koto second cholar por bondho hoy?",
+   "text": "Engine চালু হওয়ার কত second পরে বন্ধ হয়?",
    "answer_type": "number",
    "unit": "seconds",
    "min": "",
    "max": "",
    "call_if": "always",
-   "why": "Bondho howar somoy dekhe fuel, speed signal ba protection-er dike bojha jay.",
+   "why": "বন্ধ হওয়ার সময় দেখে fuel, speed signal বা protection-এর দিকটা বোঝা যায়।",
    "cause_ids": [
     "c2",
     "c4",
@@ -99,13 +99,13 @@
    ]
   },
   {
-   "text": "Fuel tank-e porjapto fuel ache ebong fuel filter porishkar ache ki? (Engine bondho obosthay dekhun)",
+   "text": "Fuel tank-এ পর্যাপ্ত fuel আছে কি?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_no",
-   "why": "Fuel kom ba filter bondho hole engine cholar por theme jay.",
+   "why": "Fuel কম হলে engine চালু হয়ে আবার থেমে যায়।",
    "cause_ids": [
     "c2",
     "c8",
@@ -113,26 +113,40 @@
    ]
   },
   {
-   "text": "Engine bondho thakle Battery voltage koto? Battery terminal tight ache ki dekhun.",
+   "text": "Engine বন্ধ রেখে দেখুন: fuel filter কি পরিষ্কার (বন্ধ বা ময়লা নয়)?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_no",
+   "why": "Filter বন্ধ হলে engine চালু হয়ে আবার থেমে যায়।",
+   "cause_ids": [
+    "c2",
+    "c8",
+    "c9"
+   ]
+  },
+  {
+   "text": "Engine বন্ধ অবস্থায় battery voltage কত?",
    "answer_type": "number",
    "unit": "V",
    "min": "",
    "max": "",
    "call_if": "if_outside",
-   "why": "Kom battery voltage-e controller reset hoye engine bondho hote pare.",
+   "why": "Battery voltage কম হলে controller reset হয়ে engine বন্ধ হতে পারে।",
    "cause_ids": [
     "c5",
     "c3"
    ]
   },
   {
-   "text": "Engine bondho obosthay oil level ebong coolant level thik ache ki?",
+   "text": "Engine বন্ধ অবস্থায় oil level ও coolant level দুটোই কি ঠিক আছে?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_no",
-   "why": "Oil ba coolant kom hole protection engine bondho kore dey.",
+   "why": "Oil বা coolant কম হলে protection engine বন্ধ করে দেয়।",
    "cause_ids": [
     "c6"
    ]

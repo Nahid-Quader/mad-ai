@@ -85,7 +85,7 @@
    ]
   },
   {
-   "text": "Lift বন্ধ করে lock-out করুন। হাত দিয়ে door পুরো travel এ সহজে চলে কি? কোথাও আটকায় না তো?",
+   "text": "Lift বন্ধ করে lock-out করুন। হাত দিয়ে door কি পুরো পথ কোথাও না আটকে সহজে চলে?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
@@ -97,7 +97,7 @@
    ]
   },
   {
-   "text": "Fault log এ subcode কত দেখাচ্ছে? Door fully open হলে monitor এ open limit signal পরিবর্তন হয় কি?",
+   "text": "Door পুরো খুললে monitor-এ open limit signal পরিবর্তন হয় কি?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",

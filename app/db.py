@@ -667,6 +667,13 @@ def has_tree(concept_id):
         return c.execute("SELECT 1 FROM trees WHERE concept_id = ? LIMIT 1", (concept_id,)).fetchone() is not None
 
 
+def newest_tree(concept_id):
+    """The newest saved tree version for a fault, active or switched off, or None."""
+    with connect() as c:
+        return _tree(c.execute("SELECT * FROM trees WHERE concept_id = ? ORDER BY version DESC LIMIT 1",
+                               (concept_id,)).fetchone())
+
+
 def active_tree(concept_id):
     """The newest active saved tree for a shared fault name, or None."""
     with connect() as c:

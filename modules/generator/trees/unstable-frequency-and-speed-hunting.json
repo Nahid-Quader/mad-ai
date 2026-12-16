@@ -71,8 +71,8 @@
  ],
  "opening": [
   {
-   "text": "Hunting কি no load এও হয়, নাকি শুধু load দিলে হয়?",
-   "answer_type": "text",
+   "text": "Load ছাড়া (no load) চালালেও কি hunting হয়?",
+   "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
@@ -99,12 +99,24 @@
    ]
   },
   {
-   "text": "Fuel tank-এ পর্যাপ্ত fuel আছে এবং filter বা clear hose-এ air bubble নেই, তাই কি?",
+   "text": "Fuel tank-এ পর্যাপ্ত fuel আছে কি?",
    "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
    "call_if": "if_no",
+   "why": "Fuel কম বা air থাকলে speed hunting করে।",
+   "cause_ids": [
+    "c1"
+   ]
+  },
+  {
+   "text": "Fuel filter বা clear hose-এ air bubble দেখা যাচ্ছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
    "why": "Fuel কম বা air থাকলে speed hunting করে।",
    "cause_ids": [
     "c1"

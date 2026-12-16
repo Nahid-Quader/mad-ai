@@ -71,12 +71,25 @@
  ],
  "opening": [
   {
-   "text": "Start চাপলে controller display চালু থাকে এবং কোনো alarm বা Emergency Stop message দেখায় কি?",
-   "answer_type": "text",
+   "text": "Start চাপলে controller-এর display কি জ্বলে?",
+   "answer_type": "yes_no",
    "unit": "",
    "min": "",
    "max": "",
-   "call_if": "always",
+   "call_if": "if_no",
+   "why": "Display না জ্বললে controller-এ power নেই; আগে power supply দেখতে হবে।",
+   "cause_ids": [
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "text": "Display-তে কোনো alarm বা Emergency Stop message দেখাচ্ছে কি?",
+   "answer_type": "yes_no",
+   "unit": "",
+   "min": "",
+   "max": "",
+   "call_if": "if_yes",
    "why": "Alarm বা Emergency Stop থাকলে start command যায় না।",
    "cause_ids": [
     "c4",

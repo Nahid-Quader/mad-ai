@@ -18,6 +18,27 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: three problems from Nahid's phone test of a generator case (16 Dec)
+- **Reply failed with "undefined is not an object (r.messages.filter)".** The free test link
+  (pinggy) put its own warning page in front of the phone browser's request, so the app got a web
+  page instead of its answer (nothing was saved, no AI call). `api()` in `static/app.js` now sends
+  `X-Pinggy-No-Screen` (skips that page; other links ignore it) and, whenever an answer is not the
+  app's own JSON, shows "সংযোগে সমস্যা ... reload" instead of breaking.
+- **Some questions had no Yes / No buttons.** Starter trees had double questions saved as text
+  (generator "engine does not crank": "display চালু থাকে এবং কোনো alarm ... দেখায় কি?"); the
+  technician typed "na" and the AI could not tell which half it answered. Split into single
+  Yes / No or number questions: generator engine-does-not-crank, breaker-trips-when-load-is-applied
+  (voltage and frequency now two number questions), no-output-voltage, unstable-frequency;
+  lift door-fails-to-open-fully, encoder-signal-fault. Two generator trees were in romanised Bangla
+  (engine-starts-then-stops, low-power-and-black-smoke-on-load): rewritten in Bangla script.
+  `scripts/make_starter_trees.py`: new rule "never two questions in one".
+- Corrected starter files reach existing databases: `knowledge.load_starter_trees` adds a changed
+  starter file as the next tree version, only while the newest version is still the active starter
+  (never over a tree learned from cases or switched off). `db.newest_tree`. Checked on a copy of the
+  real database: 8 trees updated, a second start changes nothing.
+- **"Answer in English?" squeezed the first message.** The link floated beside it; now it has its
+  own line and the message keeps its full width (`static/style.css`).
+
 ### Fixed: projects and history only of the chosen machine type (Nahid's phone test, 16 Dec)
 - With Generator chosen, the start screen suggested lift projects, said "earlier cases in this
   project" counting lift cases, and the 🕘 history listed lift cases too. Now each type has its own
