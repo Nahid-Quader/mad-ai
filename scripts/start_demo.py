@@ -219,8 +219,9 @@ def ts_download_linux():
     return folder
 
 
-def ts_install_windows():
-    """Windows: ask once, then run Tailscale's official installer (signature checked)."""
+def ts_install_windows(has_key=False):
+    """Windows: ask once, then run Tailscale's official installer (signature checked). has_key:
+    .env has a Tailscale auth key, so nobody signs in (the script joins the account itself)."""
     say("For a PERMANENT phone link MAD AI uses Tailscale (free). Install it now? [Y/n]",
         "স্থায়ী লিংকের জন্য Tailscale (ফ্রি) লাগবে। এখন ইনস্টল করবেন? [Y/n]")
     if input("> ").strip().lower().startswith("n"):
@@ -241,6 +242,21 @@ def ts_install_windows():
         "Tailscale ইনস্টলার খুলছে: Install চাপুন (Windows জিজ্ঞেস করলে Yes)।")
     subprocess.run([str(exe)])
     exe.unlink(missing_ok=True)
+    # Tailscale's own app opens after its installer and asks to log in. With the auth key nobody
+    # has to (tested 16 Dec): say so, and wait until that window is closed.
+    if has_key:
+        say("Tailscale's own window may open and ask you to log in. You do NOT need to log in: close "
+            "that window. Then type Y here and press Enter.",
+            "Tailscale-এর নিজের উইন্ডো খুলে লগইন করতে বলতে পারে। লগইন করার দরকার নেই: উইন্ডোটি বন্ধ করুন। "
+            "তারপর এখানে Y লিখে Enter চাপুন।")
+    else:
+        say("Tailscale's own window may open: close it. MAD AI opens the sign-in page itself next. "
+            "Then type Y here and press Enter.",
+            "Tailscale-এর নিজের উইন্ডো খুললে বন্ধ করুন। লগইনের পেজ MAD AI নিজেই পরে খুলবে। "
+            "তারপর এখানে Y লিখে Enter চাপুন।")
+    while not input("> ").strip().lower() in ("y", "yes", ""):
+        say("Type Y and press Enter when the Tailscale window is closed.",
+            "Tailscale উইন্ডো বন্ধ হলে Y লিখে Enter চাপুন।")
     return find_windows_tailscale()
 
 
@@ -251,12 +267,12 @@ def find_windows_tailscale():
     return None
 
 
-def ts_command(processes):
+def ts_command(processes, has_key=False):
     """The tailscale command to use, starting our own copy of its service on Linux when the
     computer has none. Adds started background programs to processes. None = not available."""
     system = platform.system()
     if system == "Windows":
-        exe = find_windows_tailscale() or ts_install_windows()
+        exe = find_windows_tailscale() or ts_install_windows(has_key)
         if not exe:
             return None
         for _ in range(30):  # a fresh install needs a moment before its service answers
@@ -341,7 +357,7 @@ def ts_funnel_allowed(cmd):
 
 def start_tailscale(port, processes, settings):
     """The permanent link: Tailscale Funnel to this computer's MAD AI. Returns the link."""
-    cmd = ts_command(processes)
+    cmd = ts_command(processes, bool((settings.get("TAILSCALE_AUTHKEY") or "").strip()))
     if not cmd:
         return None
     ts_login(cmd, (settings.get("TAILSCALE_AUTHKEY") or "").strip(),

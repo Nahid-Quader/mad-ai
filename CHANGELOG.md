@@ -18,6 +18,14 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Changed: first start on Windows says "no need to log in to Tailscale" (Nahid, 16 Dec)
+- After Tailscale's installer, Tailscale's own app opens and asks to log in. With the auth key in
+  the client package nobody has to (tested on Windows 16 Dec). `scripts/start_demo.py`
+  (`ts_install_windows`) now says so in English and Bangla: close that window, then type Y and
+  press Enter; the script waits for that before it joins the account itself. Without an auth key it
+  says the sign-in page opens next. The client guide (`docs/client-guide/index.html`) step says the
+  same.
+
 ### Fixed: four generator bugs found in the final scan (Nahid, 16 Dec: "final scan on any bug")
 Each one was reproduced in a throw-away database first, then fixed and tested again (whole
 generator case in test mode through the server, plus one real AI case).
