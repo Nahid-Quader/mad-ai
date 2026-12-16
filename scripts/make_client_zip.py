@@ -39,6 +39,15 @@ def main():
     env = (ROOT / ".env.example").read_text(encoding="utf-8")
     env = re.sub(r"(?m)^ANTHROPIC_API_KEY=.*$", f"ANTHROPIC_API_KEY={key}", env)
     env = re.sub(r"(?m)^MOCK_AI=.*$", "MOCK_AI=0", env)
+    # Optional: the client's computer joins our Tailscale account by itself (no sign-in there).
+    ts_key = getpass.getpass("Tailscale auth key for the client's computer (hidden; Enter = the client "
+                             "signs in himself): ").strip()
+    if ts_key:
+        if not ts_key.startswith("tskey-"):
+            sys.exit("That does not look like a Tailscale auth key (it starts with tskey-). Nothing written.")
+        name = input("Name for the client's computer in the link [mad-ai-client]: ").strip() or "mad-ai-client"
+        env = re.sub(r"(?m)^TAILSCALE_AUTHKEY=.*$", f"TAILSCALE_AUTHKEY={ts_key}", env)
+        env = re.sub(r"(?m)^TAILSCALE_NAME=.*$", f"TAILSCALE_NAME={name}", env)
 
     files = sorted(p for p in ROOT.rglob("*") if p.is_file() and wanted(p))
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
@@ -49,7 +58,8 @@ def main():
         z.write(ROOT / "docs" / "client-guide" / "index.html", "mad-ai/HOW_TO_USE.html")
     size = OUT.stat().st_size / 1_000_000
     print(f"Done: {OUT} ({len(files) + 1} files, {size:.0f} MB).")
-    print("It contains the client's API key: send it privately.")
+    print("It contains the client's API key" + (" and a Tailscale auth key" if ts_key else "")
+          + ": send it privately.")
 
 
 if __name__ == "__main__":

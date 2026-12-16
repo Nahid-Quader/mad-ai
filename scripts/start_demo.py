@@ -6,13 +6,21 @@ Started by START_DEMO.bat (Windows: double-click it). What it does:
    scripts/make_client_zip.py already has it), and makes an ACCESS_CODE and ADMIN_CODE if empty
    (the link is public, so the code stops strangers from using the API credit).
 3. Starts the app on this laptop only (127.0.0.1:8000).
-4. Starts a Cloudflare Quick Tunnel: a free https link such as https://xyz.trycloudflare.com
-   that works on any phone, on Wi-Fi or mobile data. No Cloudflare account needed. The
-   cloudflared program is downloaded once into tools/ from Cloudflare's GitHub releases.
-5. Opens a page with the link, a QR code to scan and the access code.
-Closing the window stops everything. The link changes every time it starts.
+4. The phone link. Normally the PERMANENT link from Tailscale Funnel (free): an https address
+   such as https://mad-ai.tail1a2b3.ts.net that stays the same on every start, so phones and the
+   installed phone app keep working. First start only: Tailscale is installed (Windows: the
+   official installer, Windows asks for permission; Linux: a copy in tools/ that needs no admin
+   rights), the owner signs in once with a free Tailscale account, and switches Funnel on once
+   (both pages open in the browser). Backup, used only when Tailscale cannot be used or
+   DEMO_LINK=cloudflare is set in .env: a Cloudflare Quick Tunnel (no account; the link changes on
+   every start; cloudflared is downloaded once into tools/).
+5. A NEW access code on every start (Nahid, 16 Dec): phones that were connected are asked for
+   the new code and then continue where they were.
+6. Opens a page with the link, a QR code to scan and the access code.
+Closing the window stops everything.
 """
 
+import json
 import os
 import platform
 import re
@@ -102,9 +110,10 @@ def check_settings():
             stop("That does not look like a Anthropic API key (it starts with sk-ant-).",
                  "এটি Anthropic API key নয় (key শুরু হয় sk-ant- দিয়ে)।")
         set_env_value(env, "ANTHROPIC_API_KEY", key)
-    # The link is public, so technicians need a code; made automatically if not chosen.
-    if not (values.get("ACCESS_CODE") or "").strip():
-        set_env_value(env, "ACCESS_CODE", str(secrets.randbelow(900000) + 100000))
+    # The link is public, so technicians need a code: a new one on every start (Nahid, 16 Dec),
+    # so a code that was passed around stops working when the app is started again.
+    set_env_value(env, "ACCESS_CODE", str(secrets.randbelow(900000) + 100000))
+    os.environ.pop("ACCESS_CODE", None)  # the app must read the new code from .env
     if not (values.get("ADMIN_CODE") or "").strip():
         set_env_value(env, "ADMIN_CODE", secrets.token_hex(4))
     values = dotenv_values(env)
@@ -158,6 +167,255 @@ def make_desktop_shortcut():
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True)
 
 
+# ---------- 3b. Tailscale Funnel: the permanent link ----------
+
+TS_STATE = ROOT / "data" / "tailscale"   # our own Tailscale's login (Linux copy only); never in git
+
+
+def ts_run(cmd, *args, timeout=30):
+    return subprocess.run(cmd + list(args), capture_output=True, text=True, timeout=timeout,
+                          encoding="utf-8", errors="replace")
+
+
+def ts_status(cmd):
+    """Tailscale's state as a dict ({} when its service does not answer)."""
+    try:
+        r = ts_run(cmd, "status", "--json")
+        return json.loads(r.stdout) if r.stdout.strip().startswith("{") else {}
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return {}
+
+
+def ts_download_linux():
+    """Linux: Tailscale's official static programs into tools/tailscale (checked with the
+    published checksum). Runs as this user, no admin rights."""
+    import hashlib
+    folder = TOOLS / "tailscale"
+    if (folder / "tailscale").exists() and (folder / "tailscaled").exists():
+        return folder
+    arch = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}.get(
+        platform.machine().lower())
+    if not arch:
+        raise RuntimeError(f"no Tailscale download for {platform.machine()}")
+    say("Downloading Tailscale (first time, about 30 MB)...", "Tailscale নামানো হচ্ছে (প্রথমবার)...")
+    base = "https://pkgs.tailscale.com/stable/"
+    with urllib.request.urlopen(base + "?mode=json", timeout=30) as r:
+        name = json.load(r)["Tarballs"][arch]
+    TOOLS.mkdir(exist_ok=True)
+    tgz = TOOLS / name
+    urllib.request.urlretrieve(base + name, tgz)
+    with urllib.request.urlopen(base + name + ".sha256", timeout=30) as r:
+        want = r.read().decode().split()[0]
+    if hashlib.sha256(tgz.read_bytes()).hexdigest() != want:
+        tgz.unlink()
+        raise RuntimeError("Tailscale download is damaged (checksum)")
+    folder.mkdir(exist_ok=True)
+    with tarfile.open(tgz) as t:
+        for m in t.getmembers():
+            if m.name.endswith(("/tailscale", "/tailscaled")):
+                m.name = Path(m.name).name
+                t.extract(m, folder, filter="data")
+    tgz.unlink()
+    return folder
+
+
+def ts_install_windows():
+    """Windows: ask once, then run Tailscale's official installer (signature checked)."""
+    say("For a PERMANENT phone link MAD AI uses Tailscale (free). Install it now? [Y/n]",
+        "স্থায়ী লিংকের জন্য Tailscale (ফ্রি) লাগবে। এখন ইনস্টল করবেন? [Y/n]")
+    if input("> ").strip().lower().startswith("n"):
+        set_env_value(ROOT / ".env", "DEMO_LINK", "cloudflare")  # do not ask again
+        return None
+    with urllib.request.urlopen("https://pkgs.tailscale.com/stable/?mode=json", timeout=30) as r:
+        name = json.load(r)["Exes"][0]
+    exe = Path(os.environ.get("TEMP", str(TOOLS))) / name
+    say("Downloading Tailscale...", "Tailscale নামানো হচ্ছে...")
+    urllib.request.urlretrieve("https://pkgs.tailscale.com/stable/" + name, exe)
+    check = subprocess.run(["powershell", "-NoProfile", "-Command",
+                            f"(Get-AuthenticodeSignature '{exe}').SignerCertificate.Subject"],
+                           capture_output=True, text=True)
+    if "Tailscale" not in check.stdout:
+        exe.unlink()
+        raise RuntimeError("the Tailscale installer is not signed by Tailscale")
+    say("The Tailscale installer opens now: click Install (and Yes when Windows asks).",
+        "Tailscale ইনস্টলার খুলছে: Install চাপুন (Windows জিজ্ঞেস করলে Yes)।")
+    subprocess.run([str(exe)])
+    exe.unlink(missing_ok=True)
+    return find_windows_tailscale()
+
+
+def find_windows_tailscale():
+    for c in (shutil.which("tailscale"), os.path.expandvars(r"%ProgramFiles%\Tailscale\tailscale.exe")):
+        if c and Path(c).exists():
+            return c
+    return None
+
+
+def ts_command(processes):
+    """The tailscale command to use, starting our own copy of its service on Linux when the
+    computer has none. Adds started background programs to processes. None = not available."""
+    system = platform.system()
+    if system == "Windows":
+        exe = find_windows_tailscale() or ts_install_windows()
+        if not exe:
+            return None
+        for _ in range(30):  # a fresh install needs a moment before its service answers
+            if ts_status([exe]):
+                return [exe]
+            time.sleep(1)
+        return [exe]
+    if system == "Darwin":  # the Tailscale app from the App Store / tailscale.com
+        exe = shutil.which("tailscale") or "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+        return [exe] if Path(exe).exists() else None
+    # Linux: the computer's own Tailscale if its service runs, else our copy as this user.
+    if shutil.which("tailscale") and ts_status(["tailscale"]):
+        return ["tailscale"]
+    folder = ts_download_linux()
+    TS_STATE.mkdir(parents=True, exist_ok=True)
+    sock = TS_STATE / "tailscaled.sock"
+    log = open(TS_STATE / "tailscaled.log", "a")
+    processes.append(subprocess.Popen(
+        [str(folder / "tailscaled"), "--tun=userspace-networking", f"--statedir={TS_STATE}",
+         f"--socket={sock}"], stdout=log, stderr=log))
+    cmd = [str(folder / "tailscale"), f"--socket={sock}"]
+    for _ in range(30):
+        if ts_status(cmd):
+            return cmd
+        time.sleep(1)
+    raise RuntimeError("Tailscale's service did not start (see data/tailscale/tailscaled.log)")
+
+
+def read_lines(proc, on_line):
+    """Read a program's output in the background (or it blocks when the pipe fills up)."""
+    def loop():
+        for line in proc.stdout:
+            on_line(line)
+    threading.Thread(target=loop, daemon=True).start()
+
+
+def ts_login(cmd, authkey="", name="mad-ai"):
+    """First start only: join a Tailscale account, with the auth key from .env when there is one
+    (no browser), else by signing in in the browser."""
+    for _ in range(20):  # a just-started service says "NoState" / "Starting" for a few seconds
+        state = ts_status(cmd).get("BackendState")
+        if state == "Running":
+            return
+        if state in ("NeedsLogin", "NeedsMachineAuth", "Stopped"):
+            break
+        time.sleep(1)
+    if authkey:
+        say("Joining the MAD AI Tailscale account (first time only)...",
+            "Tailscale অ্যাকাউন্টে যুক্ত হচ্ছে (শুধু প্রথমবার)...")
+        r = ts_run(cmd, "up", f"--authkey={authkey}", f"--hostname={name}", timeout=120)
+        if ts_status(cmd).get("BackendState") == "Running":
+            return
+        raise RuntimeError("the Tailscale auth key did not work (used or expired?): "
+                           + (r.stderr or r.stdout).strip()[:200])
+    say("Sign in to Tailscale in the browser that opens now (free account; only the first time).",
+        "যে ব্রাউজার খুলবে সেখানে Tailscale-এ লগইন করুন (ফ্রি অ্যাকাউন্ট; শুধু প্রথমবার)।")
+    up = subprocess.Popen(cmd + ["up", f"--hostname={name}"], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    opened = set()
+
+    def on_line(line):
+        m = re.search(r"https://login\.tailscale\.com/\S+", line)
+        if m and m.group(0) not in opened:
+            opened.add(m.group(0))
+            say("Login page: " + m.group(0))
+            webbrowser.open(m.group(0))
+    read_lines(up, on_line)
+    deadline = time.time() + 600
+    while time.time() < deadline and ts_status(cmd).get("BackendState") != "Running":
+        time.sleep(2)
+    if up.poll() is None:
+        up.terminate()
+    if ts_status(cmd).get("BackendState") != "Running":
+        raise RuntimeError("Tailscale sign-in was not finished")
+
+
+def ts_funnel_allowed(cmd):
+    """Has this machine got permission for Funnel (switched on once in the browser)?"""
+    caps = (ts_status(cmd).get("Self") or {}).get("CapMap") or {}
+    return "funnel" in caps or any("funnel-ports" in c for c in caps)
+
+
+def start_tailscale(port, processes, settings):
+    """The permanent link: Tailscale Funnel to this computer's MAD AI. Returns the link."""
+    cmd = ts_command(processes)
+    if not cmd:
+        return None
+    ts_login(cmd, (settings.get("TAILSCALE_AUTHKEY") or "").strip(),
+             (settings.get("TAILSCALE_NAME") or "mad-ai").strip() or "mad-ai")
+    found, opened = {}, set()
+
+    def on_line(line):
+        m = re.search(r"https://login\.tailscale\.com/f/\S+", line)  # Funnel not switched on yet
+        if m and m.group(0) not in opened:
+            opened.add(m.group(0))
+            say("Switch on Funnel (one click, only the first time) in the browser page that opens:\n"
+                + m.group(0), "ব্রাউজারে Funnel চালু করুন (একবার ক্লিক, শুধু প্রথমবার)।")
+            webbrowser.open(m.group(0))
+        m = re.search(r"https://[a-z0-9.-]+\.ts\.net", line)
+        if m:
+            found["link"] = m.group(0)
+
+    def run_funnel():
+        f = subprocess.Popen(cmd + ["funnel", str(port)], stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        processes.append(f)
+        read_lines(f, on_line)
+        return f
+
+    funnel = run_funnel()
+    started = time.time()
+    deadline = started + 600  # includes switching Funnel on in the browser
+    while "link" not in found and time.time() < deadline:
+        time.sleep(1)
+        # The command prints its address only to a terminal (16 Dec: nothing in a pipe): once it
+        # has run for a few seconds with permission, the address is this machine's own name.
+        if time.time() - started > 5 and funnel.poll() is None and ts_funnel_allowed(cmd):
+            name = ((ts_status(cmd).get("Self") or {}).get("DNSName") or "").rstrip(".")
+            if name:
+                found["link"] = "https://" + name
+                break
+        # Seen 16 Dec: after Funnel was switched on in the browser the waiting command did not
+        # notice. Once the permission is there, start the command again.
+        if opened and ts_funnel_allowed(cmd) and "link" not in found:
+            time.sleep(3)
+            if "link" in found:
+                break
+            funnel.terminate()
+            processes.remove(funnel)
+            opened.clear()
+            funnel = run_funnel()
+            started = time.time()
+        if funnel.poll() is not None and "link" not in found:
+            break
+    if "link" not in found:
+        raise RuntimeError("Tailscale Funnel did not start")
+    return found["link"]
+
+
+def start_cloudflare(port, processes):
+    """The backup link: a Cloudflare Quick Tunnel (changes on every start). Returns the link."""
+    cloudflared = get_cloudflared()
+    tunnel = subprocess.Popen([cloudflared, "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{port}"],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                              encoding="utf-8", errors="replace")
+    processes.append(tunnel)
+    found = {}
+
+    def on_line(line):
+        m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+        if m and "link" not in found:
+            found["link"] = m.group(0)
+    read_lines(tunnel, on_line)
+    deadline = time.time() + 90
+    while "link" not in found and time.time() < deadline and tunnel.poll() is None:
+        time.sleep(0.5)
+    return found.get("link")
+
+
 # ---------- 4. keep the laptop awake while the demo runs ----------
 
 def keep_awake():
@@ -170,7 +428,7 @@ def keep_awake():
 
 # ---------- 5. the page with the link and QR code ----------
 
-def write_link_page(link, access_code, admin_code):
+def write_link_page(link, access_code, admin_code, permanent=False):
     import html
     import qrcode
     import qrcode.image.svg
@@ -193,7 +451,7 @@ ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
 <p class="link">{e(link)}</p>
 <p>অ্যাক্সেস কোড (Access code): <span class="code">{e(access_code)}</span></p>
 <ul><li>এই ল্যাপটপ চালু ও ইন্টারনেটে যুক্ত রাখুন। কালো (MAD AI) জানালা বন্ধ করলে অ্যাপ বন্ধ হয়ে যাবে।</li>
-<li>প্রতিবার চালু করলে নতুন লিংক ও QR কোড হয়। টেকনিশিয়ানদের নতুনটি পাঠান।</li>
+<li>{"লিংক ও QR কোড স্থায়ী: প্রতিবার একই থাকে। শুধু অ্যাক্সেস কোড প্রতিবার নতুন হয়; টেকনিশিয়ানদের নতুন কোডটি পাঠান।" if permanent else "প্রতিবার চালু করলে নতুন লিংক, QR কোড ও অ্যাক্সেস কোড হয়। টেকনিশিয়ানদের নতুনগুলো পাঠান।"}</li>
 <li><a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(LOCAL)}/admin/export.zip?code={e(admin_code)}">📦 ডেটা এক্সপোর্ট করুন (Export data)</a> এক ফাইলে সব কেস ও মতামত; ফাইলটি MAD AI টিমকে পাঠান।</li>
 <li>কেস ও মতামত দেখতে (শুধু এই ল্যাপটপে): <a style="color:#fff" href="{e(LOCAL)}/admin?code={e(admin_code)}">{e(LOCAL)}/admin?code={e(admin_code)}</a></li></ul></main></html>
 """, encoding="utf-8")
@@ -203,6 +461,8 @@ ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
 def port_free(port):
     """True when nothing on this laptop holds the port (another program, or a stuck old one)."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        if os.name != "nt":  # as the server does: connections of a just-stopped run do not block it
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind(("127.0.0.1", port))
             return True
@@ -224,7 +484,6 @@ def main():
     ensure_venv()
     os.chdir(ROOT)
     settings = check_settings()
-    cloudflared = get_cloudflared()
 
     global PORT, LOCAL
     if reachable(LOCAL, 2):
@@ -243,7 +502,7 @@ def main():
     say("Starting MAD AI...", "MAD AI চালু হচ্ছে...")
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app",
                                "--host", "127.0.0.1", "--port", str(PORT), "--log-level", "warning"])
-    tunnel = None
+    processes = [server]  # everything started here; all stopped when this window closes
     try:
         for _ in range(60):
             if reachable(LOCAL, 2) or server.poll() is not None:
@@ -252,45 +511,47 @@ def main():
         if server.poll() is not None or not reachable(LOCAL, 2):
             stop("The app did not start (see the messages above).", "অ্যাপ চালু হয়নি।")
 
-        say("Opening the secure link (up to a minute)...", "নিরাপদ লিংক তৈরি হচ্ছে (এক মিনিট পর্যন্ত)...")
-        tunnel = subprocess.Popen([cloudflared, "tunnel", "--no-autoupdate", "--url", LOCAL],
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                  encoding="utf-8", errors="replace")
-        found = {}
-
-        def read_output():  # keep reading, or cloudflared blocks when the pipe fills up
-            for line in tunnel.stdout:
-                m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
-                if m and "link" not in found:
-                    found["link"] = m.group(0)
-        threading.Thread(target=read_output, daemon=True).start()
-
-        deadline = time.time() + 90
-        while "link" not in found and time.time() < deadline and tunnel.poll() is None:
-            time.sleep(0.5)
-        link = found.get("link")
+        say("Opening the phone link (up to a minute)...", "ফোনের লিংক তৈরি হচ্ছে (এক মিনিট পর্যন্ত)...")
+        link, permanent = None, False
+        if (settings.get("DEMO_LINK") or "tailscale").strip().lower() != "cloudflare":
+            try:
+                link = start_tailscale(PORT, processes, settings)
+                permanent = bool(link)
+            except Exception as e:  # any Tailscale problem: the backup link still lets phones in
+                say(f"The permanent link (Tailscale) did not work: {e}",
+                    "স্থায়ী লিংক (Tailscale) কাজ করেনি।")
+        if not link:
+            say("Using a temporary Cloudflare link instead (it changes on every start).",
+                "এর বদলে অস্থায়ী Cloudflare লিংক (প্রতিবার বদলায়)।")
+            link = start_cloudflare(PORT, processes)
         if not link:
             stop("Could not create the link. Check the internet, then start again.",
                  "লিংক তৈরি হয়নি। ইন্টারনেট দেখে আবার চালু করুন।")
-        while time.time() < deadline and not reachable(link):  # new links take a few seconds
-            time.sleep(2)
+        # Only say "ready" when the link really answers (16 Dec: a Cloudflare link said ready but
+        # was never published). A brand-new Tailscale link can take a few minutes the first time.
+        deadline = time.time() + (120 if permanent else 90)
+        while time.time() < deadline and not reachable(link):
+            time.sleep(3)
+        works = reachable(link)
 
         keep_awake()
         make_desktop_shortcut()
-        page = write_link_page(link, settings.get("ACCESS_CODE", ""), settings.get("ADMIN_CODE", ""))
+        code = settings.get("ACCESS_CODE", "")
+        page = write_link_page(link, code, settings.get("ADMIN_CODE", ""), permanent)
         webbrowser.open(page.as_uri())
-        say("=" * 60 + f"\nMAD AI is ready. Phone link:\n\n    {link}\n\n"
-            f"Access code: {settings.get('ACCESS_CODE')}\n"
-            "Keep this window open. Close it to stop MAD AI.\n" + "=" * 60,
+        say("=" * 60 + f"\nMAD AI is ready. Phone link ({'permanent' if permanent else 'changes on every start'}):\n\n"
+            f"    {link}\n\nAccess code (new on every start): {code}\n"
+            + ("" if works else "\nThe link does not answer yet: the first time it can take up to 10 minutes.\n")
+            + "Keep this window open. Close it to stop MAD AI.\n" + "=" * 60,
             "MAD AI চালু। এই জানালা খোলা রাখুন; বন্ধ করলে অ্যাপ বন্ধ হবে।")
-        while server.poll() is None and tunnel.poll() is None:
+        while all(p.poll() is None for p in processes):
             time.sleep(2)
         stop("MAD AI or the link stopped. Start again.", "অ্যাপ বা লিংক বন্ধ হয়ে গেছে। আবার চালু করুন।")
     except KeyboardInterrupt:
         say("Stopping...", "বন্ধ হচ্ছে...")
     finally:
-        for p in (tunnel, server):
-            if p and p.poll() is None:
+        for p in reversed(processes):
+            if p.poll() is None:
                 p.terminate()
 
 

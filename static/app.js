@@ -24,11 +24,19 @@ async function api(path, opts = {}) {
   // requests (16 Dec: a reply came back as that page); the header skips it, other links ignore it.
   opts.headers = Object.assign({ "X-Access-Code": state.code, "X-Pinggy-No-Screen": "1" }, opts.headers || {});
   const res = await fetch(path, opts);
-  if (res.status === 401) { show("viewCode"); throw new Error("ভুল অ্যাক্সেস কোড"); }
+  if (res.status === 401) {
+    // A code that worked before: the app was started again with a new code (Nahid, 16 Dec).
+    $("codeChanged").hidden = !state.codeOk;
+    $("codeInput").value = "";
+    notBusy();
+    show("viewCode");
+    throw new Error("ভুল অ্যাক্সেস কোড");
+  }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error((data && data.detail) || `Error ${res.status}`);
   // Not our JSON (a page from the link service or the network): say so instead of breaking.
   if (data === null) throw new Error("সংযোগে সমস্যা: উত্তর আসেনি (connection problem). পেজটি reload করে আবার চেষ্টা করুন।");
+  state.codeOk = true;  // this code has worked: a later 401 means it was changed
   return data;
 }
 

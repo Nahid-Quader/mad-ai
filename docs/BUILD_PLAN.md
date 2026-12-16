@@ -120,11 +120,11 @@ different networks. A permanent Cloudflare link (named tunnel) needs a bought do
 (mad-ai.com and madai.app are already taken.)
 
 The plan: **Tailscale Funnel** (free plan; still labelled beta by Tailscale).
-- [ ] Tailscale on the client's computer, signed in with a free account the client owns; machine
+- [ ] Tailscale on the client's computer (signed in once, or joined with an auth key from Nahid's account); machine
       name `mad-ai`. Funnel gives a fixed https address such as `https://mad-ai.<tailnet>.ts.net`
       that never changes. No router or port forwarding needed (works behind the office router and
       behind providers without a public address); phones install nothing.
-- [ ] `scripts/start_demo.py`: use Tailscale Funnel when Tailscale is installed (fixed link and QR
+- [x] (16 Dec) `scripts/start_demo.py`: use Tailscale Funnel when Tailscale is installed (fixed link and QR
       code), else the Cloudflare Quick Tunnel as today. Check that the link really answers before
       saying "ready" (today the script says ready even when the link does not work).
 - [ ] Start MAD AI automatically when the computer starts; keep the computer from sleeping.
@@ -132,7 +132,9 @@ The plan: **Tailscale Funnel** (free plan; still labelled beta by Tailscale).
       add a web app manifest and icon. Later, if wanted, a small Android app file (APK) that opens
       the fixed link, sent to technicians directly (Play Store listing costs 25 US dollars once).
 - [ ] Set a monthly spend limit in the Anthropic Console.
-- [ ] Test the same setup first on Nahid's computer, then install at the client's.
+- [x] (16 Dec) Tested on Nahid's computer (Linux). Then: the client's
+      Windows computer (not tested on Windows yet).
+- [x] (16 Dec) New access code on every start; connected phones are asked for it and continue.
 
 What to accept for the prototype: the computer must stay on and online (off = app down for
 everyone); anyone with the link reaches the page, so the access code stays required (personal

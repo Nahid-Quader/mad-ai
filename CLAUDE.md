@@ -186,9 +186,14 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
 ```
 - On a phone on the same Wi-Fi: `python -m uvicorn app.main:app --host 0.0.0.0` and open
   `http://<computer-ip>:8000`.
-- Client demo on phones: `START_DEMO.bat` / `python scripts/start_demo.py` (Cloudflare Quick Tunnel,
-  QR page in `data/demo_link.html`, cloudflared downloaded to `tools/`). The .bat installs Python if missing;
-  codes are generated. Client package: `scripts/make_client_zip.py` (zip with a ready .env; contains a key).
+- Client demo on phones: `START_DEMO.bat` / `python scripts/start_demo.py`: a PERMANENT link through
+  Tailscale Funnel (`https://<TAILSCALE_NAME>.<account>.ts.net`; Windows: official installer, Linux: own copy
+  in `tools/tailscale` run as the user, login kept in `data/tailscale`; sign in once in the browser, or
+  `TAILSCALE_AUTHKEY` in .env joins without a browser; Funnel switched on once per account). Backup when
+  Tailscale cannot be used or `DEMO_LINK=cloudflare`: Cloudflare Quick Tunnel (link changes every start).
+  A NEW `ACCESS_CODE` on every start; connected phones are asked for it and continue their case. QR page in
+  `data/demo_link.html`. The .bat installs Python if missing. Client package: `scripts/make_client_zip.py`
+  (zip with a ready .env; contains the API key and optionally a Tailscale auth key).
 - Admin page (cases and feedback): set `ADMIN_CODE` in `.env`, open `/admin?code=...`.
 - Client test data: their "Export data" zip is merged here with admin → "Import data" or
   `scripts/import_data.py <zip>` (`app/merge.py`; backup first, trees added as new versions).

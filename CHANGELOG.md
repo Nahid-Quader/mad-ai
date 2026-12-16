@@ -18,6 +18,28 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Changed: the demo gets a PERMANENT phone link (Tailscale Funnel) and a new access code every start (Nahid, 16 Dec)
+- `scripts/start_demo.py` / `START_DEMO.bat`: the phone link is now Tailscale Funnel, an https
+  address that never changes (`https://<TAILSCALE_NAME>.<account>.ts.net`), needed for the
+  installed phone app. First start only: Tailscale is installed (Windows: the official installer
+  after a Y/n question, signature checked; Linux: Tailscale's static programs in `tools/tailscale`,
+  checksum checked, run as the user in userspace mode, login kept in `data/tailscale`), the
+  computer joins an account (with `TAILSCALE_AUTHKEY` from .env without a browser, else by signing
+  in once in the browser) and Funnel is switched on once per account (its page opens). The script
+  restarts the Funnel step when the permission arrives, reads the address from Tailscale's status
+  (the command prints it only to a terminal), and says "ready" only after checking the link.
+- Backup: when Tailscale cannot be used, or `DEMO_LINK=cloudflare`, the old Cloudflare Quick Tunnel
+  (changes every start). Why a backup: Tailscale needs the install, a sign-in and Funnel (still
+  "beta"); Cloudflare's own Quick Tunnel failed today (addresses never published).
+- A new `ACCESS_CODE` on every start (written to .env). The app (`static/app.js`, `index.html`):
+  when a code that worked gets 401, the code screen says "MAD AI আবার চালু হয়েছে, তাই অ্যাক্সেস
+  কোড বদলেছে ..." and after the new code the open case continues where it was.
+- New settings in `.env.example`: `DEMO_LINK`, `TAILSCALE_AUTHKEY`, `TAILSCALE_NAME`.
+  `scripts/make_client_zip.py` asks (optional) for a Tailscale auth key and the computer's name.
+- `port_free` no longer reports a port as busy because of connections of a just-stopped run.
+- The link page, client guide (`docs/client-guide/`), `CLAUDE.md` and `docs/BUILD_PLAN.md` say the
+  link is permanent and the code changes. Tested on Linux (Nahid's computer); not yet on Windows.
+
 ### Plan: self-update later with accounts; sound and video (Nahid, 16 Dec)
 - `docs/PLAN_V3_MODULES.md`: no self-updating knowledge for now; with user accounts an admin runs
   the update from the admin screen, which first shows what it will search for and the approximate
