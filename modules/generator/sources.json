@@ -50,6 +50,156 @@
         ],
         "notes": "Perkins 1104D Operation and Maintenance Manual. Source: a public copy on bbapumps.com (pump maker); check the edition against Perkins."
       }
+    },
+    {
+      "folder": "gen-controller-smartgen-hgm6100n",
+      "url": "https://www.elecmama.com/wp-content/uploads/sites/28/2017/11/Smartgen-HGM-6110N_6120N_6110NC_6120NC_6110CAN_6120CAN_User-Manual-1.pdf",
+      "file": "SmartGen-HGM6100N-series-user-manual.pdf",
+      "fault_pages": "12-14",
+      "equipment": {
+        "name": "SmartGen HGM6110N / HGM6120N controller (HGM6100N series)",
+        "category": "Generator controller",
+        "brand": "SmartGen",
+        "model": "HGM6110N / HGM6120N / NC / CAN",
+        "module": "generator",
+        "component": "controller",
+        "match": [
+          {
+            "controller_model": "hgm61"
+          },
+          {
+            "controller_brand": "smartgen",
+            "controller_model": "61"
+          }
+        ],
+        "notes": "HGM6100N series user manual (HGM6110N/6120N/6110NC/6120NC/6110CAN/6120CAN). Source: a distributor's public copy (elecmama.com, 2017); SmartGen's own site gives no direct download. Older HGM6110/6120 (no N) and the U and 4G series differ."
+      }
+    },
+    {
+      "folder": "gen-avr-meccalte-dsr",
+      "url": "https://www.wincogen.com/wp-content/uploads/PD/Supplier/DSR_OPM.pdf",
+      "file": "MeccAlte-DSR-technical-guide-rev08.pdf",
+      "fault_pages": "25-27",
+      "equipment": {
+        "name": "Mecc Alte DSR digital regulator",
+        "category": "AVR (automatic voltage regulator)",
+        "brand": "Mecc Alte",
+        "model": "DSR",
+        "module": "generator",
+        "component": "avr",
+        "match": [
+          {
+            "avr_model": "dsr"
+          }
+        ],
+        "notes": "Technical guide DSR digital regulator, rev. 08. Source: a public copy on wincogen.com (generator maker). DSR/A for series 40-46 differs in parts."
+      }
+    },
+    {
+      "folder": "gen-avr-marathon-se350",
+      "url": "https://literature.marathonelectric.com/wp-content/uploads/woocommerce_uploads/2025/03/MG-IM24025E-R2-SB0337E-Marathon-SE350-Voltage-Regulator-Manual-3xn4mt.pdf",
+      "file": "Marathon-SE350-voltage-regulator-manual.pdf",
+      "equipment": {
+        "name": "Marathon SE350 voltage regulator",
+        "category": "AVR (automatic voltage regulator)",
+        "brand": "Marathon",
+        "model": "SE350",
+        "module": "generator",
+        "component": "avr",
+        "match": [
+          {
+            "avr_model": "se350"
+          }
+        ],
+        "notes": "Installation, operation, maintenance manual MG-IM24025E. Source: Marathon's own literature site (official)."
+      }
+    },
+    {
+      "folder": "gen-alternator-stamford-uc224-274",
+      "url": "https://www.northern-lights.com/media/PDFs/manual_pdfs/OUCH027.pdf",
+      "file": "Stamford-UC224-UC274-UCH027.pdf",
+      "fault_pages": "25-28",
+      "equipment": {
+        "name": "Stamford UC224 / UC274 alternator with SX460, SX440, SX421, MX341, MX321 AVRs",
+        "category": "Alternator and AVR",
+        "brand": "Stamford (Newage)",
+        "model": "UCI / UCM / UCD 224 and 274",
+        "module": "generator",
+        "component": "alternator",
+        "match": [
+          {
+            "alternator_model": "uc224"
+          },
+          {
+            "alternator_model": "uc274"
+          },
+          {
+            "alternator_model": "uci224"
+          },
+          {
+            "alternator_model": "uci274"
+          },
+          {
+            "alternator_model": "ucm224"
+          },
+          {
+            "alternator_model": "ucm274"
+          },
+          {
+            "alternator_model": "ucd224"
+          },
+          {
+            "alternator_model": "ucd274"
+          },
+          {
+            "avr_model": "sx460"
+          },
+          {
+            "avr_model": "sx440"
+          },
+          {
+            "avr_model": "sx421"
+          },
+          {
+            "avr_model": "mx341"
+          },
+          {
+            "avr_model": "mx321"
+          }
+        ],
+        "notes": "Installation, service and maintenance manual UCH-027 (27th edition): AVR settings and fault finding for SX460, SX440, SX421, MX341, MX321. Source: a public copy on northern-lights.com (generator maker). AS440 is not in it."
+      }
+    },
+    {
+      "folder": "gen-engine-perkins-2506d",
+      "url": "https://www.biobor.com/wp-content/uploads/2021/04/Perkins-OMM-2506D-E15TA-Industrial-Engine.pdf",
+      "file": "Perkins-2506D-E15TA-OMM.pdf",
+      "maintenance_pages": "60-60",
+      "maintenance": {
+        "id": "perkins-2506d",
+        "title": "Perkins 2506D-E15TA: maintenance interval schedule",
+        "match": [
+          {
+            "engine_brand": "perkins",
+            "engine_model": "2506"
+          }
+        ]
+      },
+      "equipment": {
+        "name": "Perkins 2506D-E15TA engine (Operation and Maintenance Manual)",
+        "category": "Engine",
+        "brand": "Perkins",
+        "model": "2506D-E15TA",
+        "module": "generator",
+        "component": "engine",
+        "match": [
+          {
+            "engine_brand": "perkins",
+            "engine_model": "2506"
+          }
+        ],
+        "notes": "Operation and Maintenance Manual M0080243-02 (July 2018), industrial engine. Source: a public copy on biobor.com. Generator versions can differ in parts."
+      }
     }
   ]
 }

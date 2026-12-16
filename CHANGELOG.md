@@ -18,6 +18,22 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Added: five more generator manuals (Nahid, 16 Dec: "search the not searched documents")
+- Searched worldwide for the documents marked "not searched yet". Public copies from the maker, a
+  dealer or a generator maker were added with `scripts/update_knowledge.py generator` (entries in
+  `modules/generator/sources.json`; the PDFs stay on this computer, never in git):
+  SmartGen HGM6100N series controller (34 warnings and shutdown alarms), Mecc Alte DSR digital
+  regulator rev. 08 (8 alarms), Marathon SE350 regulator (official, no fault list), Stamford
+  UC224 / UC274 alternators UCH-027 (17 AVR fault-finding entries for SX460, SX440, SX421, MX341,
+  MX321), Perkins 2506D-E15TA engine with its maintenance schedule
+  (`modules/generator/maintenance/perkins-2506d.json`, 40 tasks, NEEDS REVIEW).
+- Not added: copies only on document-sharing sites (Scribd, ManualsLib, ...: uploaded by users),
+  SmartGen's own site (no direct file), Stamford AS440 (no file on Stamford's page), Marathon
+  DVR2000E (dead link). `docs/GENERATOR_MANUALS.md` lists what is prepared and what is not.
+- Review page for the client (claude.ai artifact): manual lists updated, the document form removed
+  (Nahid collects documents himself), the lift fault-code question removed, a free "anything else"
+  box added, and both Perkins schedules to review.
+
 ### Changed: the demo gets a PERMANENT phone link (Tailscale Funnel) and a new access code every start (Nahid, 16 Dec)
 - `scripts/start_demo.py` / `START_DEMO.bat`: the phone link is now Tailscale Funnel, an https
   address that never changes (`https://<TAILSCALE_NAME>.<account>.ts.net`), needed for the

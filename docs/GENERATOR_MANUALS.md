@@ -24,6 +24,13 @@ one; do not use tricks to get around it):
 | Engine Perkins | perkins.com / dealer | check | Operation and Maintenance manual (1100, 1300, 2000 series) |
 | Engine Ricardo / Chinese makes | the generator supplier | ask the supplier | Operation manual with alarm and maintenance tables |
 
+**Prepared so far (16 Dec 2026, all public copies, listed in `modules/generator/sources.json`):**
+SmartGen HGM6100N series controller (34 alarms), Perkins 1104D and 2506D-E15TA engines (both with
+maintenance schedules), Stamford UC224 / UC274 alternator manual UCH-027 (SX460, SX440, SX421, MX341,
+MX321 AVR fault finding), Leroy Somer R250, Mecc Alte DSR (8 alarms), Marathon SE350. Not public:
+DSE, ComAp (free account), Cummins (account), Stamford AS440 and S4-S6, Mecc Alte DER1, Perkins 1100 /
+1300 / 2206 (only on document-sharing sites, which we do not use).
+
 MAD AI is for any user in any country: over time, add the makes your users have. For the first
 users (the client's sets: ComAp or DSE controllers; Stamford, Leroy Somer, Marathon or Mecc Alte
 alternators) start with those.
