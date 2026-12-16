@@ -69,15 +69,17 @@ def equipment(module: str = ""):
 
 
 @app.get("/api/projects", dependencies=[Depends(check_access)])
-def projects():
-    """Project names used before, for the suggestions on the start screen."""
-    return db.list_projects()
+def projects(module: str = ""):
+    """Project names used before, for the suggestions on the start screen: only the chosen
+    module's (Nahid, 16 Dec: a generator project must not suggest lift projects)."""
+    return db.list_projects(module or None)
 
 
 @app.get("/api/history", dependencies=[Depends(check_access)])
-def history(project: str = ""):
-    """Earlier cases (open or finished), newest first, optionally of one project."""
-    return db.list_cases_brief(project)
+def history(project: str = "", module: str = ""):
+    """Earlier cases (open or finished), newest first, optionally of one project; only the
+    chosen module's cases when a module is given."""
+    return db.list_cases_brief(project, module=module or None)
 
 
 @app.get("/api/units", dependencies=[Depends(check_access)])

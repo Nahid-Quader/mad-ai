@@ -432,11 +432,13 @@ def project_key(name):
     return " ".join((name or "").split()).lower()
 
 
-def list_projects():
-    """Every project name used so far: [{"name", "cases", "last"}], most recent first."""
+def list_projects(module=None):
+    """Every project name used so far: [{"name", "cases", "last"}], most recent first. With a
+    module, only that module's projects and case counts (a lift project is not a generator one)."""
     with connect() as c:
         rows = c.execute("SELECT site, created_at FROM cases WHERE TRIM(COALESCE(site, '')) != ''"
-                         " ORDER BY created_at DESC").fetchall()
+                         " AND (? IS NULL OR module = ?) ORDER BY created_at DESC",
+                         (module, module)).fetchall()
     out = {}
     for r in rows:
         p = out.setdefault(project_key(r["site"]), {"name": " ".join(r["site"].split()),
@@ -461,9 +463,9 @@ def project_cases(site, exclude_case_id=None, limit=5, module=None):
             and (module is None or r["module"] == module)][:limit]
 
 
-def list_cases_brief(project="", limit=200):
-    """Cases for the history screen, newest first (optionally one project): date, project,
-    equipment, open or finished, solved?, fault code, first message, number of messages."""
+def list_cases_brief(project="", limit=200, module=None):
+    """Cases for the history screen, newest first (optionally one project, one module): date,
+    project, equipment, open or finished, solved?, fault code, first message, number of messages."""
     key = project_key(project)
     with connect() as c:
         rows = c.execute(
@@ -479,7 +481,8 @@ def list_cases_brief(project="", limit=200):
                        LEFT JOIN case_state ON case_state.case_id = cases.id
             ORDER BY cases.created_at DESC
             """).fetchall()
-    out = [dict(r) for r in rows if not key or project_key(r["site"]) == key]
+    out = [dict(r) for r in rows if (not key or project_key(r["site"]) == key)
+           and (module is None or r["module"] == module)]
     return out[:limit]
 
 

@@ -109,14 +109,47 @@ Voice and video are handled on the phone, for free, before anything reaches the 
       and the 👎 answers as ready test cases. The client sends the file to the MAD AI team.
 - [ ] Each week: add the 👎 cases to `tests/cases.json`, fix the instructions, re-run the tests.
 
-## Milestone 5: put it online for the pilot (free tier)
-- [ ] Put the code in a private GitHub repository (ask the AI coding assistant to help).
-- [ ] Deploy to a free host (for example Render "Web Service", start command
-      `uvicorn app.main:app --host 0.0.0.0 --port $PORT`), set `ANTHROPIC_API_KEY`,
-      `ACCESS_CODE` and `ADMIN_CODE` as environment variables there.
+## Milestone 5: launch on the client's own computer, and final testing (plan, Nahid 2026-12-16)
+Decided: for the prototype no domain and no paid hosting. The client runs MAD AI on his own office
+computer (Core i5, 16 GB, Windows; Linux not needed). Phones reach it through a fixed free link.
+
+Why not the Cloudflare Quick Tunnel: its link changes on every start, so it cannot serve an
+installed phone app. On 16 Dec it also failed outright: the tunnel connected but Cloudflare never
+published the address ("server not found"; Cloudflare's own name server answered NXDOMAIN), on two
+different networks. A permanent Cloudflare link (named tunnel) needs a bought domain, which we skip.
+(mad-ai.com and madai.app are already taken.)
+
+The plan: **Tailscale Funnel** (free plan; still labelled beta by Tailscale).
+- [ ] Tailscale on the client's computer, signed in with a free account the client owns; machine
+      name `mad-ai`. Funnel gives a fixed https address such as `https://mad-ai.<tailnet>.ts.net`
+      that never changes. No router or port forwarding needed (works behind the office router and
+      behind providers without a public address); phones install nothing.
+- [ ] `scripts/start_demo.py`: use Tailscale Funnel when Tailscale is installed (fixed link and QR
+      code), else the Cloudflare Quick Tunnel as today. Check that the link really answers before
+      saying "ready" (today the script says ready even when the link does not work).
+- [ ] Start MAD AI automatically when the computer starts; keep the computer from sleeping.
+- [ ] Android: https makes "Add to Home screen" install MAD AI as an app (own icon, full screen):
+      add a web app manifest and icon. Later, if wanted, a small Android app file (APK) that opens
+      the fixed link, sent to technicians directly (Play Store listing costs 25 US dollars once).
 - [ ] Set a monthly spend limit in the Anthropic Console.
-- [ ] Share the link and access code with 5 to 10 experienced technicians.
-- [ ] Download the feedback CSV from /admin every week.
+- [ ] Test the same setup first on Nahid's computer, then install at the client's.
+
+What to accept for the prototype: the computer must stay on and online (off = app down for
+everyone); anyone with the link reaches the page, so the access code stays required (personal
+logins come later, `docs/PLAN_V3_MODULES.md`); Tailscale advises against Funnel for sensitive data.
+
+Final testing on the client's setup (before calling the prototype done):
+- [ ] From phones on mobile data and on other Wi-Fi networks: open the link, install to home screen,
+      enter the code.
+- [ ] One full case per module (lift, generator): photo, 🎤 voice (needs https), tap answers,
+      finish, feedback, report, manufacturer email.
+- [ ] Generator: Product Number record, maintenance window, service entry.
+- [ ] Restart the computer: MAD AI and the same link come back by themselves.
+- [ ] Admin page and "Export data" from the client's computer; import the zip here.
+- [ ] Share the link and code with 5 to 10 experienced technicians; export the data each week.
+
+Later (real launch, when there is a budget): own domain, a small always-on server instead of the
+client's computer, personal logins.
 
 ## Version 2 (client's new requirements)
 See `docs/PLAN_V2.md`. Module 1 (Operating specification) built on 2026-12-13, branch `v2-module1`:

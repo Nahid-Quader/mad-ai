@@ -213,6 +213,7 @@ async function selectModule(id) {
   if (!m) return loadEquipment("");
   state.module = id;
   localStorage.setItem("madai_module", id);
+  loadProjects().then(() => { showProjectNote(); if (document.activeElement === $("siteInput")) showProjectSuggestions(); });
   for (const c of $("moduleList").children) c.classList.toggle("selected", c.dataset.id === id);
   if (m.notice) $("startNotice").innerHTML = m.notice;
   if (m.site_placeholder) $("siteInput").placeholder = m.site_placeholder;
@@ -422,7 +423,8 @@ async function loadEquipment(module) {
 // (the AI sees those cases' results, so the same name should be used every time).
 async function loadProjects() {
   try {
-    state.projects = await api("/api/projects");
+    // Only the chosen type's projects: a lift project is not a generator project.
+    state.projects = await api("/api/projects?module=" + encodeURIComponent(state.module || ""));
   } catch (e) { state.projects = []; }
 }
 const projectKey = (s) => s.trim().split(/\s+/).join(" ").toLowerCase();
@@ -1032,7 +1034,13 @@ const RESULT = { yes: "✅ সমাধান হয়েছে", partly: "◐ 
 
 async function openHistory(project = "") {
   const current = [...document.querySelectorAll(".view")].find((v) => !v.hidden);
-  if (current && !["viewHistory", "viewPast"].includes(current.id)) hist.from = current.id;
+  if (current && !["viewHistory", "viewPast"].includes(current.id)) {
+    hist.from = current.id;
+    // Only one type's cases: the open case's type in a case, else the type chosen on the start screen.
+    hist.module = current.id === "viewChat" ? state.caseModule : state.module;
+  }
+  const m = (state.modules || {})[hist.module];
+  $("histType").textContent = m ? ` · ${m.icon || ""} ${m.name}` : "";
   $("histFilter").value = project;
   show("viewHistory");
   await loadHistory();
@@ -1042,7 +1050,8 @@ async function loadHistory() {
   const box = $("histList");
   box.innerHTML = '<p class="muted">লোড হচ্ছে…</p>';
   try {
-    const cases = await api(`/api/history?project=${encodeURIComponent($("histFilter").value.trim())}`);
+    const cases = await api(`/api/history?project=${encodeURIComponent($("histFilter").value.trim())}`
+                            + `&module=${encodeURIComponent(hist.module || "")}`);
     box.innerHTML = cases.length ? "" : '<p class="muted">কোনো কেস পাওয়া যায়নি। (No cases.)</p>';
     for (const c of cases) {
       const b = document.createElement("button");

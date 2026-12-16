@@ -18,6 +18,23 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Fixed: projects and history only of the chosen machine type (Nahid's phone test, 16 Dec)
+- With Generator chosen, the start screen suggested lift projects, said "earlier cases in this
+  project" counting lift cases, and the 🕘 history listed lift cases too. Now each type has its own
+  projects and history: lift, generator, and later heavy equipment and home.
+- `/api/projects?module=` and `/api/history?module=` (`app/main.py`); `db.list_projects(module)` and
+  `db.list_cases_brief(..., module=)` (`app/db.py`). The start screen asks for the chosen type's
+  projects again whenever the type changes; the history shows the open case's type when opened
+  from a case, else the type chosen on the start screen, and its title names the type
+  (`static/app.js`, `static/index.html`). The AI's first note already used only the same type's
+  earlier cases (`db.project_cases(..., module=)`); unchanged.
+
+### Plan: launch on the client's own computer with a fixed free link (Nahid, 16 Dec)
+- `docs/BUILD_PLAN.md` Milestone 5 rewritten: no domain or paid hosting for the prototype; the
+  client's office computer runs MAD AI; Tailscale Funnel gives a fixed https link (the Cloudflare
+  Quick Tunnel link changes every start and failed on 16 Dec); installable Android home-screen app;
+  final testing checklist.
+
 ### Changed: no company-specific defaults; MAD AI is for any user and company (Nahid, 15 Dec)
 - The client is building MAD AI for general use, in any country, not only for his own business.
 - Manufacturer email signature: no default company any more (`ESCALATION_SIGNATURE` empty in
