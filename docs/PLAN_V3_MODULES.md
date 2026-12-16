@@ -24,6 +24,10 @@ changing code.
    common models (manuals rarely change, so no monthly cycle is needed). After that the script runs
    now and then, by hand, on Nahid's computer: for a new model, a knowledge gap, or a new edition.
    Later a "run update" button on the admin page once the app has hosting that allows long jobs.
+   **Decided (Nahid, 2026-12-16): no self-updating for now.** It comes with user accounts: an
+   admin starts the update from the admin screen, which first shows what it will search for (the
+   models, gaps and documents) and the approximate cost of the searches and the extraction; the
+   admin confirms, then approves the results. Fits the client's user-based requirements (roles).
    Learning from real cases (saved trees, experience, technicians' real causes) stays as for lifts;
    workflows change only by a new version file. There is no local (on-device) AI.
 2. **Next module: Generator** ("MAD AI generator module.docx"). "MAD AI heavy equipment.docx" is
@@ -183,8 +187,11 @@ long jobs)
 - **Preventive maintenance** (Part 29.8) and **VFD**: the next plans (below).
 - **Parts catalogue look-up and compatibility check** (Part 30): needs parts catalogues first. In
   the chat the AI can already identify a part from a photo as "probable" and compare two photos.
-- **Video and sound** (Part 15): later. Video could be sent as still frames; listening to sound
-  needs checking what the API supports.
+- **Video and sound** (Part 15): video skipped (Nahid, 2026-12-16). Sound: checked 16 Dec, the
+  Anthropic API takes text and pictures, not audio, so the AI cannot listen to a recorded machine
+  sound; the 🎤 only turns speech into text (the phone does it). For now the technician describes
+  the sound in words. Possible later experiment: a picture of the recording's sound pattern
+  (spectrogram) sent as a photo; unproven, so not planned.
 - In-app PDF upload, the admin "run update" button, login and roles (see the sections below).
 
 ## Preventive maintenance: what is built — M1-M6 done 2026-12-14 (more engine schedules: from the manuals)
@@ -272,6 +279,8 @@ What the Generator document adds:
   fixed instructions per country, still cached), not the shared fixed text; the red button reads the
   number from the user's profile and keeps a built-in fallback that works without the server.
 - **Roles:** technician, admin (today `ADMIN_CODE`), perhaps client / reviewer (who approves trees).
+  Admin only: run the knowledge update (shows what it will search and the approximate cost first;
+  decision 1).
 - **Per-technician history and statistics:** cases, solved rate; useful for the learning module.
 - **Equipment profile** (Part 25.2): maker, model, serial, year, engine, controller, hours, linked to
   a project; its service history (problems, codes, repairs, parts replaced, repeat faults).

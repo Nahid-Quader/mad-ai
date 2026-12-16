@@ -18,6 +18,11 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### Plan: self-update later with accounts; sound and video (Nahid, 16 Dec)
+- `docs/PLAN_V3_MODULES.md`: no self-updating knowledge for now; with user accounts an admin runs
+  the update from the admin screen, which first shows what it will search for and the approximate
+  cost. Video skipped; sound: the API takes no audio, so technicians describe sounds in words.
+
 ### Fixed: "Case report / PDF" on iPhone ended on the start screen (Nahid's phone test, 16 Dec)
 - The button opened a blank tab and filled it in after asking the server; on iPhone the app tab
   pauses as soon as the new tab shows, so the report never arrived. Now the report is a real page,
