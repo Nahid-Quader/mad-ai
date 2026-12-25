@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "MAD" over "AI", drawn as lines (a test logo; the real one comes later) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M28,51 V33 L35,43 L42,33 V51 M47,51 L54,33 L61,51 M49.5,45 H58.5 M67,33 V51 H71 C82,51 82,33 71,33 Z" />
+    <path android:strokeColor="#64B5F6" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M42,77 L49,59 L56,77 M44.5,71 H53.5 M65,59 V77" />
+</vector>

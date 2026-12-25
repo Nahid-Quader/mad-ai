@@ -7,7 +7,8 @@ import re
 
 import anthropic
 
-from . import config, knowledge, manuals, modules, prompts
+from . import config, knowledge, manuals, modules, prompts, situation
+from .i18n import t
 
 _client = None
 
@@ -127,7 +128,7 @@ def tools_for(module_id):
     return tools
 
 # Every diagnosis reply is this JSON (structured output): the app runs the case from it
-# (stage, tree, evidence, questions one at a time). See "How the app and you work together"
+# (stage, tree, evidence, questions). See "How the app and you work together"
 # in prompts.py. All fields are required (strict JSON); empty strings and lists mean "none".
 STAGES = ["confirm", "investigate", "root_cause", "repair", "verify", "recovery", "escalate",
           "answer", "emergency"]
@@ -135,16 +136,23 @@ _STR = {"type": "string"}
 _ASK = {
     "type": "object",
     "properties": {"text": _STR,
-                   "answer_type": {"type": "string", "enum": ["yes_no", "number", "done", "photo", "text"]},
+                   "answer_type": {"type": "string", "enum": ["yes_no", "number", "choice", "done", "photo", "text", "verify"]},
+                   "with_previous": {"type": "boolean"},
+                   "options": {"type": "array", "items": _STR},
                    "unit": _STR, "min": _STR, "max": _STR,
                    "call_if": {"type": "string", "enum": ["always", "if_yes", "if_no", "if_outside"]},
-                   "why": _STR,
+                   "why": _STR, "how": _STR,
                    "cause_ids": {"type": "array", "items": _STR}},
-    "required": ["text", "answer_type", "unit", "min", "max", "call_if", "why", "cause_ids"],
+    "required": ["text", "answer_type", "with_previous", "options", "unit", "min", "max", "call_if", "why", "how",
+                 "cause_ids"],
     "additionalProperties": False,
 }
+# The ask is described once ("$defs") and used twice: written out twice, the AI service refuses the
+# format ("compiled grammar is too large"). MOCK_AI cannot show that: after any change to this
+# format, run one real case per module (scripts/run_tests.py --only tc-01 tg-01).
 TURN_SCHEMA = {
     "type": "object",
+    "$defs": {"ask": _ASK},
     "properties": {
         "workflow": {"type": "string", "enum": ["error_code", "physical", "electrical", "general"]},
         "stage": {"type": "string", "enum": STAGES},
@@ -170,13 +178,14 @@ TURN_SCHEMA = {
             "additionalProperties": False,
         }},
         "say": _STR,
+        "likely": {"type": "array", "items": _STR},
         "problem_name": _STR,
-        "opening": {"type": "array", "items": _ASK},
+        "opening": {"type": "array", "items": {"$ref": "#/$defs/ask"}},
         "opening_answered": {"type": "array", "items": {"type": "integer"}},
-        "asks": {"type": "array", "items": _ASK},
+        "asks": {"type": "array", "items": {"$ref": "#/$defs/ask"}},
     },
     "required": ["workflow", "stage", "fault_code", "subcode", "recorded", "tree_new",
-                 "tree_status", "say", "problem_name", "opening", "opening_answered", "asks"],
+                 "tree_status", "say", "likely", "problem_name", "opening", "opening_answered", "asks"],
     "additionalProperties": False,
 }
 
@@ -202,10 +211,7 @@ def turn_schema(module_id):
         schema["properties"]["missing_info"] = {"type": "array", "items": _STR}
         schema["required"] = schema["required"] + ["missing_info"]
     # Test results PASS / FAIL / INCONCLUSIVE / NOT APPLICABLE / NOT TESTED (generator spec 14.1)
-    for field in ("asks", "opening"):  # (both share one item definition after the copy)
-        types = schema["properties"][field]["items"]["properties"]["answer_type"]["enum"]
-        if "test" not in types:
-            types.append("test")
+    schema["$defs"]["ask"]["properties"]["answer_type"]["enum"].append("test")
     return schema
 
 
@@ -280,20 +286,25 @@ def _call_with_errors(fn):
     try:
         return fn()
     except anthropic.AuthenticationError:
-        raise AIError("Anthropic API key is missing or wrong. Check ANTHROPIC_API_KEY in the .env file.")
+        raise AIError(t("Anthropic API key নেই বা ভুল। .env ফাইলে ANTHROPIC_API_KEY দেখুন।",
+                        "Anthropic API key is missing or wrong. Check ANTHROPIC_API_KEY in the .env file."))
     except anthropic.PermissionDeniedError:
-        raise AIError("This API key is not allowed to use this model.")
+        raise AIError(t("এই API key দিয়ে এই মডেল ব্যবহার করা যায় না।", "This API key is not allowed to use this model."))
     except anthropic.RateLimitError:
-        raise AIError("Too many requests right now. Wait a minute and try again.")
+        raise AIError(t("এখন অনেক বেশি অনুরোধ। এক মিনিট পরে আবার চেষ্টা করুন।",
+                        "Too many requests right now. Wait a minute and try again."))
     except anthropic.BadRequestError as e:
         msg = e.message or ""
         if "credit" in msg.lower() or "billing" in msg.lower():
-            raise AIError("The Anthropic API account has no credit left. Add credit at console.anthropic.com.")
-        raise AIError(f"The AI service rejected the request: {msg}")
+            raise AIError(t("Anthropic API অ্যাকাউন্টে credit শেষ। console.anthropic.com-এ credit যোগ করুন।",
+                            "The Anthropic API account has no credit left. Add credit at console.anthropic.com."))
+        raise AIError(t(f"AI সার্ভিস অনুরোধটি নেয়নি: {msg}", f"The AI service rejected the request: {msg}"))
     except anthropic.APIStatusError as e:
-        raise AIError(f"The AI service had a problem ({e.status_code}). Try again shortly.")
+        raise AIError(t(f"AI সার্ভিসে সমস্যা হয়েছে ({e.status_code})। একটু পরে আবার চেষ্টা করুন।",
+                        f"The AI service had a problem ({e.status_code}). Try again shortly."))
     except anthropic.APIConnectionError:
-        raise AIError("Could not reach the AI service. Check the internet connection.")
+        raise AIError(t("AI সার্ভিসে সংযোগ হয়নি। ইন্টারনেট সংযোগ দেখুন।",
+                        "Could not reach the AI service. Check the internet connection."))
 
 
 _BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
@@ -345,7 +356,8 @@ def _page_refs(text, read, sources):
                 by_page[key] = len(sources) + 1
                 sources.append({"n": by_page[key], "document": read[page], "pages": key, "quote": ""})
             refs.append(f"[{by_page[key]}]")
-        note = f" (পৃ. {', '.join(unverified)}, যাচাই হয়নি)" if unverified else ""
+        note = t(f" (পৃ. {', '.join(unverified)}, যাচাই হয়নি)",
+                 f" (p. {', '.join(unverified)}, not verified)") if unverified else ""
         return "".join(refs) + (note if refs else note.lstrip())
 
     return _PAGE_MARK.sub(repl, text), sources
@@ -405,7 +417,8 @@ def diagnose(case, history, system, handlers=None):
         usage["cache_read"] += response.usage.cache_read_input_tokens or 0
         usage["cache_write"] += response.usage.cache_creation_input_tokens or 0
         if response.stop_reason == "refusal":
-            raise AIError("The AI declined to answer this message. Please rephrase the question.")
+            raise AIError(t("AI এই মেসেজের উত্তর দেয়নি। প্রশ্নটি অন্যভাবে লিখুন।",
+                            "The AI declined to answer this message. Please rephrase the question."))
 
         # Keep the exact blocks so later turns send the conversation back unchanged.
         # by_alias: the SDK calls the fallback block's "from" field "from_" (a Python keyword
@@ -433,15 +446,15 @@ def diagnose(case, history, system, handlers=None):
         reply = json.loads(texts[-1])
     except (IndexError, ValueError):
         if response.stop_reason == "max_tokens":
-            raise AIError("উত্তরটি অসম্পূর্ণ রয়ে গেছে (reply was cut off). আবার পাঠান।")
-        raise AIError("AI-এর উত্তর পড়া যায়নি (unreadable reply). আবার পাঠান।")
+            raise AIError(t("উত্তরটি অসম্পূর্ণ রয়ে গেছে। আবার পাঠান।", "The reply was cut off. Send it again."))
+        raise AIError(t("AI-এর উত্তর পড়া যায়নি। আবার পাঠান।", "The reply could not be read. Send it again."))
     return turn, reply, response.model, usage
 
 
 # Fixed reply for off-topic messages: written by the app, so it costs nothing and never varies.
 # Other modules have their own in module.json ("off_topic_reply").
 OFF_TOPIC_REPLY = (
-    "দুঃখিত, MAD AI শুধু লিফট (elevator) ও বৈদ্যুতিক (electrical) কাজের সমস্যা সমাধান এবং "
+    "দুঃখিত, MAD AI শুধু লিফট ও বৈদ্যুতিক কাজের সমস্যা সমাধান এবং "
     "শেখার জন্য। অনুগ্রহ করে যন্ত্রের সমস্যা, fault code, পরীক্ষা বা বৈদ্যুতিক বিষয়ে প্রশ্ন করুন।"
 )
 
@@ -501,10 +514,11 @@ def translate_texts(texts, lang):
 
 
 def translate_asks(asks, lang):
-    """The asks with their text and why in the case's language (same order, same answer types)."""
-    texts = translate_texts([a["text"] for a in asks] + [a.get("why", "") for a in asks], lang)
-    n = len(asks)
-    return [dict(a, text=texts[i], why=texts[n + i] if a.get("why") else "") for i, a in enumerate(asks)]
+    """The asks with everything a person reads in the case's language (same order, same answer types)."""
+    parts = [x for a in asks for x in (a["text"], a.get("why", ""), a.get("how", ""), *(a.get("options") or []))]
+    texts = iter(translate_texts(parts, lang))
+    return [dict(a, text=next(texts), why=next(texts), how=next(texts),
+                 options=[next(texts) for _ in a.get("options") or []]) for a in asks]
 
 
 def db_translations(lang, texts):
@@ -662,15 +676,16 @@ def escalation_email(record, module_id=modules.DEFAULT):
         messages=[{"role": "user", "content": record}],
     ))
     if response.stop_reason == "refusal":
-        raise AIError("The AI declined to write the email.")
+        raise AIError(t("AI ইমেইলটি লেখেনি।", "The AI declined to write the email."))
     if response.stop_reason == "max_tokens":
-        raise AIError("The email was cut off. Try again.")
+        raise AIError(t("ইমেইলটি অসম্পূর্ণ রয়ে গেছে। আবার চেষ্টা করুন।", "The email was cut off. Try again."))
     return json.loads(next(b.text for b in response.content if b.type == "text"))
 
 
 def summarize(case, history):
-    """Short Bangla case summary from the conversation text, using the small model."""
-    lines = [f"Equipment: {case['equipment_name']}", f"Site: {case.get('site') or '-'}", ""]
+    """Short case summary in the case's language from the conversation text, using the small model."""
+    lines = [f"Equipment: {case['equipment_name']}", f"Site: {case.get('site') or '-'}",
+             *situation.lines(case, case.get("language")), ""]
     for m in history:
         if m.get("hidden"):
             continue  # the AI's manual look-ups; the visible answers already contain the result
@@ -680,40 +695,53 @@ def summarize(case, history):
         for c in m.get("citations") or []:
             lines.append(f"   [{c['n']}] {c['document']} page {c['pages']}")
     transcript = "\n".join(lines)
-    # G3: an English case gets an English summary (the request, not the fixed instructions)
-    lang_note = ("Write the whole summary in English (use only the English part of each heading).\n\n"
-                 if case.get("language") == "en" else "")
+    lang = "en" if case.get("language") == "en" else "bn"
 
     if config.MOCK_AI:
-        return "**যন্ত্র (Equipment):** " + case["equipment_name"] + "\n\n(MOCK summary)"
+        return t("**যন্ত্র:** ", "**Equipment:** ", lang) + case["equipment_name"] + "\n\n(MOCK summary)"
 
     response = _call_with_errors(lambda: client().messages.create(
         model=config.SUMMARY_MODEL,
         max_tokens=4000,
         system=prompts.summary_system(case.get("module") or modules.DEFAULT),
         output_config={"effort": "low"},
-        messages=[{"role": "user", "content": lang_note + prompts.SUMMARY_INSTRUCTIONS + transcript}],
+        messages=[{"role": "user", "content": prompts.summary_instructions(lang) + transcript}],
     ))
     if response.stop_reason == "refusal":
-        raise AIError("The AI declined to write the summary.")
+        raise AIError(t("AI সারাংশ লেখেনি।", "The AI declined to write the summary."))
     return "".join(b.text for b in response.content if b.type == "text").strip()
 
 
-_MOCK_ASK = {"unit": "", "min": "", "max": "", "why": "(TEST MODE)", "cause_ids": []}
+_MOCK_ASK = {"unit": "", "min": "", "max": "", "why": "(TEST MODE)", "how": "", "options": [], "with_previous": False,
+             "cause_ids": []}
+
+
+def _mock_place(history):
+    """Where a TEST MODE case is, from the last answers: "start", "checked" (a card was answered),
+    "failed" (Not Solved)."""
+    texts = [b.get("text", "") for m in history if m["role"] == "user" and not m.get("local")
+             for b in m["api_content"] if b.get("type") == "text"]
+    last = texts[-1] if texts else ""
+    if len(texts) > 1 and "A new error appeared" in " ".join(texts[-2:]):
+        return "start"
+    if "→ Not solved" in last:
+        return "failed"
+    first = not any(m["role"] == "assistant" and not m.get("local") and not m.get("hidden") for m in history)
+    return "start" if first else "checked"
 
 
 def _mock_generator_reply(history):
     """Canned generator reply for MOCK_AI=1: an engine tree with a Yes/No, a number and a PASS /
-    FAIL test, then a cause, a repair, the check after the repair, the end. TEST MODE only."""
+    FAIL test, then a cause and its solution; after Not Solved one more check. TEST MODE only."""
     answers = " ".join(b.get("text", "") for m in history if m["role"] == "user" and not m.get("local")
                        for b in m["api_content"] if b.get("type") == "text")
-    replies = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
-                  and not m.get("hidden"))
+    place = _mock_place(history)
     base = {"workflow": "engine", "fault_code": "", "subcode": "", "recorded": [], "tree_new": [],
             "tree_status": [], "say": "", "problem_name": "Engine cranks but does not start",
-            "opening": [], "opening_answered": [], "asks": [], "record_updates": [], "missing_info": []}
-    if replies == 0:
-        reply = dict(base, stage="confirm", recorded=["Cranks, does not start"], tree_new=[
+            "likely": [], "opening": [], "opening_answered": [], "asks": [], "record_updates": [], "missing_info": []}
+    if place == "start":
+        reply = dict(base, stage="confirm", recorded=["Cranks, does not start"],
+                     likely=["Fuel system-এ বাতাস", "Fuel shutoff solenoid খুলছে না", "Crank speed কম"], tree_new=[
             {"id": "c1", "parent": "", "cause": "Air in the fuel system", "source": "general",
              "check": "Hand primer firm; bubbles at the bleed point"},
             {"id": "c2", "parent": "", "cause": "Fuel shutoff solenoid not opening", "source": "general",
@@ -722,25 +750,28 @@ def _mock_generator_reply(history):
              "check": "Battery voltage while cranking"}], opening=[
             dict(_MOCK_ASK, text="Fuel tank-এ যথেষ্ট জ্বালানি আছে?", answer_type="yes_no",
                  call_if="if_no", cause_ids=["c1"]),
-            dict(_MOCK_ASK, text="Crank করার সময় battery voltage কত?", answer_type="number",
+            dict(_MOCK_ASK, text="জ্বালানি কোনটি?", answer_type="choice", options=["Diesel", "Petrol", "Gas", "HFO"],
+                 with_previous=True, call_if="always", cause_ids=["c1"]),
+            dict(_MOCK_ASK, text="Crank করার সময় battery voltage কত?", answer_type="number", with_previous=True,
+                 how="1. Meter DC 20 V range-এ দিন।\n2. Battery-র + ও − terminal-এ ধরুন।\n3. Crank করার সময় পড়ুন। (TEST MODE)",
                  unit="V", min="9.5", max="14", call_if="if_outside", cause_ids=["c3"]),
             dict(_MOCK_ASK, text="Hand primer ২০-৩০ বার চাপুন: শক্ত হয়ে গেলে PASS।", answer_type="test",
                  call_if="always", cause_ids=["c1"])])
-    elif replies == 1:
-        failed = "FAIL" in answers
-        reply = dict(base, stage="root_cause" if failed else "investigate",
-                     tree_status=[{"id": "c1", "status": "suspected" if failed else "less_likely",
-                                   "reason": "TEST MODE"}],
-                     say="(TEST MODE) কারণ: fuel system-এ বাতাস (অনুমান: High)" if failed else "",
-                     asks=[dict(_MOCK_ASK, text="Maker-এর নিয়মে low-pressure bleed point দিয়ে bleed "
-                                "করুন (ইঞ্জিন বন্ধ রেখে)। হয়েছে?", answer_type="done", call_if="if_no",
-                                cause_ids=["c1"]),
-                           dict(_MOCK_ASK, text="এখন start করুন। Start হয়ে load নিচ্ছে?",
-                                answer_type="test", call_if="always", cause_ids=["c1"])])
-    elif replies == 2:
-        reply = dict(base, stage="verify", say="(TEST MODE) ঠিক আছে। কেস শেষ করুন এবং অবস্থা বাছুন।")
+    elif place == "failed":
+        reply = dict(base, stage="recovery", tree_status=[{"id": "c1", "status": "ruled_out", "reason": "TEST MODE"}],
+                     say="(TEST MODE) পরের কারণ দেখছি।",
+                     asks=[dict(_MOCK_ASK, text="Start দিলে fuel solenoid-এ click শব্দ হয়?", answer_type="yes_no",
+                                call_if="always", cause_ids=["c2"])])
     else:
-        reply = dict(base, stage="escalate", say="(TEST MODE) নকল উত্তরের তালিকা এখানে শেষ।")
+        reply = dict(base, stage="repair", tree_status=[{"id": "c1", "status": "suspected", "reason": "TEST MODE"}],
+                     say="(TEST MODE) কারণ: fuel system-এ বাতাস (অনুমান: High)",
+                     asks=[dict(_MOCK_ASK, text="ইঞ্জিন বন্ধ রেখে fuel filter দেখুন: ময়লা বা পানি নেই তো?", answer_type="test",
+                                how="1. Filter bowl-এর নিচে পাত্র ধরুন।\n2. Drain screw আধা প্যাঁচ খুলুন। (TEST MODE)", cause_ids=["c1"]),
+                           dict(_MOCK_ASK, text="Low-pressure bleed point দিয়ে bleed করুন।", answer_type="done",
+                                how="1. Bleed screw ঢিলা করুন।\n2. Hand primer চাপুন, বাতাসহীন fuel আসা পর্যন্ত।\n3. Screw টাইট করুন। (TEST MODE)",
+                                cause_ids=["c1"]),
+                           dict(_MOCK_ASK, text="Battery লাগিয়ে start করুন, ৫ মিনিট load ছাড়া ও ৫ মিনিট load দিয়ে চালান। "
+                                "বন্ধ না হলে ঠিক আছে।", answer_type="verify")])
     turn = [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}]
     return turn, reply, "mock", None
 
@@ -748,17 +779,17 @@ def _mock_generator_reply(history):
 def _mock_reply(history):
     """Canned reply for MOCK_AI=1 (no cost), so every screen can be clicked through: a small tree
     with three asks of different kinds (Yes/No, number, Done); then a cause that follows the
-    "same floor?" answer, a repair step and a check; then the end. Marked TEST MODE: it does not
+    "same floor?" answer with its solution; after Not Solved one more check and a solution again. Marked TEST MODE: it does not
     reason like the real AI."""
     answers = " ".join(b.get("text", "") for m in history if m["role"] == "user" and not m.get("local")
                        for b in m["api_content"] if b.get("type") == "text")
-    replies = sum(1 for m in history if m["role"] == "assistant" and not m.get("local")
-                  and not m.get("hidden"))
+    place = _mock_place(history)
     base = {"workflow": "error_code", "fault_code": "E42", "subcode": "", "recorded": [],
-            "tree_new": [], "tree_status": [], "say": "", "problem_name": "", "opening": [],
+            "tree_new": [], "tree_status": [], "say": "", "likely": [], "problem_name": "", "opening": [],
             "opening_answered": [], "asks": []}
-    if replies == 0:
-        reply = dict(base, stage="confirm", recorded=["E42 দেখাচ্ছে"], tree_new=[
+    if place == "start":
+        reply = dict(base, stage="confirm", recorded=["E42 দেখাচ্ছে"],
+                     likely=["Hall door lock contact ময়লা", "Car door lock contact বা wiring", "Supply voltage ঠিক নেই"], tree_new=[
             {"id": "c1", "parent": "", "cause": "Hall door lock contact dirty at one landing",
              "source": "this_manual", "check": "Stops near the same floor"},
             {"id": "c2", "parent": "", "cause": "Car door lock contact or wiring",
@@ -767,34 +798,31 @@ def _mock_reply(history):
              "source": "general", "check": "Supply voltage"}], opening=[
             dict(_MOCK_ASK, text="সবসময় একই ফ্লোরের কাছে থামে?", answer_type="yes_no",
                  call_if="if_yes", cause_ids=["c1"]),
-            dict(_MOCK_ASK, text="Door lock circuit-এর supply voltage কত?", answer_type="number",
+            dict(_MOCK_ASK, text="Encoder wiring-এর অবস্থা?", answer_type="choice", with_previous=True,
+                 options=["ঠিকমতো লাগানো", "ঢিলা বা খোলা"], call_if="always", cause_ids=["c2"]),
+            dict(_MOCK_ASK, text="Door lock circuit-এর supply voltage কত?", answer_type="number", with_previous=True,
+                 how="1. Meter DC 200 V range-এ দিন।\n2. Door lock circuit-এর supply terminal-এ ধরুন।\n3. মানটি এখানে লিখুন। (TEST MODE)",
                  unit="V", min="100", max="120", call_if="if_outside", cause_ids=["c3"]),
             dict(_MOCK_ASK, text="Car door contact পরিষ্কার করুন (power বন্ধ ও lockout করে)। হয়েছে?",
                  answer_type="done", call_if="if_no", cause_ids=["c2"])])
-    elif replies == 1:
+    elif place == "failed":
+        reply = dict(base, stage="recovery", tree_status=[{"id": "c1", "status": "ruled_out", "reason": "TEST MODE"}],
+                     say="(TEST MODE) পরিষ্কার করার পরও সমস্যা আছে, তাই পরের কারণ দেখছি।",
+                     asks=[dict(_MOCK_ASK, text="থামার মুহূর্তে MCB-র door lock input LED নিভে যায়?",
+                                answer_type="yes_no", call_if="always", cause_ids=["c3"])])
+    else:
         same_floor = "একই ফ্লোরের কাছে থামে? → হ্যাঁ" in answers
         cause, cid = (("সেই ফ্লোরের hall door lock contact ময়লা বা ঢিলা", "c1") if same_floor
                       else ("car door contact ময়লা", "c2"))
         reply = dict(base, stage="repair",
                      tree_status=[{"id": cid, "status": "suspected", "reason": "TEST MODE"}],
                      say=f"(TEST MODE) কারণ: {cause} (অনুমান: Moderate)",
-                     asks=[dict(_MOCK_ASK, text=f"{cause.replace(' ময়লা বা ঢিলা', '').replace(' ময়লা', '')} "
-                                "পরিষ্কার ও টাইট করুন (power বন্ধ ও lockout করে, inspection mode-এ)। হয়েছে?",
-                                answer_type="done", call_if="if_no", cause_ids=[cid]),
-                           dict(_MOCK_ASK, text="১০ বার চালিয়ে দেখুন। E42 আবার এসেছে?",
-                                answer_type="yes_no", call_if="always", cause_ids=[cid])])
-    elif replies == 2 and "E42 আবার এসেছে? → হ্যাঁ" in answers:
-        # The fix failed: rule that cause out and go on with the next one (failure recovery).
-        reply = dict(base, stage="recovery",
-                     tree_status=[{"id": "c1", "status": "ruled_out", "reason": "TEST MODE"},
-                                  {"id": "c2", "status": "ruled_out", "reason": "TEST MODE"}],
-                     say="(TEST MODE) পরিষ্কার করার পরও E42 এসেছে, তাই পরের কারণ দেখছি।",
-                     asks=[dict(_MOCK_ASK, text="থামার মুহূর্তে MCB-র door lock input LED নিভে যায়?",
-                                answer_type="yes_no", call_if="always", cause_ids=["c3"])])
-    elif replies == 2:
-        reply = dict(base, stage="verify", say="(TEST MODE) ঠিক আছে, সমস্যা মিটেছে। কেস শেষ করুন।")
-    else:
-        reply = dict(base, stage="escalate", say="(TEST MODE) নকল উত্তরের তালিকা এখানে শেষ। "
-                     "আসল AI দিয়ে পরীক্ষা করতে MOCK_AI ছাড়া অ্যাপ চালান।")
+                     asks=[dict(_MOCK_ASK, text="P04-29 = 1 সেট করুন।", answer_type="done", cause_ids=[cid],
+                                how="1. Keypad-এ P04 group খুলুন।\n2. P04-29 বেছে 1 লিখুন ও ENTER চাপুন। (TEST MODE)"),
+                           dict(_MOCK_ASK, text="Power বন্ধ অবস্থায়, inspection mode-এ door lock contact পরিষ্কার ও টাইট করুন।",
+                                answer_type="done", cause_ids=[cid],
+                                how="1. Contact cleaner ও নরম কাপড় ব্যবহার করুন।\n2. Screw টাইট করুন। (TEST MODE)"),
+                           dict(_MOCK_ASK, text="Lockout খুলে power চালু করুন, ১০ বার চালিয়ে দেখুন। E42 না এলে ঠিক আছে।",
+                                answer_type="verify")])
     turn = [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}]
     return turn, reply, "mock", None

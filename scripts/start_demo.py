@@ -3,8 +3,8 @@
 Started by START_DEMO.bat (Windows: double-click it). What it does:
 1. First time only: makes the .venv folder and installs the packages (1-3 minutes).
 2. Checks .env: asks for the Anthropic API key only if it is missing (the client package from
-   scripts/make_client_zip.py already has it), and makes an ACCESS_CODE and ADMIN_CODE if empty
-   (the link is public, so the code stops strangers from using the API credit).
+   scripts/make_client_zip.py already has it). The link is public: people log in with their own
+   account, which an admin approves (app/accounts.py).
 3. Starts the app on this laptop only (127.0.0.1:8000).
 4. The phone link. Normally the PERMANENT link from Tailscale Funnel (free): an https address
    such as https://mad-ai.tail1a2b3.ts.net that stays the same on every start, so phones and the
@@ -14,9 +14,10 @@ Started by START_DEMO.bat (Windows: double-click it). What it does:
    (both pages open in the browser). Backup, used only when Tailscale cannot be used or
    DEMO_LINK=cloudflare is set in .env: a Cloudflare Quick Tunnel (no account; the link changes on
    every start; cloudflared is downloaded once into tools/).
-5. A NEW access code on every start (Nahid, 16 Dec): phones that were connected are asked for
-   the new code and then continue where they were.
-6. Opens a page with the link, a QR code to scan and the access code.
+5. Opens a page with the link and a QR code to scan. Until the first admin has chosen a password,
+   the page also shows the first admin's login.
+Before step 3, while this version has no data yet: a page asks for the folder of an older MAD AI and
+copies its data (scripts/old_version.py).
 Closing the window stops everything.
 """
 
@@ -96,7 +97,6 @@ def set_env_value(path, key, value):
 
 def check_settings():
     """Make sure .env has what the demo needs, asking only for a missing API key."""
-    import secrets
     from dotenv import dotenv_values
     env = ROOT / ".env"
     if not env.exists():
@@ -110,12 +110,6 @@ def check_settings():
             stop("That does not look like a Anthropic API key (it starts with sk-ant-).",
                  "এটি Anthropic API key নয় (key শুরু হয় sk-ant- দিয়ে)।")
         set_env_value(env, "ANTHROPIC_API_KEY", key)
-    # The link is public, so technicians need a code: a new one on every start (Nahid, 16 Dec),
-    # so a code that was passed around stops working when the app is started again.
-    set_env_value(env, "ACCESS_CODE", str(secrets.randbelow(900000) + 100000))
-    os.environ.pop("ACCESS_CODE", None)  # the app must read the new code from .env
-    if not (values.get("ADMIN_CODE") or "").strip():
-        set_env_value(env, "ADMIN_CODE", secrets.token_hex(4))
     values = dotenv_values(env)
     values.update({k: v for k, v in os.environ.items() if k in values})  # same rule as the app
     return values
@@ -158,12 +152,14 @@ def get_cloudflared():
 
 
 def make_desktop_shortcut():
-    """Windows: put a "MAD AI Demo" shortcut on the desktop (once), for later starts."""
+    """Windows: put a "MAD AI Demo" shortcut on the desktop. Written at every start, so that
+    after an update it opens this version and not the older one."""
     if os.name != "nt":
         return
+    here = str(ROOT).replace("'", "''")
     ps = ("$d = [Environment]::GetFolderPath('Desktop'); $p = Join-Path $d 'MAD AI Demo.lnk'; "
-          "if (-not (Test-Path $p)) { $s = (New-Object -ComObject WScript.Shell).CreateShortcut($p); "
-          f"$s.TargetPath = '{ROOT / 'START_DEMO.bat'}'; $s.WorkingDirectory = '{ROOT}'; $s.Save() }}")
+          "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($p); "
+          f"$s.TargetPath = '{here}\\START_DEMO.bat'; $s.WorkingDirectory = '{here}'; $s.Save()")
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True)
 
 
@@ -444,13 +440,37 @@ def keep_awake():
 
 # ---------- 5. the page with the link and QR code ----------
 
-def write_link_page(link, access_code, admin_code, permanent=False):
+def data_folder(settings):
+    """The app's data folder (same rule as app/config.py)."""
+    default = ROOT / "data" / "practice" if settings.get("PRACTICE") == "1" else ROOT / "data"
+    return Path(settings.get("DATA_DIR") or default).expanduser()
+
+
+def first_admin(settings):
+    """(login, password) of the first admin while the password was never changed, else None. The app
+    writes this file into its data folder at the first start and deletes it after the change."""
+    try:
+        login, password = (data_folder(settings) / "first_admin_password.txt").read_text(encoding="utf-8").split()
+        return login, password
+    except (OSError, ValueError):
+        return None
+
+
+def write_link_page(link, admin=None, permanent=False, no_data=False, merge_page=""):
     import html
     import qrcode
     import qrcode.image.svg
     svg = qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, box_size=12).to_string(
         encoding="unicode")
     e = html.escape
+    first = "" if not admin else f"""<div class="first"><b>প্রথমবার: এখনই Admin হিসেবে লগইন করুন (First start: log in as the admin now)</b>
+<p>Login: <span class="code">{e(admin[0])}</span><br>Password: <span class="code">{e(admin[1])}</span></p>
+<p>তারপর নিজের ইমেইল ও পাসওয়ার্ড দিন। এর আগে এই পাতা কাউকে দেখাবেন না। (Then give your own email and password. Show this page to nobody before that.)</p></div>"""
+    older = "" if not no_data else """<div class="first"><b>⚠ আগে MAD AI ব্যবহার করেছেন? পুরনো ফোল্ডারটি মুছবেন না! (Used MAD AI before? DO NOT DELETE the older folder.)</b>
+<p>আপনার কেসগুলো সেখানে আছে। আনতে চাইলে Admin হিসেবে লগইন করার আগে কালো জানালাটি বন্ধ করে START_DEMO আবার চালান এবং পুরনো ফোল্ডারটি বাছুন।
+(Your cases are in it. To bring them here, before you log in as the admin: close the black window, start START_DEMO again and choose the older folder.)</p></div>"""
+    add = "" if no_data or not merge_page else f"""<a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(merge_page)}">📂 আরেকটি MAD AI ফোল্ডারের ডেটা যোগ করুন (Add data from another MAD AI folder)</a> এই কম্পিউটারের অন্য MAD AI-এর কেস ও চ্যাট এখানে আনে; কিছু মোছে না।</li>
+<li>"""
     page = ROOT / "data" / "demo_link.html"
     page.parent.mkdir(exist_ok=True)
     page.write_text(f"""<!DOCTYPE html><html lang="bn"><meta charset="utf-8">
@@ -460,16 +480,18 @@ main{{max-width:760px;margin:0 auto;padding:28px 20px;text-align:center}}h1{{mar
 .qr{{background:#fff;display:inline-block;padding:18px;border-radius:16px;margin:16px 0}}.qr svg{{width:320px;height:320px}}
 .link{{font-size:22px;word-break:break-all;background:#0d2846;padding:10px 14px;border-radius:10px}}
 .code{{font-size:30px;font-weight:700;letter-spacing:2px;background:#fff;color:#12355b;padding:4px 16px;border-radius:10px}}
+.first{{background:#ffe9c7;color:#1d232a;border-radius:12px;padding:14px;margin:16px 0}}.first .code{{line-height:1.7}}
 ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
 <main><h1>MAD AI ডেমো চালু আছে</h1>
 <p>ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন, অথবা লিংকটি খুলুন।</p>
 <div class="qr">{svg}</div>
 <p class="link">{e(link)}</p>
-<p>অ্যাক্সেস কোড (Access code): <span class="code">{e(access_code)}</span></p>
+{older}
+{first}
 <ul><li>এই ল্যাপটপ চালু ও ইন্টারনেটে যুক্ত রাখুন। কালো (MAD AI) জানালা বন্ধ করলে অ্যাপ বন্ধ হয়ে যাবে।</li>
-<li>{"লিংক ও QR কোড স্থায়ী: প্রতিবার একই থাকে। শুধু অ্যাক্সেস কোড প্রতিবার নতুন হয়; টেকনিশিয়ানদের নতুন কোডটি পাঠান।" if permanent else "প্রতিবার চালু করলে নতুন লিংক, QR কোড ও অ্যাক্সেস কোড হয়। টেকনিশিয়ানদের নতুনগুলো পাঠান।"}</li>
-<li><a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(LOCAL)}/admin/export.zip?code={e(admin_code)}">📦 ডেটা এক্সপোর্ট করুন (Export data)</a> এক ফাইলে সব কেস ও মতামত; ফাইলটি MAD AI টিমকে পাঠান।</li>
-<li>কেস ও মতামত দেখতে (শুধু এই ল্যাপটপে): <a style="color:#fff" href="{e(LOCAL)}/admin?code={e(admin_code)}">{e(LOCAL)}/admin?code={e(admin_code)}</a></li></ul></main></html>
+<li>{"লিংক ও QR কোড স্থায়ী: প্রতিবার একই থাকে। সবাই নিজের অ্যাকাউন্ট দিয়ে লগইন করেন।" if permanent else "প্রতিবার চালু করলে নতুন লিংক ও QR কোড হয়। টেকনিশিয়ানদের নতুন লিংক পাঠান।"}</li>
+<li><a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(LOCAL)}/admin/export.zip">📦 ডেটা এক্সপোর্ট করুন (Export data)</a> এক ফাইলে সব কেস ও মতামত; ফাইলটি MAD AI টিমকে পাঠান।</li>
+<li>{add}নতুন ইউজার অনুমোদন, কেস ও মতামত: Admin হিসেবে লগইন করে <a style="color:#fff" href="{e(LOCAL)}/">অ্যাপের</a> ⋮ মেনু → ⭐ অ্যাডমিন। (এক্সপোর্টের জন্যও আগে লগইন করুন।)</li></ul></main></html>
 """, encoding="utf-8")
     return page
 
@@ -515,10 +537,17 @@ def main():
         say(f"Port {PORT} is used by another program: using port {free}.",
             f"Port {PORT} অন্য প্রোগ্রাম ব্যবহার করছে: port {free} ব্যবহার হবে।")
         PORT, LOCAL = free, f"http://127.0.0.1:{free}"
+    data = data_folder(settings)
+    import old_version
+    if settings.get("PRACTICE") != "1" and old_version.is_new(data):
+        old_version.ask(ROOT, data, say)
+    old_version.backup_before_update(ROOT, data)
     say("Starting MAD AI...", "MAD AI চালু হচ্ছে...")
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app",
                                "--host", "127.0.0.1", "--port", str(PORT), "--log-level", "warning"])
     processes = [server]  # everything started here; all stopped when this window closes
+    public_url = data / "public_url.txt"
+    public_url.unlink(missing_ok=True)  # the link of a run that did not end normally
     try:
         for _ in range(60):
             if reachable(LOCAL, 2) or server.poll() is not None:
@@ -549,14 +578,15 @@ def main():
         while time.time() < deadline and not reachable(link):
             time.sleep(3)
         works = reachable(link)
+        public_url.write_text(link, encoding="utf-8")  # for links in emails and Google login (app/accounts.py)
 
         keep_awake()
         make_desktop_shortcut()
-        code = settings.get("ACCESS_CODE", "")
-        page = write_link_page(link, code, settings.get("ADMIN_CODE", ""), permanent)
+        page = write_link_page(link, first_admin(settings), permanent, old_version.is_new(data),
+                               "" if settings.get("PRACTICE") == "1" else old_version.merge_page(ROOT, data, say))
         webbrowser.open(page.as_uri())
         say("=" * 60 + f"\nMAD AI is ready. Phone link ({'permanent' if permanent else 'changes on every start'}):\n\n"
-            f"    {link}\n\nAccess code (new on every start): {code}\n"
+            f"    {link}\n"
             + ("" if works else "\nThe link does not answer yet: the first time it can take up to 10 minutes.\n")
             + "Keep this window open. Close it to stop MAD AI.\n" + "=" * 60,
             "MAD AI চালু। এই জানালা খোলা রাখুন; বন্ধ করলে অ্যাপ বন্ধ হবে।")
@@ -566,6 +596,7 @@ def main():
     except KeyboardInterrupt:
         say("Stopping...", "বন্ধ হচ্ছে...")
     finally:
+        public_url.unlink(missing_ok=True)
         for p in reversed(processes):
             if p.poll() is None:
                 p.terminate()

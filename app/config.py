@@ -1,5 +1,5 @@
 """All settings come from environment variables (or a .env file), so nothing
-needs to change in the code to switch models or turn the access code on."""
+needs to change in the code to switch models."""
 
 import os
 from pathlib import Path
@@ -27,16 +27,34 @@ PRACTICE = os.getenv("PRACTICE", "0") == "1"
 COUNTRY = os.getenv("COUNTRY", "Bangladesh").strip() or "Bangladesh"
 EMERGENCY_NUMBER = os.getenv("EMERGENCY_NUMBER", "999").strip() or "999"
 
-# Where manuals and the database live.
+# Where manuals and the database live. The client's package keeps its data in "MAD AI data" in the user's
+# own folder (DATA_DIR=~/MAD AI data), so a new version in a new folder finds it (scripts/old_version.py).
 MANUALS_DIR = Path(os.getenv("MANUALS_DIR", ROOT / "manuals"))
-DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data" / "practice" if PRACTICE else ROOT / "data"))
+DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data" / "practice" if PRACTICE else ROOT / "data")).expanduser()
 DB_PATH = DATA_DIR / "mad_ai.sqlite3"
 
-# Optional shared code technicians must type before using the app.
-# Leave empty to turn it off (fine on your own computer, not on the internet).
-ACCESS_CODE = os.getenv("ACCESS_CODE", "").strip()
-# Code for the admin page that lists cases and feedback.
-ADMIN_CODE = os.getenv("ADMIN_CODE", "").strip()
+# The address people open MAD AI with (https://...). It goes into email links and into the Google /
+# Microsoft / Meta logins. Empty: scripts/start_demo.py writes the link it opened into
+# data/public_url.txt, and without that file the address of the request is used.
+PUBLIC_URL = os.getenv("PUBLIC_URL", "").strip().rstrip("/")
+
+# Email for account checks and forgotten passwords. Normally entered by an admin on /admin/email
+# (kept in the data folder, counts before these lines). Free with a Gmail account and an
+# "app password". Empty: no emails, the admin does it by hand.
+SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587").strip() or 587)
+SMTP_USER = os.getenv("SMTP_USER", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
+if SMTP_HOST == "smtp.gmail.com":
+    SMTP_PASSWORD = SMTP_PASSWORD.replace(" ", "")  # Google shows it in groups of four
+SMTP_FROM = os.getenv("SMTP_FROM", "").strip() or SMTP_USER
+
+# "Continue with ..." buttons (app/social.py): shown only when both values are there.
+SOCIAL = {
+    "google": (os.getenv("GOOGLE_CLIENT_ID", "").strip(), os.getenv("GOOGLE_CLIENT_SECRET", "").strip()),
+    "microsoft": (os.getenv("MICROSOFT_CLIENT_ID", "").strip(), os.getenv("MICROSOFT_CLIENT_SECRET", "").strip()),
+    "meta": (os.getenv("META_APP_ID", "").strip(), os.getenv("META_APP_SECRET", "").strip()),
+}
 
 # Topic check before each technician message: a tiny Haiku call that blocks off-topic messages
 # (religion, politics, ...) so the full diagnosis call (manual, history) is never made for them.

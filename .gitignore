@@ -17,3 +17,9 @@ tools/
 
 # Test reports (made by scripts/run_tests.py)
 tests/results/
+
+# Android app: build results (the signing key is in data/, never in git)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

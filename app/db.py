@@ -196,6 +196,8 @@ def init():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(cases)")]
         if "language" not in cols:
             c.execute("ALTER TABLE cases ADD COLUMN language TEXT NOT NULL DEFAULT 'bn'")
+        if "situation" not in cols:  # asked before the chat (app/situation.py), JSON
+            c.execute("ALTER TABLE cases ADD COLUMN situation TEXT NOT NULL DEFAULT ''")
         cols = [r["name"] for r in c.execute("PRAGMA table_info(trees)")]
         if "lang" not in cols:
             c.execute("ALTER TABLE trees ADD COLUMN lang TEXT NOT NULL DEFAULT 'bn'")
@@ -216,6 +218,8 @@ def init():
             c.execute("ALTER TABLE feedback ADD COLUMN status TEXT NOT NULL DEFAULT ''")
         if "verified" not in cols:
             c.execute("ALTER TABLE feedback ADD COLUMN verified TEXT NOT NULL DEFAULT ''")
+        if "rating" not in cols:  # 1 to 5 stars for the solution, 0 = not rated
+            c.execute("ALTER TABLE feedback ADD COLUMN rating INTEGER NOT NULL DEFAULT 0")
         # G9b: checking methods technicians found in the field (spec Part 19.2): a person approves
         # them before they become knowledge the AI uses. status: open | approved | rejected.
         c.execute("CREATE TABLE IF NOT EXISTS field_findings (id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -228,6 +232,38 @@ def init():
                   " tasks TEXT NOT NULL DEFAULT '[]', parts TEXT NOT NULL DEFAULT '',"
                   " technician TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',"
                   " created_at TEXT NOT NULL)")
+        # User accounts (app/accounts.py). login: the email address, in small letters (the first
+        # admin is "admin" until they give theirs). status: unverified (email not checked yet) |
+        # new (waits for an admin) | active | suspended. role: user | admin. password_hash is empty
+        # for somebody who only uses Google / Microsoft / Facebook.
+        c.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                  " name TEXT NOT NULL, login TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,"
+                  " role TEXT NOT NULL DEFAULT 'user', status TEXT NOT NULL DEFAULT 'new',"
+                  " must_change INTEGER NOT NULL DEFAULT 0, country TEXT NOT NULL DEFAULT '',"
+                  " language TEXT NOT NULL DEFAULT 'bn', created_at TEXT NOT NULL,"
+                  " last_login TEXT NOT NULL DEFAULT '', reset_asked_at TEXT NOT NULL DEFAULT '',"
+                  " phone TEXT NOT NULL DEFAULT '', email_verified INTEGER NOT NULL DEFAULT 0)")
+        # An optional short name to log in with instead of the email address.
+        if "username" not in [r["name"] for r in c.execute("PRAGMA table_info(users)")]:
+            c.execute("ALTER TABLE users ADD COLUMN username TEXT NOT NULL DEFAULT ''")
+        c.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users(username) WHERE username != ''")
+        # Which Google / Microsoft / Facebook person belongs to which account (app/social.py).
+        c.execute("CREATE TABLE IF NOT EXISTS identities (provider TEXT NOT NULL, subject TEXT NOT NULL,"
+                  " user_id INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL,"
+                  " PRIMARY KEY (provider, subject))")
+        # Links sent by email. kind: verify | reset. Only a fingerprint of the link is kept.
+        c.execute("CREATE TABLE IF NOT EXISTS email_links (token_hash TEXT PRIMARY KEY, kind TEXT NOT NULL,"
+                  " user_id INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL)")
+        c.execute("CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,"
+                  " user_id INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL,"
+                  " last_used TEXT NOT NULL, device TEXT NOT NULL DEFAULT '')")
+        c.execute("CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                  " at TEXT NOT NULL, actor_id INTEGER, actor TEXT NOT NULL, action TEXT NOT NULL,"
+                  " target TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '')")
+        # Whose case it is. Empty: made before accounts existed, or imported (only admins see it).
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(cases)")]
+        if "user_id" not in cols:
+            c.execute("ALTER TABLE cases ADD COLUMN user_id INTEGER")
         c.execute("CREATE TABLE IF NOT EXISTS component_reviews (module TEXT NOT NULL,"
                   " comp_id TEXT NOT NULL, status TEXT NOT NULL, content_hash TEXT NOT NULL,"
                   " note TEXT NOT NULL DEFAULT '', at TEXT NOT NULL, PRIMARY KEY (module, comp_id))")
@@ -250,13 +286,14 @@ def init():
 
 
 def create_case(equipment_id, equipment_name, site, technician, module="lift", unit_id="",
-                language="bn") -> str:
+                language="bn", user_id=None, situation=None) -> str:
     case_id = uuid.uuid4().hex[:12]
     with connect() as c:
         c.execute(
             "INSERT INTO cases (id, created_at, equipment_id, equipment_name, site, technician, module,"
-            " unit_id, language) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (case_id, _now(), equipment_id, equipment_name, site, technician, module, unit_id, language),
+            " unit_id, language, user_id, situation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (case_id, _now(), equipment_id, equipment_name, site, technician, module, unit_id, language, user_id,
+             json.dumps(situation, ensure_ascii=False) if situation else ""),
         )
     return case_id
 
@@ -264,6 +301,25 @@ def create_case(equipment_id, equipment_name, site, technician, module="lift", u
 def set_case_language(case_id, language):
     with connect() as c:
         c.execute("UPDATE cases SET language = ? WHERE id = ?", (language, case_id))
+
+
+def translate_shown_asks(case_id, old, new):
+    """The questions on the screen in the other language. Only what the screen shows changes; what the
+    AI wrote (api_content) stays exactly as it was."""
+    with connect() as c:
+        r = c.execute("SELECT id, display_text, meta FROM messages WHERE case_id = ? AND role = 'assistant'"
+                      " AND hidden = 0 ORDER BY id DESC LIMIT 1", (case_id,)).fetchone()
+        meta = json.loads((r and r["meta"]) or "{}")
+        if (meta.get("ask") or {}).get("text") != old[0]["text"]:
+            return
+        text, shown = r["display_text"], len(meta.get("asks") or [0])
+        for a, b in zip(old[:shown], new):
+            text = text.replace(a["text"], b["text"])
+        meta["ask"] = new[0]
+        if meta.get("asks"):
+            meta["asks"] = new[:shown]
+        c.execute("UPDATE messages SET display_text = ?, meta = ? WHERE id = ?",
+                  (text, json.dumps(meta, ensure_ascii=False), r["id"]))
 
 
 def add_service(module, unit_id, date, hours, tasks, parts="", technician="", notes=""):
@@ -432,18 +488,20 @@ def project_key(name):
     return " ".join((name or "").split()).lower()
 
 
-def list_projects(module=None):
-    """Every project name used so far: [{"name", "cases", "last"}], most recent first. With a
-    module, only that module's projects and case counts (a lift project is not a generator one)."""
+def list_projects(module=None, user_id=None):
+    """Every project name used so far: [{"name", "cases", "mine", "last"}], most recent first. With
+    a module, only that module's projects and case counts (a lift project is not a generator one).
+    "mine": how many of the cases this user can open (all, without a user_id: an admin)."""
     with connect() as c:
-        rows = c.execute("SELECT site, created_at FROM cases WHERE TRIM(COALESCE(site, '')) != ''"
+        rows = c.execute("SELECT site, created_at, user_id FROM cases WHERE TRIM(COALESCE(site, '')) != ''"
                          " AND (? IS NULL OR module = ?) ORDER BY created_at DESC",
                          (module, module)).fetchall()
     out = {}
     for r in rows:
         p = out.setdefault(project_key(r["site"]), {"name": " ".join(r["site"].split()),
-                                                    "cases": 0, "last": r["created_at"]})
+                                                    "cases": 0, "mine": 0, "last": r["created_at"]})
         p["cases"] += 1
+        p["mine"] += user_id is None or r["user_id"] == user_id
     return list(out.values())
 
 
@@ -463,15 +521,16 @@ def project_cases(site, exclude_case_id=None, limit=5, module=None):
             and (module is None or r["module"] == module)][:limit]
 
 
-def list_cases_brief(project="", limit=200, module=None):
+def list_cases_brief(project="", limit=200, module=None, user_id=None):
     """Cases for the history screen, newest first (optionally one project, one module): date,
-    project, equipment, open or finished, solved?, fault code, first message, number of messages."""
+    project, equipment, open or finished, solved?, fault code, first message, number of messages.
+    With a user_id only that user's cases."""
     key = project_key(project)
     with connect() as c:
         rows = c.execute(
             """
             SELECT cases.id, cases.created_at, cases.site, cases.equipment_name, cases.status,
-                   cases.module, cases.unit_id,
+                   cases.module, cases.unit_id, cases.technician, cases.user_id,
                    feedback.fixed, case_state.fault_code,
                    (SELECT display_text FROM messages m WHERE m.case_id = cases.id AND m.role = 'user'
                       AND m.hidden = 0 AND m.local = 0 ORDER BY m.id LIMIT 1) AS first_message,
@@ -482,7 +541,8 @@ def list_cases_brief(project="", limit=200, module=None):
             ORDER BY cases.created_at DESC
             """).fetchall()
     out = [dict(r) for r in rows if (not key or project_key(r["site"]) == key)
-           and (module is None or r["module"] == module)]
+           and (module is None or r["module"] == module)
+           and (user_id is None or r["user_id"] == user_id)]
     return out[:limit]
 
 
@@ -535,6 +595,12 @@ def close_case(case_id, summary):
         )
 
 
+def save_summary(case_id, summary):
+    """The summary of a case that was closed at once (Problem Solved), unless it was opened again."""
+    with connect() as c:
+        c.execute("UPDATE cases SET summary = ? WHERE id = ? AND status = 'closed'", (summary, case_id))
+
+
 def reopen_case(case_id):
     """Back to the diagnosis after "finish case": the case is open again; the next finish writes a
     new summary (the old one no longer covers the whole case)."""
@@ -544,13 +610,13 @@ def reopen_case(case_id):
 
 
 def save_feedback(case_id, fixed, real_cause, bad_advice, bad_advice_details, comments,
-                  status="", verified=""):
+                  status="", verified="", rating=0):
     with connect() as c:
         c.execute(
             "INSERT OR REPLACE INTO feedback (case_id, created_at, fixed, real_cause, bad_advice,"
-            " bad_advice_details, comments, status, verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " bad_advice_details, comments, status, verified, rating) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (case_id, _now(), fixed, real_cause, bad_advice, bad_advice_details, comments, status,
-             verified),
+             verified, rating),
         )
 
 
@@ -565,7 +631,7 @@ def list_cases_with_feedback():
         rows = c.execute(
             """
             SELECT cases.*, feedback.fixed, feedback.real_cause, feedback.bad_advice,
-                   feedback.bad_advice_details, feedback.comments,
+                   feedback.bad_advice_details, feedback.comments, feedback.rating,
                    (SELECT COUNT(*) FROM messages m WHERE m.case_id = cases.id AND m.hidden = 0)
                        AS message_count
             FROM cases LEFT JOIN feedback ON feedback.case_id = cases.id
@@ -792,6 +858,12 @@ def save_knowledge(kind, subject, problem, check_how, solution, source, equipmen
             " source = excluded.source, updated_at = excluded.updated_at",
             (kind, subject.strip(), problem.strip(), check_how.strip(), solution.strip(),
              equipment_id, source, now, now, module))
+
+
+def forget_knowledge(source):
+    """Remove what one case taught, before the same case teaches it again."""
+    with connect() as c:
+        c.execute("DELETE FROM knowledge WHERE source = ?", (source,))
 
 
 def list_knowledge(kind=None, module=None):

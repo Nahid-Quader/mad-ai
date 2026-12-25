@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- One language for the whole app (app.js, setLang). The text here is Bangla; data-en is the same
+     text in English, data-en-ph an English placeholder, data-en-title an English title / aria-label. -->
 <html lang="bn">
 <head>
 <meta charset="utf-8">
@@ -7,210 +9,370 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<!-- Line icons, used with <svg class="icon"><use href="#..."/></svg> -->
+<svg style="display: none">
+  <symbol id="iconAlert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+</svg>
 <header>
   <div class="brand"><strong>MAD AI</strong><span class="sub">Machine AI Diagnostics</span></div>
-  <button id="historyBtn" class="histbtn" type="button" title="আগের কেস (History)" aria-label="আগের কেস (History)">🕘</button>
-  <button id="sosBtn" class="sos" type="button">⚠ জরুরি</button>
+  <button id="historyBtn" class="histbtn" type="button" hidden title="আগের কেস" data-en-title="Earlier cases">🕘</button>
+  <button id="sosBtn" class="sos" type="button" title="জরুরি" data-en-title="Emergency"><svg class="icon" aria-hidden="true"><use href="#iconAlert"/></svg></button>
+  <button id="menuBtn" class="histbtn" type="button" hidden title="মেনু" data-en-title="Menu">⋮<span class="count" hidden></span></button>
+  <!-- ⋮ menu: only after login -->
+  <div id="menu" class="menu" hidden>
+    <button id="menuProfile" type="button">👤 <span id="menuName"></span></button>
+    <button id="menuHistory" type="button">🕘 <span data-en="Earlier cases">আগের কেস</span></button>
+    <label class="langpick">🌐 <select aria-label="Language">
+      <option value="bn">বাংলা</option><option value="en">English</option></select></label>
+    <button id="menuPassword" type="button" data-en="🔑 Change password">🔑 পাসওয়ার্ড বদলান</button>
+    <button id="menuAdmin" type="button" hidden><span data-en="⭐ Admin">⭐ অ্যাডমিন</span> <span class="count" hidden></span></button>
+    <!-- only in the Android app: which computer it talks to -->
+    <button id="menuServer" type="button" hidden data-en="🖥 MAD AI address">🖥 MAD AI-এর ঠিকানা</button>
+    <button id="menuLogout" type="button" data-en="↪ Log out">↪ লগআউট</button>
+  </div>
 </header>
 
 <!-- History: every earlier case, open or finished -->
 <section id="viewHistory" class="view" hidden>
-  <button id="histBack" class="secondary" type="button">← ফিরে যান (Back)</button>
-  <h2>🕘 আগের কেস <span class="en">(History)</span><span id="histType"></span></h2>
-  <input id="histFilter" placeholder="প্রজেক্টের নাম দিয়ে খুঁজুন (Filter by project)" autocomplete="off">
+  <button id="histBack" class="secondary" type="button" data-en="← Back">← ফিরে যান</button>
+  <h2>🕘 <span data-en="Earlier cases">আগের কেস</span><span id="histType"></span></h2>
+  <input id="histFilter" placeholder="প্রজেক্টের নাম দিয়ে খুঁজুন" data-en-ph="Search by project name" autocomplete="off">
   <div id="histList" class="histlist"></div>
 </section>
 
 <!-- One earlier case: its whole chat, read only, with a button to continue it -->
 <section id="viewPast" class="view" hidden>
-  <button id="pastBack" class="secondary" type="button">← তালিকায় ফিরে যান (Back to the list)</button>
+  <button id="pastBack" class="secondary" type="button" data-en="← Back to the list">← তালিকায় ফিরে যান</button>
   <div id="pastBar" class="casebar"></div>
   <div id="pastMessages" class="pastmsgs"></div>
   <div id="pastSummary" class="summary" hidden></div>
-  <button id="pastContinue" class="primary" type="button">এই কেস চালিয়ে যান (Continue this case)</button>
+  <button id="pastContinue" class="primary" type="button"></button>
 </section>
 
-<!-- Access code (only when the server asks for one) -->
-<section id="viewCode" class="view" hidden>
-  <h2>অ্যাক্সেস কোড</h2>
-  <p>অ্যাপ ব্যবহার করতে কোডটি লিখুন। (Enter the access code.)</p>
-  <p id="codeChanged" class="notice" hidden>MAD AI আবার চালু হয়েছে, তাই অ্যাক্সেস কোড বদলেছে। নতুন কোডটি
-    লিখুন; আপনার কেস যেখানে ছিল সেখান থেকেই চলবে। (MAD AI was restarted and the access code changed:
-    enter the new code to continue your case.)</p>
-  <input id="codeInput" type="password" autocomplete="off">
-  <button id="codeBtn" class="primary">চালিয়ে যান</button>
+<!-- Login, create account, forgot password (app/accounts.py, app/social.py) -->
+<section id="viewLogin" class="view narrow" hidden>
+  <div class="biglogo">MAD AI</div>
+  <label class="langpick">🌐 <select aria-label="Language">
+      <option value="bn">বাংলা</option><option value="en">English</option></select></label>
+  <p id="loginNote" class="notice" hidden></p>
+  <form id="loginForm">
+    <label for="loginName" data-en="Email or username">ইমেইল বা ইউজারনেম</label>
+    <input id="loginName" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="200">
+    <label for="loginPw" data-en="Password">পাসওয়ার্ড</label>
+    <input id="loginPw" type="password" autocomplete="current-password" required maxlength="200">
+    <button class="primary" type="submit" data-en="Log in">লগইন</button>
+  </form>
+  <p class="row"><button id="toForgot" class="linkbtn" type="button" data-en="Forgot your password?">পাসওয়ার্ড ভুলে গেছেন?</button></p>
+  <!-- "Continue with ...": only those set up in .env (filled by app.js) -->
+  <div class="social" hidden></div>
+  <button id="toRegister" class="secondary" type="button" data-en="Create an account">নতুন অ্যাকাউন্ট খুলুন</button>
+</section>
+
+<section id="viewRegister" class="view narrow" hidden>
+  <h2 data-en="Create an account">নতুন অ্যাকাউন্ট</h2>
+  <div class="social" hidden></div>
+  <form id="registerForm">
+    <label for="regName" data-en="Your name">আপনার নাম</label>
+    <input id="regName" autocomplete="name" required maxlength="100">
+    <label for="regEmail" data-en="Email">ইমেইল</label>
+    <input id="regEmail" type="email" autocomplete="username" required maxlength="200">
+    <label for="regUser" data-en="Username (optional, to log in without typing your email)">ইউজারনেম (ঐচ্ছিক, ইমেইল না লিখে লগইনের জন্য)</label>
+    <input id="regUser" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+    <label for="regPhone" data-en="Phone (optional)">ফোন (ঐচ্ছিক)</label>
+    <input id="regPhone" inputmode="tel" autocomplete="tel" maxlength="25">
+    <label for="regPw" data-en="Password, at least 8 characters">পাসওয়ার্ড, কমপক্ষে ৮ অক্ষর</label>
+    <input id="regPw" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+    <label for="regPw2" data-en="Repeat the password">পাসওয়ার্ড আবার লিখুন</label>
+    <input id="regPw2" type="password" autocomplete="new-password" required maxlength="200">
+    <label for="regCountry" data-en="Country">দেশ</label>
+    <input id="regCountry" autocomplete="country-name" required maxlength="60">
+    <button class="primary" type="submit" data-en="Create account">অ্যাকাউন্ট খুলুন</button>
+  </form>
+  <button class="secondary toLogin" type="button" data-en="← Back to login">← লগইনে ফিরে যান</button>
+</section>
+
+<section id="viewForgot" class="view narrow" hidden>
+  <h2 data-en="Forgot your password?">পাসওয়ার্ড ভুলে গেছেন?</h2>
+  <p id="forgotText"></p>
+  <form id="forgotForm">
+    <input id="forgotEmail" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="200" placeholder="ইমেইল বা ইউজারনেম" data-en-ph="Email or username">
+    <button class="primary" type="submit" data-en="Send">পাঠান</button>
+  </form>
+  <button class="secondary toLogin" type="button" data-en="← Back to login">← লগইনে ফিরে যান</button>
+</section>
+
+<!-- An email link that opened in an Android phone's browser: the person probably wants the app -->
+<section id="viewInApp" class="view narrow" hidden>
+  <div class="biglogo">MAD AI</div>
+  <p data-en="You opened a link from an email of MAD AI. Where do you want to continue?">আপনি MAD AI-এর ইমেইলের একটি লিংক খুলেছেন। কোথায় চালিয়ে যাবেন?</p>
+  <a id="inApp" class="primary" data-en="Open in the MAD AI app">MAD AI অ্যাপে খুলুন</a>
+  <button id="inBrowser" class="secondary" type="button" data-en="Continue in the browser">ব্রাউজারেই চালিয়ে যান</button>
+</section>
+
+<!-- Opened by the link in the "new password" email -->
+<section id="viewReset" class="view narrow" hidden>
+  <h2 data-en="Choose a new password">নতুন পাসওয়ার্ড দিন</h2>
+  <form id="resetForm">
+    <label for="resetPw" data-en="New password, at least 8 characters">নতুন পাসওয়ার্ড, কমপক্ষে ৮ অক্ষর</label>
+    <input id="resetPw" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+    <label for="resetPw2" data-en="Repeat the new password">নতুন পাসওয়ার্ড আবার লিখুন</label>
+    <input id="resetPw2" type="password" autocomplete="new-password" required maxlength="200">
+    <button class="primary" type="submit" data-en="Save">সংরক্ষণ</button>
+  </form>
+  <button class="secondary toLogin" type="button" data-en="← Back to login">← লগইনে ফিরে যান</button>
+</section>
+
+<section id="viewPassword" class="view narrow" hidden>
+  <h2 data-en="Change password">পাসওয়ার্ড বদলান</h2>
+  <p id="pwForced" class="notice" hidden data-en="You logged in with a temporary password. Choose your own now.">আপনি অস্থায়ী পাসওয়ার্ড দিয়ে ঢুকেছেন। এখন নিজের পাসওয়ার্ড দিন।</p>
+  <form id="passwordForm">
+    <!-- Only the first admin, who starts without an email address -->
+    <div id="pwEmailBox"><label for="pwEmail" data-en="Your email (you log in with it from now on)">আপনার ইমেইল (এখন থেকে এটি দিয়ে লগইন করবেন)</label>
+      <input id="pwEmail" type="email" autocomplete="username" maxlength="200"></div>
+    <div id="pwOldBox"><label for="pwOld" data-en="Current password">বর্তমান পাসওয়ার্ড</label>
+      <input id="pwOld" type="password" autocomplete="current-password" maxlength="200"></div>
+    <label for="pwNew" data-en="New password, at least 8 characters">নতুন পাসওয়ার্ড, কমপক্ষে ৮ অক্ষর</label>
+    <input id="pwNew" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+    <label for="pwNew2" data-en="Repeat the new password">নতুন পাসওয়ার্ড আবার লিখুন</label>
+    <input id="pwNew2" type="password" autocomplete="new-password" required maxlength="200">
+    <button class="primary" type="submit" data-en="Save">সংরক্ষণ</button>
+  </form>
+  <button id="pwBack" class="secondary" type="button" data-en="← Back">← ফিরে যান</button>
+</section>
+
+<section id="viewProfile" class="view narrow" hidden>
+  <h2 data-en="👤 Profile">👤 প্রোফাইল</h2>
+  <form id="profileForm">
+    <label for="profName" data-en="Name">নাম</label>
+    <input id="profName" autocomplete="name" required maxlength="100">
+    <label for="profUser" data-en="Username (optional)">ইউজারনেম (ঐচ্ছিক)</label>
+    <input id="profUser" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30">
+    <label for="profPhone" data-en="Phone (optional)">ফোন (ঐচ্ছিক)</label>
+    <input id="profPhone" inputmode="tel" autocomplete="tel" maxlength="25">
+    <button class="primary" type="submit" data-en="Save">সংরক্ষণ</button>
+  </form>
+  <div id="profileInfo" class="summary"></div>
+  <button id="profileBack" class="secondary" type="button" data-en="← Back">← ফিরে যান</button>
 </section>
 
 <!-- Step 1-2: equipment and site -->
 <section id="viewStart" class="view" hidden>
-  <!-- G3: the language MAD AI answers in (the screen labels stay Bangla with English) -->
-  <div class="langswitch" role="group" aria-label="Language">
-    <span class="muted">উত্তরের ভাষা (Answer language):</span>
-    <button type="button" data-lang="bn">বাংলা</button><button type="button" data-lang="en">English</button>
-  </div>
-  <div id="startNotice" class="notice">
-    <b>নিরাপত্তা:</b> এটি একটি পরীক্ষামূলক (prototype) সহকারী। AI ভুল করতে পারে।
-    সব কাজ নিরাপত্তা নিয়ম ও প্রশিক্ষণ মেনে করুন। wiring-এ হাত দেওয়ার আগে power বন্ধ ও lockout করুন
-    এবং zero voltage নিশ্চিত করুন। shaft, pit ও car top-এ শুধু inspection mode-এ কাজ করুন।
-    কোনো safety circuit কখনো bypass করবেন না।
-    সন্দেহ হলে কাজ থামান এবং সিনিয়র ইঞ্জিনিয়ারকে জিজ্ঞেস করুন।
-  </div>
+  <div id="startNotice" class="notice"></div>
   <!-- Modules (Elevator, Generator, ...): shown only when there is more than one -->
   <div id="moduleBox" hidden>
-    <h2>যন্ত্রের ধরন বাছুন <span class="en">(Type)</span></h2>
+    <h2 data-en="Type of equipment">যন্ত্রের ধরন বাছুন</h2>
     <div id="moduleList" class="cards modules"></div>
   </div>
-  <h2>১. যন্ত্র বাছুন <span class="en">(Equipment)</span></h2>
-  <div id="equipmentList" class="cards"></div>
-  <h2>২. প্রজেক্ট <span class="en">(Project)</span></h2>
-  <input id="siteInput" placeholder="প্রজেক্টের নাম, যেমন: Central Tower, Lift 2" maxlength="200" autocomplete="off">
+  <!-- Shown only when the type has more than one machine to choose from -->
+  <div id="equipmentBox"><h2 data-en="Equipment">যন্ত্র বাছুন</h2>
+  <div id="equipmentList" class="cards"></div></div>
+  <p id="equipmentOnly" class="muted" hidden></p>
+  <h2 data-en="Project">প্রজেক্ট</h2>
+  <input id="siteInput" maxlength="200" autocomplete="off">
   <div id="projectSuggest" class="suggest" hidden></div>
-  <p id="projectNote" class="muted" hidden><span></span> <button id="projectHistory" type="button" class="linkbtn">আগের কেস দেখুন (See them)</button></p>
+  <p id="projectNote" class="muted" hidden><span></span> <button id="projectHistory" type="button" class="linkbtn" data-en="See the earlier cases">আগের কেস দেখুন</button></p>
   <!-- Generators (and later other numbered machines): which machine, by Product Number (G2) -->
   <div id="unitBox" hidden>
-    <h2>৩. <span id="unitTitle">জেনারেটর (Product Number)</span></h2>
+    <h2 id="unitTitle"></h2>
     <div id="unitList" class="cards"></div>
     <div class="unitnew">
       <input id="unitInput" placeholder="Product Number" maxlength="60" autocomplete="off">
-      <button id="unitAdd" type="button" class="secondary">যোগ করুন (Add)</button>
+      <button id="unitAdd" type="button" class="secondary" data-en="Add">যোগ করুন</button>
     </div>
-    <p id="unitSel" class="muted" hidden><span></span> <button id="unitEdit" type="button" class="linkbtn">রেকর্ড দেখুন / লিখুন (Record)</button>
-      · <button id="maintBtn" type="button" class="linkbtn">🔧 রক্ষণাবেক্ষণ (Maintenance)</button></p>
+    <p id="unitSel" class="muted" hidden><span></span> <button id="unitEdit" type="button" class="linkbtn" data-en="See / fill in the record">রেকর্ড দেখুন / লিখুন</button>
+      · <button id="maintBtn" type="button" class="linkbtn" data-en="🔧 Maintenance">🔧 রক্ষণাবেক্ষণ</button></p>
   </div>
-  <input id="techInput" placeholder="আপনার নাম (ঐচ্ছিক)" maxlength="100">
-  <button id="startBtn" class="primary" disabled>▶ কেস শুরু করুন (Start)</button>
-  <p id="mockNote" class="muted" hidden>TEST MODE: AI উত্তরগুলো নকল (MOCK_AI=1)।</p>
-  <p id="practiceNote" class="notice" hidden><b>অনুশীলন (PRACTICE):</b> আসল AI উত্তর দেবে, কিন্তু সব কেস
+  <button id="startBtn" class="primary" disabled data-en="▶ Start the case">▶ কেস শুরু করুন</button>
+  <p id="mockNote" class="muted" hidden data-en="TEST MODE: the AI answers are not real (MOCK_AI=1).">TEST MODE: AI উত্তরগুলো নকল (MOCK_AI=1)।</p>
+  <p id="practiceNote" class="notice" hidden data-en="<b>Practice:</b> the real AI answers, but every case is kept in separate practice data. Nothing is added to the real cases or fault trees."><b>অনুশীলন:</b> আসল AI উত্তর দেবে, কিন্তু সব কেস
     আলাদা অনুশীলন ডেটায় থাকবে। আসল কেস বা আসল fault tree-তে কিছু যোগ হবে না।</p>
+</section>
+
+<!-- Elevator only (module.json "start_situation"): what the situation is, before the chat -->
+<section id="viewState" class="view" hidden>
+  <button id="sitBack" class="secondary" type="button" data-en="← Main menu">← প্রধান মেনু</button>
+  <h2 data-en="What is the situation?">লিফটের অবস্থা কী?</h2>
+  <p id="sitWhere" class="muted"></p>
+  <div class="cards">
+    <button id="sitNew" class="card pick" type="button"><span class="pickicon">🏗️</span><span><b data-en="New installation">নতুন ইনস্টলেশন</b>
+      <span class="meta" data-en="Not running normally yet. Goes straight to the chat.">এখনো স্বাভাবিকভাবে চালু হয়নি। সরাসরি চ্যাট খুলবে।</span></span></button>
+    <button id="sitRun" class="card pick" type="button" aria-expanded="false"><span class="pickicon">🛗</span><span><b data-en="Running elevator: new problem">চালু লিফট: নতুন সমস্যা</b>
+      <span class="meta" data-en="It worked, and now there is a problem.">আগে চলত, এখন সমস্যা হচ্ছে।</span></span></button>
+  </div>
+  <div id="sitRunBox" class="sitbox" hidden>
+    <button id="sitFirst" class="card pick" type="button" aria-expanded="false"><span class="pickicon">1️⃣</span><span><b data-en="First-time issue">প্রথমবারের সমস্যা</b>
+      <span class="meta" data-en="No other error was being solved.">অন্য কোনো error নিয়ে কাজ চলছিল না।</span></span></button>
+    <form id="sitFirstForm" class="sitform" hidden>
+      <label for="sitCode" data-en="Error code (if you know it)">Error code (জানা থাকলে)</label>
+      <input id="sitCode" maxlength="100" autocomplete="off" placeholder="E13, subcode 6">
+      <div class="results"><button class="primary" type="submit" data-en="Submit">জমা দিন</button>
+        <button id="sitUnknown" class="secondary" type="button" data-en="Don't know">জানি না</button></div>
+    </form>
+    <button id="sitOther" class="card pick" type="button" aria-expanded="false"><span class="pickicon">🔁</span><span><b data-en="New problem while solving another error">অন্য error ঠিক করার সময় নতুন সমস্যা</b>
+      <span class="meta" data-en="First the earlier error, then the current one.">আগে আগের error, তারপর বর্তমান error লিখুন।</span></span></button>
+    <form id="sitOtherForm" class="sitform" hidden>
+      <div id="sitEarlier"></div>
+      <button id="sitAdd" class="secondary" type="button" data-en="＋ Add another following error">＋ পরের আরেকটি error যোগ করুন</button>
+      <button id="sitCurrentBtn" class="primary" type="button" data-en="Enter the current error →">বর্তমান error লিখুন →</button>
+      <div id="sitCurrentBox" class="q sitcurrent" hidden><span class="qn">!</span><div class="qbody">
+        <label for="sitCurrent" data-en="Current error">বর্তমান error</label>
+        <input id="sitCurrent" maxlength="200" autocomplete="off" placeholder="Code, বা কী হচ্ছে" data-en-ph="Code, or what happens">
+        <label for="sitSub" data-en="Subcode (if any)">Subcode (থাকলে)</label>
+        <input id="sitSub" maxlength="40" autocomplete="off">
+      </div></div>
+      <button id="sitStart" class="primary" type="submit" hidden data-en="▶ Start the AI chat">▶ AI চ্যাট শুরু করুন</button>
+    </form>
+  </div>
+  <button id="sitChat" class="secondary" type="button" data-en="💬 Go to chat">💬 সরাসরি চ্যাটে যান</button>
 </section>
 
 <!-- Step 3: conversation -->
 <section id="viewChat" class="view" hidden>
   <div id="caseBar" class="casebar"></div>
-  <button id="langBtn" class="linkbtn langbtn" type="button"></button>
   <div id="messages"></div>
-  <div id="typing" class="typing" hidden>MAD AI ভাবছে…</div>
+  <div id="typing" class="typing" hidden data-en="MAD AI is thinking…">MAD AI ভাবছে…</div>
   <!-- Bottom dock: photos ready to send, voice status, the message box and Finish case stay together -->
   <div class="dock">
   <div id="photoPreview" class="previews"></div>
-  <div id="micStatus" class="micstatus" hidden>🔴 শুনছি… বাংলায় বলুন। একটু থামলেও শুনতে থাকবে; শেষ হলে 🎤 আবার চাপুন। (Listening)</div>
+  <div id="micStatus" class="micstatus" hidden data-en="🔴 Listening… speak in English. It keeps listening through short pauses; press 🎤 again when you are done.">🔴 শুনছি… বাংলায় বলুন। একটু থামলেও শুনতে থাকবে; শেষ হলে 🎤 আবার চাপুন।</div>
   <!-- One box like a chat app: the full-width text box, and a slim row of small buttons under it -->
   <form id="composer">
-    <textarea spellcheck="false" autocomplete="off" id="textInput" rows="2" placeholder="সমস্যা লিখুন বা 🎤 চেপে বলুন: fault code, কী হচ্ছে…"></textarea>
+    <textarea spellcheck="false" autocomplete="off" id="textInput" rows="2"></textarea>
     <div class="tools">
       <!-- capture="environment" opens the phone's back camera directly; the other one the gallery -->
-      <label class="iconbtn" title="ছবি তুলুন (Camera)" aria-label="ছবি তুলুন (Camera)">📷
+      <label class="iconbtn" title="ছবি তুলুন" data-en-title="Take a photo">📷
         <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
       </label>
-      <label class="iconbtn" title="গ্যালারি থেকে ছবি (Gallery)" aria-label="গ্যালারি থেকে ছবি (Gallery)">🖼️
+      <label class="iconbtn" title="গ্যালারি থেকে ছবি" data-en-title="Photo from the gallery">🖼️
         <input id="photoInput" type="file" accept="image/*" multiple hidden>
       </label>
-      <button id="micBtn" class="iconbtn mic" type="button" title="বাংলায় বলুন (Speak in Bangla)"
-              aria-label="বাংলায় বলুন (Speak in Bangla)" hidden>🎤</button>
+      <button id="micBtn" class="iconbtn mic" type="button" title="বাংলায় বলুন" data-en-title="Speak in English" hidden>🎤</button>
       <span class="grow"></span>
-      <button id="sendBtn" class="send" type="submit">পাঠান ➤</button>
+      <button id="sendBtn" class="send" type="submit" data-en="Send ➤">পাঠান ➤</button>
     </div>
   </form>
-  <button id="finishBtn" class="finish" type="button">✓ কেস শেষ করুন (Finish case)</button>
+  <button id="finishBtn" class="finish" type="button" data-en="✓ Finish the case">✓ কেস শেষ করুন</button>
   </div>
 </section>
 
 <!-- Summary and feedback -->
 <section id="viewEnd" class="view" hidden>
-  <button id="backToChatBtn" class="secondary" type="button">← ডায়াগনসিসে ফিরে যান (Back to the diagnosis)</button>
-  <h2>কেস সারাংশ <span class="en">(Case summary)</span></h2>
+  <button id="backToChatBtn" class="secondary" type="button" data-en="← Back to the diagnosis">← ডায়াগনসিসে ফিরে যান</button>
+  <h2 data-en="Case summary">কেস সারাংশ</h2>
   <div id="summary" class="summary"></div>
-  <h2>আপনার মতামত <span class="en">(ঐচ্ছিক · Feedback, optional)</span></h2>
-  <p class="muted">কেসটি শেষ ও সংরক্ষিত হয়েছে। মতামত দিলে MAD AI আরও ভালো হবে, না দিলেও চলবে।</p>
+  <h2 data-en="Your feedback (optional)">আপনার মতামত (ঐচ্ছিক)</h2>
+  <p class="muted" data-en="The case is finished and saved. Your feedback makes MAD AI better, but you can skip it.">কেসটি শেষ ও সংরক্ষিত হয়েছে। মতামত দিলে MAD AI আরও ভালো হবে, না দিলেও চলবে।</p>
   <form id="feedbackForm">
     <div id="fixedBox">
-      <p><b>সমস্যার সমাধান হয়েছে?</b></p>
-      <label><input type="radio" name="fixed" value="yes" required> হ্যাঁ</label>
-      <label><input type="radio" name="fixed" value="partly"> আংশিক</label>
-      <label><input type="radio" name="fixed" value="no"> না</label>
+      <p><b data-en="Was the problem solved?">সমস্যার সমাধান হয়েছে?</b></p>
+      <label><input type="radio" name="fixed" value="yes" required> <span data-en="Yes">হ্যাঁ</span></label>
+      <label id="partly"><input type="radio" name="fixed" value="partly"> <span data-en="Partly">আংশিক</span></label>
+      <label><input type="radio" name="fixed" value="no"> <span data-en="No">না</span></label>
     </div>
     <!-- G9: the module's own case statuses (generator spec Part 20.2), filled by app.js -->
     <div id="statusBox" hidden>
-      <p><b>কেসের অবস্থা <span class="en">(Case status)</span></b></p>
+      <p><b data-en="Case status">কেসের অবস্থা</b></p>
       <div id="statusList"></div>
-      <p><b id="verifyQuestion"></b></p>
-      <label><input type="radio" name="verified" value="yes"> হ্যাঁ (Yes)</label>
-      <label><input type="radio" name="verified" value="no"> না (No)</label>
-      <p><b id="newMethodQuestion"></b></p>
-      <div data-voice="new_method" data-placeholder="যেমন: Lift pump: hand primer চেপে bleed screw দিয়ে fuel আসে কিনা দেখলাম…"></div>
     </div>
-    <p><b>আসল কারণ কী ছিল?</b></p>
-    <div data-voice="real_cause" data-placeholder="যেমন: landing door lock contact নোংরা ছিল"></div>
-    <p><b>অন্য কিছু?</b></p>
-    <div data-voice="comments" data-placeholder="যেমন: কোন প্রশ্ন অপ্রয়োজনীয় ছিল, কী ভালো লেগেছে"></div>
-    <button class="primary" type="submit">মতামত জমা দিন</button>
+    <div id="verifyBox" hidden>
+      <p><b id="verifyQuestion"></b></p>
+      <label><input type="radio" name="verified" value="yes"> <span data-en="Yes">হ্যাঁ</span></label>
+      <label><input type="radio" name="verified" value="no"> <span data-en="No">না</span></label>
+    </div>
+    <div id="methodBox" hidden>
+      <p><b id="newMethodQuestion"></b></p>
+      <div data-voice="new_method" data-placeholder="যেমন: Lift pump: hand primer চেপে bleed screw দিয়ে fuel আসে কিনা দেখলাম…"
+           data-placeholder-en="For example: Lift pump: pressed the hand primer and checked whether fuel comes out at the bleed screw…"></div>
+    </div>
+    <p><b data-en="What was the real cause?">আসল কারণ কী ছিল?</b></p>
+    <div data-voice="real_cause" data-placeholder="যেমন: landing door lock contact নোংরা ছিল"
+         data-placeholder-en="For example: the landing door lock contact was dirty"></div>
+    <p><b data-en="Anything else?">অন্য কিছু?</b></p>
+    <div data-voice="comments" data-placeholder="যেমন: কোন প্রশ্ন অপ্রয়োজনীয় ছিল, কী ভালো লেগেছে"
+         data-placeholder-en="For example: which question was not needed, what you liked"></div>
+    <button class="primary" type="submit" data-en="Send feedback">মতামত জমা দিন</button>
   </form>
-  <p id="thanks" hidden class="notice ok">ধন্যবাদ! আপনার মতামত সংরক্ষিত হয়েছে।</p>
-  <button id="newCaseBtn" class="secondary" type="button">মতামত ছাড়াই নতুন কেস (Skip feedback)</button>
+  <p id="thanks" hidden class="notice ok" data-en="Thank you! Your feedback is saved.">ধন্যবাদ! আপনার মতামত সংরক্ষিত হয়েছে।</p>
+  <button id="newCaseBtn" class="secondary" type="button"></button>
   <div class="emailend">
-    <p class="muted">সমাধান না হলে manufacturer-এর সাহায্য নিন: MAD AI এই কেসের তথ্য দিয়ে ইংরেজিতে ইমেইল লিখে দেবে।</p>
-    <button id="endEmailBtn" class="primary" type="button">📧 Manufacturer-এর জন্য ইমেইল তৈরি করুন (English email)</button>
-    <button id="reportBtn" class="secondary" type="button">📄 রিপোর্ট দেখুন / PDF (Case report)</button>
+    <p class="muted" data-en="Not solved? Ask the manufacturer: MAD AI writes an email in English from the facts of this case.">সমাধান না হলে manufacturer-এর সাহায্য নিন: MAD AI এই কেসের তথ্য দিয়ে ইংরেজিতে ইমেইল লিখে দেবে।</p>
+    <button id="endEmailBtn" class="primary" type="button" data-en="📧 Write the email to the manufacturer">📧 Manufacturer-এর জন্য ইমেইল তৈরি করুন</button>
+    <button id="reportBtn" class="secondary" type="button" data-en="📄 Case report / PDF">📄 রিপোর্ট দেখুন / PDF</button>
   </div>
 </section>
 
-<!-- Emergency guidance (works without the AI) -->
+<!-- After "Problem Solved": the case is saved already -->
+<section id="viewRate" class="view" hidden>
+  <div class="solvedmark" aria-hidden="true">✓</div>
+  <h2 data-en="Problem solved">সমস্যার সমাধান হয়েছে</h2>
+  <p class="muted" data-en="The case is saved in your history.">কেসটি আপনার হিস্ট্রিতে সংরক্ষিত হয়েছে।</p>
+  <div class="ratebox">
+    <b data-en="How good was the solution?">সমাধানটি কেমন ছিল?</b>
+    <div id="stars" class="stars"></div>
+    <b data-en="What was the real cause? (optional)">আসল কারণ কী ছিল? (ঐচ্ছিক)</b>
+    <div id="rateCause"></div>
+  </div>
+  <button id="rateDone" class="primary" type="button" data-en="Continue to History">হিস্ট্রিতে যান</button>
+</section>
+
 <!-- A machine's record (generator spec Part 4): fields from modules/<id>/record.json -->
 <dialog id="unitDialog" class="unitdlg">
-  <h2>রেকর্ড <span id="unitDlgId" class="en"></span></h2>
-  <p class="muted">যা জানা আছে লিখুন; বাকিটা খালি রাখুন। MAD AI দরকার হলে জিজ্ঞেস করবে।
-    <span id="unitSrcKey"><span class="src">টেকনিশিয়ান</span> = কেসে টেকনিশিয়ান বলেছেন (এখনো যাচাই হয়নি)।</span></p>
-  <label>নাম / বিবরণ (ঐচ্ছিক) <input id="unitName" maxlength="100" placeholder="যেমন: Basement DG-1"></label>
+  <h2><span data-en="Record">রেকর্ড</span> <span id="unitDlgId" class="en"></span></h2>
+  <p class="muted"><span data-en="Fill in what you know and leave the rest empty. MAD AI asks when it needs more.">যা জানা আছে লিখুন; বাকিটা খালি রাখুন। MAD AI দরকার হলে জিজ্ঞেস করবে।</span>
+    <span id="unitSrcKey" data-en='<span class="src">technician</span> = said by a technician in a case (not checked yet).'><span class="src">টেকনিশিয়ান</span> = কেসে টেকনিশিয়ান বলেছেন (এখনো যাচাই হয়নি)।</span></p>
+  <label><span data-en="Name / description (optional)">নাম / বিবরণ (ঐচ্ছিক)</span> <input id="unitName" maxlength="100" placeholder="যেমন: Basement DG-1" data-en-ph="For example: Basement DG-1"></label>
   <div id="unitFields"></div>
   <div class="row">
-    <button id="unitSave" type="button" class="primary">সংরক্ষণ (Save)</button>
-    <button id="unitClose" type="button" class="secondary">বন্ধ (Close)</button>
+    <button id="unitSave" type="button" class="primary" data-en="Save">সংরক্ষণ</button>
+    <button id="unitClose" type="button" class="secondary" data-en="Close">বন্ধ</button>
   </div>
 </dialog>
 
 <!-- Preventive maintenance of the chosen machine (M4): due list, log a service, history -->
 <dialog id="maintDialog" class="unitdlg">
-  <h2>🔧 রক্ষণাবেক্ষণ <span id="maintId" class="en"></span></h2>
+  <h2><span data-en="🔧 Maintenance">🔧 রক্ষণাবেক্ষণ</span> <span id="maintId" class="en"></span></h2>
   <div id="maintSchedules" class="muted"></div>
   <div id="maintDue"></div>
-  <h3>সার্ভিস লিখুন <span class="en">(Log a service)</span></h3>
-  <p class="muted">উপরে যে কাজগুলো হয়েছে টিক দিন, তারপর তারিখ ও running hours লিখুন।</p>
-  <label>তারিখ (Date) <input id="maintDate" type="date"></label>
-  <label>Running hours (h) <input id="maintHours" inputmode="decimal" placeholder="যেমন: 1250"></label>
-  <label>বদলানো parts ও পরিমাণ (Parts) <input id="maintParts" maxlength="300" placeholder="যেমন: oil filter 1, engine oil 9 L"></label>
-  <label>মন্তব্য (Notes) <input id="maintNotes" maxlength="500"></label>
+  <h3 data-en="Log a service">সার্ভিস লিখুন</h3>
+  <p class="muted" data-en="Tick the work that was done above, then enter the date and the running hours.">উপরে যে কাজগুলো হয়েছে টিক দিন, তারপর তারিখ ও running hours লিখুন।</p>
+  <label><span data-en="Date">তারিখ</span> <input id="maintDate" type="date"></label>
+  <!-- a normal text box: number boxes and number pads refuse Bangla digits -->
+  <label>Running hours (h) <input id="maintHours" autocomplete="off"></label>
+  <label><span data-en="Parts replaced, and how many">বদলানো parts ও পরিমাণ</span> <input id="maintParts" maxlength="300" placeholder="যেমন: oil filter 1, engine oil 9 L" data-en-ph="For example: oil filter 1, engine oil 9 L"></label>
+  <label><span data-en="Notes">মন্তব্য</span> <input id="maintNotes" maxlength="500"></label>
   <div class="row">
-    <button id="maintSave" type="button" class="primary">সংরক্ষণ (Save)</button>
-    <button id="maintClose" type="button" class="secondary">বন্ধ (Close)</button>
+    <button id="maintSave" type="button" class="primary" data-en="Save">সংরক্ষণ</button>
+    <button id="maintClose" type="button" class="secondary" data-en="Close">বন্ধ</button>
   </div>
-  <h3>আগের সার্ভিস <span class="en">(History)</span></h3>
+  <h3 data-en="Earlier services">আগের সার্ভিস</h3>
   <div id="maintHistory" class="muted"></div>
 </dialog>
 
+<!-- Emergency guidance: in the page itself, so it works without the AI, the server or a login -->
 <dialog id="sosDialog">
-  <h2>⚠ জরুরি অবস্থা</h2>
+  <h2 data-en="⚠ Emergency">⚠ জরুরি অবস্থা</h2>
   <ol id="sosList">
-    <li><b>লিফটে মানুষ আটকে থাকলে:</b> তাদের শান্ত থাকতে বলুন, দরজা জোর করে খুলতে বা বের হওয়ার চেষ্টা করতে নিষেধ করুন। ভবন কর্তৃপক্ষকে জানান।</li>
-    <li><b>আগুন, ধোঁয়া, পোড়া গন্ধ, বৈদ্যুতিক শক বা আহত কেউ:</b> এখনই <b class="sosNumber">999</b> নম্বরে ফোন করুন।</li>
-    <li>শুধুমাত্র প্রশিক্ষিত হলে এবং ম্যানুফ্যাকচারারের অফিসিয়াল rescue procedure মেনে উদ্ধার করুন।</li>
-    <li>Main power বন্ধ করে lockout/tagout করুন। কোনো safety circuit বা door lock bypass করবেন না।</li>
+    <li data-en="<b>People trapped in the lift:</b> tell them to stay calm and not to force the doors open or try to climb out. Inform the building management."><b>লিফটে মানুষ আটকে থাকলে:</b> তাদের শান্ত থাকতে বলুন, দরজা জোর করে খুলতে বা বের হওয়ার চেষ্টা করতে নিষেধ করুন। ভবন কর্তৃপক্ষকে জানান।</li>
+    <li data-en='<b>Fire, smoke, burning smell, electric shock or somebody injured:</b> call <b class="sosNumber">999</b> now.'><b>আগুন, ধোঁয়া, পোড়া গন্ধ, বৈদ্যুতিক শক বা আহত কেউ:</b> এখনই <b class="sosNumber">999</b> নম্বরে ফোন করুন।</li>
+    <li data-en="Rescue people only if you are trained for it, and only with the manufacturer's official rescue procedure.">শুধুমাত্র প্রশিক্ষিত হলে এবং ম্যানুফ্যাকচারারের অফিসিয়াল rescue procedure মেনে উদ্ধার করুন।</li>
+    <li data-en="Switch the main power off and lockout/tagout. Never bypass a safety circuit or a door lock.">Main power বন্ধ করে lockout/tagout করুন। কোনো safety circuit বা door lock bypass করবেন না।</li>
   </ol>
-  <a id="sosCall" class="call" href="tel:999">📞 <span class="sosNumber">999</span> কল করুন</a>
-  <button id="sosClose" class="secondary" type="button">বন্ধ করুন</button>
+  <a id="sosCall" class="call" href="tel:999" data-en='📞 Call <span class="sosNumber">999</span>'>📞 <span class="sosNumber">999</span> কল করুন</a>
+  <button id="sosClose" class="secondary" type="button" data-en="Close">বন্ধ করুন</button>
 </dialog>
 
 <!-- Manual page viewer: opens when a reference number is tapped -->
 <dialog id="pageDialog" class="pageview">
   <div class="pvhead">
-    <div><b id="pvTitle">বাংলা ম্যানুয়াল</b> <span id="pvRef" class="muted"></span></div>
-    <button id="pvClose" type="button" class="pvclose" aria-label="বন্ধ করুন (Close)">✕</button>
+    <div><b id="pvTitle"></b> <span id="pvRef" class="muted"></span></div>
+    <button id="pvClose" type="button" class="pvclose" title="বন্ধ করুন" data-en-title="Close">✕</button>
   </div>
   <div class="pvbar">
     <button id="pvBn" type="button" class="pvtab on">বাংলা</button>
     <button id="pvEn" type="button" class="pvtab">English</button>
     <span class="pvspace"></span>
-    <button id="pvPrev" type="button" class="pvtab" aria-label="আগের পৃষ্ঠা">‹ আগের</button>
-    <button id="pvNext" type="button" class="pvtab" aria-label="পরের পৃষ্ঠা">পরের ›</button>
+    <button id="pvPrev" type="button" class="pvtab" data-en="‹ Previous">‹ আগের</button>
+    <button id="pvNext" type="button" class="pvtab" data-en="Next ›">পরের ›</button>
   </div>
   <div id="pvPage" class="pvpage"></div>
   <p id="pvNote" class="pvnote"></p>
@@ -218,30 +380,30 @@
 
 <!-- Draft email to the manufacturer: the technician checks and edits it, then sends it themselves -->
 <dialog id="emailDialog" class="confirm emailbox">
-  <h2>📧 Manufacturer-কে ইমেইল</h2>
-  <p class="muted">AI খসড়া লিখেছে, শুধু এই কেসে যা রেকর্ড হয়েছে তা দিয়ে। পাঠানোর আগে পড়ুন, ঠিক করুন, আর
+  <h2 data-en="📧 Email to the manufacturer">📧 Manufacturer-কে ইমেইল</h2>
+  <p class="muted" data-en='The AI wrote a draft, only from what was recorded in this case. Read and correct it before sending, and fill in the "[please fill in…]" parts. Nothing is sent until you send it yourself.'>AI খসড়া লিখেছে, শুধু এই কেসে যা রেকর্ড হয়েছে তা দিয়ে। পাঠানোর আগে পড়ুন, ঠিক করুন, আর
     "[please fill in…]" অংশগুলো পূরণ করুন। আপনি নিজে পাঠালেই যাবে।</p>
-  <p id="emailWait" class="emailwait" hidden>⏳ MAD AI ইমেইল লিখছে<span class="dots"></span>
-    <br><small>১০-২০ সেকেন্ড লাগতে পারে (Writing the email, 10-20 seconds)</small></p>
-  <label>To (manufacturer support email)</label>
+  <p id="emailWait" class="emailwait" hidden>⏳ <span data-en="MAD AI is writing the email">MAD AI ইমেইল লিখছে</span><span class="dots"></span>
+    <br><small data-en="This can take 10-20 seconds">১০-২০ সেকেন্ড লাগতে পারে</small></p>
+  <label data-en="To (the manufacturer's support email)">প্রাপক (manufacturer-এর support email)</label>
   <input id="emailTo" type="email" placeholder="support@...">
-  <label>Subject</label>
+  <label data-en="Subject">বিষয়</label>
   <input id="emailSubject">
   <textarea id="emailBody" rows="14" spellcheck="false"></textarea>
-  <button id="emailCopy" class="primary" type="button">📋 কপি করুন (Copy)</button>
+  <button id="emailCopy" class="primary" type="button" data-en="📋 Copy">📋 কপি করুন</button>
   <div class="row">
-    <button id="emailOpen" class="secondary" type="button">ইমেইল অ্যাপে খুলুন</button>
-    <button id="emailShare" class="secondary" type="button" hidden>↗ শেয়ার</button>
+    <button id="emailOpen" class="secondary" type="button" data-en="Open in the email app">ইমেইল অ্যাপে খুলুন</button>
+    <button id="emailShare" class="secondary" type="button" hidden data-en="↗ Share">↗ শেয়ার</button>
   </div>
-  <button id="emailClose" class="secondary" type="button">বন্ধ করুন (Close)</button>
+  <button id="emailClose" class="secondary" type="button" data-en="Close">বন্ধ করুন</button>
 </dialog>
 
 <!-- Confirm before finishing a case (centred, replaces the browser's confirm box) -->
 <dialog id="finishDialog" class="confirm">
-  <p>কেস শেষ করে সারাংশ তৈরি করবেন?</p>
+  <p data-en="Finish the case and write the summary?">কেস শেষ করে সারাংশ তৈরি করবেন?</p>
   <div class="row">
-    <button id="finishNo" class="secondary" type="button">না (Cancel)</button>
-    <button id="finishYes" class="primary" type="button">হ্যাঁ, শেষ করুন</button>
+    <button id="finishNo" class="secondary" type="button" data-en="No">না</button>
+    <button id="finishYes" class="primary" type="button" data-en="Yes, finish it">হ্যাঁ, শেষ করুন</button>
   </div>
 </dialog>
 
@@ -250,24 +412,32 @@
 <dialog id="busyDialog" class="confirm busy">
   <div class="spinner" aria-hidden="true"></div>
   <p id="busyText"></p>
-  <p class="muted">একটু অপেক্ষা করুন (Please wait)…</p>
+  <p class="muted" data-en="Please wait…">একটু অপেক্ষা করুন…</p>
 </dialog>
 
 <!-- How to turn the microphone on: steps for this phone / browser (filled by app.js) -->
 <dialog id="micDialog" class="confirm michelp">
-  <h2>🎤 মাইক্রোফোন চালু করুন</h2>
+  <h2></h2>
   <p id="micDevice" class="muted"></p>
   <ol id="micSteps"></ol>
-  <button id="micOk" class="primary" type="button">ঠিক আছে (OK)</button>
+  <button id="micOk" class="primary" type="button" data-en="OK">ঠিক আছে</button>
+</dialog>
+
+<!-- "How to check" of a question -->
+<dialog id="howDialog" class="confirm howbox">
+  <h2 id="howTitle"></h2>
+  <div id="howText"></div>
+  <button id="howClose" class="primary" type="button" data-en="Got it">বুঝেছি</button>
 </dialog>
 
 <!-- A tapped photo, full size -->
 <dialog id="photoDialog" class="photoview">
-  <img id="photoBig" alt="ছবি">
-  <button id="photoClose" type="button" class="primary">বন্ধ করুন (Close)</button>
+  <img id="photoBig" alt="">
+  <button id="photoClose" type="button" class="primary" data-en="Close">বন্ধ করুন</button>
 </dialog>
 
 <div id="toast" class="toast" hidden></div>
+<script src="/static/android.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

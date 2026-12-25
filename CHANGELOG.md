@@ -18,6 +18,196 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+### New: the elevator's situation before the chat (client's "New function Elevator" document, 25 Dec)
+Why: a new installation, a first problem and a problem caused by the last repair need different first checks.
+- After the project, an elevator case first asks: New installation / Running elevator: new problem / Go to chat. A new
+  problem is a first-time issue (error code, or "Don't know") or one that appeared while solving another error: then the
+  earlier errors (up to 5) with the parameter changes that solved them, and the current error and subcode.
+- The case is made only when this screen is left for the chat; "Main menu" leaves nothing behind.
+- The AI gets the situation and the earlier changes with its first note and treats those changes as first suspects.
+  They are also at the top of the chat and history, in the report, the summary and the manufacturer email.
+- Only modules with "start_situation" in `module.json` (the elevator). New column `cases.situation` (older databases are
+  upgraded).
+- In an English case, Bangla words the AI sometimes leaves in its answer are translated before they are shown.
+- Files: new `app/situation.py`; `app/main.py`, `app/db.py`, `app/engine.py`, `app/ai.py`, `app/modules.py`,
+  `modules/lift/module.json`, `static/`, `scripts/test_accounts.py`.
+
+### New: the solution card and its three buttons (client's "New function" documents, 25 Dec)
+Why: the repair came one step at a time, and what came of it was asked only in the form at the end.
+- When the cause is found, the whole fix is on one card: every step with "how to do it", and the test after the repair.
+  Steps are marked Done / Problem; the marks survive a reload.
+- The lockout is a step of its own. The steps after it stay locked until it is marked done. The app adds it when the AI
+  left it out before work on a part, and adds a test when there is none, whatever the AI says.
+- Problem Solved: the case is saved and closed at once, without a question. Then a page with 1 to 5 stars and an optional
+  box for the real cause, then History. The summary is written in the background.
+- Not Solved: the AI looks again. After the third time no new solution, but the report for the manufacturer
+  (email and full report buttons).
+- New Error: asks for the new code; the chat and all values stay, the diagnosis and the three tries start again.
+- Finishing form of the generator: first solved yes / no; the other statuses only when it is not solved.
+- Star rating in the admin's case list, the CSV and the report. New column `feedback.rating` (older databases are upgraded).
+- Repair steps of an older open case still work one at a time until the AI's next solution.
+- Files: `app/engine.py` (`_as_solution`, `handle_result`), `app/main.py` (`/result`), `app/ai.py` (answer type `verify`),
+  `app/db.py`, `app/report.py`, `app/prompts.py`, `modules/generator/prompt.md`, `static/`, `scripts/test_accounts.py`;
+  new workflow versions `rules.v4`, `error_code.v4`, `physical.v3`, `electrical.v3`, generator `rules.v3`, `error_code.v2`.
+
+### New: several questions on one card (client's "New function" documents, decisions of Nahid, 25 Dec)
+Why: answering one question at a time is tiring when several facts are needed to find the cause.
+- The AI puts 2 to 5 questions that belong together on one card, the most probable first. Each answered question turns
+  green with a ✓, a counter shows how many are left, one button sends all. Unsent answers survive a reload.
+- A question alone is still possible, and repair steps and photos are always alone. Checks with the power off and checks
+  with the power on or the lift moving never share a card; the app enforces this, whatever the AI says.
+- New answer type "choice" (2 to 4 options to tap). New "possible causes" list above the questions. New "how to check"
+  window with short steps.
+- The ready-made questions of common faults were written before this: the app groups facts and readings, and
+  power-off checks, by itself.
+- The question format is described once in the AI's reply format (`$defs`): written twice, the AI service refused every
+  request. Only a real AI run shows this, not MOCK_AI.
+- Files: `app/engine.py` (`card`, `handle_answer`), `app/ai.py`, `app/prompts.py`, `app/db.py`, `app/main.py`,
+  `modules/generator/prompt.md`, `static/app.js`, `static/style.css`, `static/index.html`, `scripts/run_tests.py`; new
+  workflow versions `rules.v3`, `error_code.v3`, `physical.v2`, `electrical.v2`, generator `rules.v2`.
+
+### New: add the data of another MAD AI folder (Nahid, 25 Dec)
+- The blue start page has a button "Add data from another MAD AI folder". On this computer only, it asks for the folder
+  and adds its cases and chats, problem trees, knowledge and generator records. Nothing is deleted, a backup is made
+  first, the other folder is not changed, and a second time adds nothing twice.
+- A case goes to the account with the same email address, otherwise only admins see it. Accounts are not added.
+- A version that has no data yet still copies everything, accounts included, as before.
+- The merge also reads a database that is open or was not closed properly.
+- Files: `scripts/old_version.py`, `scripts/start_demo.py`, `app/merge.py`, `scripts/test_update.py`.
+
+### Changed: no approval before the email address is confirmed (Nahid, 25 Dec)
+Why: an admin could approve an account made with a wrong or somebody else's address.
+- While email is set up, such an account has no Approve button and the server refuses it. The admin can send the link
+  again or reject. The admins get an email once the person has confirmed (also when they confirm with Google).
+- Files: `app/accounts.py` (`unproved`), `app/social.py`, `scripts/test_accounts.py`.
+
+### Removed: "Engineering review" from the admin menu (Nahid, 25 Dec)
+- The seven engineering pages are no longer in the menu or on the overview. They still open by their address (for example
+  `/admin/components`), and what they stored and approved still counts. File: `app/admin_ui.py`.
+
+### Changed: professional admin pages (Nahid, 22 Dec)
+Why: the pages looked like raw HTML and everything was one long list of links.
+- One frame for all admin pages: a menu in sections (Manage, Settings), on a phone a top bar with a
+  back arrow and tabs at the bottom, on a computer a menu at the left. New start page `/admin` (who waits, cases, solved).
+- Cases have their own page `/admin/cases` (search, filter, one user's cases, 50 at a time); export and import moved to
+  `/admin/data`. Users: search, filters, cards, seldom used actions behind "⋯", "Add user" on its own page, the
+  temporary password with copy and send buttons.
+- Wide tables become cards on a phone. "Are you sure?" and "done" messages are the app's own, not the browser's.
+- The phone's back button closes a menu or dialog, else goes one level up: page → overview → app.
+- Files: `app/admin_ui.py`, `static/admin.css`, `static/admin.js` (new), `app/main.py`, `app/accounts.py`, `app/email_setup.py`.
+
+### New: login with a username (Nahid, 22 Dec)
+- Optional, chosen when creating the account, in the profile, or by the admin. Login and "forgot password" take the email
+  or the username. The first admin keeps "admin" as username. Wrong tries count together for both names.
+- The account number is no longer shown in the profile.
+- Files: `app/accounts.py`, `app/db.py` (column `users.username`), `static/index.html`, `static/app.js`.
+
+### Changed: links in emails open the Android app (Nahid, 22 Dec)
+- The confirmation, new password and admin links open the app. Android allows this by itself when the app is installed while MAD AI
+  is running (it checks `/.well-known/assetlinks.json`). Otherwise the browser asks: "Open in the MAD AI app" or "Continue
+  in the browser"; the link is used up only after that choice. The app accepts only links of its own MAD AI address.
+- Emails have a real button; the plain text with the link is still inside for simple mail programs.
+- Needs the new APK. Files: `android/` (manifest, `MainActivity.java`), `scripts/build_apk.py`, `static/app.js`, `app/mailer.py`, `app/main.py`.
+
+### Changed: errors in forms are red (Nahid, 22 Dec)
+- A wrong password (and every other problem in a login or account form) stays in red above the button until the person
+  types again; the password box gets a red border. Before: a small grey message at the bottom for a moment.
+  Files: `static/app.js` (`onForm`), `static/style.css`.
+
+### New: updating keeps the client's data (Nahid, 22 Dec)
+Why: a new zip is unzipped into a new folder, so the new version started empty while all cases were still in the
+older folder; deleting that folder would have lost them.
+- **First start of a new version without data:** a page in the browser, and bold text in the black window, say not to
+  delete the older folder. The page lists the older versions found on the computer (with their number of cases) or
+  lets the person choose the folder; the data is then copied: cases, photos, records, accounts, email settings.
+  The older folder is never changed; a copy that is not complete is refused.
+- **The data now lives outside the program folder** in the client's package: `MAD AI data` in the user's own folder
+  (`DATA_DIR` in its `.env`). Later versions find it without asking. This computer's `data/` stays where it is.
+- Before a new version opens the data, a backup goes to its `backups/` folder (the last 3 are kept).
+- The page with the QR code repeats the warning until the admin has logged in; the client's guide has a warning at the
+  top and an "update" chapter.
+- Fixed: the desktop shortcut was made only once, so after an update it would have started the older version.
+- Files: `scripts/old_version.py`, `scripts/test_update.py` (new), `scripts/start_demo.py`, `scripts/make_client_zip.py`,
+  `app/config.py`, `docs/client-guide/index.html`. Tested on Linux with a real V4.1 folder; not yet on Windows.
+
+### Changed: the generator's Product Number is optional (Nahid, 22 Dec)
+- A generator case starts with only the project name. Without the number there is no record, no maintenance list and no
+  history of that one machine; the AI is told so, asks for make or model only when needed and never for the number.
+- A second tap on a chosen generator takes the choice back; a number typed but not added is used too.
+- Files: `modules/generator/module.json`, `static/app.js`, `app/engine.py`.
+
+### New: Android app (Nahid, 22 Dec)
+Why: the client's employees should install MAD AI from a file, not use a browser, and speech to text should
+work better.
+- **`mad-ai.apk`** (Android 8 and newer, own icon), built with `scripts/build_apk.py`; the project is in `android/`.
+  The screens still come from the server, so most changes need no new APK.
+- 🎤 uses the phone's own speech to text, Google's service first (it knows Bangla; the standard one on some phones may not).
+  🔊 read aloud, camera and gallery, share, the report with print / PDF, and downloads also go through the phone.
+- The address of the MAD AI computer is inside the APK and can be changed: ⋮ → "MAD AI address" (app only).
+- "No connection" page inside the app: try again, change the address, and the emergency steps of the machine type
+  chosen last with the call button; works without internet.
+- Back button: closes what is open, goes back a screen, else leaves the app without logging out.
+- Google / Microsoft / Facebook buttons are hidden in the app for now (Google refuses logins inside an app).
+- A lost connection now gives a message in the app language instead of the browser's "Failed to fetch".
+- Phones now ask each time whether the screens changed (`Cache-Control: no-cache`), so no old version stays.
+- Files: `android/`, `static/android.js` (does nothing in a browser), `static/app.js`, `static/index.html`, `app/main.py`,
+  `scripts/build_apk.py`; `scripts/make_client_zip.py` leaves the Android project out of the client's zip.
+- Tested on a virtual phone (Android 16) with practice answers. Not yet on a real phone.
+
+### New: one language for the whole app (Nahid, 22 Dec)
+Why: every label was "Bangla (English)", and the answer language was a second, separate setting.
+- **One setting**, Bangla (default) or English, a small list on the login screen and in the ⋮ menu: every screen, message,
+  safety and emergency text, the microphone, the AI's answers, the case summary, the report, emails and
+  the user / cases / log pages. The doubled "Bangla (English)" labels are gone.
+- Changing it inside a case translates the question on the screen and the ones after it; a half-typed
+  message is kept. Older messages stay in the language they were written in. The AI follows the setting
+  also when the technician writes in the other language (before: it answered in the technician's).
+- Stay English: manuals, fault codes, part names, problem trees, the email to the manufacturer and the
+  engineering review pages.
+- Files: `app/i18n.py` (new: `t()`, cookie `madai_lang`), all of `static/`, `app/report.py`, `app/modules.py` and
+  `modules/*/` (texts with `_en` twins), `app/prompts.py` and `modules/generator/prompt.md` ("app language"
+  rule instead of "Bangla by default"), `engine.set_language`. Removed: the language link in the chat.
+
+### Fixed: Bangla digits in the number box of a question (Nahid, 22 Dec)
+- The box for a reading (voltage, ...) refused Bangla digits, typed or spoken: browsers allow only 0-9 in a
+  number box. It is now a normal text box with its own 🎤, and reads "২৩০", "২৩০ ভোল্ট", "12,5" and "1,500"
+  (before: "1,500" became 1.5). Also for the running hours of a service (`i18n.number`).
+- The answer buttons of a new question could end up behind the message box; they now stop above it.
+
+### New: personal accounts and login instead of the shared codes (Nahid, 22 Dec)
+Why: the client's employees will try the app; the shared access code changed on every start (an
+installed app would ask for it each time), and nobody could see who worked on a case.
+- **Create account / login** with the email address (`app/accounts.py`, `static/`): name, email, password,
+  country, optional phone number. A new account waits until an admin approves it. A phone stays logged
+  in for 30 days after its last use. Guessing passwords is slowed down.
+- **Emails** (`app/mailer.py`, optional, free with a Gmail account): a link to confirm the address of a new
+  account, a link for a forgotten password, a note to admins when somebody waits and to users when they
+  are approved. Set up by the admin in the app (`/admin/email`, `app/email_setup.py`): address and app password;
+  saved only when a test email worked, on this computer only, never in the export. Not set up: the admin sees "email not checked" and gives temporary passwords by hand.
+- **Continue with Google / Microsoft / Facebook** (`app/social.py`, optional): name and email come from there.
+  A button shows only when its keys are in `.env`. The admin still approves. Steps: `docs/LOGIN_SETUP.md`.
+  They show as a row of the companies' logos under "or continue with".
+- **Red number** on ⋮ and its Admin line (admins only): how many people wait for approval or a new password.
+- **Change password** logs the person's other phones out. **Profile**: change name and phone.
+- **Header**: the red emergency button is an icon without a word (its name stays for screen readers).
+- **⋮ menu**: profile, earlier cases, language, change password, Admin (admins), logout. The red
+  emergency button also works before login.
+- **Own cases only**: technicians see and open only their own cases; admins all, with names. The AI still
+  uses a project's earlier cases from everyone. Cases made before accounts are seen by admins only.
+- **Name on every case and service**: from the account; the optional name box is gone.
+- **Admin**: `/admin/users` (approve, reject, add, reset password, switch off / on, make admin),
+  `/admin/log` (who did what), cases per user. All admin pages now need an admin login.
+- **First admin**: `admin` with a random password made at the first start, shown on the start page; at the
+  first login they give their own email and password. `scripts/reset_admin.py` when forgotten.
+- **Removed**: `ACCESS_CODE`, `ADMIN_CODE` and `?code=` in addresses (old lines in `.env` are ignored).
+- **Export / import**: the export holds no accounts, passwords or action log; imported cases belong to
+  nobody, a case that was here already keeps its owner (`app/merge.py`).
+- **Start screen**: the equipment step is hidden while a type has only one machine; a small line still
+  names it (Smile3000).
+- Tables `users`, `identities`, `email_links`, `sessions`, `audit_log`, column `cases.user_id` (added to existing
+  databases by itself). `scripts/start_demo.py` keeps the phone link in `data/public_url.txt` for the emails.
+- New free test: `scripts/test_accounts.py`. Client guide, README and settings example updated.
+
 ### Changed: first start on Windows says "no need to log in to Tailscale" (Nahid, 16 Dec)
 - After Tailscale's installer, Tailscale's own app opens and asks to log in. With the auth key in
   the client package nobody has to (tested on Windows 16 Dec). `scripts/start_demo.py`

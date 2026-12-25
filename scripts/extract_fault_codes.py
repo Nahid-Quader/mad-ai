@@ -4,7 +4,7 @@ problem tree.
 
 Why: the app needs to know a controller's fault codes as data (to find the saved tree for a code,
 and later to compare controllers). The manual's fault table is read once by the AI and saved;
-a person then checks the list (the admin page shows it: /admin/knowledge?code=...).
+a person then checks the list (the admin page shows it: /admin/faults).
 
 Usage (once per manual, after prepare_manual.py; give the pages of the fault table):
     .venv/bin/python scripts/extract_fault_codes.py manuals/smile3000/Smile3000-User-Manual-EN.manual.json --pages 184-203

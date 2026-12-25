@@ -20,6 +20,7 @@ import functools
 import json
 
 from . import config
+from .i18n import lang
 
 MODULES_DIR = config.ROOT / "modules"
 DEFAULT = "lift"  # cases and data made before modules existed are lift data
@@ -112,12 +113,18 @@ def _json_file(module_id, name):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def local(data, key, default=""):
+    """A text of a module file in the app's language: "key" is Bangla, "key_en" English. A text
+    without an English twin is the same in both."""
+    return (data.get(f"{key}_en") if lang() == "en" else None) or data.get(key, default)
+
+
 def record_fields(module_id):
     """The fields of a machine's record (modules/<id>/record.json), each with its suggestions
     from catalog.json: [{"title", "fields": [{"key", "label", "unit", "important", "options"}]}]."""
     catalog = _json_file(module_id, "catalog.json")
     groups = _json_file(module_id, "record.json").get("groups", [])
-    return [{"title": g["title"], "fields": [dict(f, options=catalog.get(f.get("list", ""), []))
+    return [{"title": local(g, "title"), "fields": [dict(f, options=catalog.get(f.get("list", ""), []))
                                             for f in g["fields"]]} for g in groups]
 
 
@@ -128,17 +135,22 @@ def field_labels(module_id):
 
 
 def units(module_id):
-    """How the module names its machines ({"label", "label_bn", "placeholder", "required"}), or
+    """How the module names its machines ({"label", "title", "title_en", "placeholder", "required"}), or
     None when cases are not about one numbered machine (lifts for now)."""
     return get(module_id).get("units")
 
 
+def case_statuses(module_id):
+    """The module's own case statuses for the end of a case: [{"value", "label", "fixed"}]."""
+    return [dict(s, label=local(s, "label")) for s in get(module_id).get("case_statuses", [])]
+
+
 def public(module_id):
-    """What the phone app needs to know about a module."""
+    """What the phone app needs to know about a module, in the app's language."""
     m = get(module_id)
-    return {"id": m["id"], "name": m.get("name", m["id"]), "name_en": m.get("name_en", ""),
-            "icon": m.get("icon", ""), "site_placeholder": m.get("site_placeholder", ""),
-            "notice": m.get("notice", ""), "emergency": m.get("emergency", []),
-            "units": m.get("units"), "record": record_fields(module_id) if m.get("units") else [],
-            "case_statuses": m.get("case_statuses", []), "verify_question": m.get("verify_question", ""),
-            "new_method_question": m.get("new_method_question", "")}
+    u = m.get("units")
+    return {"id": m["id"], "name": local(m, "name", m["id"]), "icon": m.get("icon", ""),
+            "units": dict(u, title=local(u, "title", u["label"]), placeholder=local(u, "placeholder")) if u else None,
+            "record": record_fields(module_id) if u else [], "case_statuses": case_statuses(module_id),
+            **{k: local(m, k) for k in ("site_placeholder", "notice", "verify_question", "new_method_question")},
+            "start_situation": bool(m.get("start_situation")), "emergency": local(m, "emergency", [])}

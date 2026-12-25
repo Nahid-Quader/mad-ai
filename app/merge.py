@@ -11,6 +11,10 @@ experience and records are not lost when a new version is installed:
 - knowledge rows, generator records (per field, the newer value wins), service log, missing
   information, new checking methods, reviews (the newer decision wins), translations.
 
+User accounts are never merged (and are not in the export). A case belongs to the account with the
+same email address here (a database from a folder on this computer knows them); without one it belongs
+to nobody and only admins see it. Merging again after that person has an account here gives it to them.
+
 The database here is copied to data/backups/ first. Merging the same file twice changes nothing.
 """
 
@@ -54,7 +58,12 @@ def _upgrade_copy(path):
 def merge_database(src_path):
     """Merge the database at src_path into this one. Returns {what: count}."""
     tmp = Path(tempfile.mkdtemp()) / "incoming.sqlite3"
-    shutil.copy2(src_path, tmp)
+    old, copy = sqlite3.connect(Path(src_path).resolve().as_uri() + "?mode=ro", uri=True), sqlite3.connect(tmp)
+    try:
+        old.backup(copy)  # complete also when that MAD AI is open or was not closed properly
+    finally:
+        old.close()
+        copy.close()
     _upgrade_copy(tmp)
     backup_dir = config.DATA_DIR / "backups"
     backup_dir.mkdir(parents=True, exist_ok=True)
@@ -80,12 +89,17 @@ def merge_database(src_path):
             tree_map[t["id"]] = _insert(dst, "trees", row)
             n["tree versions added"] += 1
 
-        # 2. Cases with everything that belongs to them.
+        # 2. Cases with everything that belongs to them. owner: their user number -> ours.
+        here = {login: i for i, login in dst.execute("SELECT id, login FROM users")}
+        owner = {i: here.get(login) for i, login in src.execute("SELECT id, login FROM users")}
         for c in _rows(src, "SELECT * FROM cases"):
             last_src = (src.execute("SELECT MAX(created_at) FROM messages WHERE case_id = ?", (c["id"],))
                         .fetchone()[0] or c["created_at"])
-            exists = dst.execute("SELECT 1 FROM cases WHERE id = ?", (c["id"],)).fetchone()
+            exists = dst.execute("SELECT user_id FROM cases WHERE id = ?", (c["id"],)).fetchone()
+            # User numbers of another computer mean other people here: keep our own owner, or none.
+            c["user_id"] = (exists[0] if exists else None) or owner.get(c["user_id"])
             if exists:
+                dst.execute("UPDATE cases SET user_id = ? WHERE id = ?", (c["user_id"], c["id"]))
                 last_dst = (dst.execute("SELECT MAX(created_at) FROM messages WHERE case_id = ?", (c["id"],))
                             .fetchone()[0] or "")
                 if last_src <= last_dst and not _newer_feedback(src, dst, c["id"]):

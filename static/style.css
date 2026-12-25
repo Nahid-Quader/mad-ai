@@ -19,6 +19,7 @@ input, textarea {
 button { font: inherit; border-radius: 8px; border: 0; padding: 10px 16px; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 .primary { background: #1565c0; color: #fff; width: 100%; }
+a.primary { display: block; text-align: center; text-decoration: none; padding: 14px 16px; border-radius: 10px; font-weight: 600; box-sizing: border-box; margin: 14px 0; }
 .secondary { background: #e2e7ec; color: #1d232a; width: 100%; margin-top: 10px; }
 .sos { background: #c62828; color: #fff; padding: 6px 12px; font-weight: bold; }
 .notice { background: #fff4e5; border-left: 4px solid #ef6c00; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
@@ -114,17 +115,93 @@ dialog.pageview[open] { display: flex; }
 /* Tap answers under the AI's question: big buttons, usable with work gloves */
 .asktools { margin-top: 8px; }
 .answer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.answer button { flex: 1 1 40%; min-height: 48px; font-weight: 600; font-size: 17px; }
+.answer button { flex: 1 1 40%; padding: 8px 6px; min-height: 48px; font-weight: 600; font-size: 17px; }
 .answer .yes { background: #2e7d32; color: #fff; }
 .answer .no { background: #c62828; color: #fff; }
 .answer .unknown { flex-basis: 100%; min-height: 40px; font-size: 14px; font-weight: normal; background: #eef1f4; color: #44505c; }
 .answer input { flex: 1 1 40%; margin: 0; font-size: 18px; min-height: 48px; }
 .answer .unit { font-weight: 600; }
 .answer .num { flex: 0 0 auto; }
+.answer .mic { flex: 0 0 auto; }
 .answer .hint { flex-basis: 100%; margin: 0; color: #44505c; font-size: 14px; }
 .why { background: none; color: #1565c0; padding: 4px 0; font-size: 14px; margin-top: 4px; }
 .whytext { margin: 2px 0 0; font-size: 14px; color: #44505c; }
 .retry { margin: 6px 0; }
+.askhelp { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; }
+.askhelp .why { min-height: 40px; margin: 0; }
+.askhelp .whytext { flex-basis: 100%; margin: 0 0 6px; }
+.likely { background: #f3f7fc; border-radius: 10px; padding: 8px 12px; margin: 2px 0 10px; font-size: 15px; }
+.likely b { font-size: 13px; color: #44505c; }
+.msg.assistant .likely ul { margin: 4px 0 0; padding-left: 20px; }
+
+/* A card with the 2 to 5 facts needed together: an answered question is green with a ✓ */
+.msg.assistant.hascard { width: 100%; max-width: 100%; }
+.qcard { margin: 4px 0 2px; }
+.qhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qhead b { font-size: 16px; }
+.qcount { font-weight: 700; font-size: 14px; color: #1b5e20; background: #e8f5e9; border-radius: 99px; padding: 2px 10px; }
+.qbar { height: 5px; border-radius: 99px; background: #e2e7ec; margin: 8px 0 10px; overflow: hidden; }
+.qbar i { display: block; height: 100%; width: 0; background: #2e7d32; border-radius: 99px; transition: width .25s; }
+.q { display: flex; gap: 10px; border: 1.5px solid #dde3e8; border-radius: 12px; padding: 12px 12px 6px; margin-bottom: 10px; background: #fff; transition: background .2s, border-color .2s; }
+.q.done { border-color: #81c784; background: #f1f9f2; }
+.qn { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #e3effb; color: #0d47a1; font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+.q.done .qn { background: #2e7d32; color: #fff; }
+.qbody { flex: 1; min-width: 0; }
+.msg.assistant .qtext { margin: 2px 0 10px; font-weight: 600; overflow-wrap: anywhere; }
+.msg.assistant .qgiven { margin: -6px 0 6px; color: #1b5e20; font-weight: 700; overflow-wrap: anywhere; white-space: pre-wrap; }
+.qopts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qopts.long { grid-template-columns: minmax(0, 1fr); }
+.qopt { min-height: 48px; padding: 8px 4px; overflow-wrap: anywhere; background: #fff; border: 1.5px solid #b9c4ce; border-radius: 10px; font-weight: 600; font-size: 16px; color: #1d232a; }
+.qopt.on { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.qline { display: flex; align-items: center; gap: 8px; }
+.qline input { flex: 1; min-width: 0; margin: 0; min-height: 48px; font-size: 17px; border-width: 1.5px; border-radius: 10px; }
+.q.done .qline input { border-color: #81c784; }
+.qline.bad input { border-color: #c62828; }
+.qline .unit { font-weight: 600; }
+.q .askhelp { gap: 0 14px; margin-top: 2px; }
+.q .askhelp .why { margin-left: auto; }
+.q .askhelp .why + .why { margin-left: 0; }
+.qskip { min-height: 44px; padding: 6px 0; background: none; font-size: 14px; color: #44505c; text-decoration: underline; text-underline-offset: 3px; }
+.qskip.on { color: #1b5e20; font-weight: 700; text-decoration: none; }
+.qskip.on::before { content: "✓ "; }
+.qsend { min-height: 50px; font-weight: 700; font-size: 17px; border-radius: 10px; }
+/* A card needs the room: the message box is one line until it is used */
+#viewChat:has(.qsend, .results) #composer:not(:focus-within) textarea { height: 40px !important; min-height: 0; overflow: hidden; white-space: nowrap; }
+@media (max-width: 350px) { .qopt { font-size: 15px; } .qcard .q { gap: 8px; padding-left: 8px; padding-right: 8px; } }
+/* The solution: steps, the test after the repair, three buttons */
+.q.bad { border-color: #e57373; background: #fdf1f0; }
+.q.bad .qn { background: #c62828; color: #fff; }
+.q.bad .qopt.on { background: #c62828; border-color: #c62828; }
+.msg.assistant .q.bad .qgiven { color: #b71c1c; }
+.q.lockout:not(.done) { border-color: #ef6c00; background: #fff8ef; }
+.q.lockout:not(.done) .qn { background: #ef6c00; color: #fff; }
+.q.locked { background: #f4f6f8; border-style: dashed; }
+.q.locked .qtext { color: #5b6672; }
+.q.locked .qanswer, .q.locked .qskip { display: none; }
+.msg.assistant .locknote { margin: -2px 0 10px; font-size: 14px; font-weight: 600; color: #a84300; }
+.qtest { border-radius: 12px; background: #e9f2fc; padding: 12px; margin-bottom: 12px; }
+.qtest b { color: #0d47a1; font-size: 15px; }
+.msg.assistant .qtest p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.result { min-height: 50px; padding: 8px 6px; border-radius: 10px; font-weight: 700; font-size: 16px; }
+.result.solved { grid-column: 1 / -1; background: #2e7d32; color: #fff; font-size: 17px; }
+.result.not_solved { background: #fff; border: 1.5px solid #c62828; color: #b71c1c; }
+.result.new_error { background: #fff; border: 1.5px solid #ef6c00; color: #a84300; }
+.msg.assistant .outcome { margin: 0; border-radius: 10px; padding: 10px 12px; font-weight: 700; text-align: center; }
+.outcome.solved { background: #2e7d32; color: #fff; }
+.outcome.not_solved { background: #fdecea; color: #b71c1c; }
+.outcome.new_error { background: #fff3e0; color: #a84300; }
+.solvedmark { width: 72px; height: 72px; margin: 24px auto 12px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 40px; font-weight: 700; display: grid; place-items: center; }
+#viewRate > h2, #viewRate > .muted { text-align: center; margin: 4px 0; }
+.ratebox { background: #fff; border: 1px solid #dde3e8; border-radius: 12px; padding: 16px; margin: 20px 0 16px; }
+.stars { display: flex; justify-content: center; gap: 4px; margin: 8px 0 16px; }
+.stars button { flex: 0 1 56px; min-height: 56px; padding: 0; background: none; font-size: 40px; line-height: 1; color: #c3ccd4; }
+.stars button.on { color: #f9a825; }
+.qcard.sending { opacity: .6; pointer-events: none; }
+dialog.howbox { text-align: left; }
+dialog.howbox h2 { margin: 0 0 10px; font-size: 17px; }
+dialog.howbox ol { padding-left: 24px; margin: 0 0 14px; }
+dialog.howbox li { margin-bottom: 8px; }
 
 /* A text box with its own 🎤 next to it (end-of-case feedback) */
 .voicefield { display: flex; gap: 6px; align-items: flex-start; }
@@ -173,10 +250,6 @@ dialog.unitdlg .row { display: flex; gap: 8px; position: sticky; bottom: 0; back
 dialog.unitdlg .row button { margin-top: 0; }
 
 /* Answer language (G3) */
-.langswitch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.langswitch button { background: #eef1f4; border: 1px solid #d5dce3; border-radius: 999px; padding: 4px 14px; font-size: 14px; margin: 0; width: auto; color: #1f2a35; }
-.langswitch button.on { background: #1565c0; border-color: #1565c0; color: #fff; }
-.langbtn { display: block; width: auto; margin: -4px 0 6px auto; }  /* own line: the first message keeps its full width */
 
 /* Preventive maintenance (M4) */
 .due { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: #f4f6f8; font-size: 14px; }
@@ -192,3 +265,72 @@ dialog.unitdlg .row button { margin-top: 0; }
 .spinner { width: 42px; height: 42px; margin: 4px auto 6px; border: 4px solid #dde3e8;
            border-top-color: #1565c0; border-radius: 50%; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Login, account screens and the ⋮ menu */
+.view.narrow { max-width: 420px; }
+.view.narrow label { display: block; font-size: 14px; margin: 8px 0 2px; }
+.view.narrow form .primary { margin-top: 10px; }
+.biglogo { text-align: center; font-size: 40px; font-weight: 800; letter-spacing: 1px; color: #1565c0; margin: 26px 0 10px; }
+.pwfield { display: flex; gap: 6px; align-items: flex-start; }
+.pwfield input { flex: 1; min-width: 0; }
+.pwfield button { background: #e2e7ec; padding: 9px 12px; }
+.pwfield button.on { background: #bbdefb; }
+.menu { position: absolute; top: 100%; right: 8px; background: #fff; border-radius: 10px; padding: 6px; min-width: 240px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .28); display: grid; }
+.menu[hidden] { display: none; }
+.menu button { background: none; color: #1d232a; text-align: left; padding: 12px; }
+.menu button:active, .menu button:hover { background: #eef1f4; }
+.menu button[hidden] { display: none; }
+#profileInfo { margin-top: 14px; }
+/* "or continue with": a row of the companies' logos (shown only when set up in .env) */
+.social .or { display: flex; align-items: center; gap: 10px; color: #6b7580; margin: 16px 0 12px; font-size: 14px; }
+.social .or::before, .social .or::after { content: ""; flex: 1; border-top: 1px solid #d5dce3; }
+.social .logos { display: flex; justify-content: center; gap: 12px; margin-bottom: 8px; }
+.socialbtn { display: grid; place-items: center; width: 64px; height: 48px; background: #fff; border: 1px solid #c6cdd4; border-radius: 10px; }
+.socialbtn:active, .socialbtn:hover { background: #f3f5f7; }
+.socialbtn svg { width: 22px; height: 22px; }
+/* Line icons (symbols at the top of index.html) take the text's colour */
+.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -5px; }
+header .sos, header .histbtn { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; }
+header .histbtn[hidden] { display: none; }
+/* Language: the one in use, with a small arrow */
+.langpick { display: flex; align-items: center; gap: 4px; }
+.langpick select { appearance: none; -webkit-appearance: none; font: inherit; color: #1d232a; border: 0; cursor: pointer; padding: 4px 22px 4px 2px; field-sizing: content;
+  background: no-repeat right 4px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%236b7580' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E"); }
+.view.narrow .langpick { display: flex; justify-content: center; margin: 0 0 10px; }
+.menu .langpick { color: #1d232a; padding: 8px 12px; }
+/* Red number: how many people wait for the admin */
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: #c62828; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
+.count[hidden] { display: none; }
+#menuBtn { position: relative; }
+#menuBtn .count { position: absolute; top: -6px; right: -6px; border: 2px solid #12355b; }
+
+/* What went wrong in a form (wrong password, ...): red, above its button */
+.formerror { color: #b71c1c; background: #fdecea; border-left: 4px solid #c62828; padding: 10px 12px; border-radius: 6px; margin: 0 0 12px; font-weight: 600; }
+#loginForm.wrong #loginPw { border-color: #c62828; box-shadow: 0 0 0 1px #c62828; }
+#partly[hidden] { display: none; }
+
+/* Elevator: the situation before the chat */
+.pick { display: flex; gap: 12px; align-items: center; min-height: 64px; }
+.pick > span:last-child { flex: 1; min-width: 0; }
+.pick .meta { display: block; margin-top: 2px; }
+.pickicon { flex: none; width: 32px; font-size: 24px; line-height: 1; text-align: center; }
+.sitbox { margin: 8px 0 0 10px; padding-left: 10px; border-left: 3px solid #1565c0; display: grid; gap: 8px; }
+.sitbox[hidden], .sitcurrent[hidden], .sitform[hidden], .eremove[hidden] { display: none; }
+.sitform { background: #fff; border: 1px solid #dde3e8; border-radius: 12px; padding: 12px; }
+.sitform label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.sitform input { width: 100%; min-height: 48px; margin: 0 0 10px; }
+.sitform .q { padding: 12px 10px 6px; }
+.sitform .q input { background: #fff; }
+.sitform button.primary, .sitform button.secondary { min-height: 48px; margin: 0 0 10px; }
+.sitform .results button { margin: 0; }
+.sitform > button:last-child { margin-bottom: 0; }
+.sitcurrent { border-color: #1565c0; background: #f3f8fe; }
+.sitcurrent .qn { background: #1565c0; color: #fff; }
+.ehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.eremove { flex: none; background: none; color: #6b7580; font-size: 16px; width: 44px; height: 44px; padding: 0; margin: -12px -8px -6px 0; }
+#sitChat { margin-top: 16px; min-height: 48px; }
+.situation { background: #eaf2fb; border: 1px solid #c5daf0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 15px; }
+.situation p { margin: 4px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 350px) { .sitbox { margin-left: 0; padding-left: 8px; } .sitform { padding: 10px 8px; } }

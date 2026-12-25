@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.madai.diagnostics",
+   "sha256_cert_fingerprints": [
+    "05:65:43:61:A9:B6:4E:9F:6E:2E:14:4D:AE:E1:C2:93:62:8A:EB:90:EE:A8:19:99:2C:5D:C0:10:A8:81:F7:38"
+   ]
+  }
+ }
+]

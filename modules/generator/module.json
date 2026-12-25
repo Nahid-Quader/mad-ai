@@ -20,6 +20,7 @@
     "control"
   ],
   "site_placeholder": "প্রজেক্ট বা সাইটের নাম, যেমন: Central Hospital, Factory 2",
+  "site_placeholder_en": "Project or site name, for example: Central Hospital, Factory 2",
   "internet_sites": [
     "cummins.com",
     "perkins.com",
@@ -35,7 +36,9 @@
     "manualslib.com"
   ],
   "off_topic_reply": "দুঃখিত, MAD AI শুধু জেনারেটর (generator), ইঞ্জিন ও বৈদ্যুতিক (electrical) কাজের সমস্যা সমাধান এবং শেখার জন্য। অনুগ্রহ করে যন্ত্রের সমস্যা, alarm বা fault code, পরীক্ষা বা বৈদ্যুতিক বিষয়ে প্রশ্ন করুন।",
+  "off_topic_reply_en": "Sorry, MAD AI only helps with solving and learning about generator, engine and electrical problems. Please ask about the machine's problem, an alarm or fault code, a test or an electrical topic.",
   "notice": "<b>নিরাপত্তা:</b> এটি একটি পরীক্ষামূলক (prototype) সহকারী। AI ভুল করতে পারে। সব কাজ নিরাপত্তা নিয়ম ও প্রশিক্ষণ মেনে করুন। কাজের আগে জেনারেটর বন্ধ করুন, controller-কে OFF / manual mode-এ রাখুন এবং starting battery খুলে নিন (হঠাৎ auto start হতে পারে)। Mains ও load দিক isolate ও lockout করুন, zero voltage নিশ্চিত করুন। চলন্ত ইঞ্জিনের high-pressure fuel pipe কখনো খুলবেন না। গ্যাসের গন্ধ পেলে আগুন বা স্পার্ক নয়। কোনো protection বা interlock bypass করবেন না। সন্দেহ হলে কাজ থামান এবং সিনিয়র ইঞ্জিনিয়ারকে জিজ্ঞেস করুন।",
+  "notice_en": "<b>Safety:</b> this is a test version (prototype) of an assistant. The AI can make mistakes. Do all work by the safety rules and your training. Before work, stop the generator, put the controller in OFF / manual mode and disconnect the starting battery (it can auto start suddenly). Isolate and lock out the mains and the load side, and confirm zero voltage. Never open a high-pressure fuel pipe of a running engine. If you smell gas: no flames and no sparks. Never bypass a protection or an interlock. If in doubt, stop and ask a senior engineer.",
   "emergency": [
     "<b>আগুন, ধোঁয়া, জ্বালানি বা গ্যাস লিক, গ্যাসের গন্ধ:</b> নিরাপদ হলে emergency stop চাপুন, জ্বালানি / গ্যাস সরবরাহ বন্ধ করুন। কোনো সুইচ, আগুন বা স্পার্ক নয়। সবাইকে সরিয়ে দিন এবং <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
     "<b>বৈদ্যুতিক শক:</b> আক্রান্ত ব্যক্তিকে খালি হাতে ছোঁবেন না। আগে power বন্ধ করুন (generator ও mains), তারপর <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
@@ -43,51 +46,69 @@
     "<b>আহত কেউ (পুড়ে যাওয়া, গরম তেল / fuel, ঘূর্ণায়মান অংশ):</b> মেশিন বন্ধ করুন, <b class=\"sosNumber\">999</b> নম্বরে ফোন করুন।",
     "কাজের আগে: জেনারেটর বন্ধ, controller OFF, starting battery খোলা, mains ও load isolate এবং lockout/tagout। কোনো protection বা interlock bypass করবেন না।"
   ],
+  "emergency_en": [
+    "<b>Fire, smoke, fuel or gas leak, smell of gas:</b> if it is safe, press the emergency stop and close the fuel / gas supply. No switches, flames or sparks. Get everybody out and call <b class=\"sosNumber\">999</b>.",
+    "<b>Electric shock:</b> do not touch the person with bare hands. Switch the power off first (generator and mains), then call <b class=\"sosNumber\">999</b>.",
+    "<b>Dizziness, headache, nausea (exhaust / carbon monoxide):</b> go into fresh air now, stop the generator, leave the room. If it is serious, call <b class=\"sosNumber\">999</b>.",
+    "<b>Somebody injured (burns, hot oil / fuel, rotating parts):</b> stop the machine and call <b class=\"sosNumber\">999</b>.",
+    "Before work: generator stopped, controller OFF, starting battery disconnected, mains and load isolated and lockout/tagout done. Never bypass a protection or an interlock."
+  ],
   "units": {
     "label": "Product Number",
-    "label_bn": "জেনারেটর (Product Number)",
+    "title": "জেনারেটর (Product Number, ঐচ্ছিক)",
+    "title_en": "Generator (Product Number, optional)",
     "placeholder": "Product Number বা serial, যেমন: G-0123",
-    "required": true
+    "placeholder_en": "Product Number or serial, for example: G-0123",
+    "required": false
   },
   "internet_early": true,
   "knowledge_gaps": true,
   "case_statuses": [
     {
       "value": "resolved",
-      "label": "সমাধান হয়েছে (Resolved)",
+      "label": "সমাধান হয়েছে",
+      "label_en": "Resolved",
       "fixed": "yes"
     },
     {
       "value": "temporarily_resolved",
-      "label": "সাময়িক সমাধান (Temporarily resolved)",
+      "label": "সাময়িক সমাধান",
+      "label_en": "Temporarily resolved",
       "fixed": "partly"
     },
     {
       "value": "partially_resolved",
-      "label": "আংশিক সমাধান (Partially resolved)",
+      "label": "আংশিক সমাধান",
+      "label_en": "Partially resolved",
       "fixed": "partly"
     },
     {
       "value": "unresolved",
-      "label": "সমাধান হয়নি (Unresolved)",
+      "label": "সমাধান হয়নি",
+      "label_en": "Unresolved",
       "fixed": "no"
     },
     {
       "value": "awaiting_tools",
-      "label": "বিশেষ যন্ত্রের অপেক্ষায় (Awaiting specialist tools)",
+      "label": "বিশেষ যন্ত্রের অপেক্ষায়",
+      "label_en": "Awaiting specialist tools",
       "fixed": "no"
     },
     {
       "value": "awaiting_manual",
-      "label": "ম্যানুয়াল / তথ্যের অপেক্ষায় (Awaiting manual)",
+      "label": "ম্যানুয়াল / তথ্যের অপেক্ষায়",
+      "label_en": "Awaiting manual",
       "fixed": "no"
     },
     {
       "value": "needs_manufacturer",
-      "label": "Manufacturer-এর সাহায্য দরকার (Requires manufacturer assistance)",
+      "label": "Manufacturer-এর সাহায্য দরকার",
+      "label_en": "Requires manufacturer assistance",
       "fixed": "no"
     }
   ],
-  "verify_question": "মেরামতের পর জেনারেটর চালিয়ে ও load দিয়ে পরীক্ষা করা হয়েছে? (Tested after the repair, running and on load?)",
-  "new_method_question": "নতুন কোনো পরীক্ষার পদ্ধতি পেয়েছেন? কোন অংশ, কীভাবে পরীক্ষা, কী ফল (ঐচ্ছিক) (A new way to check a part? Which part, how, what result)"
+  "verify_question": "মেরামতের পর জেনারেটর চালিয়ে ও load দিয়ে পরীক্ষা করা হয়েছে?",
+  "verify_question_en": "Tested after the repair, running and on load?",
+  "new_method_question": "নতুন কোনো পরীক্ষার পদ্ধতি পেয়েছেন? কোন অংশ, কীভাবে পরীক্ষা, কী ফল (ঐচ্ছিক)",
+  "new_method_question_en": "Did you find a new way to check a part? Which part, how, and what result (optional)"
 }

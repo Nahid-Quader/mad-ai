@@ -67,7 +67,7 @@ the next plans. References "Part N" are to "MAD AI generator module.docx".
 
 ### G2. Project, Product Number and the generator record — done 2026-12-14
 - After Generator: pick **Project → Generator Product Number** (Part 3.2), or add a new Product
-  Number. Every case, photo and report belongs to one Product Number.
+  Number. Every case, photo and report belongs to one Product Number (optional since 22 Dec, Nahid).
 - **Generator record** per Product Number (Part 4), every field optional: brand, model, serial, fuel
   type (Petrol / Diesel / NG / HFO / Dual fuel), application, running hours; engine (brand, model,
   serial, mechanical / electronic, fuel system, fuel pump and injector models); alternator (kVA,
@@ -237,8 +237,7 @@ long jobs)
   (today stored in Bangla), the off-topic reply, error messages, the case summary.
 - Voice: speech recognition and read-aloud switch to English. English speech recognition also
   works on iPhone, so the 🎤 can be shown there in English mode.
-- Screen labels stay as they are now (Bangla with English in brackets); a full English screen comes
-  with the settings menu (`docs/PLAN_V2.md` Module 3).
+- 22 Dec 2026: replaced by one setting for the whole app (screens, messages and answers), see `CLAUDE.md`.
 - The manufacturer email stays in English in both modes.
 
 ## Later (not in the steps above)
@@ -278,7 +277,7 @@ What the Generator document adds:
   the country goes into the case when it starts and into the per-turn state note (or one set of
   fixed instructions per country, still cached), not the shared fixed text; the red button reads the
   number from the user's profile and keeps a built-in fallback that works without the server.
-- **Roles:** technician, admin (today `ADMIN_CODE`), perhaps client / reviewer (who approves trees).
+- **Roles:** user (technician) and admin built 2026-12-22 (`app/accounts.py`), perhaps client / reviewer (who approves trees).
   Admin only: run the knowledge update (shows what it will search and the approximate cost first;
   decision 1).
 - **Per-technician history and statistics:** cases, solved rate; useful for the learning module.

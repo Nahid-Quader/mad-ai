@@ -1,7 +1,7 @@
 {
   "_note": "The fields of a generator's record (client's generator specification Part 4). Add, remove or rename fields freely; 'list' takes its suggestions from catalog.json. 'key' is what the AI uses: keep it short English without spaces. Restart the app after a change.",
   "groups": [
-    {"title": "সাধারণ (General)", "fields": [
+    {"title": "সাধারণ", "title_en": "General", "fields": [
       {"key": "fuel_type", "label": "Fuel type", "list": "fuel_type", "important": true},
       {"key": "generator_brand", "label": "Generator brand", "list": "generator_brand"},
       {"key": "generator_model", "label": "Generator model"},
@@ -12,7 +12,7 @@
       {"key": "location", "label": "Location / room"},
       {"key": "running_hours", "label": "Running hours", "unit": "h"}
     ]},
-    {"title": "ইঞ্জিন (Engine)", "fields": [
+    {"title": "ইঞ্জিন", "title_en": "Engine", "fields": [
       {"key": "engine_brand", "label": "Engine brand", "list": "engine_brand", "important": true},
       {"key": "engine_model", "label": "Engine model", "important": true},
       {"key": "engine_serial", "label": "Engine serial number"},
@@ -26,7 +26,7 @@
       {"key": "aspiration", "label": "Aspiration", "list": "aspiration"},
       {"key": "cooling", "label": "Cooling", "list": "cooling"}
     ]},
-    {"title": "অল্টারনেটর ও AVR (Alternator and AVR)", "fields": [
+    {"title": "অল্টারনেটর ও AVR", "title_en": "Alternator and AVR", "fields": [
       {"key": "alternator_brand", "label": "Alternator brand", "list": "alternator_brand", "important": true},
       {"key": "alternator_model", "label": "Alternator model"},
       {"key": "alternator_serial", "label": "Alternator serial number"},
@@ -49,7 +49,7 @@
       {"key": "ats_model", "label": "ATS / AMF controller model"},
       {"key": "parallel", "label": "Single or parallel", "list": "parallel"}
     ]},
-    {"title": "Rating (kVA and kWe are different)", "fields": [
+    {"title": "Rating (kVA ও kWe এক নয়)", "title_en": "Rating (kVA and kWe are different)", "fields": [
       {"key": "prime_kva", "label": "Prime power", "unit": "kVA"},
       {"key": "prime_kwe", "label": "Prime power", "unit": "kWe"},
       {"key": "standby_kva", "label": "Standby power", "unit": "kVA"},

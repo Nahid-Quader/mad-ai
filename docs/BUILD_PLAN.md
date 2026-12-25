@@ -155,6 +155,43 @@ Final testing on the client's setup (before calling the prototype done):
 Later (real launch, when there is a budget): own domain, a small always-on server instead of the
 client's computer, personal logins.
 
+## Milestone 6: accounts, Android app, manual upload (Nahid, 2026-12-22)
+From the client's "Application Screens and Functionality Specification" (features wanted, technical
+choices free). Goal: the client's employees try the app.
+- [x] 1. Login and accounts: create account, login, logout, forgot / change password, ⋮ menu, name on
+      every case, own history only.
+- [x] 1b. Email login only (phone optional), confirm / reset links by email, Google / Microsoft / Facebook
+      login (keys: `docs/LOGIN_SETUP.md`), one language for the whole app, Bangla digits in number answers.
+- [x] 2. Admin: approve, add, switch off, reset, change role, action log.
+- [x] 3. Android app (APK, not the browser): `scripts/build_apk.py`, `android/README.md`. Phone's speech to text, camera,
+      read-aloud, PDF report, share, emergency call, "no connection" page, changeable server address.
+- [ ] 3b. Test on a real phone: Bangla speech to text with a real voice, noise, technical words.
+- [x] 3c. Login with email or username; professional admin pages; links in emails open the app.
+- [ ] 4. Google / Microsoft / Facebook login: **later** (Nahid, 22 Dec). The code for the browser is ready; the buttons
+      appear once the keys are entered. To do: (a) the client or Nahid makes the keys, `docs/LOGIN_SETUP.md`; (b) in the
+      Android app, open the login in the phone's browser and come back to the app with a one-time code (`madai://`),
+      because Google refuses logins inside an app. Note: after such a login the browser
+      goes to `/`, and Android hands that page to the installed app (seen in the test), so the code must travel with it.
+- [ ] 5. Trial with 2-3 employees, from mobile data and the client's own laptop.
+- [ ] 6. Manual upload for lift and generator, admin approval before the AI uses it.
+Not now: Home User / Professional choice, Heavy Equipment, ads, payments, credits, the other roles'
+dashboards, learning module, notifications, video.
+
+## Milestone 7: new troubleshooting flow (client's two documents "New function", Nahid's decisions 2026-12-25)
+Decided: (a) information that is needed together is asked together, 2 to 5 questions on one card, most probable and
+important first, an answered one is visibly done; one question alone when only one is needed. (b) Machine values
+follow the manual, not the document (Smile3000 P04-24 = pole pairs: 8 poles -> 4). (c) Three buttons after a solution:
+Problem Solved / Not Solved / New Error; the generator's other statuses only for unsolved cases. (d) The box for the
+real cause stays beside the rating, optional. (e) Everything aligned and styled for the phone.
+- [x] Part 1. Question cards: several questions at once, choices, possible causes, "how to check" window.
+- [x] Part 2. Solution card in the chat: the steps with "how to do it" and the test after the repair; the lockout step
+      first, the later steps locked until it is ticked; the three buttons. "Not Solved" at most 3 times, then the report.
+      "New Error" keeps the values already given. After "Solved": rating + optional real cause, saved by itself, then History.
+      Note: the generator's reply format is almost at the AI service's size limit (see `TURN_SCHEMA` in `app/ai.py`):
+      a new field needs another one removed, or the tools without `strict`.
+- [x] Part 3. Elevator start screen: New Installation / Running; first-time issue (error code or "Don't Know") or a new
+      problem after other errors (earlier error, subcode, parameter changes), Go to Chat, Back.
+
 ## Version 2 (client's new requirements)
 See `docs/PLAN_V2.md`. Module 1 (Operating specification) built on 2026-12-13, branch `v2-module1`:
 workflows, problem trees with the same start per fault, one question at a time with tap answers,

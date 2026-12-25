@@ -83,7 +83,7 @@ def run_one(tc):
     for h in tc.get("history") or []:
         db.add_message(case_id, h["role"], [{"type": "text", "text": h["text"]}], h["text"])
     result = {"id": tc["id"], "type": tc.get("type", ""), "allowed": True, "say": "", "asks": [],
-              "reply": None, "usage": None, "error": "", "tree": []}
+              "reply": None, "usage": None, "error": "", "tree": [], "on_card": 0}
     try:
         _, off_topic = engine.handle_message(case, tc["problem"], [])
         result["allowed"] = not off_topic
@@ -92,7 +92,7 @@ def run_one(tc):
             state = db.get_state(case_id)
             # What the technician is asked, in order: the ask on screen, then the queued ones.
             asks = ([state["current"]] if state["current"] else []) + state["queue"]
-            result.update(reply=reply, usage=usage, say=reply["say"], asks=asks,
+            result.update(reply=reply, usage=usage, say=reply["say"], asks=asks, on_card=len(engine.card(state)),
                           tree=state["tree"], tree_id=state["tree_id"],
                           rule_retry=any(e["kind"] == "rule" for e in db.list_evidence(case_id)),
                           retried=sum(1 for m in db.get_messages(case_id)
@@ -139,7 +139,10 @@ def run_one(tc):
 def ask_line(a):
     extra = f", {a['unit']}" if a["unit"] else ""
     rng = f", healthy {a['min']}-{a['max']}" if a["min"] or a["max"] else ""
-    return (f"{a['text']} *({a['answer_type']}{extra}{rng}; call AI: {a['call_if']}; "
+    extra += f": {' / '.join(a['options'])}" if a.get("options") else ""
+    card = "+ same card: " if a.get("with_previous") else ""
+    how = f"; how: {a['how']}" if a.get("how") else ""
+    return (f"{card}{a['text']} *({a['answer_type']}{extra}{rng}{how}; call AI: {a['call_if']}; "
             f"causes {', '.join(a['cause_ids']) or '-'})*")
 
 
@@ -201,7 +204,8 @@ def write_report(results, cases, repeat, path):
                   f"{rep['fault_code'] or '-'} {rep['subcode']}".rstrip()]
         if r["say"]:
             lines += ["", f"**Say:** {r['say']}"]
-        lines += ["", "**Asks (shown one at a time):**"]
+        lines += ["", f"**Asks (the first {r['on_card']} are on the first card):**"]
+        lines += [f"Likely: {' / '.join(r['reply'].get('likely') or [])}", ""] if r["reply"] else []
         lines += [f"{i}. {ask_line(a)}" for i, a in enumerate(r["asks"], 1)] or ["(none)"]
         if r["tree"]:
             lines += ["", "**Problem tree:**"]

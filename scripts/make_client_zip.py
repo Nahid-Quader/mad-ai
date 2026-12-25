@@ -4,7 +4,7 @@ Usage (from the mad-ai folder):   .venv/bin/python scripts/make_client_zip.py
 It asks for the client's Anthropic API key (typing is hidden) and writes
 ../mad-ai-client.zip. The Bangla how-to guide (docs/client-guide) is put at the top of the folder
 as HOW_TO_USE.html, next to START_DEMO.bat, so the client sees it first. The client unzips it and double-clicks START_DEMO: nothing else to fill in
-(the access code and admin code are made on their laptop at the first start).
+(the first admin account is made on their laptop at the first start).
 
 The zip contains a secret API key: send it privately (not in a public group), and give the
 client a key with an expiry date and a spend limit.
@@ -13,6 +13,7 @@ client a key with an expiry date and a spend limit.
 import getpass
 import re
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT.parent / "mad-ai-client.zip"
 # Never shipped: your own settings and data, installed packages, test results.
 SKIP_DIRS = {".venv", "venv", "data", "tools", "__pycache__", ".git"}
-SKIP_PATHS = {".env", "tests", "docs",
+SKIP_PATHS = {".env", "tests", "docs", "android", "scripts/build_apk.py",
               # developer files: the client only needs START_DEMO.bat and HOW_TO_USE.html on top
               "CLAUDE.md", "START_HERE.md", "README.md", ".gitignore"}
 
@@ -39,6 +40,8 @@ def main():
     env = (ROOT / ".env.example").read_text(encoding="utf-8")
     env = re.sub(r"(?m)^ANTHROPIC_API_KEY=.*$", f"ANTHROPIC_API_KEY={key}", env)
     env = re.sub(r"(?m)^MOCK_AI=.*$", "MOCK_AI=0", env)
+    # The data stays outside the program folder: a new version in a new folder finds it again.
+    env += ("\n# All cases, photos and accounts. Do not delete this folder.\nDATA_DIR=~/MAD AI data\n")
     # Optional: the client's computer joins our Tailscale account by itself (no sign-in there).
     ts_key = getpass.getpass("Tailscale auth key for the client's computer (hidden; Enter = the client "
                              "signs in himself): ").strip()
@@ -54,6 +57,8 @@ def main():
         for p in files:
             z.write(p, "mad-ai/" + p.relative_to(ROOT).as_posix())
         z.writestr("mad-ai/.env", env)
+        # A new number = a new version: the first start makes a backup (scripts/old_version.py).
+        z.writestr("mad-ai/version.txt", time.strftime("%Y-%m-%d %H:%M:%S"))
         # The client's guide, first thing they see (plain English file name: Windows shows it right).
         z.write(ROOT / "docs" / "client-guide" / "index.html", "mad-ai/HOW_TO_USE.html")
     size = OUT.stat().st_size / 1_000_000

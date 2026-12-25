@@ -8,22 +8,45 @@ The app is the conductor, the AI is the engineer:
   statement and an ordered list of asks.
 - The app checks the owner's rules (tree first, cause before repair) and asks once more if they
   are broken; keeps every answer and result (evidence, only ever added); saves a new tree for a
-  fault the first time; and shows the asks one at a time. A tap answer that does not meet the
-  ask's "call me back if" condition goes straight to the next ask without an AI call.
+  fault the first time; and shows the asks: facts needed together on one card (at most
+  CARD_MAX), anything else alone. Answers that do not meet an ask's "call me back if" condition
+  go straight to the next asks without an AI call.
+- When the cause is found, the asks are the whole solution on one card: the steps, the test after the
+  repair and the buttons Problem Solved / Not Solved / New Error (handle_result).
 """
 
 import re
 
-from . import ai, config, db, knowledge, maintenance, manuals, modules, prompts
+from . import ai, config, db, i18n, knowledge, maintenance, manuals, modules, prompts, situation
+from .i18n import t
 
 # Which workflows diagnose a fault comes from the case's module (modules.fault_workflows):
 # lift: error_code, physical, electrical.
 CAUSE_FOUND = ("suspected", "confirmed")
+CARD_MAX = 5  # questions on one card (Nahid, 25 Dec)
+CARD_TYPES = ("yes_no", "number", "choice", "text", "test")  # never a photo or an instruction
+# Checks with the power off and checks with power on or the machine moving never share a card.
+_POWER_OFF = re.compile(r"lock(ed)?[ -]?out|power (off|বন্ধ)|পাওয়ার বন্ধ|disconnect|isolat|megger", re.I)
+_POWER_ON = re.compile(r"insulated|power (on|চালু)|inspection mode|(run|command|start) দিলে|crank", re.I)
+_STOPPED = re.compile(r"(বন্ধ|bondho|stopped|off) (করে|রেখে|kore|অবস্থায়|obosthay)|(stop|switch off) the ", re.I)
+# The solution card (Nahid, 25 Dec). After ATTEMPTS_MAX times "Not Solved": the report for the manufacturer.
+ATTEMPTS_MAX = 3
+STEP_TYPES = ("done", "yes_no", "number", "choice", "test", "text")
+_RESTART = re.compile(r"restart|চালু(?! (হবে|করা যাবে|করবেন|করা) ?(না|নিষেধ))|(turn|switch|power)\b.{0,30}\bon\b", re.I)
+# Work on a part: never without a lockout before it, also when the AI's step does not say so.
+_HANDS_ON = re.compile(r"বদল|পরিষ্কার|পরিস্কার|শক্ত করু|টাইট|খুলে|খুলুন|লাগান|\b(replace|clean|tighten|remove|drain|bleed|refit|reconnect)\b", re.I)
+_UNLOCK = re.compile(r"lock\S* ?(খুল|সরা|তুল)|(remove|release|take off)\b.{0,20}lock", re.I)
+_LOCK_WORDS = re.compile(r"battery.{0,25}(খুলে|খুলুন)|(lock|tag)\S* (লাগান|লাগিয়ে)", re.I)  # not work on a part
+_LOCKOUT = re.compile(r"lock(ed)?[ -]?out|power (off|বন্ধ)|পাওয়ার বন্ধ|isolat|battery (disconnect|খুলে)", re.I)
+_DONE_ASKED = re.compile(r"\s*(হ(\u09df|\u09af\u09bc)েছে|Done)\s*\?\s*$", re.I)
+RESULT_TEXT = {"solved": ("✓ সমস্যার সমাধান হয়েছে", "✓ Problem solved"),
+               "not_solved": ("✗ সমাধান হয়নি", "✗ Not solved"),
+               "new_error": ("⚠ নতুন error এসেছে", "⚠ New error")}
 ANSWER_TEXT = {"yes": "হ্যাঁ", "no": "না", "unknown": "জানি না / পারছি না",
                "done": "✓ হয়েছে", "problem": "✗ সমস্যা হয়েছে",
                # Test results (generator spec Part 14.1; answer_type "test", other modules only)
                "pass": "✓ PASS", "fail": "✗ FAIL", "inconclusive": "? INCONCLUSIVE",
-               "na": "NOT APPLICABLE", "not_tested": "NOT TESTED (পরীক্ষা করা যায়নি)"}
+               "na": "NOT APPLICABLE", "not_tested": "NOT TESTED"}
 # The same answers in an English case (G3).
 ANSWER_TEXT_EN = {"yes": "Yes", "no": "No", "unknown": "Don't know / can't check",
                   "done": "✓ Done", "problem": "✗ Problem", "pass": "✓ PASS", "fail": "✗ FAIL",
@@ -58,6 +81,109 @@ def get_state(case):
                  "current": None, "queue": [], "answers": [], "opening_used": 0}
         db.save_state(state)
     return state
+
+
+def card(state):
+    """The asks on the screen now: one, or up to CARD_MAX facts that are needed together. The AI
+    says so (with_previous). Older saved questions do not have that mark: facts and readings among
+    them go together, and so do checks with the machine switched off. A repair step is always alone."""
+    if not state["current"]:
+        return []
+    if is_solution(state):
+        return [state["current"]] + state["queue"]
+    asks = [state["current"]]
+    if state["stage"] == "repair" or asks[0]["answer_type"] not in CARD_TYPES:
+        return asks
+    off = lambda a: bool(_POWER_OFF.search(a["text"]) or _STOPPED.search(a["text"]))
+    both = lambda a: off(a) and bool(_POWER_ON.search(a["text"]))  # "engine stopped, give a start command": alone
+    same = lambda a, b: off(a) == off(b) and not both(a) and not both(b)
+    for a in state["queue"]:
+        joined = a.get("with_previous", same(a, asks[-1]))
+        text = " ".join(x["text"] for x in asks + [a])
+        if (len(asks) == CARD_MAX or a["answer_type"] not in CARD_TYPES or not joined
+                or (_POWER_OFF.search(text) and _POWER_ON.search(text))):
+            break
+        asks.append(a)
+    return asks
+
+
+def is_solution(state):
+    """Is the solution card on the screen? Its last ask is always the test after the repair."""
+    return bool(state["current"] and state["current"].get("solution"))
+
+
+def _only_lockout(text):
+    """The step is the lockout itself, without work on a part in the same step."""
+    return bool(re.search(r"lock(ed)?[ -]?out", text, re.I) and not _UNLOCK.search(text)
+                and not _HANDS_ON.search(_LOCK_WORDS.sub("", text)))
+
+
+def _as_solution(case, asks):
+    """The AI's repair steps as a solution card. The app itself sees to it that the lockout is a step of
+    its own before the first step that needs the power off (lock: the steps after it stay closed on the
+    phone until it is done), and that there is a test at the end."""
+    lang = case_lang(case)
+    blank = {"answer_type": "done", "with_previous": True, "options": [], "unit": "", "min": "", "max": "",
+             "call_if": "if_no", "why": "", "how": "", "cause_ids": []}
+    steps = [dict(a, text=_DONE_ASKED.sub("", a["text"]),
+                  answer_type=a["answer_type"] if a["answer_type"] in STEP_TYPES else "done")
+             for a in asks if a["answer_type"] != "verify"]
+    engine = module_of(case) != modules.DEFAULT  # a stopped engine must not be started by somebody else either
+    off = lambda a: _only_lockout(a["text"]) or (
+        (_LOCKOUT.search(a["text"]) or _HANDS_ON.search(a["text"]) or (engine and _STOPPED.search(a["text"])))
+        and not _UNLOCK.search(a["text"]) and (re.search("lock", a["text"], re.I) or not _RESTART.search(a["text"])))
+    first = next((i for i, a in enumerate(steps) if off(a)), None)
+    if first is not None:
+        if not _only_lockout(steps[first]["text"]):  # it already does the work: lock out before it
+            text = (t("Main power বন্ধ করে lockout / tagout করুন, তারপর meter দিয়ে voltage শূন্য নিশ্চিত করুন।",
+                      "Switch off the main power, lock out and tag out, then check with a meter that the voltage is zero.", lang)
+                    if not engine else
+                    t("ইঞ্জিন বন্ধ, controller OFF ও battery খুলে lockout করুন; বৈদ্যুতিক কাজে mains ও load আলাদা করে voltage শূন্য নিশ্চিত করুন।",
+                      "Stop the engine, controller OFF, disconnect the battery and lock out; for electrical work also isolate mains and load and check that the voltage is zero.", lang))
+            steps.insert(first, dict(blank, text=text))
+        steps[first] = dict(steps[first], lock=True)
+    test = next((a for a in asks if a["answer_type"] == "verify"), None) or dict(
+        blank, answer_type="verify", text=t("যন্ত্রটি স্বাভাবিকভাবে চালিয়ে দেখুন সমস্যাটি আবার আসে কিনা।",
+                                            "Run the machine normally and see whether the problem comes back.", lang))
+    return [dict(a, solution=True) for a in steps + [test]]
+
+
+def attempts(case_id):
+    """How many solutions did not work for the error the case is about now."""
+    n = 0
+    for e in db.list_evidence(case_id):
+        if e["kind"] == "result":
+            n = 0 if e["text"] == "new_error" else n + (e["text"] == "not_solved")
+    return n
+
+
+def _question_text(asks):
+    """The questions as plain text (read aloud, history, summary)."""
+    if asks and asks[0].get("solution"):
+        return "\n".join([f"{i}. {a['text']}" for i, a in enumerate(asks[:-1], 1)] + [f"→ {asks[-1]['text']}"])
+    if len(asks) == 1:
+        return asks[0]["text"]
+    return "\n".join(f"{i}. {a['text']}" for i, a in enumerate(asks, 1))
+
+
+def _screen(state, say="", likely=()):
+    """What the app draws under a message: the questions, and with a card its text without them."""
+    asks = card(state)
+    meta = {"stage": state["stage"]}
+    if asks:
+        meta["ask"] = asks[0]
+    if len(asks) > 1:
+        meta["asks"] = asks
+    if is_solution(state):
+        meta |= {"asks": asks, "solution": True}
+    if meta.get("asks") or likely:
+        meta |= {"say": say, "likely": list(likely)}
+    return meta
+
+
+def shown_meta(meta):
+    """The part of a message's meta that the phone gets."""
+    return {k: meta.get(k) for k in ("ask", "asks", "say", "likely", "answers", "card", "stage", "solution", "result")}
 
 
 def system_text(case, state):
@@ -172,6 +298,12 @@ def unit_record_lines(case):
     """The machine's record for the AI: what is known (form or technician report) and which
     important fields are still empty."""
     unit = db.get_unit(module_of(case), case["unit_id"]) if case.get("unit_id") else None
+    units = modules.units(module_of(case))
+    if units and not unit:  # the number is optional (Nahid, 22 Dec)
+        return [f"No {units['label']} was given, so this machine has no record and no known history: its "
+                "make, models, ratings and fuel are unknown. Ask for one of them (or a photo of the "
+                "nameplate) only when this problem needs it; never ask for the number itself. Put what the "
+                "technician says about the machine in recorded, and leave record_updates empty."]
     if not unit:
         return []
     labels = modules.field_labels(module_of(case))
@@ -328,12 +460,10 @@ def _internet_handler(case, state, last_text):
 def state_note(case, state, fault_entry, first=False, problem=None, last_text=""):
     lines = ["[App state]",
              f"Workflow: {state['workflow'] or 'not chosen yet'}. Stage: {state['stage']}."]
-    if case_lang(case) == "en":  # G3: the technician chose English in the app
-        lines.append("Language: the technician chose English. Write say, text and why in English "
-                     "(simple words, short sentences). The problem tree stays short English.")
-    elif any(e["kind"] == "language" for e in db.list_evidence(case["id"])):
-        lines.append("Language: the technician switched back to Bangla. Write say, text and why in "
-                     "Bangla again.")
+    name = "English" if case_lang(case) == "en" else "Bangla"  # the app's one language setting
+    lines.append(f"App language: {name}. Write say, text and why in {name} (simple words, short "
+                 "sentences), whatever language the technician writes in or was used earlier in this "
+                 "case. The problem tree stays short English.")
     if problem:
         lines.append(f"Known problem (no fault code): {problem}. Use this exact name in problem_name.")
     elif first and not state["fault_code"] and not state["tree"]:
@@ -343,6 +473,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
                          "one of them, use its exact name in problem_name): "
                          + "; ".join(names.values()))
     if first:
+        lines += situation.note(case)
         lines += unit_record_lines(case)
         lines += maintenance_lines(case)
         if case.get("unit_id"):
@@ -354,6 +485,7 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
         history = project_history(case)
         lines.append(f"Project: {case.get('site') or '-'}. " + (
             ("Earlier cases of other machines of this project" if case.get("unit_id") else
+             "Earlier cases of this project (perhaps of another machine)" if modules.units(module_of(case)) else
              "Earlier cases of this project")
             + ", newest first (use them as evidence; what they found "
             "is history, not a fact about today's fault):" if history
@@ -397,9 +529,24 @@ def state_note(case, state, fault_entry, first=False, problem=None, last_text=""
                      "opening questions (opening) before asking investigation questions.")
 
     if state["current"]:
-        lines.append(f"On screen, not answered by a tap: {_ask_line(state['current'])}")
-    if state["queue"]:
-        lines.append("Your asks not shown yet: " + "; ".join(_ask_line(a) for a in state["queue"]))
+        lines.append("On screen, not answered by a tap: " + "; ".join(_ask_line(a) for a in card(state)))
+    if is_solution(state):
+        lines.append("That is your solution card, not finished yet. When it is still right, give the whole "
+                     "solution again (stage repair), without the steps that are done.")
+    tried = attempts(case["id"])
+    if tried:
+        lines.append(f"Solutions that did not work for this error: {tried} of at most {ATTEMPTS_MAX}. "
+                     + ("Look again at every value and answer so far, change the causes' status, and "
+                        "never give the same solution again. When one more check can decide, ask it first "
+                        "(stage recovery); otherwise give the next solution." if tried < ATTEMPTS_MAX else
+                        "The limit is reached: stage escalate, unless the technician brings new facts."))
+    if not state["tree"] and any(e["kind"] == "result" and e["text"] == "new_error" for e in db.list_evidence(case["id"])):
+        lines.append("A new error appeared after the earlier one of this case. Every value and answer above is still "
+                     "true unless a step changed it: use them, do not ask for them again. Build or adopt "
+                     "the tree of the new error; also think of what the last repair changed.")
+    waiting = state["queue"][max(len(card(state)) - 1, 0):]
+    if waiting:
+        lines.append("Your asks not shown yet: " + "; ".join(_ask_line(a) for a in waiting))
     ok, why = internet_allowed(case, state, last_text)
     lines.append(f"Internet search: {'allowed now' if ok else 'not allowed yet'} ({why}).")
     found = [c["id"] for c in state["tree"] if c.get("status") in CAUSE_FOUND]
@@ -504,7 +651,8 @@ def _apply(case, state, reply):
     """Update the state and the evidence from the AI's reply."""
     cid = case["id"]
     asks = final_asks(state, reply, case_lang(case))  # before the tree changes: it decides about the opening
-    if _opening(state, reply):
+    opening = _opening(state, reply)
+    if opening:
         state["opening_used"] = 1
     if reply["stage"] != state["stage"]:
         db.add_evidence(cid, reply["stage"], "stage", f"{state['stage']} -> {reply['stage']}")
@@ -572,24 +720,48 @@ def _apply(case, state, reply):
         if not state["tree_id"]:  # another case saved one at the same moment: use theirs later
             state["tree_id"] = (db.active_tree(state["concept_id"]) or {}).get("id")
 
+    # A choice without its options cannot be tapped: ask it as text.
+    asks = [dict(a, answer_type="text") if a["answer_type"] == "choice" and len(a.get("options") or []) < 2
+            else a for a in asks]
+    if not opening and (reply["stage"] in ("repair", "verify")
+                        or (reply["stage"] == "root_cause" and any(a["answer_type"] in ("done", "verify") for a in asks))):
+        asks = _as_solution(case, asks)
+    else:  # a test after a repair makes no sense outside a solution
+        asks = [dict(a, answer_type="done") if a["answer_type"] == "verify" else a for a in asks]
     state["current"] = asks[0] if asks else None
     state["queue"] = asks[1:]
     state["answers"] = []  # sent to the AI with this turn
 
 
-def _display(case, history, reply, first_ask):
-    """What the screen shows for the AI's reply: the statement and the first ask."""
+def _display(case, history, reply, asks):
+    """What the screen shows for the AI's reply: (statement, everything as text, page references)."""
     say = reply["say"].strip()
     citations = []
     if say:
         say, citations = ai._page_refs(say, ai._pages_read(case, ai.build_messages(case, history)), [])
-    first = first_ask["text"] if first_ask else ""
-    return "\n\n".join(p for p in (say, first) if p), citations
+    likely = reply.get("likely") or []
+    causes = "\n".join([t("সম্ভাব্য কারণ:", "Possible causes:", case_lang(case))] + [f"- {x}" for x in likely]) if likely else ""
+    return say, "\n\n".join(p for p in (say, causes, _question_text(asks) if asks else "") if p), citations
 
 
 def _as_stored(api_msg, hidden=True):
     return {"role": api_msg["role"], "api_content": api_msg["content"], "display_text": "",
             "hidden": hidden}
+
+
+_BANGLA = re.compile("[\u0980-\u09ff]")
+
+
+def _in_english(reply):
+    """The AI now and then writes Bangla in an English case: translated before the technician sees it.
+    When the translation fails the reply stays as it is."""
+    for key in ("opening", "asks"):
+        if any(_BANGLA.search(str(a)) for a in reply.get(key) or []):
+            reply[key] = ai.translate_asks(reply[key], "en")
+    texts = [reply["say"], *(reply.get("likely") or [])]
+    if any(map(_BANGLA.search, texts)):
+        reply["say"], *reply["likely"] = ai.translate_texts(texts, "en")
+    return reply
 
 
 def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=None):
@@ -621,28 +793,28 @@ def _ai_turn(case, state, history, new_msgs, fault_entry, evidence=(), problem=N
         for p in rule_problems(state, reply, manuals.case_ids(case), module_of(case)):
             db.add_evidence(case["id"], state["stage"], "rule", "still broken after a retry: " + p)
 
+    if case_lang(case) == "en" and not config.MOCK_AI:
+        reply = _in_english(reply)
     shown = []
     for m in sent:
         mid = db.add_message(case["id"], m["role"], m["api_content"], m["display_text"],
                              photo_count=m.get("photo_count", 0), hidden=m.get("hidden", False),
-                             local=m.get("local", False))
+                             local=m.get("local", False), meta=m.get("meta"))
         if not m.get("hidden"):
             shown.append({"id": mid, "role": m["role"], "text": m["display_text"],
-                          "photo_count": m.get("photo_count", 0)})
+                          "photo_count": m.get("photo_count", 0)} | shown_meta(m.get("meta") or {}))
     for step in turn[:-1]:
         db.add_message(case["id"], step["role"], step["content"], "", hidden=True)
     for kind, text in evidence:
         db.add_evidence(case["id"], state["stage"], kind, text)
 
     _apply(case, state, reply)
-    text, citations = _display(case, history + sent + [_as_stored(m) for m in turn], reply,
-                               state["current"])
-    meta = {"ask": state["current"], "stage": state["stage"]} if state["current"] else {"stage": state["stage"]}
+    say, text, citations = _display(case, history + sent + [_as_stored(m) for m in turn], reply, card(state))
+    meta = _screen(state, say, reply.get("likely") or [])
     mid = db.add_message(case["id"], "assistant", turn[-1]["content"], text, citations,
                          model=model, usage=usage, meta=meta)
     db.save_state(state)
-    shown.append({"id": mid, "role": "assistant", "text": text, "citations": citations,
-                  "ask": state["current"], "ai": True, "stage": state["stage"]})
+    shown.append({"id": mid, "role": "assistant", "text": text, "citations": citations, "ai": True} | shown_meta(meta))
     return shown
 
 
@@ -728,6 +900,7 @@ def on_feedback(case, fixed, real_cause):
                 exp["real_cause_id"] = added[0]["id"]
     db.save_experience(exp)
     if fixed == "yes":
+        db.forget_knowledge(f"case:{case['id']}")  # the real cause may come after "Problem Solved"
         _learn_knowledge(case, state, exp)
 
 
@@ -809,6 +982,8 @@ def escalation(case):
     for e in db.list_evidence(case["id"]):
         if e["kind"] in ("message", "answer", "recorded"):
             lines.append(f"- {e['text']}")
+        elif e["kind"] == "result":
+            lines.append(f"- Result after the solution: {RESULT_TEXT[e['text']][1]}")
     groups = {"suspected or confirmed": CAUSE_FOUND, "ruled out": ("ruled_out",),
               "less likely": ("less_likely",), "not checked yet": ("open",)}
     lines.append("\nCauses in the problem tree:")
@@ -834,8 +1009,9 @@ def _answers_block(state):
 
 # ---------- What the routes call ----------
 
-def handle_message(case, text, photo_blocks):
-    """A typed or spoken message (with photos). Returns (messages for the screen, off_topic)."""
+def handle_message(case, text, photo_blocks, filled=()):
+    """A typed or spoken message (with photos). filled: the answers already given on the card on the
+    screen (None = not yet). Returns (messages for the screen, off_topic)."""
     state = get_state(case)
     history = db.get_messages(case["id"])
     last_reply = next((m["display_text"] for m in reversed(history)
@@ -848,11 +1024,20 @@ def handle_message(case, text, photo_blocks):
         return [{"role": "assistant", "text": ai.off_topic_reply(mod, case_lang(case)), "citations": []}], True
 
     content = list(photo_blocks)
+    given = []
+    for ask, value in zip(card(state), filled):
+        try:
+            if value not in (None, ""):
+                given.append({"q": ask["text"], "a": _read_answer(ask, value, case_lang(case))[1]})
+        except AnswerError:
+            pass  # half typed: the question stays open
+    state["answers"] = state["answers"] + given
     if state["answers"]:
         content.append({"type": "text", "text": _answers_block(state)})
     content.append({"type": "text", "text": text or "(photo sent without text)"})
     evidence = [("message", (text or "(photo)")
                  + (f" [{len(photo_blocks)} photo(s)]" if photo_blocks else ""))]
+    evidence += [("answer", f"{a['q']} → {a['a']}") for a in given]
     fault_entry = _adopt_fault(case, state, code, evidence)
     # A known problem is also looked for when the code has no fault list entry (a named alarm).
     if not code or (fault_entry or {}).get("no_list"):
@@ -866,7 +1051,7 @@ def handle_message(case, text, photo_blocks):
     else:
         problem = None
     msg = {"role": "user", "api_content": content, "display_text": text,
-           "photo_count": len(photo_blocks)}
+           "photo_count": len(photo_blocks), "meta": {"answers": given} if given else None}
     return _ai_turn(case, state, history, [msg], fault_entry, evidence, problem), False
 
 
@@ -890,39 +1075,80 @@ def _should_call(ask, value, queue_left):
     return True
 
 
-def handle_answer(case, value):
-    """A tap answer to the ask on screen. Returns the messages for the screen."""
-    state = get_state(case)
-    ask = state["current"]
-    if not ask:
-        raise AnswerError("এখন কোনো প্রশ্নের উত্তর বাকি নেই। (No question is waiting.)")
-    value = str(value).strip().lower()
-    allowed = {"yes_no": ("yes", "no", "unknown"), "done": ("done", "problem", "unknown"),
+def set_language(case, lang):
+    """The case follows the app's language. Questions not answered yet are shown in it."""
+    if case_lang(case) == lang:
+        return
+    cid, state = case["id"], db.get_state(case["id"])
+    db.set_case_language(cid, lang)
+    db.add_evidence(cid, (state or {}).get("stage", "confirm"), "language", f"language -> {lang}")
+    if not state or not state["current"]:
+        return
+    old = [state["current"]] + state["queue"]
+    new = ai.translate_asks(old, lang)
+    # The translation can take a few seconds: only change what is still waiting.
+    state = db.get_state(cid)
+    if state["current"] and [state["current"]] + state["queue"] == old:
+        state["current"], state["queue"] = new[0], new[1:]
+        db.save_state(state)
+        db.translate_shown_asks(cid, old, new)
+
+
+def _read_answer(ask, value, lang):
+    """(value, text to show) of a tapped, typed or spoken answer; AnswerError when it does not fit."""
+    kind, value = ask["answer_type"], str(value).strip()
+    names = ANSWER_TEXT_EN if lang == "en" else ANSWER_TEXT
+    if value == "unknown":
+        return value, names[value]
+    allowed = {"yes_no": ("yes", "no"), "done": ("done", "problem"),
                "test": ("pass", "fail", "inconclusive", "na", "not_tested")}
-    if ask["answer_type"] == "number" and value != "unknown":
-        try:
-            value = str(float(value.replace(",", ".")))
-            value = value[:-2] if value.endswith(".0") else value
-        except ValueError:
-            raise AnswerError("একটি সংখ্যা লিখুন। (Enter a number.)")
-        shown = f"{value} {ask['unit']}".strip()
-    elif value in allowed.get(ask["answer_type"], ("unknown",)):
-        shown = (ANSWER_TEXT_EN if case_lang(case) == "en" else ANSWER_TEXT)[value]
-    else:
-        raise AnswerError("এই উত্তরটি এই প্রশ্নের জন্য নয়। (Wrong answer type.)")
+    if kind == "number":
+        number = i18n.number(value)  # digits of any language, also "২৩০ ভোল্ট" from the microphone
+        if number is None:
+            raise AnswerError(t("একটি সংখ্যা লিখুন বা বলুন, যেমন ২৩০।", "Type or say one number, for example 230."))
+        value = str(number).removesuffix(".0")
+        return value, f"{value} {ask['unit']}".strip()
+    if value.lower() in allowed.get(kind, ()):
+        return value.lower(), names[value.lower()]
+    options = ask.get("options") or []
+    if kind == "choice" and value.isdigit() and int(value) < len(options):
+        return value, options[int(value)]
+    if kind == "text" and value:
+        return value[:500], value[:500]
+    raise AnswerError(t("এই উত্তরটি এই প্রশ্নের জন্য নয়।", "This answer does not fit the question."))
+
+
+def handle_answer(case, values):
+    """The answers to the asks on the screen (one value, or a list for a card). Returns the
+    messages for the screen."""
+    state = get_state(case)
+    values = values if isinstance(values, list) else [values]
+    asks = card(state)[:len(values)]
+    if is_solution(state):  # its three buttons: handle_result
+        raise AnswerError(t("সমাধানের নিচের তিনটি বাটনের একটি চাপুন।", "Press one of the three buttons under the solution."))
+    if not asks:
+        raise AnswerError(t("এখন কোনো প্রশ্নের উত্তর বাকি নেই।", "No question is waiting for an answer."))
+    if len(asks) != len(values):
+        raise AnswerError(t("এই উত্তরটি এই প্রশ্নের জন্য নয়।", "This answer does not fit the question."))
+    read = [_read_answer(a, v, case_lang(case)) for a, v in zip(asks, values)]  # all fit, or nothing is saved
 
     cid = case["id"]
-    out = [{"id": db.add_message(cid, "user", [], shown, local=True), "role": "user", "text": shown}]
-    db.add_evidence(cid, state["stage"], "answer", f"{ask['text']} → {shown}")
-    state["answers"].append({"q": ask["text"], "a": shown})
+    given = [{"q": a["text"], "a": shown} for a, (_, shown) in zip(asks, read)]
+    text = given[0]["a"] if len(given) == 1 else "\n".join(f"{i}. {g['q']} → {g['a']}" for i, g in enumerate(given, 1))
+    meta = {"answers": given, "card": True} if len(given) > 1 else None
+    out = [{"id": db.add_message(cid, "user", [], text, local=True, meta=meta), "role": "user", "text": text}
+           | shown_meta(meta or {})]
+    for g in given:
+        db.add_evidence(cid, state["stage"], "answer", f"{g['q']} → {g['a']}")
+    state["answers"] += given
+    state["queue"] = state["queue"][len(asks) - 1:]
 
-    if not _should_call(ask, value, state["queue"]):
+    if not any(_should_call(a, value, state["queue"]) for a, (value, _) in zip(asks, read)):
         state["current"] = state["queue"].pop(0)
         db.save_state(state)
-        nxt = state["current"]
-        mid = db.add_message(cid, "assistant", [], nxt["text"], local=True,
-                             meta={"ask": nxt, "stage": state["stage"]})
-        return out + [{"id": mid, "role": "assistant", "text": nxt["text"], "ask": nxt}]
+        text, meta = _question_text(card(state)), _screen(state)
+        mid = db.add_message(cid, "assistant", [], text, local=True, meta=meta)
+        return out + [{"id": mid, "role": "assistant", "text": text} | shown_meta(meta)]
 
     # The AI must see the answers. Save them first: if the AI call fails, nothing is lost and
     # "continue" (the retry button) sends them again.
@@ -931,11 +1157,72 @@ def handle_answer(case, value):
     return out + continue_case(case)
 
 
+def handle_result(case, result, values=()):
+    """A button of the solution card: solved, not_solved or new_error. values: the answer of each step
+    (None = not marked). Returns (messages for the screen, solved)."""
+    state, cid, lang = get_state(case), case["id"], case_lang(case)
+    if result not in RESULT_TEXT or not is_solution(state):
+        raise AnswerError(t("এখন কোনো সমাধান পর্দায় নেই।", "There is no solution on the screen now."))
+    given, told = [], []
+    for i, ask in enumerate(card(state)[:-1]):
+        value = values[i] if i < len(values) else None
+        try:
+            answer = {"q": ask["text"], "a": _read_answer(ask, value, lang)[1]} if value not in (None, "") else None
+        except AnswerError:
+            answer = None  # half typed
+        given += [answer] if answer else []
+        told.append(answer or {"q": ask["text"], "a": "(not marked as done)"})
+    for g in given:
+        db.add_evidence(cid, state["stage"], "answer", f"{g['q']} → {g['a']}")
+    db.add_evidence(cid, state["stage"], "result", result)
+    tried = attempts(cid)
+    label = RESULT_TEXT[result][lang == "en"]
+    text = "\n".join([f"{g['q']} → {g['a']}" for g in given] + [label])
+    meta = {"answers": given, "card": True, "result": result}
+    out = [{"id": db.add_message(cid, "user", [], text, local=True, meta=meta), "role": "user", "text": text} | shown_meta(meta)]
+    outcome = {"solved": "Problem solved", "not_solved": f"Not solved ({tried} of {ATTEMPTS_MAX})",
+               "new_error": "A new error appeared"}[result]
+    told.append({"q": "Result after this solution", "a": outcome})
+    state.update(current=None, queue=[], answers=told)
+
+    if result == "not_solved" and tried < ATTEMPTS_MAX:
+        db.save_state(state)  # kept when the AI call fails: the retry button sends it again
+        return out + continue_case(case), False
+
+    def say(text, meta):
+        mid = db.add_message(cid, "assistant", [], text, local=True, meta=meta)
+        out.append({"id": mid, "role": "assistant", "text": text} | shown_meta(meta))
+
+    if result == "new_error":
+        # The diagnosis starts again; the chat, the values and the machine's record stay.
+        ask = {"text": t("নতুন error code ও subcode কত? Code না থাকলে কী হচ্ছে লিখুন।",
+                         "What is the new error code and subcode? Without a code, describe what happens.", lang),
+               "answer_type": "text", "with_previous": False, "options": [], "unit": "", "min": "", "max": "",
+               "call_if": "always", "why": "", "how": "", "cause_ids": [], "error": True}
+        state.update(current=ask, stage="confirm", workflow="", fault_code="", concept_id="", tree_id=None,
+                     tree=[], opening_used=0)
+        say(ask["text"], _screen(state))
+    else:
+        # No AI call: the AI reads the result when the case goes on.
+        db.add_message(cid, "user", [{"type": "text", "text": _answers_block(state)}], "", hidden=True)
+        state["answers"] = []
+        if result == "not_solved":
+            state["stage"] = "escalate"
+            say(t(f"{ATTEMPTS_MAX}টি সমাধানেও কাজ হয়নি। সব মাপ ও পরীক্ষার রিপোর্ট তৈরি আছে: নিচের বাটন থেকে "
+                  "manufacturer-কে ইমেইল বা মেসেজে পাঠান।",
+                  f"{ATTEMPTS_MAX} solutions did not work. The report with every value and check is ready: send it to the "
+                  "manufacturer by email or message with the buttons below.", lang), {"stage": "escalate"})
+        else:
+            state["stage"] = "verify"
+    db.save_state(state)
+    return out, result == "solved"
+
+
 def continue_case(case):
     """Send the tap answers that are waiting to the AI (after a tap, or the retry button)."""
     state = get_state(case)
     if not state["answers"] or state["current"]:
-        raise AnswerError("পাঠানোর মতো কোনো উত্তর বাকি নেই। (Nothing to send.)")
+        raise AnswerError(t("পাঠানোর মতো কোনো উত্তর বাকি নেই।", "There is no answer left to send."))
     msg = {"role": "user", "display_text": "", "hidden": True,
            "api_content": [{"type": "text", "text": _answers_block(state)}]}
     return _ai_turn(case, state, db.get_messages(case["id"]), [msg], None)

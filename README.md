@@ -27,7 +27,10 @@ pip install -r requirements.txt
 cp .env.example .env          # add your Anthropic API key, or set MOCK_AI=1 for free fake answers
 python -m uvicorn app.main:app --reload
 ```
-Open http://localhost:8000. Admin page: `/admin?code=<ADMIN_CODE>`.
+Open http://localhost:8000. Everyone logs in with their own account. At the first start the account
+`admin` is made; its password is in `data/first_admin_password.txt` until it is changed (at the first login the admin gives an email address too). Admins find
+users, cases and the review pages under ⋮ → Admin. Forgotten admin password:
+`python scripts/reset_admin.py`.
 
 ### Demo on phones from a Windows laptop
 Double-click `START_DEMO.bat`. It installs Python and the packages if needed, starts the app, and
@@ -35,6 +38,10 @@ opens a secure public link (Cloudflare Quick Tunnel, no account needed) with a Q
 Linux or Mac run `python scripts/start_demo.py`. To build a ready-to-run zip for a client, with their
 API key, run `python scripts/make_client_zip.py`. The zip holds only what the client needs, with the
 Bangla step-by-step guide (`docs/client-guide/`) at the top as `HOW_TO_USE.html`.
+
+### Android app
+`python3 scripts/build_apk.py` builds `../mad-ai.apk`, the file to send to phones. It contains the link of this computer
+(the app can change it). Tools needed and details: `android/README.md`. Keep a copy of `data/android/` (the signing key).
 
 ## Adding a manual
 Manuals are not in this repository (they belong to their manufacturers). For each controller model:
@@ -68,6 +75,10 @@ Manuals are not in this repository (they belong to their manufacturers). For eac
 | Path | What |
 |---|---|
 | `app/main.py` | Web routes: equipment, cases, messages with photos, summary, feedback, admin |
+| `app/accounts.py` | Accounts: login, create account, passwords, the admin's user page and action log |
+| `app/admin_ui.py`, `static/admin.*` | The frame, menu and look of all admin pages |
+| `app/mailer.py`, `app/email_setup.py`, `app/social.py` | Emails, the admin's email setup page, and Google / Microsoft / Facebook login (setup: `docs/LOGIN_SETUP.md`) |
+| `app/i18n.py` | The app's one language setting (Bangla / English), reading numbers in Bangla digits |
 | `app/ai.py` | All AI calls: topic + fault code check, diagnosis with look-ups (JSON reply), summary, cause matching, internet search, manufacturer email |
 | `app/engine.py` | Runs a case through the owner's workflow: state note, rule checks, trees, tap answers, learning |
 | `app/knowledge.py` | Workflow files, fault code lists, knowledge tables, name groups, knowledge search |

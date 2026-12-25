@@ -42,7 +42,7 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   have `modules/<id>/workflows/`. `cases`, `experience`, `knowledge` have a `module` column; other
   modules' fault ids start with `<module>:`. `equipment.json` `"module"` (lift if missing),
   `"general": true` = an "any make" entry without its own manual (`manuals/generator-any/`).
-- Numbered machines (G2): `module.json` `"units"` (generator: Product Number, required). Table `units`
+- Numbered machines (G2): `module.json` `"units"` (generator: Product Number, optional since 22 Dec: without it no record, no maintenance, no machine history; the app note says so). Table `units`
   (record JSON, each field with its source form / technician), `cases.unit_id`. Record fields in
   `modules/<id>/record.json`, brand suggestions in `catalog.json` (edit freely). The AI gets the
   record and the machine's earlier cases; it saves facts with `record_updates` (never over the form).
@@ -56,8 +56,18 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   due list `app/maintenance.py` ("whichever comes first"), the 🔧 window on the start screen, the
   AI's first note lists overdue items.
 - `app/main.py`: web routes (equipment, cases, messages with photos, close + summary, feedback, admin).
+- `app/accounts.py`: accounts, login, the admin's user page and action log. `app/mailer.py`: emails;
+  `app/email_setup.py`: the admin page where the client enters the sending account.
+  `app/admin_ui.py` + `static/admin.css` / `admin.js`: the frame, menu and pieces of every admin page (`page`, `table`,
+  `filters`, `button`, `chip`...). A new admin page goes into `sections()`; no inline styles.
+  The engineering review pages are left out of the menu on purpose (Nahid, 25 Dec), they open by address.
+  `app/social.py`: Google / Microsoft / Facebook login. `app/i18n.py`: language and number reading.
+- After any change to `TURN_SCHEMA` run real cases of both modules (`scripts/run_tests.py --only tc-01 tg-01`): the AI
+  service refuses a format that is too big, and MOCK_AI does not show it.
 - `app/ai.py`: all AI calls. Diagnosis turn (with the manual look-up loop; the reply is JSON,
   `TURN_SCHEMA`), topic + fault code check, case summary. Turns page marks into page references.
+- `app/situation.py`: the elevator's question before the chat (new installation / first-time / after another error,
+  with the earlier parameter changes); kept in `cases.situation`, given to the AI in the first state note.
 - `app/engine.py`: runs a case through the owner's workflow (version 2, Step 2): state note before
   each AI call, rule checks, evidence, saved trees, opening questions, tap answers.
 - `app/prompts.py`: the AI's instructions (Bangla-first, diagnosis workflow, evidence labels, safety rules).
@@ -105,10 +115,14 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   manual's fault entry from `.faults.json`, the saved tree and its opening questions, cause statuses).
   The AI answers only with JSON (`ai.TURN_SCHEMA`, structured output): workflow, stage, recorded facts,
   tree_new / tree_status, a short `say`, the fault's `opening` questions and an ordered `asks` list
-  (each with answer type, "call me back if" condition, why, cause ids). The app checks the rules (tree
+  (each with answer type, options, `with_previous`, how-to-check, "call me back if" condition, why, cause ids). The app checks the rules (tree
   first, cause before repair; one retry with the rule named), saves the first tree of a fault, shows
   the not-yet-answered opening questions itself in the saved order (same fault, same start), then the
-  asks one at a time. The first note of a case also lists the project's earlier cases (project name =
+  a solution (stage repair / verify): all steps + the `verify` test on one card (`engine._as_solution` sees to the
+  lockout step and the test; never weaken that), ended by `engine.handle_result` (solved / not_solved, at most
+  `ATTEMPTS_MAX` / new_error). Otherwise
+  asks: one alone, or up to `engine.CARD_MAX` on one card (`engine.card`: asks marked `with_previous`; checks with
+  the power off and on never together; repair steps and photos alone). The first note of a case also lists the project's earlier cases (project name =
   `cases.site`, required; `db.project_key` makes spacing and capitals not matter) and the fault's experience. At close,
   `engine.on_close` records experience and saves a new tree version when the case found a new cause;
   `engine.on_feedback` adds the technician's real cause (matched to the tree by `ai.match_real_cause`).
@@ -159,11 +173,13 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   অনুশীলন. Trying things out never sets a fault's saved tree in the real database.
 
 ## Language rules (product)
-- The app and the AI speak **Bangla first**; English is an option per case (G3: `cases.language`,
-  the app note tells the AI; saved opening questions are translated once into `translations`). Technical terms, fault codes, terminal names,
-  part names and units stay in **English, exactly as in the manual**.
+- **One language setting for the whole app** (Nahid, 22 Dec): Bangla (default) or English, never both in one
+  text. Every text a person sees needs both: `t("বাংলা", "English")` in Python (`app/i18n.py`), `L(bn, en)` in
+  `static/app.js`, `data-en` in `static/index.html`, `_en` twins in `modules/*/module.json`. An open case follows
+  (`engine.set_language`); the app note tells the AI. Only the engineering review pages are English only.
+- Technical terms, fault codes, terminal names, part names and units stay in **English, exactly as in
+  the manual**. Numbers people type or say go through `i18n.number` (Bangla digits).
 - Manuals are in English.
-- UI text: Bangla, with short English in brackets where it helps.
 
 ## Safety rules (never weaken these)
 - Emergency first (trapped passengers, fire, smoke, shock, injury): stop diagnosis, call the
@@ -191,10 +207,32 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   in `tools/tailscale` run as the user, login kept in `data/tailscale`; sign in once in the browser, or
   `TAILSCALE_AUTHKEY` in .env joins without a browser; Funnel switched on once per account). Backup when
   Tailscale cannot be used or `DEMO_LINK=cloudflare`: Cloudflare Quick Tunnel (link changes every start).
-  A NEW `ACCESS_CODE` on every start; connected phones are asked for it and continue their case. QR page in
+  People log in with their own account (no shared code since 22 Dec). QR page in
   `data/demo_link.html`. The .bat installs Python if missing. Client package: `scripts/make_client_zip.py`
   (zip with a ready .env; contains the API key and optionally a Tailscale auth key).
-- Admin page (cases and feedback): set `ADMIN_CODE` in `.env`, open `/admin?code=...`.
+- Accounts (`app/accounts.py`, Nahid 22 Dec): login by email or an optional username (never like an email, so it cannot stand for another address), phone optional. Create account → (`unverified`, link by
+  email when `app/mailer.py` is set up) → status `new` → an admin
+  approves on `/admin/users`; roles `user` and `admin` only (more when they have a screen). Session cookie,
+  30 days. New routes need `Depends(current_user)`, case routes `Depends(own_case)` (technicians open only
+  their own cases, admins all), admin pages `Depends(check_admin)`. Without email settings the admin gives a
+  temporary password. Google / Microsoft / Facebook: `app/social.py`, setup in `docs/LOGIN_SETUP.md`; only Google's
+  email counts as checked. In the Android app these logins must open in the phone's browser (Google blocks WebViews). First admin: `data/first_admin_password.txt`; `scripts/reset_admin.py` repairs it.
+  After any change to routes or accounts run `scripts/test_accounts.py` (free, throw-away database).
+  The export never contains accounts; a merged case goes to the account with the same email, else to nobody (admins only).
+  With email set up nobody can be approved before their address is confirmed (`accounts.unproved`, Nahid 25 Dec).
+- Client updates (`scripts/old_version.py`, Nahid 22 Dec): while a version has no data, the start asks for the older
+  folder and copies its data. Client packages keep data in `~/MAD AI data` (`DATA_DIR` in the zip's `.env`), here it stays
+  `data/`. So: never write program data below `ROOT / "data"` in the app, use `config.DATA_DIR`; database changes must
+  upgrade old databases in `db.init()`. While MAD AI runs, the blue start page has a button to add another folder's
+  cases (`merge_page`, this computer only). After changes run `scripts/test_update.py` (free).
+- Android app (`android/`, Nahid 22 Dec): a thin Java window around `static/`; build with `scripts/build_apk.py`
+  (tools in `~/Android`, see `android/README.md`). `static/android.js` gives `app.js` the browser features a WebView lacks
+  (SpeechRecognition, speechSynthesis, share, second window) through `window.MadAiApp`; use that name to test
+  "are we in the app". Signing key in `data/android/`: never commit, never replace (phones would refuse updates).
+  Email links open the app: https links of the built-in address (verified through `static/assetlinks.json`, written by the
+  build) and `madai://open?link=...` from the browser page `viewInApp`; `MainActivity.openLink` takes only links of its own server.
+  New screens: check that the back button closes them (`madaiBack` in `static/android.js`).
+- Admin pages (users, cases, feedback, reviews): log in as an admin, ⋮ → Admin.
 - Client test data: their "Export data" zip is merged here with admin → "Import data" or
   `scripts/import_data.py <zip>` (`app/merge.py`; backup first, trees added as new versions).
 - Feedback only at the end of a case (Nahid, 2026-12-13: no 👍/👎 under answers): solved yes / partly /
@@ -205,7 +243,7 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
 - `scripts/run_tests.py` runs cases through the engine in a throw-away database; `--repeat 5` runs a
   case 5 times and reports whether the first questions were the same (consistency).
 - After a change, run in `MOCK_AI=1` mode and click through: pick equipment, send "E42", tap answers
-  through the questions, send a message with a photo, finish case, submit feedback, open /admin.
+  through the questions, send a message with a photo, finish case, submit feedback, open the admin pages.
 
 ## No assistant name in this project (Nahid, 2026-12-13)
 - Never write the assistant's or the AI provider's product name in commit messages, file contents,

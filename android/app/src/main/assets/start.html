@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- The page inside the app: works without the server. First start / change: the address of the
+     computer MAD AI runs on. No connection: try again, and the emergency steps. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* { box-sizing: border-box; } body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1d232a; background: #f3f5f7; }
+main { max-width: 420px; margin: 0 auto; padding: 22px 16px; } h1 { text-align: center; font-size: 38px; color: #1565c0; margin: 8px 0; }
+input { width: 100%; padding: 11px; font: inherit; border: 1px solid #c6cdd4; border-radius: 8px; margin: 4px 0 10px; }
+button, .call { display: block; width: 100%; font: inherit; border: 0; border-radius: 8px; padding: 12px; margin-bottom: 10px; text-align: center; text-decoration: none; }
+.primary { background: #1565c0; color: #fff; } .secondary { background: #e2e7ec; color: #1d232a; } button:disabled { opacity: .5; }
+.call { background: #c62828; color: #fff; font-weight: 700; } .note { background: #fff4e5; border-left: 4px solid #ef6c00; padding: 10px 12px; border-radius: 6px; }
+.muted { color: #6b7580; font-size: 14px; } details { margin-top: 18px; background: #fff; border: 1px solid #dde3e8; border-radius: 10px; padding: 10px 12px; }
+summary { font-weight: 700; } #lang { width: auto; margin: 0 auto 8px; background: none; padding: 4px 10px; } [hidden] { display: none !important; }
+</style></head><body><main>
+<h1>MAD AI</h1>
+<button id="lang" type="button"></button>
+<div id="offline" hidden>
+  <p class="note" id="offlineText"></p>
+  <button class="primary" id="retry" type="button"></button>
+  <button class="secondary" id="change" type="button"></button>
+</div>
+<form id="form" hidden>
+  <label for="address" id="addressLabel"></label>
+  <input id="address" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://….ts.net">
+  <p class="muted" id="hint"></p>
+  <p class="note" id="error" hidden></p>
+  <button class="primary" id="save"></button>
+  <button class="secondary" id="cancel" type="button" hidden></button>
+</form>
+<details id="sos"><summary id="sosTitle"></summary><ol id="steps"></ol><a class="call" id="call"></a></details>
+<p class="muted" id="version" style="text-align:center"></p>
+</main><script>
+const $ = (id) => document.getElementById(id), app = window.MadAiApp;
+let kept = {};
+try { kept = JSON.parse(app.kept()); } catch (e) { /* nothing kept yet */ }
+let lang = kept.lang === "en" ? "en" : "bn";
+const L = (bn, en) => (lang === "en" ? en : bn);
+const why = location.hash.slice(1), number = kept.number || "999";
+// The same steps as in static/index.html, for before the first connection.
+const STEPS = () => L(`<li><b>লিফটে মানুষ আটকে থাকলে:</b> তাদের শান্ত থাকতে বলুন, দরজা জোর করে খুলতে বা বের হওয়ার চেষ্টা করতে নিষেধ করুন। ভবন কর্তৃপক্ষকে জানান।</li>
+<li><b>আগুন, ধোঁয়া, পোড়া গন্ধ, বৈদ্যুতিক শক বা আহত কেউ:</b> এখনই <b>${number}</b> নম্বরে ফোন করুন।</li>
+<li>শুধুমাত্র প্রশিক্ষিত হলে এবং ম্যানুফ্যাকচারারের অফিসিয়াল rescue procedure মেনে উদ্ধার করুন।</li>
+<li>Main power বন্ধ করে lockout/tagout করুন। কোনো safety circuit বা door lock bypass করবেন না।</li>`,
+`<li><b>People trapped in the lift:</b> tell them to stay calm and not to force the doors open or try to climb out. Inform the building management.</li>
+<li><b>Fire, smoke, burning smell, electric shock or somebody injured:</b> call <b>${number}</b> now.</li>
+<li>Rescue people only if you are trained for it, and only with the manufacturer's official rescue procedure.</li>
+<li>Switch the main power off and lockout/tagout. Never bypass a safety circuit or a door lock.</li>`);
+function draw() {
+  $("lang").textContent = "🌐 " + L("English", "বাংলা");
+  $("offlineText").textContent = L("MAD AI-এর সাথে সংযোগ হয়নি। ফোনের ইন্টারনেট দেখুন। ইন্টারনেট ঠিক থাকলে MAD AI-এর কম্পিউটার বন্ধ থাকতে পারে।",
+    "No connection to MAD AI. Check the phone's internet. If that works, the MAD AI computer may be switched off.");
+  $("retry").textContent = L("↻ আবার চেষ্টা করুন", "↻ Try again");
+  $("change").textContent = L("ঠিকানা বদলান", "Change the address");
+  $("addressLabel").textContent = L("MAD AI-এর ঠিকানা (লিংক)", "MAD AI address (link)");
+  $("hint").textContent = L("আপনাকে পাঠানো MAD AI-এর লিংকটি এখানে দিন।", "Paste the MAD AI link you were given.");
+  $("save").textContent = L("সংযোগ করুন", "Connect");
+  $("cancel").textContent = L("← ফিরে যান", "← Back");
+  $("sosTitle").textContent = L("⚠ জরুরি অবস্থা", "⚠ Emergency");
+  $("steps").innerHTML = kept.steps || STEPS();
+  $("call").textContent = L(`📞 ${number} কল করুন`, `📞 Call ${number}`);
+}
+$("call").href = "tel:" + number;
+$("version").textContent = "v" + app.version();
+$("address").value = app.server();
+$("offline").hidden = why !== "offline";
+$("form").hidden = why === "offline";
+$("cancel").hidden = why !== "change";
+$("lang").hidden = !!kept.steps;  // later the app's own language counts
+$("sos").open = why === "offline";
+draw();
+$("lang").onclick = () => { lang = lang === "en" ? "bn" : "en"; $("error").hidden = true; draw(); };
+$("retry").onclick = $("cancel").onclick = () => app.retry();
+$("change").onclick = () => { $("form").hidden = false; $("change").hidden = true; $("address").focus(); };
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  $("error").hidden = true; $("save").disabled = true; $("save").textContent = L("সংযোগ হচ্ছে…", "Connecting…");
+  app.setServer($("address").value);
+};
+window.madaiServer = (problem) => {  // called by the app when the address did not work
+  $("save").disabled = false; draw();
+  $("error").hidden = false;
+  $("error").textContent = { address: L("ঠিকানাটি ঠিক নয়। এটি https:// দিয়ে শুরু হয়।", "This is not a valid address. It starts with https://."),
+    other: L("এই ঠিকানায় MAD AI নেই।", "MAD AI is not at this address."),
+    connection: L("সংযোগ হয়নি। ঠিকানা ও ইন্টারনেট দেখুন, আর MAD AI-এর কম্পিউটার চালু আছে কিনা।", "No connection. Check the address, the internet, and that the MAD AI computer is on.") }[problem];
+};
+</script></body></html>

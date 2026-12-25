@@ -22,7 +22,7 @@ import functools
 import json
 import re
 
-from . import db, modules
+from . import db, i18n, modules
 
 OPERATIONS = ("inspect", "check", "clean", "drain", "adjust", "test", "replace", "lubricate", "service")
 SOON_HOURS = 50     # "due soon" within this many running hours ...
@@ -100,11 +100,11 @@ def _add_months(d, months):
     return datetime.date(y, m, min(d.day, days[m - 1]))
 
 
-def _number(text):
-    try:
-        return float(str(text).replace(",", "").split()[0])
-    except (ValueError, IndexError):
-        return None
+def running_hours(record):
+    """The hour reading of a machine's record as a number ("1,250 h (12 March)" -> 1250), or None."""
+    text = str((record.get("running_hours") or {}).get("value") or "")
+    value = i18n.number(text)
+    return i18n.number(text.split()[0]) if value is None and text.strip() else value
 
 
 def due_list(module, unit, today=None):
@@ -113,7 +113,7 @@ def due_list(module, unit, today=None):
     unknown (done before, but the hour reading needed to count is missing)."""
     today = today or datetime.date.today()
     record = unit["record"]
-    hours_now = _number((record.get("running_hours") or {}).get("value"))
+    hours_now = running_hours(record)
     services = db.list_services(module, unit["unit_id"])  # newest first
     out = []
     for s in schedules_for(module, record):
