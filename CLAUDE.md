@@ -88,6 +88,11 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   `.knowledge.json`: parts, physical / electrical rows and name groups (aliases), made by
   `scripts/extract_knowledge.py <manual.json>`; loaded into the knowledge tables at start-up.
   New manual: prepare_manual.py -> extract_fault_codes.py -> extract_knowledge.py -> prepare_page_images.py.
+- Uploaded manuals (Nahid 25 Dec, admin only): `app/uploads.py` (states, background worker) + `app/manual_admin.py` (pages) keep each
+  one in `DATA_DIR/manuals/up-…/`, the same files as above plus `upload.json`. **`equipment.json` exists only while an admin
+  has it in use**: never create it earlier, and never show or use unclear codes. `app/documents.py` reads PDF / Word / photos;
+  `app/extraction.py` holds all AI steps, for uploads and scripts alike (Haiku first, `CHECK_MODEL` only for doubtful parts;
+  its answer counts only when no text is lost). After changes run `scripts/test_manuals.py` (free), and one real manual.
 - `scripts/make_sample_manual.py`: remakes the fictional sample manual (removed from `manuals/`; only for testing).
 - `scripts/prepare_manual.py`: turns a PDF manual into `<name>.manual.json` (text per page + table of
   contents). Required: equipment without a prepared manual does not appear in the app.
@@ -135,7 +140,8 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   must be in the manual's fault table (else one retry).
 - Internet, the last resort: tool `search_internet`, unlocked by `engine.internet_allowed` (failed fix +
   70% of main causes ruled out, technician asks, or a general question; 2 uses per case); runs
-  `ai.internet_research` (separate Haiku call, basic web search, `INTERNET_SITES` only, max 3 searches).
+  `ai.internet_research` (separate Haiku call, basic web search, approved sites only, max 3 searches). The list per module: `module.json` / `INTERNET_SITES`, changed
+  by an admin on `/admin/sites` (`app/sites.py`). Never an open internet search (Nahid 25 Dec); empty list = no search.
 - History (🕘 in the header, `/api/history`): every case, open or finished, with its whole chat; a
   finished case can be reopened (`/api/cases/{id}/reopen`) and continued.
 - Unsolved: `engine.escalation` drafts the English manufacturer email from the case record (facts only,
@@ -261,7 +267,7 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
 - When a client zip is made (`mad-ai-client_V<N>.zip`), turn **Unreleased** into "Version N.0" with the
   date and zip name, and tag the commit `vN.0` (`git tag vN.0 && git push origin vN.0`).
 - Versions so far: v1.0 first prototype (11 Dec), v2.0 investigate-first instructions (11 Dec),
-  v3.0 the owner's workflow system (13 Dec). `git diff v2.0 v3.0` shows every changed line.
+  v3.0 the owner's workflow system (13 Dec), v5.0 accounts, Android app, new flow, manual upload (25 Dec; 4.x had no tag). `git diff v2.0 v3.0` shows every changed line.
 
 ## Conventions
 - Small, readable code with short comments explaining *why*. No clever abstractions.

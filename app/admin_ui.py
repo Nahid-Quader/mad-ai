@@ -28,6 +28,8 @@ ICONS = {
     "next": "m9 5 7 7-7 7",
     "plus": "M12 5v14M5 12h14",
     "check": "m4.5 12.5 5 5 10-11",
+    "book": "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v14.5H6.5A1.5 1.5 0 0 0 5 19M5 4.5V19a2 2 0 0 0 2 2h12v-3.5M9 7.5h6",
+    "globe": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z",
     "copy": "M8.5 8.5V4H20v11.5h-4.5M4 8.5h11.5V20H4Z",
 }
 
@@ -45,6 +47,9 @@ def sections():
             ("users", "/admin/users", "users", t("ইউজার", "Users"), t("অনুমোদন, যোগ, পাসওয়ার্ড", "Approve, add, passwords")),
             ("cases", "/admin/cases", "cases", t("কেস", "Cases"), t("সব কেস, ফলাফল ও মতামত", "All cases, results and feedback")),
             ("units", "/admin/units", "generator", t("জেনারেটর", "Generators"), t("রেকর্ড ও রক্ষণাবেক্ষণ", "Records and maintenance"))]),
+        (t("AI-এর জ্ঞান", "What the AI uses"), [
+            ("manuals", "/admin/manuals", "book", t("ম্যানুয়াল", "Manuals"), t("আপলোড, যাচাই, চালু ও বন্ধ", "Upload, check, switch on and off")),
+            ("sites", "/admin/sites", "globe", t("ওয়েবসাইট", "Websites"), t("যেসব ওয়েবসাইটে AI খুঁজতে পারে", "The websites the AI may search"))]),
         (t("সেটিংস", "Settings"), [
             ("email", "/admin/email", "mail", t("ইমেইল সেটআপ", "Email setup"), t("যে ঠিকানা থেকে MAD AI ইমেইল পাঠায়", "The address MAD AI sends from")),
             ("data", "/admin/data", "data", t("ডেটা ও ব্যাকআপ", "Data and backup"), t("এক্সপোর্ট ও ইমপোর্ট", "Export and import")),

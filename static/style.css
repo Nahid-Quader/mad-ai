@@ -7,7 +7,7 @@ header {
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px;
   padding: 10px 14px; background: #12355b; color: #fff;
 }
-header .brand { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+header .brand { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; padding: 4px 0; background: none; color: inherit; text-align: left; }
 header .sub { opacity: .8; font-size: 12px; }
 .view { max-width: 720px; margin: 0 auto; padding: 12px 14px 24px; }
 h2 { font-size: 18px; margin: 18px 0 8px; }
@@ -41,7 +41,17 @@ a.primary { display: block; text-align: center; text-decoration: none; padding: 
 .sources details { margin: 2px 0; }
 .sources blockquote { margin: 4px 0 4px 10px; color: #6b7580; font-style: italic; }
 .msg.error { align-self: center; background: #fdecea; color: #b71c1c; font-size: 14px; }
-.typing { color: #6b7580; font-size: 14px; margin: 8px 0; }
+.typing { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 12px 14px; background: #eef5fd;
+          border: 1px solid #bcd7f3; border-radius: 12px; font-size: 15px; }
+.typing[hidden] { display: none; }
+.typing div { flex: 1; min-width: 0; }
+.typing b { display: block; color: #12355b; font-weight: 600; }
+.typing #typingMore { display: block; color: #44505c; font-size: 13px; }
+.tdots { display: flex; gap: 5px; }
+.tdots i { width: 9px; height: 9px; border-radius: 50%; background: #1565c0; animation: tdot 1.2s ease-in-out infinite; }
+.tdots i:nth-child(2) { animation-delay: .18s; } .tdots i:nth-child(3) { animation-delay: .36s; }
+@keyframes tdot { 0%, 70%, 100% { transform: none; opacity: .35; } 35% { transform: translateY(-6px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tdots i { animation: none; } }
 #composer { background: #fff; border: 1px solid #c6cdd4; border-radius: 14px; padding: 4px 6px 6px; }
 #composer:focus-within { border-color: #1565c0; box-shadow: 0 0 0 2px #1565c033; }
 #composer textarea { border: 0; margin: 0; padding: 8px 6px; resize: none; outline: none; background: transparent; }
@@ -57,6 +67,9 @@ a.primary { display: block; text-align: center; text-decoration: none; padding: 
 @keyframes micpulse { 50% { box-shadow: 0 0 0 7px rgba(198, 40, 40, .25); } }
 @media (prefers-reduced-motion: reduce) { .mic.listening { animation: none; } }
 .micstatus { font-size: 14px; color: #b71c1c; background: #fdecea; border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+.dockend { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 8px; }
+.dockend button { min-height: 44px; margin: 0; padding: 8px; }
+#chatBack { background: #e2e7ec; color: #1d232a; }
 .dock { position: sticky; bottom: 0; background: #f3f5f7; padding: 6px 0 8px; margin-top: 12px; box-shadow: 0 -6px 8px -6px rgba(0,0,0,.12); }
 /* Photos waiting to be sent: a small tray on top of the message box */
 .previews:empty { display: none; }
@@ -197,7 +210,9 @@ dialog.pageview[open] { display: flex; }
 .stars { display: flex; justify-content: center; gap: 4px; margin: 8px 0 16px; }
 .stars button { flex: 0 1 56px; min-height: 56px; padding: 0; background: none; font-size: 40px; line-height: 1; color: #c3ccd4; }
 .stars button.on { color: #f9a825; }
-.qcard.sending { opacity: .6; pointer-events: none; }
+.qcard.sending { pointer-events: none; }
+.qcard.sending .qsend { background: #e8f5e9; color: #1b5e20; opacity: 1; }
+.qcard.sending .results { opacity: .5; }
 dialog.howbox { text-align: left; }
 dialog.howbox h2 { margin: 0 0 10px; font-size: 17px; }
 dialog.howbox ol { padding-left: 24px; margin: 0 0 14px; }

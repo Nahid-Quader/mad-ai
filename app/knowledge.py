@@ -12,7 +12,7 @@ import functools
 import json
 import re
 
-from . import config, db, modules
+from . import db, manuals, modules
 
 _FILE_NAME = re.compile(r"^(?P<kind>[a-z_]+)\.v(?P<version>\d+)\.md$")
 
@@ -88,10 +88,8 @@ def load_starter_trees():
 
 def knowledge_files(module=None):
     """[(equipment_id, data)] for every <manual>.knowledge.json (of one module, if given)."""
-    if not config.MANUALS_DIR.exists():
-        return []
     out = []
-    for folder in sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()):
+    for folder in manuals.folders():
         if module and equipment_module(folder.name) != module:
             continue
         for f in sorted(folder.glob("*.knowledge.json")):
@@ -101,16 +99,20 @@ def knowledge_files(module=None):
 
 def equipment_module(equipment_id):
     """The module an equipment folder belongs to (its equipment.json "module"; lift if none)."""
-    meta = config.MANUALS_DIR / equipment_id / "equipment.json"
-    if not meta.exists():
+    folder = manuals.folder(equipment_id)
+    if not folder:
         return modules.DEFAULT
+    meta = folder / "equipment.json"
     return _read(str(meta), meta.stat().st_mtime).get("module", modules.DEFAULT)
 
 
-def load_manual_knowledge():
-    """Put each manual's parts and problem rows into the knowledge tables (insert or update), so
-    they grow with every manual. Run at start-up."""
+def load_manual_knowledge(only=None):
+    """Put each manual's parts and problem rows (or only one equipment's) into the knowledge tables
+    (insert or update), so they grow with every manual; rows a corrected list no longer has go away.
+    Run at start-up and for a new upload."""
     for equipment_id, data in knowledge_files():
+        if only and equipment_id != only:
+            continue
         source = f"manual:{data['manual']}"
         module = equipment_module(equipment_id)
         for r in data["rows"]:
@@ -119,6 +121,9 @@ def load_manual_knowledge():
         for p in data["parts"]:
             db.save_knowledge("part", p["part"], ", ".join(p["faults"]), "", "", source,
                               equipment_id, module)
+        db.drop_old_manual_knowledge(source, equipment_id, {
+            (r["kind"], r["subject"].strip(), r["problem"].strip()) for r in data["rows"]}
+            | {("part", p["part"].strip(), ", ".join(p["faults"]).strip()) for p in data["parts"]})
 
 
 def alias_groups(module=None):
@@ -145,7 +150,6 @@ def expand_query(query, module=None):
 
 
 def equipment_name(equipment_id):
-    from . import manuals  # here: manuals is a small module, imported only when needed
     return (manuals.get_equipment(equipment_id) or {}).get("name", equipment_id)
 
 
@@ -274,8 +278,7 @@ def fault_files(equipment_id=None, module=None):
     Concept ids of other modules than lift get the module in front (modules.concept_id), so a
     generator fault never shares a saved tree with a lift fault."""
     ids = [equipment_id] if isinstance(equipment_id, str) else list(equipment_id or [])
-    folders = ([config.MANUALS_DIR / i for i in ids] if ids
-               else sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()))
+    folders = list(filter(None, map(manuals.folder, ids))) if ids else manuals.folders()
     out = []
     for folder in folders:
         mod = equipment_module(folder.name)

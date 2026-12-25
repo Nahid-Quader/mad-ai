@@ -203,6 +203,9 @@ def init():
             c.execute("ALTER TABLE trees ADD COLUMN lang TEXT NOT NULL DEFAULT 'bn'")
         c.execute("CREATE TABLE IF NOT EXISTS translations (lang TEXT NOT NULL, source TEXT NOT NULL,"
                   " text TEXT NOT NULL, PRIMARY KEY (lang, source))")
+        # The admin's changes to the websites the AI may search (app/sites.py).
+        c.execute("CREATE TABLE IF NOT EXISTS internet_sites (module TEXT NOT NULL, site TEXT NOT NULL,"
+                  " state TEXT NOT NULL, by TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (module, site))")
         # G6: a person's review of each component record (the records are files in
         # modules/<id>/components/). content_hash: the record as it was approved; an edited
         # record no longer matches and is "needs review" again.
@@ -864,6 +867,16 @@ def forget_knowledge(source):
     """Remove what one case taught, before the same case teaches it again."""
     with connect() as c:
         c.execute("DELETE FROM knowledge WHERE source = ?", (source,))
+
+
+def drop_old_manual_knowledge(source, equipment_id, keep):
+    """Remove a manual's rows that its corrected list no longer has. keep: {(kind, subject, problem)}.
+    Rows learned from cases have another source and always stay."""
+    with connect() as c:
+        for r in c.execute("SELECT id, kind, subject, problem FROM knowledge WHERE source = ? AND equipment_id = ?",
+                           (source, equipment_id)).fetchall():
+            if (r["kind"], r["subject"], r["problem"]) not in keep:
+                c.execute("DELETE FROM knowledge WHERE id = ?", (r["id"],))
 
 
 def list_knowledge(kind=None, module=None):

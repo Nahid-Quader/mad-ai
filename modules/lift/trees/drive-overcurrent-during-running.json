@@ -86,7 +86,7 @@
    "id": "c12",
    "parent": "",
    "cause": "Input supply voltage too high",
-   "source": "this_manual",
+   "source": "general",
    "check": "Read the DC bus voltage on the drive display and the supply voltage; compare with the normal range for the nominal supply."
   },
   {

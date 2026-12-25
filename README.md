@@ -44,6 +44,12 @@ Bangla step-by-step guide (`docs/client-guide/`) at the top as `HOW_TO_USE.html`
 (the app can change it). Tools needed and details: `android/README.md`. Keep a copy of `data/android/` (the signing key).
 
 ## Adding a manual
+**In the app (the normal way):** log in as admin, ⋮ → Admin → Manuals → Add a manual. Choose the file, wait a few minutes, check
+the result, press **Use this manual**. It costs about 2 to 15 US cents, depending on the fault table.
+Uploads are kept in the data folder (`data/manuals/`). Free test: `python scripts/test_manuals.py`.
+
+**By hand (manuals that come with the package):**
+
 Manuals are not in this repository (they belong to their manufacturers). For each controller model:
 1. Create `manuals/<short-id>/` with the PDF and an `equipment.json`:
    ```json
@@ -85,6 +91,9 @@ Manuals are not in this repository (they belong to their manufacturers). For eac
 | `workflows/` | The owner's workflows, one file per version (see `workflows/README.md`) |
 | `app/prompts.py` | The AI's instructions (language, diagnosis steps, evidence labels, safety, reply format) |
 | `app/manuals.py` | Reads `manuals/`, page search, page pictures and highlights |
+| `app/uploads.py`, `app/manual_admin.py` | Manuals uploaded by an admin: background work and pages |
+| `app/documents.py`, `app/extraction.py` | Reading PDF / Word / photos; the AI steps that copy fault codes and tables |
+| `app/sites.py` | The approved websites for the internet search, and their admin page |
 | `app/db.py` | SQLite storage (`data/mad_ai.sqlite3`): cases, messages, case state, evidence, trees, experience, knowledge |
 | `static/` | The phone web app (plain HTML, CSS and JavaScript, no build step) |
 | `scripts/` | Manual preparation, test runner, demo launcher, client package |

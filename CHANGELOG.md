@@ -18,6 +18,67 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
+(nothing yet)
+
+## Version 5.0 (25 December 2026): accounts, Android app, new troubleshooting flow, manual upload
+Client zip: `mad-ai-client_V5.zip`, app: `mad-ai-client_V5.apk`. Tag `v5.0`. Everything since version 4.1 (16 December; it had no
+heading of its own, so its entries are below too). The client guide has a new part on installing the app.
+
+### New: an admin uploads a manual in the app (Nahid, 25 Dec)
+Why: a new manual needed four commands on the developer's computer.
+- ⋮ → Admin → Manuals → Add a manual, for elevator or generator: PDF, Word (.docx) or photos, up to 100 MB. Kinds: a new
+  machine's manual, or an extra document for a machine that is already there, or general.
+- MAD AI reads the text and page pictures, recognises the machine, finds the fault table and copies the codes with causes,
+  solutions, parts and checks. The page shows the progress and the cost; leaving the page or a restart does not lose it.
+- **Nothing is used before an admin presses "Use this manual".** Codes that could not be copied cleanly wait apart; the
+  admin corrects them beside the page picture or removes them. A manual in use can be switched off, or deleted.
+- Scans are read by the AI from the pictures; more than 20 scanned pages asks first, with the expected cost. A locked,
+  broken or empty file is explained in plain words. A manual without a fault table can still be used for searching.
+- Copying a fault table is more exact: printed table lines are given to the AI, a code that runs over several pages is put
+  together again, every code is compared with the page text, and only doubtful parts are read again by `CHECK_MODEL` (new in `.env`).
+- The two scripts for manuals in `manuals/` use the same code. The generator lists already made are unchanged.
+- "Add another folder's cases" also brings the uploaded manuals; manual rows without their manual are left out.
+- Uploads are kept in `DATA_DIR/manuals/`, so a client's update keeps them. New packages: pypdfium2, pillow.
+- Files: new `app/documents.py`, `app/extraction.py`, `app/uploads.py`, `app/manual_admin.py`, `scripts/test_manuals.py`;
+  `app/manuals.py`, `app/knowledge.py`, `app/engine.py`, `app/main.py`, `app/merge.py`, `app/admin_ui.py`, `app/config.py`,
+  `static/admin.*`, `scripts/extract_*.py`, `requirements.txt`.
+
+### Changed: a clear sign while MAD AI is thinking (Nahid, 25 Dec)
+Why: after sending the answers the chat looked switched off, with only a small grey text.
+- A blue box with moving dots, scrolled into view; after 15 seconds it says that the work still goes on.
+- The sent card stays readable and its button says "✓ Answers sent". "Main menu" is now called "Home" everywhere.
+- Files: `static/index.html`, `static/app.js`, `static/style.css`.
+
+### New: leave an open case and start another one (Nahid, 25 Dec)
+Why: the only way out of a case was to finish it.
+- "← Home" (হোম) beside "Finish the case" (and the phone's back button in the Android app) goes to the start screen. The case
+  stays open; it is continued from 🕘 Earlier cases, with the text and answers that were not sent yet.
+- The name "MAD AI" at the top left goes to the same start screen, from every screen.
+- Not possible while MAD AI is answering or a photo waits to be sent: a late answer could land in the next case. The same
+  check now protects "Continue this case" in the history.
+- Files: `static/index.html`, `static/app.js`, `static/android.js`, `static/style.css`.
+
+### Changed: "Add" without a Product Number says that it is optional (Nahid, 25 Dec)
+- The old message "Enter the Product Number" made the optional field look required. File: `static/app.js`.
+
+### Fixed: wrong causes in the Smile3000 fault list (25 Dec)
+Why: comparing the new reading with the stored list and the manual's pages showed mistakes in ten codes.
+- Causes that stood under a neighbouring code are at the right one: E01, E02, E05, E06, E12, E13, E33, E34. E29's solution and
+  E35 (subcode 16), which were incomplete, are whole. The other 45 codes are unchanged.
+- At start-up, a manual's rows that its corrected list no longer has are removed from the knowledge tables; rows learned
+  from cases always stay. Before, the wrong rows would have stayed in every existing database.
+- Starter tree for overcurrent: "input voltage too high" is marked as general knowledge, not as from this manual.
+- Files: `app/db.py`, `app/knowledge.py`, `modules/lift/trees/`; the lists in `manuals/smile3000/` (not in git, they come
+  with the client package).
+
+### New: the approved websites are an admin page (Nahid, 25 Dec)
+Why: the list for the internet search could only be changed in files.
+- ⋮ → Admin → Websites shows the list of elevator and of generator; an admin adds or removes sites. The change counts at once.
+- Still no open internet search: only these sites, and with an empty list no search at all.
+- A site that does not exist, or that is closed to the AI's search, is explained when it is added. A site that closes itself
+  later no longer makes the whole search fail; it is left out.
+- Files: new `app/sites.py`; `app/ai.py`, `app/engine.py`, `app/db.py` (table `internet_sites`), `app/admin_ui.py`.
+
 ### New: the elevator's situation before the chat (client's "New function Elevator" document, 25 Dec)
 Why: a new installation, a first problem and a problem caused by the last repair need different first checks.
 - After the project, an elevator case first asks: New installation / Running elevator: new problem / Go to chat. A new

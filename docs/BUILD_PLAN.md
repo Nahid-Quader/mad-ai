@@ -173,7 +173,11 @@ choices free). Goal: the client's employees try the app.
       because Google refuses logins inside an app. Note: after such a login the browser
       goes to `/`, and Android hands that page to the installed app (seen in the test), so the code must travel with it.
 - [ ] 5. Trial with 2-3 employees, from mobile data and the client's own laptop.
-- [ ] 6. Manual upload for lift and generator, admin approval before the AI uses it.
+- [x] 6. Manual upload for lift and generator, admin approval before the AI uses it; approved websites as an admin page (25 Dec).
+- [ ] 6b. Try the upload from a real phone (Android app) and on the client's Windows laptop, and a real case with an uploaded manual.
+- [ ] 6c. Later: Excel files, uploads by other people than admins, other kinds of equipment.
+- [x] 6d. Smile3000 fault list corrected with the better reading, checked against the page pictures (25 Dec).
+- [ ] 6e. The generator manuals' lists could be made again too (SmartGen: 9 more entries; Stamford: separated per AVR).
 Not now: Home User / Professional choice, Heavy Equipment, ads, payments, credits, the other roles'
 dashboards, learning module, notifications, video.
 

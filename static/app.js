@@ -20,7 +20,7 @@ for (const el of document.querySelectorAll("[data-en-title]")) el.ariaLabel = el
 async function setLang(l) {
   if (l === state.lang) return;
   if (!$("viewEnd").hidden) return toast(L("আগে এই পাতা শেষ করুন, তারপর ভাষা বদলান।", "Finish this page first, then change the language."));
-  if (!$("viewState").hidden) return toast(L("আগে চ্যাটে যান বা প্রধান মেনুতে ফিরুন, তারপর ভাষা বদলান।", "Go to the chat or back to the main menu first, then change the language."));
+  if (!$("viewState").hidden) return toast(L("আগে চ্যাটে যান বা হোমে ফিরুন, তারপর ভাষা বদলান।", "Go to the chat or back to Home first, then change the language."));
   if (!$("viewChat").hidden) {
     if (!$("typing").hidden) return toast(L("MAD AI-এর উত্তর আসা পর্যন্ত অপেক্ষা করুন।", "Wait until MAD AI has answered."));
     if (state.photos.length) return toast(L("আগে ছবি পাঠান বা সরান।", "Send or remove the photos first."));
@@ -371,7 +371,7 @@ const OUTCOME = { solved: L("✓ সমস্যার সমাধান হয
   new_error: L("⚠ নতুন error এসেছে", "⚠ New error") };
 
 async function postResult(result, values) {
-  $("typing").hidden = result !== "not_solved"; $("sendBtn").disabled = true;
+  if (result === "not_solved") thinking(true); $("sendBtn").disabled = true;
   try {
     const r = await postJson(`/api/cases/${state.caseId}/result`, { result, values });
     localStorage.removeItem(CARD_KEY);
@@ -382,8 +382,23 @@ async function postResult(result, values) {
     await resumeCase(state.caseId);  // after an AI error the result is kept: "Try again" sends it
     addMessage("error", "⚠ " + e.message);
   } finally {
-    $("typing").hidden = true; $("sendBtn").disabled = false;
+    thinking(false); $("sendBtn").disabled = false;
   }
+}
+
+// While MAD AI makes an answer: moving dots, and after a while a word that it still works.
+function thinking(on) {
+  clearTimeout(thinking.timer);
+  const box = $("typing"), more = $("typingMore");
+  box.hidden = !on;
+  if (!on) return;
+  $("typingText").textContent = L("MAD AI ভাবছে…", "MAD AI is thinking…");
+  more.textContent = L("আপনার তথ্য মিলিয়ে দেখা হচ্ছে", "Working through your information");
+  thinking.timer = setTimeout(() => {
+    more.textContent = L("এখনো কাজ চলছে, একটু অপেক্ষা করুন", "Still working, please wait a little longer");
+  }, 15000);
+  box.style.scrollMarginBottom = `${document.querySelector(".dock").offsetHeight + 10}px`;
+  setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "end" }), 50);  // after the answers are drawn
 }
 
 const localDigits = (n) => L(String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]), String(n));
@@ -449,6 +464,7 @@ function cardAnswer(ask, value, give) {
 
 async function sendCard(card, values) {
   card.classList.add("sending");  // the server's reply (or resumeCase after an error) draws the card again
+  card.querySelector(".qsend").textContent = L("✓ উত্তর পাঠানো হয়েছে", "✓ Answers sent");
   await postAnswer({ values });
 }
 
@@ -500,7 +516,7 @@ async function answer(value) {
 }
 
 async function postAnswer(body) {
-  $("typing").hidden = false; $("sendBtn").disabled = true;
+  thinking(true); $("sendBtn").disabled = true;
   try {
     const r = await api(`/api/cases/${state.caseId}/answer`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -511,7 +527,7 @@ async function postAnswer(body) {
     await resumeCase(state.caseId);  // show what was saved (the answer is kept even if the AI failed)
     addMessage("error", "⚠ " + e.message);
   } finally {
-    $("typing").hidden = true; $("sendBtn").disabled = false;
+    thinking(false); $("sendBtn").disabled = false;
   }
 }
 
@@ -520,13 +536,13 @@ function retryButton() {
   const b = document.createElement("button");
   b.type = "button"; b.className = "primary retry"; b.textContent = L("↻ আবার চেষ্টা করুন", "↻ Try again");
   b.onclick = async () => {
-    b.disabled = true; $("typing").hidden = false;
+    b.disabled = true; thinking(true);
     try {
       const r = await api(`/api/cases/${state.caseId}/continue`, { method: "POST" });
       b.remove();
       showReplies(r.messages);
     } catch (e) { toast(e.message); b.disabled = false; }
-    finally { $("typing").hidden = true; }
+    finally { thinking(false); }
   };
   $("messages").appendChild(b);
 }
@@ -625,7 +641,7 @@ function selectUnit(id) {
 
 $("unitAdd").onclick = async () => {
   const id = unitKey($("unitInput").value);
-  if (!id) { toast(L("Product Number লিখুন।", "Enter the Product Number.")); $("unitInput").focus(); return; }
+  if (!id) { toast(L("Product Number ঐচ্ছিক। জানা না থাকলে খালি রেখে নিচে \"কেস শুরু করুন\" চাপুন।", "The Product Number is optional. If you do not know it, leave it empty and tap \"Start the case\" below.")); return; }
   try {
     const exists = await api(`/api/units/${encodeURIComponent(state.module)}/${encodeURIComponent(id)}`).catch(() => null);
     if (!exists) {
@@ -1361,7 +1377,7 @@ $("composer").onsubmit = async (ev) => {
   addMessage("user", text, [], state.photos.length, { blobs: state.photos });
   const sentPhotos = state.photos;
   $("textInput").value = ""; state.photos = []; renderPreviews();
-  $("sendBtn").disabled = true; $("typing").hidden = false;
+  $("sendBtn").disabled = true; thinking(true);
   try {
     const r = await api(`/api/cases/${state.caseId}/messages`, { method: "POST", body: form });
     const own = r.messages.find((m) => m.role === "user");
@@ -1374,7 +1390,7 @@ $("composer").onsubmit = async (ev) => {
     await resumeCase(state.caseId).catch(() => {});
     addMessage("error", "⚠ " + e.message + L(" — আবার পাঠান।", " — Send it again."));
   } finally {
-    $("sendBtn").disabled = false; $("typing").hidden = true;
+    $("sendBtn").disabled = false; thinking(false);
   }
 };
 
@@ -1461,6 +1477,45 @@ function reportButton() {
 $("reportBtn").onclick = () => {
   const url = `/report/${encodeURIComponent(state.caseId)}`;
   if (!window.open(url, "_blank")) toast(L("Pop-up বন্ধ: ব্রাউজারে pop-up চালু করুন।", "Pop-ups are blocked: allow them in the browser."));
+};
+
+// ---------- Leaving an open case: it stays open, with what was not sent yet, until it is continued from 🕘 ----------
+const LEFT_KEY = "madai_left";  // {case id: {draft, card}}
+function leftCases() {
+  try { return JSON.parse(localStorage.getItem(LEFT_KEY)) || {}; } catch (e) { return {}; }
+}
+// False (and says why) when the case cannot be left just now: a late answer would land in the next case.
+function setAside() {
+  if (!state.caseId) return true;
+  if (!$("typing").hidden) { toast(L("MAD AI-এর উত্তর আসা পর্যন্ত অপেক্ষা করুন।", "Wait until MAD AI has answered.")); return false; }
+  if (state.photos.length) { toast(L("আগে ছবি পাঠান বা সরান।", "Send or remove the photos first.")); return false; }
+  stopVoice(true);
+  stopSpeaking();
+  const left = leftCases(), draft = $("textInput").value, card = localStorage.getItem(CARD_KEY);
+  delete left[state.caseId];
+  if (draft.trim() || card) left[state.caseId] = { draft, card };
+  localStorage.setItem(LEFT_KEY, JSON.stringify(left));
+  $("textInput").value = "";
+  localStorage.removeItem(CARD_KEY);
+  return true;
+}
+// Before the case is drawn again: its unsent text and answers are back.
+function takeBack(caseId) {
+  const left = leftCases(), mine = left[caseId];
+  if (!mine) return;
+  $("textInput").value ||= mine.draft || "";
+  if (mine.card) localStorage.setItem(CARD_KEY, mine.card);
+  delete left[caseId];
+  localStorage.setItem(LEFT_KEY, JSON.stringify(left));
+}
+// Home: from any screen, also the name at the top left. Not before the login or a forced new password.
+$("homeBtn").onclick = $("chatBack").onclick = () => {
+  if ($("menuBtn").hidden) return;
+  if (!state.caseId) { stopVoice(); return show("viewStart"); }
+  const open = $("viewEnd").hidden && $("viewRate").hidden;  // not finished yet
+  if (!setAside()) return;
+  leaveCase();
+  if (open) toast(L("কেসটি সংরক্ষিত আছে। যেকোনো সময় 🕘 থেকে আবার চালিয়ে যেতে পারবেন।", "The case is kept. Continue it any time from 🕘."));
 };
 
 function leaveCase() {
@@ -1663,6 +1718,7 @@ $("histFilter").oninput = () => { clearTimeout(loadHistory.t); loadHistory.t = s
 $("histBack").onclick = () => show(hist.from || "viewStart");
 $("pastBack").onclick = () => show("viewHistory");
 $("pastContinue").onclick = async () => {
+  if (!setAside()) return;  // another case can still be open behind the history
   try {
     await api(`/api/cases/${hist.caseId}/reopen`, { method: "POST" });  // nothing to do if open
     localStorage.setItem("madai_case", hist.caseId);
@@ -1844,6 +1900,7 @@ $("menuLogout").onclick = async () => {
     await api("/api/logout", { method: "POST" });
   } catch (e) { toast(e.message); return; }  // no connection: still logged in, so say so
   localStorage.removeItem("madai_case");  // the next person on this phone starts fresh
+  localStorage.removeItem(LEFT_KEY);
   window.location.reload();
 };
 
@@ -1957,6 +2014,7 @@ if (window.speechSynthesis) speechSynthesis.getVoices();  // start loading the v
 async function resumeCase(caseId) {
   let r = await api(`/api/cases/${caseId}`);
   if (r.case.status !== "open") return false;
+  takeBack(caseId);
   // The app's language was changed: the user's own case follows (an admin looking into somebody
   // else's case does not change it).
   if (r.case.language !== state.lang && r.case.user_id === state.user.id) {

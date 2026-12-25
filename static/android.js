@@ -46,7 +46,7 @@
     if (open) { if (open.id !== "busyDialog") open.close(); return true; }
     if (!document.getElementById("menu").hidden) { document.getElementById("menu").hidden = true; return true; }
     const view = [...document.querySelectorAll(".view")].find((v) => !v.hidden);
-    const back = view && view.querySelector("#histBack, #sitBack, #pastBack, #pwBack, #profileBack, .toLogin, #rateDone");
+    const back = view && view.querySelector("#histBack, #sitBack, #chatBack, #pastBack, #pwBack, #profileBack, .toLogin, #rateDone");
     if (back && !back.hidden) { back.click(); return true; }
     return false;
   };

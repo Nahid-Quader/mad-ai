@@ -17,7 +17,7 @@ The app is the conductor, the AI is the engineer:
 
 import re
 
-from . import ai, config, db, i18n, knowledge, maintenance, manuals, modules, prompts, situation
+from . import ai, config, db, i18n, knowledge, maintenance, manuals, modules, prompts, sites, situation
 from .i18n import t
 
 # Which workflows diagnose a fault comes from the case's module (modules.fault_workflows):
@@ -338,7 +338,7 @@ def part_manual_lines(case, state):
     lines = []
     for i in new:
         eq = manuals.get_equipment(i) or {}
-        lines.append(f"[part manual {i}] Manual for this machine's {eq.get('component', 'part')} "
+        lines.append(f"[part manual {i}] Manual for this machine's {eq.get('component') or 'work: an extra document'} "
                      f"({eq.get('name', i)}), searched by search_manual scope \"this\":")
         lines += ["  " + line for line in manuals.manual_map(i).splitlines()]
     if parts and not new:
@@ -423,6 +423,8 @@ def internet_allowed(case, state, last_text=""):
     """(allowed, why): the client's last-resort rule for internet search."""
     if not config.INTERNET_SEARCH:
         return False, "internet search is switched off"
+    if not sites.allowed(module_of(case)):
+        return False, "there are no approved websites"
     used = sum(1 for e in db.list_evidence(case["id"]) if e["kind"] == "internet")
     if used >= config.INTERNET_USES_PER_CASE:
         return False, f"already used {used} times in this case"

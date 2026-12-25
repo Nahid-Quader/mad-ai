@@ -50,6 +50,26 @@
     b.hidden = !navigator.share;
     b.onclick = () => navigator.share({ title: "MAD AI", text: b.dataset.share }).catch(() => {});
   }
+  // A manual that is being read (app/manual_admin.py): its progress every 2 seconds, then the finished page.
+  const live = document.querySelector("[data-live]");
+  if (live) setInterval(async () => {
+    if (document.hidden || dialog.open) return;
+    try {
+      const r = await fetch(window.location.pathname);
+      const now = new DOMParser().parseFromString(await r.text(), "text/html").querySelector("[data-live]");
+      if (!now) window.location.reload();
+      else live.querySelector(".steps").replaceWith(now.querySelector(".steps"));
+    } catch (e) { /* no connection for a moment */ }
+  }, 2000);
+
+  // The Android app can offer only one kind of file: then all files; the server checks the kind.
+  if (window.MadAiApp) for (const f of document.querySelectorAll("input[type=file]")) f.removeAttribute("accept");
+
+  for (const f of document.querySelectorAll(".file input")) f.onchange = () => {
+    const text = f.closest(".file").querySelector(".chosen");
+    text.textContent = f.files.length > 1 ? `${f.files.length} ${text.dataset.many}` : f.files[0]?.name || "-";
+  };
+
   // The case report: a window of its own, in the app too (static/android.js).
   for (const a of document.querySelectorAll("a[data-window]")) a.onclick = (ev) => { ev.preventDefault(); window.open(a.href); };
 

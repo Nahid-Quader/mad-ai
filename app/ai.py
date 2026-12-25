@@ -7,7 +7,7 @@ import re
 
 import anthropic
 
-from . import config, knowledge, manuals, modules, prompts, situation
+from . import config, knowledge, manuals, modules, prompts, sites, situation
 from .i18n import t
 
 _client = None
@@ -260,7 +260,7 @@ def _run_tool(case, block, handlers=None):
                 text = ("No pages matched. Try other English words, synonyms or the table of contents."
                         if scope == "this" else "No other controller's manual matched.")
             else:
-                label = lambda f: (f"[OTHER CONTROLLER {manuals.get_equipment(manuals.manual_owner(f))['name']}"
+                label = lambda f: (f"[{manuals.other_label(manuals.get_equipment(manuals.manual_owner(f)))}"
                                    "; ideas only] " if scope == "other" else "")
                 text = "\n".join(f"- {label(f)}{f}, page {p}" + (f" [{s}]" if s else "") + f": {snip}"
                                  for f, p, s, snip in hits)
@@ -627,9 +627,11 @@ def internet_research(query, context, module_id=modules.DEFAULT):
                 "(elevatorworld.com).\nSources: https://www.elevatorworld.com/", [], 0)
     # The basic web search: the newer one filters pages with code execution, and its own searches
     # used up the 3-search limit before the AI saw any page (tested 2026-12-13).
-    sites = modules.get(module_id).get("internet_sites") or config.INTERNET_SITES
+    approved = sites.allowed(module_id)
+    if not approved:  # never a search without a list: that would be the open internet
+        return "There are no approved websites: no internet search.", [], 0
     tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3,
-              "allowed_domains": sites}]
+              "allowed_domains": approved}]
     messages = [{"role": "user", "content": f"{context}\n\nWhat to look for: {query}"}]
     urls, searches, container = [], 0, None
     for _ in range(4):  # a long search can pause (pause_turn): send it back to continue
@@ -637,7 +639,17 @@ def internet_research(query, context, module_id=modules.DEFAULT):
                       tools=tools, messages=messages, output_config={"effort": "low"})
         if container:
             kwargs["container"] = container
-        response = _call_with_errors(lambda: client().messages.create(**kwargs))
+        try:
+            response = _call_with_errors(lambda: client().messages.create(**kwargs))
+        except AIError as e:
+            # A website that closed itself to the search since it was approved: go on without it.
+            closed = sites.blocked_in(str(e))
+            left = [s for s in tools[0]["allowed_domains"] if s not in closed]
+            if not closed or not left:
+                raise
+            print(f"internet search without {', '.join(closed)}: closed to the search")
+            tools[0]["allowed_domains"] = left
+            continue
         if getattr(response, "container", None):
             container = response.container.id
         stu = getattr(response.usage, "server_tool_use", None)
@@ -651,6 +663,22 @@ def internet_research(query, context, module_id=modules.DEFAULT):
             b.model_dump(mode="json", exclude_none=True, by_alias=True) for b in response.content]})
     text = "".join(b.text for b in response.content if b.type == "text").strip()
     return text or "Nothing useful found.", list(dict.fromkeys(urls))[:8], searches
+
+
+def site_blocked(site):
+    """True when this website does not let the AI search it (a tiny call, without a search)."""
+    if config.MOCK_AI:
+        return site.startswith("blocked.")
+    try:
+        _call_with_errors(lambda: client().messages.create(
+            model=config.SUMMARY_MODEL, max_tokens=200, output_config={"effort": "low"},
+            tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 1, "allowed_domains": [site]}],
+            messages=[{"role": "user", "content": "Answer only: OK"}]))
+        return False
+    except AIError as e:
+        if sites.blocked_in(str(e)):
+            return True
+        raise
 
 
 _ESCALATION_SCHEMA = {

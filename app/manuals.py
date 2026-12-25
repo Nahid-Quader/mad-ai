@@ -11,6 +11,10 @@ Each equipment model is one folder inside manuals/:
 The AI never gets a whole manual (too expensive). It gets the table of contents, searches the
 pages with keywords (search_pages) and reads only the pages it needs (page_blocks).
 Add a folder, run the prepare script, restart the app, and the model appears in the list.
+
+Manuals an admin uploads (app/uploads.py) are the same kind of folder in DATA_DIR/manuals/. A folder
+counts only while it has its equipment.json: an upload gets it with "Use this manual" and loses it
+when it is switched off.
 """
 
 import json
@@ -37,11 +41,40 @@ def _ids(equipment_id):
     return [equipment_id] if isinstance(equipment_id, str) else list(equipment_id or [])
 
 
+def uploads_dir():
+    return config.DATA_DIR / "manuals"
+
+
+def any_folder(equipment_id):
+    """The folder of this id, in use or not (old cases still show the pages they cited), or None."""
+    if re.fullmatch(r"[\w-][\w.-]*", str(equipment_id or "")):
+        for root in (config.MANUALS_DIR, uploads_dir()):
+            if (root / equipment_id).is_dir():
+                return root / equipment_id
+    return None
+
+
+def folder(equipment_id):
+    """The folder of an equipment in use, or None."""
+    found = any_folder(equipment_id)
+    return found if found and (found / "equipment.json").exists() else None
+
+
+def folders():
+    """Every equipment folder in use: those of the app and those an admin uploaded."""
+    found = {}
+    for root in (config.MANUALS_DIR, uploads_dir()):
+        for p in sorted(root.iterdir()) if root.exists() else []:
+            if (p / "equipment.json").exists():
+                found.setdefault(p.name, p)
+    return [found[name] for name in sorted(found)]
+
+
 def _manuals(equipment_id):
     out = []
     for eid in _ids(equipment_id):
-        folder = config.MANUALS_DIR / eid
-        out += [_load(str(p), p.stat().st_mtime) for p in sorted(folder.glob("*.manual.json"))]
+        if found := folder(eid):
+            out += [_load(str(p), p.stat().st_mtime) for p in sorted(found.glob("*.manual.json"))]
     return out
 
 
@@ -55,22 +88,21 @@ def component_matches(module, record):
     a list of alternatives, each {record field: text}; an alternative fits when every field's value
     contains its text (spaces, dashes and capitals ignored). Example for a DSE7320 manual:
     "match": [{"controller_model": "7320"}, {"controller_model": "7310"}]."""
+    return [e["id"] for e in list_equipment()
+            if e["module"] == module and e.get("component") and fits(e.get("match"), record)]
+
+
+def fits(match, record):
     values = {k: _norm(v.get("value") if isinstance(v, dict) else v) for k, v in (record or {}).items()}
-    out = []
-    for e in list_equipment():
-        if e["module"] != module or not e.get("component"):
-            continue
-        for alt in e.get("match") or []:
-            if alt and all(_norm(t) and _norm(t) in values.get(f, "") for f, t in alt.items()):
-                out.append(e["id"])
-                break
-    return out
+    return any(alt and all(_norm(t) and _norm(t) in values.get(f, "") for f, t in alt.items()) for alt in match or [])
 
 
 def case_ids(case):
-    """The equipment ids whose manuals are "this machine's" for a case: the case's equipment, plus
-    for a numbered machine (a generator) the manuals of its parts that fit its record (G7)."""
+    """The equipment ids whose manuals are "this machine's" for a case: the case's equipment, the
+    documents an admin added to it, and for a numbered machine (a generator) the manuals of its parts
+    that fit its record (G7)."""
     ids = [case["equipment_id"]]
+    ids += [e["id"] for e in list_equipment() if e["goes_with"] == ids[0]]
     if case.get("unit_id"):
         from . import db  # here: db is only needed for cases with a machine record
         unit = db.get_unit(case.get("module") or "lift", case["unit_id"])
@@ -81,14 +113,9 @@ def case_ids(case):
 
 def list_equipment():
     items = []
-    if not config.MANUALS_DIR.exists():
-        return items
-    for folder in sorted(p for p in config.MANUALS_DIR.iterdir() if p.is_dir()):
-        meta_file = folder / "equipment.json"
+    for folder in folders():
         manuals = sorted(folder.glob("*.manual.json"))
-        if not meta_file.exists():
-            continue
-        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        meta = json.loads((folder / "equipment.json").read_text(encoding="utf-8"))
         if not manuals and not meta.get("general"):
             continue  # no manual prepared yet (run scripts/prepare_manual.py)
         items.append(
@@ -107,6 +134,9 @@ def list_equipment():
                 # A part manual (G7): which part it is for and which records it fits.
                 "component": meta.get("component", ""),
                 "match": meta.get("match", []),
+                # Uploads: an extra document of another entry (its id), or a general one (ideas only).
+                "goes_with": meta.get("goes_with", ""),
+                "document": bool(meta.get("document", False)),
                 "manuals": [m.name.replace(".manual.json", ".pdf") for m in manuals],
             }
         )
@@ -118,6 +148,11 @@ def get_equipment(equipment_id):
         if item["id"] == equipment_id:
             return item
     return None
+
+
+def other_label(equipment):
+    """How the AI sees a source that is not this machine's manual."""
+    return ("GENERAL DOCUMENT " if equipment.get("document") else "OTHER CONTROLLER ") + equipment["name"]
 
 
 def _section(manual, page):
@@ -199,7 +234,9 @@ def _snippet(text, hits):
 
 def _manual_pdf(equipment_id, doc, lang):
     """The PDF to show: the cited manual itself, or its Bangla translation (lang='bn')."""
-    folder = config.MANUALS_DIR / equipment_id
+    folder = any_folder(equipment_id)
+    if not folder:
+        return None
     pdfs = {p.name: p for p in folder.glob("*.pdf")}  # only real files in this folder are allowed
     if doc not in pdfs:
         return None
@@ -306,7 +343,7 @@ def page_blocks(equipment_id, manual_file, pages):
     if m is None:
         owner = manual_owner(manual_file)
         if owner and owner not in _ids(equipment_id):
-            other = get_equipment(owner)["name"]
+            other = get_equipment(owner)
             m = next(x for x in _manuals(owner) if x["file"] == manual_file)
     if m is None and len(manuals) == 1:
         m = manuals[0]  # the AI gave a slightly wrong file name; there is only one manual anyway
@@ -320,7 +357,7 @@ def page_blocks(equipment_id, manual_file, pages):
         blocks.append({
             "type": "search_result",
             "source": f"{m['file']}#page={p}",
-            "title": (f"OTHER CONTROLLER {other} (ideas only, not this machine's facts): " if other else "")
+            "title": (f"{other_label(other)} (ideas only, not this machine's facts): " if other else "")
                      + f"{m['file']}, page {p}" + (f" ({section})" if section else ""),
             "content": [{"type": "text", "text": m["pages"][p - 1] or "(no text on this page)"}],
             # Off on purpose: with automatic citations the AI copies the manual's English sentences.

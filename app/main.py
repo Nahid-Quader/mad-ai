@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import accounts, admin_ui, ai, config, db, email_setup, engine, i18n, knowledge, mailer, maintenance, manuals, merge, modules, report, situation, social
+from . import accounts, admin_ui, ai, config, db, email_setup, engine, i18n, knowledge, mailer, maintenance, manual_admin, manuals, merge, modules, report, situation, sites, social, uploads
 from .i18n import t
 
 app = FastAPI(title="MAD AI prototype")
@@ -24,6 +24,7 @@ db.init()
 for _warning in knowledge.load_workflows():  # new workflow files become new versions
     print(f"WORKFLOW WARNING: {_warning}")
 knowledge.load_manual_knowledge()  # each manual's parts and problem rows into the knowledge tables
+uploads.recover()  # uploads that were being read when the app was closed
 knowledge.load_starter_trees()  # checked starter trees for faults that have no tree yet
 
 STATIC = config.ROOT / "static"
@@ -46,6 +47,8 @@ accounts.ensure_first_admin()
 app.include_router(accounts.router)
 app.include_router(social.router)
 app.include_router(email_setup.router)
+app.include_router(manual_admin.router)
+app.include_router(sites.router)
 current_user, own_case, check_admin = accounts.current_user, accounts.own_case, accounts.check_admin
 
 
@@ -93,10 +96,10 @@ def module_list():
 
 @app.get("/api/equipment", dependencies=[Depends(current_user)])
 def equipment(module: str = ""):
-    # Part manuals (G7: a controller's, an AVR's, ...) are not chosen on the start screen: a
-    # generator case uses those that fit its record.
+    # Not chosen on the start screen: part manuals (G7: a controller's, an AVR's, ...; a generator case
+    # uses those that fit its record), extra documents of another entry and general documents.
     return [e for e in manuals.list_equipment()
-            if (not module or e["module"] == module) and not e.get("component")]
+            if (not module or e["module"] == module) and not (e["component"] or e["goes_with"] or e["document"])]
 
 
 @app.get("/api/projects")

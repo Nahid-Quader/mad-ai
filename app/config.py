@@ -13,6 +13,8 @@ load_dotenv(ROOT / ".env")
 # Switch diagnosis to claude-sonnet-5-5 in .env if Bangla quality or drawing reading is not good enough.
 DIAGNOSIS_MODEL = os.getenv("DIAGNOSIS_MODEL", "claude-haiku-5-5")
 SUMMARY_MODEL = os.getenv("SUMMARY_MODEL", "claude-haiku-5-5")
+# The second look at pages of an uploaded manual that the summary model could not copy cleanly (app/extraction.py).
+CHECK_MODEL = os.getenv("CHECK_MODEL", "claude-sonnet-5-5")
 # How hard the diagnosis model thinks: low, medium, high. Higher = slower and costlier.
 DIAGNOSIS_EFFORT = os.getenv("DIAGNOSIS_EFFORT", "high")
 

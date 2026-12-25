@@ -11,6 +11,9 @@ experience and records are not lost when a new version is installed:
 - knowledge rows, generator records (per field, the newer value wins), service log, missing
   information, new checking methods, reviews (the newer decision wins), translations.
 
+The manuals an admin uploaded there come along too when the database lies in its data folder (an export
+zip has none).
+
 User accounts are never merged (and are not in the export). A case belongs to the account with the
 same email address here (a database from a folder on this computer knows them); without one it belongs
 to nobody and only admins see it. Merging again after that person has an account here gives it to them.
@@ -26,7 +29,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, db
+from . import config, db, manuals, uploads
 
 
 def _rows(conn, sql, args=()):
@@ -124,6 +127,8 @@ def merge_database(src_path):
 
         # 3. Knowledge rows: insert, or keep the newer of the two.
         for r in _rows(src, "SELECT * FROM knowledge"):
+            if r["source"].startswith("manual:") and not manuals.folder(r["equipment_id"]):
+                continue  # a manual that is not here (those that are here load their own rows)
             key = (r["kind"], r["subject"], r["problem"], r["equipment_id"])
             here = _rows(dst, "SELECT * FROM knowledge WHERE kind = ? AND subject = ? AND problem = ?"
                               " AND equipment_id = ?", key)
@@ -210,4 +215,8 @@ def merge_file(path):
     with open(path, "rb") as f:
         if f.read(16) != b"SQLite format 3\x00":
             raise ValueError("Not a MAD AI export zip or database file.")
-    return merge_database(path)
+    folder = path.parent / "manuals"  # the uploaded manuals beside a whole data folder's database
+    counts = merge_database(path)
+    if folder.exists() and folder.resolve() != manuals.uploads_dir().resolve():
+        counts["manuals"] = uploads.bring(folder)
+    return counts

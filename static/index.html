@@ -14,7 +14,7 @@
   <symbol id="iconAlert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
 </svg>
 <header>
-  <div class="brand"><strong>MAD AI</strong><span class="sub">Machine AI Diagnostics</span></div>
+  <button id="homeBtn" class="brand" type="button" title="হোম" data-en-title="Home"><strong>MAD AI</strong><span class="sub">Machine AI Diagnostics</span></button>
   <button id="historyBtn" class="histbtn" type="button" hidden title="আগের কেস" data-en-title="Earlier cases">🕘</button>
   <button id="sosBtn" class="sos" type="button" title="জরুরি" data-en-title="Emergency"><svg class="icon" aria-hidden="true"><use href="#iconAlert"/></svg></button>
   <button id="menuBtn" class="histbtn" type="button" hidden title="মেনু" data-en-title="Menu">⋮<span class="count" hidden></span></button>
@@ -190,7 +190,7 @@
 
 <!-- Elevator only (module.json "start_situation"): what the situation is, before the chat -->
 <section id="viewState" class="view" hidden>
-  <button id="sitBack" class="secondary" type="button" data-en="← Main menu">← প্রধান মেনু</button>
+  <button id="sitBack" class="secondary" type="button" data-en="← Home">← হোম</button>
   <h2 data-en="What is the situation?">লিফটের অবস্থা কী?</h2>
   <p id="sitWhere" class="muted"></p>
   <div class="cards">
@@ -230,7 +230,11 @@
 <section id="viewChat" class="view" hidden>
   <div id="caseBar" class="casebar"></div>
   <div id="messages"></div>
-  <div id="typing" class="typing" hidden data-en="MAD AI is thinking…">MAD AI ভাবছে…</div>
+  <!-- Shown while an answer is being made (thinking() in app.js) -->
+  <div id="typing" class="typing" hidden>
+    <span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div><b id="typingText" role="status"></b><span id="typingMore"></span></div>
+  </div>
   <!-- Bottom dock: photos ready to send, voice status, the message box and Finish case stay together -->
   <div class="dock">
   <div id="photoPreview" class="previews"></div>
@@ -251,7 +255,10 @@
       <button id="sendBtn" class="send" type="submit" data-en="Send ➤">পাঠান ➤</button>
     </div>
   </form>
-  <button id="finishBtn" class="finish" type="button" data-en="✓ Finish the case">✓ কেস শেষ করুন</button>
+  <div class="dockend">
+    <button id="chatBack" type="button" data-en="← Home">← হোম</button>
+    <button id="finishBtn" class="finish" type="button" data-en="✓ Finish the case">✓ কেস শেষ করুন</button>
+  </div>
   </div>
 </section>
 
