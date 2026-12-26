@@ -70,7 +70,7 @@ a.primary { display: block; text-align: center; text-decoration: none; padding: 
 .dockend { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; margin-top: 8px; }
 .dockend button { min-height: 44px; margin: 0; padding: 8px; }
 #chatBack { background: #e2e7ec; color: #1d232a; }
-#chatMode { background: #e3effb; color: #0d47a1; font-weight: 600; white-space: nowrap; }
+#chatMode { min-width: 56px; background: #e3effb; color: #0d47a1; font-weight: 600; white-space: nowrap; }
 .dock { position: sticky; bottom: 0; background: #f3f5f7; padding: 6px 0 8px; margin-top: 12px; box-shadow: 0 -6px 8px -6px rgba(0,0,0,.12); }
 /* Photos waiting to be sent: a small tray on top of the message box */
 .previews:empty { display: none; }

@@ -30,7 +30,7 @@ Why: a technician often wants the most likely fix at once instead of answering t
   the chat, and keeps all answers and results. Diagnostic then has its own 3 tries before the manufacturer's report.
 - **Diagnostic**: the way it was. Its instructions got one more part that explains the two modes (`prompts.MODES`).
 - Start screen: a choice Auto / Diagnostic with an information button; Auto is chosen at first, the phone remembers the last
-  choice. In the chat a button beside "Home" shows the mode and changes it at any time: MAD AI answers again in the new mode
+  choice. In the chat a button beside "Home" shows the mode (only its icon, ⚡ or 🔍: Nahid, 26 Dec) and changes it at any time: MAD AI answers again in the new mode
   at once (one AI answer), with the answers given so far. After an AI error the case is as it was.
 - Unchanged in Auto: the lockout step, the test after the repair, emergencies, never bypassing a safety device, facts only from
   the manual. New for Auto: never guess by resetting a protection that tripped, or by adjusting a brake or safety device.

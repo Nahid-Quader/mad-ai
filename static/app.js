@@ -566,7 +566,9 @@ function modeLine(text) {
 }
 function showMode(mode) {  // of the open case
   state.mode = mode;
-  $("chatMode").textContent = `${MODES[mode].name} ▾`;
+  const [icon, name] = MODES[mode].name.split(" ");
+  $("chatMode").textContent = `${icon} ▾`;  // only the icon: a narrow row; the name is in the window it opens
+  $("chatMode").ariaLabel = L(`মোড: ${name}। বদলান`, `Mode: ${name}. Change it`);
 }
 function pickStartMode(mode) {
   state.startMode = mode;
