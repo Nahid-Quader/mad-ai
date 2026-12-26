@@ -199,6 +199,7 @@ class NewCase(BaseModel):
     unit_id: str = ""
     language: str = "bn"  # G3: "bn" (Bangla, default) or "en" (English)
     situation: dict = {}  # the elevator's screen before the chat (app/situation.py)
+    mode: str = "diagnostic"  # "auto" (likely solutions first) or "diagnostic" (step by step)
 
 
 @app.post("/api/cases")
@@ -221,6 +222,7 @@ def new_case(body: NewCase, user=Depends(current_user)):
                              eq["module"], unit_id, "en" if body.language == "en" else "bn", user["id"],
                              situation.clean(body.situation) if modules.get(eq["module"]).get("start_situation") else None)
     case = db.get_case(case_id)
+    engine.start_mode(case, body.mode)
     lines = situation.lines(case)
     for line in lines:  # in the report and the manufacturer email with the other facts
         db.add_evidence(case_id, "confirm", "recorded", line)
@@ -242,6 +244,27 @@ def case_language(case_id: str, body: LanguageIn):
     return {"language": lang}
 
 
+class ModeIn(BaseModel):
+    mode: str
+    filled: list[str | None] = []  # answers already given on the card on the screen
+
+
+@app.post("/api/cases/{case_id}/mode", dependencies=[Depends(own_case)])
+def case_mode(case_id: str, body: ModeIn):
+    """Auto or Diagnostic for this case. With a question or solution on the screen the AI goes on in the
+    new mode at once."""
+    case = _open_case(case_id)
+    if case["status"] != "open":
+        raise HTTPException(400, t("কেসটি শেষ করা হয়েছে।", "This case is finished."))
+    try:
+        shown = engine.set_mode(case, body.mode, [v and v[:500] for v in body.filled[:20]])
+    except engine.AnswerError as e:
+        raise HTTPException(400, str(e))
+    except ai.AIError as e:
+        raise HTTPException(502, str(e))
+    return {"messages": shown, "mode": body.mode}
+
+
 @app.get("/api/cases/{case_id}", dependencies=[Depends(own_case)])
 def get_case(case_id: str):
     case = _open_case(case_id)
@@ -254,7 +277,7 @@ def get_case(case_id: str):
     state = engine.get_state(case)
     return {"case": case | {"situation": situation.lines(case), "current": situation.of(case).get("current", "")}, "messages": msgs,
             # an ask on screen waits for a tap; or tap answers wait to be sent (after an error)
-            "waiting": state["current"] is not None,
+            "waiting": state["current"] is not None, "mode": state["mode"],
             "retry": bool(state["answers"]) and state["current"] is None}
 
 

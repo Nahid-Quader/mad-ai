@@ -131,6 +131,13 @@ workflows, problem trees and cross-controller knowledge (Module 1, being built f
   `cases.site`, required; `db.project_key` makes spacing and capitals not matter) and the fault's experience. At close,
   `engine.on_close` records experience and saves a new tree version when the case found a new cause;
   `engine.on_feedback` adds the technician's real cause (matched to the tree by `ai.match_real_cause`).
+- Two modes per case (Nahid, 26 Dec; `case_state.mode`): "diagnostic" = all of the above; "auto" = the most probable solution at once,
+  then the next, questions only when really needed (`prompts.MODES`, the same system prompt for both; the state note names the mode).
+  No fixed limit of questions: from the third card on the note only reminds the AI that the solution comes first (`engine.AUTO_CARDS`).
+  `engine.AUTO_MAX` solutions that did not work -> diagnostic by itself (its tries start again: `engine.attempts`); by hand with
+  `engine.set_mode`. Auto asks first about a step marked Problem / FAIL (`engine._went_wrong`); no stage escalate before
+  Diagnostic's own tries are used. Opening questions are built and saved in auto, but shown only in diagnostic. After changes run
+  `scripts/test_modes.py` (free); real AI: `scripts/run_tests.py --mode auto`.
 - Problems without a fault code are saved like codes (`problem_name` -> concept id `p-<slug>`); the quick
   check (`ai.check_message`) also recognises a known problem. Knowledge tables: one `knowledge` table
   (kind physical / electrical / part / question), filled by solved cases (and manuals, Step 7); the AI

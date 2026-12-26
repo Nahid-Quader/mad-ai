@@ -98,6 +98,7 @@ def init():
                 queue TEXT NOT NULL DEFAULT '[]',    -- JSON asks still to come
                 answers TEXT NOT NULL DEFAULT '[]',  -- JSON tap answers not yet sent to the AI
                 opening_used INTEGER NOT NULL DEFAULT 0,  -- 1 = the fault's opening questions were given
+                mode TEXT NOT NULL DEFAULT 'diagnostic',  -- 'auto' (likely solutions first) | 'diagnostic' (step by step)
                 updated_at TEXT NOT NULL
             );
             -- Everything learned in a case, in order. Only added to, never changed (client's rule 3).
@@ -176,6 +177,8 @@ def init():
         cols = [r["name"] for r in c.execute("PRAGMA table_info(case_state)")]
         if "opening_used" not in cols:
             c.execute("ALTER TABLE case_state ADD COLUMN opening_used INTEGER NOT NULL DEFAULT 0")
+        if "mode" not in cols:  # Auto mode (26 Dec): cases from before it are step by step
+            c.execute("ALTER TABLE case_state ADD COLUMN mode TEXT NOT NULL DEFAULT 'diagnostic'")
         # Step 6: a readable name for each saved tree (fault name, or a problem without a code).
         cols = [r["name"] for r in c.execute("PRAGMA table_info(trees)")]
         if "title" not in cols:
@@ -704,7 +707,7 @@ def save_state(state):
     for k in _STATE_JSON:
         d[k] = json.dumps(d[k], ensure_ascii=False) if d[k] is not None else None
     cols = ("case_id", "versions", "workflow", "stage", "fault_code", "concept_id", "tree_id",
-            "tree", "current", "queue", "answers", "opening_used", "updated_at")
+            "tree", "current", "queue", "answers", "opening_used", "mode", "updated_at")
     with connect() as c:
         c.execute(f"INSERT OR REPLACE INTO case_state ({', '.join(cols)})"
                   f" VALUES ({', '.join('?' for _ in cols)})", [d.get(k) for k in cols])

@@ -363,7 +363,7 @@ def _page_refs(text, read, sources):
     return _PAGE_MARK.sub(repl, text), sources
 
 
-def _create(system, messages, last_round, module_id=modules.DEFAULT):
+def _create(system, messages, last_round, module_id=modules.DEFAULT, effort=""):
     kwargs = dict(
         model=config.DIAGNOSIS_MODEL,
         max_tokens=16000,
@@ -373,7 +373,7 @@ def _create(system, messages, last_round, module_id=modules.DEFAULT):
         # Cache everything so far (default 5 minutes): the AI's look-ups for one question
         # follow each other within seconds, so each round re-reads the earlier ones cheaply.
         cache_control={"type": "ephemeral"},
-        output_config={"effort": config.DIAGNOSIS_EFFORT,
+        output_config={"effort": effort or config.DIAGNOSIS_EFFORT,
                        "format": {"type": "json_schema", "schema": turn_schema(module_id)}},
     )
     if last_round:
@@ -401,21 +401,25 @@ def diagnose(case, history, system, handlers=None):
     answer's JSON as a dict (TURN_SCHEMA).
     """
     if config.MOCK_AI:
-        if (case.get("module") or modules.DEFAULT) != modules.DEFAULT:
-            return _mock_generator_reply(history)
-        return _mock_reply(history)
+        mock = _mock_reply if (case.get("module") or modules.DEFAULT) == modules.DEFAULT else _mock_generator_reply
+        return _mock_auto(history, mock) if "Mode: Auto." in _last_note(history) else mock(history)
 
     messages = build_messages(case, history)
     turn = []
     usage = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "rounds": 0}
+    effort = ""
     for round_no in range(1, MAX_TOOL_ROUNDS + 2):
-        response = _create(system, messages + turn, last_round=round_no > MAX_TOOL_ROUNDS,
-                           module_id=case.get("module") or modules.DEFAULT)
-        usage["rounds"] += 1
-        usage["input"] += response.usage.input_tokens
-        usage["output"] += response.usage.output_tokens
-        usage["cache_read"] += response.usage.cache_read_input_tokens or 0
-        usage["cache_write"] += response.usage.cache_creation_input_tokens or 0
+        while True:
+            response = _create(system, messages + turn, last_round=round_no > MAX_TOOL_ROUNDS,
+                               module_id=case.get("module") or modules.DEFAULT, effort=effort)
+            usage["rounds"] += 1
+            usage["input"] += response.usage.input_tokens
+            usage["output"] += response.usage.output_tokens
+            usage["cache_read"] += response.usage.cache_read_input_tokens or 0
+            usage["cache_write"] += response.usage.cache_creation_input_tokens or 0
+            if response.stop_reason != "max_tokens" or effort:
+                break
+            effort = "low"  # it thought too long and was cut off: once more, with less thinking
         if response.stop_reason == "refusal":
             raise AIError(t("AI এই মেসেজের উত্তর দেয়নি। প্রশ্নটি অন্যভাবে লিখুন।",
                             "The AI declined to answer this message. Please rephrase the question."))
@@ -756,6 +760,35 @@ def _mock_place(history):
         return "failed"
     first = not any(m["role"] == "assistant" and not m.get("local") and not m.get("hidden") for m in history)
     return "start" if first else "checked"
+
+
+def _last_note(history):
+    """The app's newest state note (role "system") as text."""
+    return next((m["api_content"][0].get("text", "") for m in reversed(history) if m["role"] == "system"), "")
+
+
+def _mock_auto(history, mock):
+    """TEST MODE in Auto mode: a solution at once, another one after each Not Solved. A first message
+    with "?" gets a question card first."""
+    note = _last_note(history)
+    start, n = _mock_place(history) == "start", int(re.search(r"Solution (\d)", note)[1])
+    turn, reply, model, usage = mock(history)
+    said = " ".join(b.get("text", "") for m in history if m["role"] == "user" and not m.get("local")
+                    for b in m["api_content"] if b.get("type") == "text")
+    if start and "?" in said:
+        reply = dict(reply, asks=[dict(_MOCK_ASK, text="সমস্যাটি কি সবসময় হয়?", answer_type="yes_no", call_if="always"),
+                                  dict(_MOCK_ASK, text="শেষ কবে কাজ করা হয়েছে?", answer_type="text", call_if="always")])
+    elif "Marked as a problem" in note:
+        reply = dict(reply, stage="recovery", tree_new=[], opening=[], asks=[
+            dict(_MOCK_ASK, text="ওই ধাপে কী হয়েছিল? (TEST MODE)", answer_type="text", call_if="always")])
+    else:
+        cid = f"c{n}"
+        reply = dict(reply, stage="repair", tree_status=[{"id": cid, "status": "suspected", "reason": "TEST MODE"}],
+                     say=f"(TEST MODE) সম্ভাব্য কারণ {n} (অনুমান: {['High', 'Moderate', 'Low'][n - 1]})", asks=[
+            dict(_MOCK_ASK, text=f"সমাধান {n}: contact-এ ময়লা আছে কিনা দেখুন, থাকলে পরিষ্কার করুন।", answer_type="done", cause_ids=[cid],
+                 how="1. Contact cleaner ও নরম কাপড় ব্যবহার করুন। (TEST MODE)"),
+            dict(_MOCK_ASK, text="Lockout খুলে power চালু করুন, ১০ বার চালিয়ে দেখুন।", answer_type="verify")])
+    return [{"role": "assistant", "content": [{"type": "text", "text": json.dumps(reply, ensure_ascii=False)}]}], reply, model, usage
 
 
 def _mock_generator_reply(history):

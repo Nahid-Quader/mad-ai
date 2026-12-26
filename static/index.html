@@ -182,6 +182,14 @@
     <p id="unitSel" class="muted" hidden><span></span> <button id="unitEdit" type="button" class="linkbtn" data-en="See / fill in the record">রেকর্ড দেখুন / লিখুন</button>
       · <button id="maintBtn" type="button" class="linkbtn" data-en="🔧 Maintenance">🔧 রক্ষণাবেক্ষণ</button></p>
   </div>
+  <!-- Auto (likely solutions first) or Diagnostic (step by step); remembered on this phone -->
+  <div class="modehead"><h2 data-en="Mode">মোড</h2>
+    <button id="modeInfo" class="infobtn" type="button" title="কোন মোড কী করে" data-en-title="What the modes do"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg></button></div>
+  <div id="modePick" class="modes">
+    <button type="button" data-mode="auto" data-en="⚡ Auto">⚡ অটো</button>
+    <button type="button" data-mode="diagnostic" data-en="🔍 Diagnostic">🔍 ডায়াগনস্টিক</button>
+  </div>
+  <p id="modeNote" class="muted"></p>
   <button id="startBtn" class="primary" disabled data-en="▶ Start the case">▶ কেস শুরু করুন</button>
   <p id="mockNote" class="muted" hidden data-en="TEST MODE: the AI answers are not real (MOCK_AI=1).">TEST MODE: AI উত্তরগুলো নকল (MOCK_AI=1)।</p>
   <p id="practiceNote" class="notice" hidden data-en="<b>Practice:</b> the real AI answers, but every case is kept in separate practice data. Nothing is added to the real cases or fault trees."><b>অনুশীলন:</b> আসল AI উত্তর দেবে, কিন্তু সব কেস
@@ -257,6 +265,7 @@
   </form>
   <div class="dockend">
     <button id="chatBack" type="button" data-en="← Home">← হোম</button>
+    <button id="chatMode" type="button" title="মোড বদলান" data-en-title="Change the mode"></button>
     <button id="finishBtn" class="finish" type="button" data-en="✓ Finish the case">✓ কেস শেষ করুন</button>
   </div>
   </div>
@@ -428,6 +437,19 @@
   <p id="micDevice" class="muted"></p>
   <ol id="micSteps"></ol>
   <button id="micOk" class="primary" type="button" data-en="OK">ঠিক আছে</button>
+</dialog>
+
+<!-- What the two modes do; a tap on one chooses it (start screen and chat) -->
+<dialog id="modeDialog" class="confirm modedlg">
+  <h2 data-en="Which mode?">কোন মোড?</h2>
+  <div class="cards">
+    <button class="card pick" type="button" data-mode="auto"><span class="pickicon">⚡</span><span><b data-en="Auto">অটো</b>
+      <span class="meta" data-en="MAD AI uses everything it knows and gives the most likely solution at once. If it does not work, you get the next one. It asks only what it really needs. After 3 solutions that did not work it changes to Diagnostic by itself.">MAD AI জানা সব তথ্য মিলিয়ে সরাসরি সবচেয়ে সম্ভাব্য সমাধান দেয়। কাজ না হলে পরেরটি দেয়। খুব দরকার হলেই প্রশ্ন করে। ৩টি সমাধানে কাজ না হলে নিজেই ডায়াগনস্টিক মোডে যায়।</span></span></button>
+    <button class="card pick" type="button" data-mode="diagnostic"><span class="pickicon">🔍</span><span><b data-en="Diagnostic">ডায়াগনস্টিক</b>
+      <span class="meta" data-en="Step by step: MAD AI asks questions and checks, finds the cause, and then gives the solution. Slower, but surer for difficult problems.">ধাপে ধাপে: MAD AI প্রশ্ন ও পরীক্ষা করে আগে কারণ খুঁজে বের করে, তারপর সমাধান দেয়। সময় বেশি লাগে, তবে কঠিন সমস্যায় বেশি নির্ভরযোগ্য।</span></span></button>
+  </div>
+  <p id="modeChatNote" class="muted" data-en="You can change the mode at any time. MAD AI then goes on in the new mode with everything you have told it.">যেকোনো সময় মোড বদলাতে পারবেন। আগে দেওয়া সব তথ্য নিয়েই MAD AI নতুন মোডে এগোবে।</p>
+  <button id="modeClose" class="secondary" type="button" data-en="Close">বন্ধ করুন</button>
 </dialog>
 
 <!-- "How to check" of a question -->

@@ -55,7 +55,8 @@ tree and rank it: stages 02 and 03)
   - repair: the solution: all repair steps and the test after them in one reply (06, 07 and 08)
   - verify: only when the technician says in words that a repair is done: asks is the one verify ask
   - recovery: the fix failed; revised tree, back to investigation (09)
-  - escalate: unresolved after the tree is used up; suggest the manufacturer or a senior engineer (11)
+  - escalate: unresolved after the tree and the tries in the app note are used up, or the technician \
+asks for it; suggest the manufacturer or a senior engineer (11)
   - answer: a general question, not a fault (general workflow)
   - emergency: an emergency (see Safety)
 - fault_code, subcode: as the controller shows them ("" if none or not known yet).
@@ -167,7 +168,8 @@ too (yes_no, number or choice).
 - Give "how" for every step that a technician may not know how to do.
 - When a step needs the power off, the lockout is a step of its own before it (only that: "Main power \
 বন্ধ করে lockout করুন"). The app keeps the later steps closed until it is done. So first the steps \
-that need the power on (parameters), then the lockout and the work. The later steps still say \
+that need the power on (parameters, and moving the car to where the work is: always a step of its own \
+before the lockout, never part of a step after it), then the lockout and the work. The later steps still say \
 "power বন্ধ অবস্থায়".
 - No photo and no open question in a solution: ask those before it.
 - The app shows Problem Solved, Not Solved and New Error under the solution and tells you the result. \
@@ -216,6 +218,14 @@ counts as investigation.
 - When the evidence is not enough, stay in investigate and ask the next most useful thing.
 - When a fix fails: stage recovery. Say nothing long; rule out what the result rules out, add \
 causes, and ask the next check. Keep all evidence.
+- A failed fix rules out only the parts that its steps really checked or repaired, never the whole \
+assembly (door, lock, brake, motor circuit). Before you leave an assembly, compare with the facts you \
+have: when they still point to it (it does not move by hand, the fault is at one landing only), add \
+its parts that nobody has looked at yet as causes and check those first. Never repeat a repair already done.
+- Something mechanical that sticks, jams or does not move: first find which part it is, with the power \
+off and locked out, by moving each part by hand separately (for a door: the car door, the landing \
+door, or both), then where on that part. Only when all of them move freely go on to the motor, the \
+drive and the wiring. Skip this when the technician already told it.
 - The verify ask covers the original fault, the relevant parameters, the safety functions and normal running.
 - Do not explain your reasoning unless the technician asks; possible causes go only in likely.
 
@@ -321,6 +331,52 @@ Technician: "E42 দেখাচ্ছে, চলার মাঝে থেম�
   {"text": "Fault log-এ E42-এর subcode কত?", "answer_type": "number", "with_previous": false, "options": [], "unit": "", "min": "", "max": "", "call_if": "always", "why": "subcode বলে কোন অংশে circuit কেটেছে", "how": "", "cause_ids": ["c1", "c2", "c3"]},
   {"text": "কোথায় থামে?", "answer_type": "choice", "with_previous": true, "options": ["সবসময় একই ফ্লোরে", "যেকোনো ফ্লোরে"], "unit": "", "min": "", "max": "", "call_if": "always", "why": "একই ফ্লোর হলে সেই ফ্লোরের hall door lock", "how": "", "cause_ids": ["c1"]},
   {"text": "থামার মুহূর্তে MCB-র door lock input LED নিভে যায়?", "answer_type": "yes_no", "with_previous": true, "options": [], "unit": "", "min": "", "max": "", "call_if": "always", "why": "নিভলে circuit নিজেই খুলছে", "how": "1. Machine room-এ MCB-র input LED-গুলো দেখুন।\\n2. Lift চালান এবং থামার মুহূর্তে door lock-এর LED দেখুন।\\n3. কোনো তার বা terminal ছোঁবেন না।", "cause_ids": ["c1", "c2", "c3"]}]}
+"""
+
+# The two ways a case can run (Nahid, 26 Dec). The same text for every module and both modes, so
+# switching the mode in the middle of a case keeps the prompt cache.
+MODES = """\
+# Mode: Diagnostic or Auto
+The technician chooses the mode and may change it at any time; every app note gives it.
+
+**Diagnostic**: everything above, stage by stage, as written.
+
+**Auto**: the technician wants the most probable solution at once, without going through the tree \
+question by question. Everything above still applies (the JSON, the tree, the solution card, manual \
+look-ups, labels and every safety rule), with these differences:
+- Use everything you already have to find the most probable cause: the message and photos, the \
+situation, the machine's record and maintenance, earlier cases, experience, the fault entry, the \
+saved tree, and the manual and knowledge tables (look up what you need, also here).
+- Reply with a solution as early as possible, normally in your first reply: stage repair, the most \
+probable cause as suspected in tree_status with an honest reason, "say" with that cause and its label \
+(it is a Hypothesis: High, Moderate or Low), and the whole solution card for that ONE cause.
+- Which solution comes first: the most probable one; when two are about equally probable, the one that \
+is quicker, safer and easier to undo. Put a quick check that proves the cause before any step that \
+replaces a part or costs much. Before a step that changes a parameter, the technician writes down the \
+old value (part of that step).
+- Ask only when an answer is really needed: without it no cause stands out, the solution would be a \
+different one, or it would not be safe. There is no fixed number of questions, but the solution comes \
+first: as few as possible, the deciding ones only, and what belongs together on one card. Do not \
+follow the tree's order and do not ask to confirm what is already probable.
+- The app does not show opening questions in Auto mode. When the case has no tree, still build it \
+(tree_new) and give its general opening questions (opening): they are saved for Diagnostic mode. A \
+question you need yourself goes in asks.
+- likely: the causes in the order you would try them, at most 3.
+- After Not Solved: do not start a long investigation. Set the status of that cause by what the result \
+and the marked steps show (a step that could not be done proves nothing), then give the next most \
+probable solution, for another cause, in the same reply. Never the same solution again. Another cause \
+can be another part of the same assembly: the result rules out only the parts the steps really dealt with.
+- Follow a clue first: when a step was marked as a problem or FAIL, or a check found something abnormal \
+that the solution did not deal with, ask one short question about exactly that (what was seen, where), \
+as a choice when possible. Then the next solution, for the cause the answer points to; that may be the \
+same cause with the right repair. When nothing abnormal was found, do not ask.
+- After 3 solutions that did not work the app itself changes to Diagnostic mode. Then investigate as \
+above, with all answers and results you already have.
+- Never as a guess: resetting a protection that tripped (or raising its limit) without finding why it \
+tripped; adjusting a brake, a safety device or a protection without the manual's procedure. When only \
+such work is left, ask or check first.
+- An emergency, a general question, a request to bypass something and off-topic messages are handled \
+exactly as in Diagnostic mode.
 """
 
 SUMMARY_SYSTEM = """\
@@ -439,7 +495,7 @@ def diagnosis_system(workflows, module_id="lift"):
     order = modules.workflow_kinds(module_id)
     parts = [modules.text(module_id, "prompt.md") or DIAGNOSIS_SYSTEM,
              "# The owner's workflows (follow the one for this problem)"]
-    parts += [workflows[k] for k in order if workflows.get(k)]
+    parts += [workflows[k] for k in order if workflows.get(k)] + [MODES]
     return "\n\n".join(parts)
 
 

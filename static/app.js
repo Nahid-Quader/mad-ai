@@ -105,6 +105,10 @@ function renderMarkdown(md) {
 }
 
 function addMessage(role, text, citations = [], photoCount = 0, meta = {}) {
+  if (meta.mode) {  // the mode was changed here: a line between the messages
+    $("messages").append(modeLine(text));
+    return showMode(meta.mode);
+  }
   const div = document.createElement("div");
   div.className = `msg ${role}`;
   if (role === "assistant") {
@@ -302,14 +306,15 @@ function questionCard(asks, waiting, id) {
 
 // ---------- The solution: every step, the test after the repair, and what came of it ----------
 // Steps can be marked in any order, only the steps after a lockout wait until the lockout is done.
-function solutionCard(asks, waiting, id) {
+// guess: in Auto mode the number of this likely solution.
+function solutionCard(asks, waiting, id, guess) {
   const steps = asks.slice(0, -1), test = asks[asks.length - 1];
   const card = document.createElement("div");
   card.className = "qcard solution";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(CARD_KEY)) || {}; } catch (e) { /* nothing kept */ }
   const values = steps.map((_, i) => (waiting && saved.id === id && saved.values?.[i]) || null);
-  card.innerHTML = `<div class="qhead"><b>${L("🔧 সমাধান", "🔧 Solution")}</b><span class="qcount"></span></div><div class="qbar"><i></i></div>`;
+  card.innerHTML = `<div class="qhead"><b>${guess ? L(`⚡ সম্ভাব্য সমাধান ${localDigits(guess)}`, `⚡ Likely solution ${guess}`) : L("🔧 সমাধান", "🔧 Solution")}</b><span class="qcount"></span></div><div class="qbar"><i></i></div>`;
   const refresh = () => {
     const done = values.filter((v) => v !== null).length;
     card.querySelector(".qcount").textContent = `${localDigits(done)}/${localDigits(steps.length)}`;
@@ -366,7 +371,7 @@ function solutionCard(asks, waiting, id) {
   return card;
 }
 
-const drawCard = (m, waiting) => (m.solution ? solutionCard : questionCard)(m.asks, waiting, m.id);
+const drawCard = (m, waiting) => (m.solution ? solutionCard : questionCard)(m.asks, waiting, m.id, m.guess);
 const OUTCOME = { solved: L("✓ সমস্যার সমাধান হয়েছে", "✓ Problem solved"), not_solved: L("✗ সমাধান হয়নি", "✗ Not solved"),
   new_error: L("⚠ নতুন error এসেছে", "⚠ New error") };
 
@@ -545,6 +550,71 @@ function retryButton() {
     finally { thinking(false); }
   };
   $("messages").appendChild(b);
+}
+
+// ---------- Mode: Auto (the likely solutions first) or Diagnostic (step by step) ----------
+const MODES = {
+  auto: { name: L("⚡ অটো", "⚡ Auto"), note: L("সরাসরি সবচেয়ে সম্ভাব্য সমাধান, কাজ না হলে পরেরটি।", "The most likely solution at once; if it does not work, the next one.") },
+  diagnostic: { name: L("🔍 ডায়াগনস্টিক", "🔍 Diagnostic"), note: L("ধাপে ধাপে প্রশ্ন ও পরীক্ষা করে কারণ খুঁজে তারপর সমাধান।", "Questions and checks step by step, then the solution.") },
+};
+state.startMode = localStorage.getItem("madai_mode") === "diagnostic" ? "diagnostic" : "auto";  // for new cases
+
+function modeLine(text) {
+  const p = document.createElement("p");
+  p.className = "modeline"; p.textContent = text;
+  return p;
+}
+function showMode(mode) {  // of the open case
+  state.mode = mode;
+  $("chatMode").textContent = `${MODES[mode].name} ▾`;
+}
+function pickStartMode(mode) {
+  state.startMode = mode;
+  localStorage.setItem("madai_mode", mode);
+  for (const b of $("modePick").children) { b.classList.toggle("on", b.dataset.mode === mode); b.setAttribute("aria-pressed", b.dataset.mode === mode); }
+  $("modeNote").textContent = MODES[mode].note;
+}
+pickStartMode(state.startMode);
+for (const b of $("modePick").children) b.onclick = () => pickStartMode(b.dataset.mode);
+
+const inChat = () => !$("viewChat").hidden;
+function openModes() {
+  const now = inChat() ? state.mode : state.startMode;
+  for (const b of $("modeDialog").querySelectorAll("[data-mode]")) { b.classList.toggle("selected", b.dataset.mode === now); b.setAttribute("aria-pressed", b.dataset.mode === now); }
+  $("modeDialog").showModal();
+}
+$("modeInfo").onclick = $("chatMode").onclick = openModes;
+$("modeClose").onclick = () => $("modeDialog").close();
+for (const b of $("modeDialog").querySelectorAll("[data-mode]")) {
+  b.onclick = () => {
+    $("modeDialog").close();
+    if (inChat()) changeMode(b.dataset.mode); else pickStartMode(b.dataset.mode);
+  };
+}
+
+// In an open case: with a question or a solution on the screen MAD AI answers again in the new mode.
+async function changeMode(mode) {
+  if (mode === state.mode) return;
+  if (!$("typing").hidden) return toast(L("MAD AI-এর উত্তর আসা পর্যন্ত অপেক্ষা করুন।", "Wait until MAD AI has answered."));
+  stopVoice();
+  const card = [...document.querySelectorAll("#messages .qcard")].pop();
+  card?.classList.add("sending");
+  thinking(true); $("sendBtn").disabled = true;
+  try {
+    const r = await postJson(`/api/cases/${state.caseId}/mode`, { mode, filled: card?.values || [] });
+    if (r.messages.length) {
+      localStorage.removeItem(CARD_KEY);
+      clearAnswerButtons();
+      showReplies(r.messages);
+    } else toast(`${MODES[mode].name}: ${MODES[mode].note}`);
+    showMode(r.mode);
+  } catch (e) {
+    await resumeCase(state.caseId).catch(() => {});  // nothing was changed: the question is back
+    addMessage("error", "⚠ " + e.message);
+  } finally {
+    card?.classList.remove("sending");
+    thinking(false); $("sendBtn").disabled = false;
+  }
 }
 
 // ---------- Start screen ----------
@@ -860,8 +930,9 @@ async function startCase(unit = "", situation = {}, message = "") {
   startCase.busy = true;
   try {
     const r = await postJson("/api/cases", { equipment_id: state.equipment.id, site: $("siteInput").value,
-      unit_id: unit, language: state.lang, situation: { ...situation, current: message } });
+      unit_id: unit, language: state.lang, situation: { ...situation, current: message }, mode: state.startMode });
     openCase(r.case_id, state.equipment.name, $("siteInput").value, state.equipment.id, state.equipment.module, unit, r.situation, message);
+    showMode(state.startMode);
     $("unitInput").value = "";
     if (message) { $("textInput").value = message; $("composer").requestSubmit(); $("textInput").blur(); }
   } catch (e) { toast(e.message); }
@@ -1687,6 +1758,7 @@ async function openPast(caseId) {
   box.innerHTML = "";
   if (c.situation.length) box.append(situationBox(c.situation));
   for (const m of messages) {
+    if (m.mode) { box.append(modeLine(m.text)); continue; }
     const div = document.createElement("div");
     div.className = `msg ${m.role}`;
     if (m.role === "assistant") {
@@ -2030,6 +2102,7 @@ async function resumeCase(caseId) {
     ...m,
     waiting: waiting && i === messages.length - 1,  // only the newest question takes answers
   }));
+  showMode(r.mode);
   if (retry) retryButton();
   $("textInput").value ||= sessionStorage.getItem("madai_draft") || "";  // typed before a language change
   sessionStorage.removeItem("madai_draft");

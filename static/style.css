@@ -67,9 +67,10 @@ a.primary { display: block; text-align: center; text-decoration: none; padding: 
 @keyframes micpulse { 50% { box-shadow: 0 0 0 7px rgba(198, 40, 40, .25); } }
 @media (prefers-reduced-motion: reduce) { .mic.listening { animation: none; } }
 .micstatus { font-size: 14px; color: #b71c1c; background: #fdecea; border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
-.dockend { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 8px; }
+.dockend { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; margin-top: 8px; }
 .dockend button { min-height: 44px; margin: 0; padding: 8px; }
 #chatBack { background: #e2e7ec; color: #1d232a; }
+#chatMode { background: #e3effb; color: #0d47a1; font-weight: 600; white-space: nowrap; }
 .dock { position: sticky; bottom: 0; background: #f3f5f7; padding: 6px 0 8px; margin-top: 12px; box-shadow: 0 -6px 8px -6px rgba(0,0,0,.12); }
 /* Photos waiting to be sent: a small tray on top of the message box */
 .previews:empty { display: none; }
@@ -349,3 +350,19 @@ header .histbtn[hidden] { display: none; }
 .situation { background: #eaf2fb; border: 1px solid #c5daf0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 15px; }
 .situation p { margin: 4px 0 0; overflow-wrap: anywhere; }
 @media (max-width: 350px) { .sitbox { margin-left: 0; padding-left: 8px; } .sitform { padding: 10px 8px; } }
+
+/* Mode: Auto or Diagnostic */
+.modehead { display: flex; align-items: center; gap: 2px; margin-top: 18px; }
+.modehead h2 { margin: 0; }
+.infobtn { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0; padding: 0; background: none; color: #1565c0; }
+.infobtn .icon { vertical-align: 0; }
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-top: 6px; background: #e2e7ec; border-radius: 12px; }
+.modes button { min-height: 46px; padding: 6px 4px; background: none; color: #44505c; font-weight: 600; border-radius: 9px; }
+.modes button.on { background: #fff; color: #0d47a1; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+#modeNote { margin: 6px 2px 14px; }
+dialog.modedlg { max-width: 440px; max-height: 92svh; overflow-y: auto; }
+.modedlg h2 { margin: 0 0 10px; }
+.modedlg .pick { align-items: flex-start; }
+.modedlg .muted { text-align: left; }
+.modeline { align-self: center; margin: 2px 0; padding: 6px 14px; background: #e3effb; color: #0d47a1; border-radius: 14px; font-size: 14px; font-weight: 600; text-align: center; }
+@media (max-width: 380px) { .dockend { gap: 6px; } .dockend button { font-size: 14px; padding: 6px; } }

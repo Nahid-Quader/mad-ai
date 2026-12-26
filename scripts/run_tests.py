@@ -67,7 +67,7 @@ def last_reply(case_id):
     return None, None
 
 
-def run_one(tc):
+def run_one(tc, mode="diagnostic"):
     started = time.time()
     # Each run its own project: earlier test runs must not appear as this project's history.
     module = tc.get("module", "lift")
@@ -79,6 +79,7 @@ def run_one(tc):
         db.save_unit(module, unit_id, project, "test", tc.get("record") or {})
     case_id = db.create_case(eq["id"], eq["name"], project, "", module, unit_id)
     case = db.get_case(case_id)
+    engine.start_mode(case, mode)
     # Cases exported from the app's 👍/👎 carry the conversation before the rated question.
     for h in tc.get("history") or []:
         db.add_message(case_id, h["role"], [{"type": "text", "text": h["text"]}], h["text"])
@@ -231,6 +232,7 @@ def main():
     parser.add_argument("--module", help="only the cases of one module (lift, generator)")
     parser.add_argument("--repeat", type=int, default=1, help="runs per case (consistency check)")
     parser.add_argument("--workers", type=int, default=4, help="cases run at the same time")
+    parser.add_argument("--mode", choices=engine.MODES, default="diagnostic", help="Auto or Diagnostic mode")
     args = parser.parse_args()
 
     if config.MOCK_AI:
@@ -251,7 +253,7 @@ def main():
 
     def all_runs(tc):
         # One after the other: the first run saves the tree the next runs start from.
-        return [run_one(tc) for _ in range(args.repeat)]
+        return [run_one(tc, args.mode) for _ in range(args.repeat)]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         results = [r for rs in pool.map(all_runs, cases) for r in rs]

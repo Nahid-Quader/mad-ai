@@ -18,7 +18,77 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 
 ## Unreleased
 
-(nothing yet)
+### New: Auto mode beside the step-by-step mode, now called Diagnostic (Nahid, 26 Dec)
+Why: a technician often wants the most likely fix at once instead of answering the tree's questions first.
+- **Auto**: MAD AI uses everything it has (message, photos, situation, machine record, earlier cases, experience, fault
+  list, problem tree, manual) and gives the most probable solution at once, on the same solution card ("Likely solution 1").
+  "Not Solved" gives the next one, for another cause. It asks only what it really needs, with no fixed limit
+  (Nahid, 26 Dec; at first at most two question cards). Solution first: after two question cards without one the app reminds the AI
+  to give it, unless one more answer would really change it (`engine.AUTO_CARDS`). Its question is no longer sent back. Why: in
+  the guide shoe test the runs that asked more at the start needed fewer solutions. Not yet tried with the real AI.
+- **After 3 likely solutions that did not work** (`engine.AUTO_MAX`) the case goes on in Diagnostic mode by itself, says so in
+  the chat, and keeps all answers and results. Diagnostic then has its own 3 tries before the manufacturer's report.
+- **Diagnostic**: the way it was. Its instructions got one more part that explains the two modes (`prompts.MODES`).
+- Start screen: a choice Auto / Diagnostic with an information button; Auto is chosen at first, the phone remembers the last
+  choice. In the chat a button beside "Home" shows the mode and changes it at any time: MAD AI answers again in the new mode
+  at once (one AI answer), with the answers given so far. After an AI error the case is as it was.
+- Unchanged in Auto: the lockout step, the test after the repair, emergencies, never bypassing a safety device, facts only from
+  the manual. New for Auto: never guess by resetting a protection that tripped, or by adjusting a brake or safety device.
+- The app marks the cause of a likely solution that did not work as "less likely", unless one of its steps could not be done.
+- Learning (both modes): only the steps of the solution that worked are kept as the fix, not those of the earlier tries. A new
+  tree is never saved with the steps of a solution as its opening questions.
+- Database: `case_state.mode`; cases from before are Diagnostic. The AI's reply format is unchanged.
+- Files: `app/engine.py` (`start_mode`, `set_mode`, `attempts`, `auto_cards`, `handle_result`), `app/prompts.py`, `app/main.py`
+  (`/api/cases/{id}/mode`), `app/db.py`, `app/ai.py` (test answers), `static/`, `scripts/run_tests.py --mode auto`, new
+  `scripts/test_modes.py` (free).
+- **Tried with the real AI** (Nahid, 26 Dec; 18 made-up cases, then the doubtful ones again, about $0.51 in all; a second AI played
+  the technician, so its "solved" was checked by reading the cards). Worked: first message to solution card, "Not Solved" to
+  another cause, Diagnostic after 3, changing by hand, a jumper refused, trapped person and fire first, a vague message asked about.
+  Right fix found in 8 of 12 solvable cases in the first run (7 with solution 1, one with solution 2), a ninth (oil leak) partly and
+  fully in the second run. Not found: door vane clearance at one floor, a broken door guide shoe (it said to check the door and
+  report damage), moisture in the motor cable (it changed the input filter). Not the same every time:
+  the stone in the door track was found in the first run, but in the second the first solution cleaned the lock contact instead. First answers mostly took 40-60 s.
+- **Second test with a better technician** (Nahid, 26 Dec: the AI coding assistant answers as the technician, only MAD AI's own answers
+  use the API; 5 cases, one of them run twice, $0.13). Solved: stone in the door track (solution 1), damp motor cable (solution 2).
+  Not found: door vane clearance and broken guide shoe (3 wrong solutions, then Diagnostic by itself), air in the generator's fuel
+  line. Open point: when a step is marked "Problem" or a check finds something, the AI goes to another cause instead of asking what
+  was seen (the bubbles that did not stop, the door that sticks by hand).
+- **The three cases Auto did not find, continued in Diagnostic** (same day, same way, $0.09): the generator's air leak solved with
+  Diagnostic's first solution (loose joint between tank and filter), the broken guide shoe with its second (the first one asked
+  whether the shoe is broken, but did not say to replace it). Not found: the door vane clearance on floor 7; the vane was never
+  asked about, and the AI went to the manufacturer's report without a solution of its own in Diagnostic, counting Auto's 3 tries.
+- **Two changes after these tests** (Nahid, 26 Dec):
+  - Auto follows a clue: when a step of the failed solution is marked "Problem" or FAIL, MAD AI first asks one short question about
+    what was seen there; it does not count as a try. The app sends a solution without that question back once (`engine._went_wrong`,
+    `prompts.MODES`). For another abnormal finding the AI is told to ask too, but the app does not check it.
+  - Diagnostic always has its own 3 solutions: the AI is told that Auto's do not count and to look for new causes when the list is
+    empty. Giving up earlier is sent back once (`engine._ai_turn`); it may still end when the technician asks for the report or only
+    unsafe or specialist work is left. The technician can still ask for the report at any time.
+- **The same 3 cases again from the start** ($0.13; stopped at the cost limit): generator's air leak solved in Auto with solution 2 (it
+  asked about the bubbles). Floor 7 (door vane): Diagnostic no longer gives up and gave its own first solution, but a wrong one; not
+  found. Broken guide shoe: not found this time (it was in the run before): after Auto's 3 tries it took the hall door as ruled out
+  and searched the door motor; still open when the test stopped.
+- **Two rules added to the AI's instructions after that** (Nahid, 26 Dec; both modes). Why: in the last run the AI took the whole hall
+  door as "almost ruled out" after solutions that never touched the broken part, and never asked which door sticks by hand.
+  - A failed solution rules out only the parts its steps really checked or repaired, not the whole door or system; when the facts
+    still point there, its other parts are checked first. Lift and generator (`app/prompts.py`, `modules/generator/prompt.md`).
+  - Lift only: when something sticks, first find which part does, by hand and locked out, before the motor and the wiring.
+  - Tried with the real AI (same day, same way as above, $0.11): the broken guide shoe case 3 times from the start, found 3 of 3 times.
+    Twice in Auto with solution 2 (it asked which door sticks, then where), once in Diagnostic with its first solution after Auto's 3
+    tries. Before the rules Auto had not found it. Only this case was run again, not the floor 7 case or a generator case.
+- Fixed after these tests (both modes):
+  - Diagnostic could leave the technician without a question: when the AI gave no new ask because it counted on one it had planned
+    before, the app dropped the planned one. It is now shown next (`engine._waiting`, `final_asks`).
+  - An answer that was cut off (too long) gave an error; it is now made once more with less thinking (`ai.diagnose`).
+  - The app put its lockout step before "bring the car to floor 7", which needs the power. When the AI's own lockout comes right
+    after that step, it now stays there (`engine._MOVE_CAR`). The AI is also told to give moving the car as its own step before
+    the lockout (`prompts.py`); in the second test all 5 cards that move the car had it right.
+  - "বদলায়" (changes) was read as "replace" and brought a lockout step into simple checks (`engine._HANDS_ON`).
+  - An emergency answer is never sent back for a missing form field: the fire case took 8 s instead of 32 s (`engine.rule_problems`).
+  - "Lock out, disconnect the cable, measure" while still finding the cause was shown as a solution, with a test run while the cable
+    was off, and counted as one of the 3 tries. A card that ends with a measurement is now a check (`engine._apply`).
+  - "Lock ও tag লাগান" is known as a lockout step, so the app adds no second one (`engine._only_lockout`).
+  - Changing from Auto to Diagnostic could bring the same solution again; the AI is now asked for checks (`engine.set_mode`).
 
 ## Version 5.0 (25 December 2026): accounts, Android app, new troubleshooting flow, manual upload
 Client zip: `mad-ai-client_V5.zip`, app: `mad-ai-client_V5.apk`. Tag `v5.0`. Everything since version 4.1 (16 December; it had no

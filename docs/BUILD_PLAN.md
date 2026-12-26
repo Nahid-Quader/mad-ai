@@ -196,6 +196,10 @@ real cause stays beside the rating, optional. (e) Everything aligned and styled 
 - [x] Part 3. Elevator start screen: New Installation / Running; first-time issue (error code or "Don't Know") or a new
       problem after other errors (earlier error, subcode, parameter changes), Go to Chat, Back.
 
+- [x] Auto mode (26 Dec): the most probable solutions first, after 3 that did not work Diagnostic mode; changed by hand at any time.
+- [x] Auto mode with the real AI (26 Dec, results in `CHANGELOG.md`): works; rare mechanical causes and the motor cable case were not found.
+- [ ] Auto mode with real technicians: do the first solutions fit real faults? Also see that moving the car comes before the lockout.
+
 ## Version 2 (client's new requirements)
 See `docs/PLAN_V2.md`. Module 1 (Operating specification) built on 2026-12-13, branch `v2-module1`:
 workflows, problem trees with the same start per fault, one question at a time with tap answers,
