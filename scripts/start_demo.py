@@ -58,6 +58,14 @@ def venv_python():
     return VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+def _works(py):
+    """False for a .venv that came along from another computer: it points to a Python that is not here."""
+    try:
+        return subprocess.run([str(py), "-c", "import sys"], capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
 def ensure_venv():
     """Re-run this script inside .venv, creating it and installing packages when needed."""
     if sys.version_info < (3, 11):
@@ -66,6 +74,9 @@ def ensure_venv():
     py = venv_python()
     marker = VENV / "requirements.done"
     req = (ROOT / "requirements.txt").read_text()
+    inside = Path(sys.prefix).resolve() == VENV.resolve()
+    if not inside and VENV.exists() and not _works(py):
+        shutil.rmtree(VENV, ignore_errors=True)
     if not py.exists() or not marker.exists() or marker.read_text() != req:
         say("Installing MAD AI (first time, 1-3 minutes)...",
             "MAD AI ইনস্টল হচ্ছে (প্রথমবার, ১-৩ মিনিট)...")
@@ -74,7 +85,7 @@ def ensure_venv():
         subprocess.run([str(py), "-m", "pip", "install", "-q", "--disable-pip-version-check",
                         "-r", str(ROOT / "requirements.txt")], check=True)
         marker.write_text(req)
-    if Path(sys.prefix).resolve() != VENV.resolve():
+    if not inside:
         try:
             sys.exit(subprocess.call([str(py), str(Path(__file__).resolve())] + sys.argv[1:]))
         except KeyboardInterrupt:  # Ctrl+C reaches the inner run too; it cleans up itself
@@ -443,7 +454,7 @@ def keep_awake():
 def data_folder(settings):
     """The app's data folder (same rule as app/config.py)."""
     default = ROOT / "data" / "practice" if settings.get("PRACTICE") == "1" else ROOT / "data"
-    return Path(settings.get("DATA_DIR") or default).expanduser()
+    return ROOT / Path(settings.get("DATA_DIR") or default).expanduser()
 
 
 def first_admin(settings):
@@ -456,7 +467,12 @@ def first_admin(settings):
         return None
 
 
-def write_link_page(link, admin=None, permanent=False, no_data=False, merge_page=""):
+def app_version():
+    file = ROOT / "VERSION"
+    return file.read_text(encoding="utf-8").strip() if file.exists() else ""
+
+
+def write_link_page(link, admin=None, permanent=False, no_data=False, merge_page="", copy_page=""):
     import html
     import qrcode
     import qrcode.image.svg
@@ -471,6 +487,24 @@ def write_link_page(link, admin=None, permanent=False, no_data=False, merge_page
 (Your cases are in it. To bring them here, before you log in as the admin: close the black window, start START_DEMO again and choose the older folder.)</p></div>"""
     add = "" if no_data or not merge_page else f"""<a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(merge_page)}">📂 আরেকটি MAD AI ফোল্ডারের ডেটা যোগ করুন (Add data from another MAD AI folder)</a> এই কম্পিউটারের অন্য MAD AI-এর কেস ও চ্যাট এখানে আনে; কিছু মোছে না।</li>
 <li>"""
+    notice = ""
+    if copy_page and not admin:  # not at the very first start: nothing to copy yet, and the admin's password is on the page
+        notice = f"""<dialog id="copynote"><h2>💾 MAD AI অন্য কম্পিউটারে নিতে চান?<small>Moving MAD AI to another computer?</small></h2>
+<p><b>হাতে ফোল্ডার কপি করা যথেষ্ট নয়:</b> আপনার কেস, ছবি ও অ্যাকাউন্ট সাথে যাবে না। <b>“MAD AI কপি করুন”</b> বোতামটি চাপুন, তাহলে সব ডেটা সহ কপি হবে।
+<small>Copying the folder by hand is not enough: your cases, photos and accounts stay behind. Press “Copy MAD AI”: it copies everything, with all data.</small></p>
+<a href="{e(copy_page)}">💾 এখন কপি করুন (Copy MAD AI now)</a><button type="button">বুঝেছি, পরে (OK, later)</button>
+<p><small>বোতামটি এই পাতার নিচের দিকে সবসময় আছে। (The button is always further down on this page.)</small></p></dialog>
+<script>
+// Once per version. A browser that keeps nothing for this page shows it at every start.
+const note = document.getElementById("copynote"), key = "madai_copy_{e(app_version())}";
+let seen = null; try {{ seen = localStorage.getItem(key); }} catch (e) {{}}
+if (!seen) note.showModal();
+const keep = () => {{ try {{ localStorage.setItem(key, "1"); }} catch (e) {{}} }};
+note.onclose = keep;  // also closed with Esc
+note.querySelector("button").onclick = note.querySelector("a").onclick = () => {{ keep(); note.close(); }};
+</script>"""
+        add = f"""<a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(copy_page)}">💾 MAD AI কপি করুন (Copy MAD AI)</a> USB ডিস্কে বা অন্য কম্পিউটারের জন্য, সব ডেটা সহ।</li>
+<li>""" + add
     page = ROOT / "data" / "demo_link.html"
     page.parent.mkdir(exist_ok=True)
     page.write_text(f"""<!DOCTYPE html><html lang="bn"><meta charset="utf-8">
@@ -481,8 +515,13 @@ main{{max-width:760px;margin:0 auto;padding:28px 20px;text-align:center}}h1{{mar
 .link{{font-size:22px;word-break:break-all;background:#0d2846;padding:10px 14px;border-radius:10px}}
 .code{{font-size:30px;font-weight:700;letter-spacing:2px;background:#fff;color:#12355b;padding:4px 16px;border-radius:10px}}
 .first{{background:#ffe9c7;color:#1d232a;border-radius:12px;padding:14px;margin:16px 0}}.first .code{{line-height:1.7}}
-ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
+ul{{text-align:left;max-width:560px;margin:20px auto}}
+dialog{{border:0;border-radius:16px;max-width:520px;padding:22px;color:#1d232a;text-align:left;border-top:10px solid #ef6c00}}dialog::backdrop{{background:#000a}}
+dialog h2{{margin:0 0 10px;font-size:24px}}dialog small{{display:block;color:#5d6974;font-size:15px;font-weight:400}}
+dialog a,dialog button{{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:700;text-align:center;border:0;border-radius:10px;padding:12px;margin-top:10px;cursor:pointer;text-decoration:none}}
+dialog a{{background:#1565c0;color:#fff}}dialog button{{background:#e2e7ec;color:#1d232a}}</style>
 <main><h1>MAD AI ডেমো চালু আছে</h1>
+{f'<p style="margin:0 0 8px;opacity:.8">ভার্সন (Version) {e(app_version())}</p>' if app_version() else ""}
 <p>ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন, অথবা লিংকটি খুলুন।</p>
 <div class="qr">{svg}</div>
 <p class="link">{e(link)}</p>
@@ -491,7 +530,7 @@ ul{{text-align:left;max-width:560px;margin:20px auto}}</style>
 <ul><li>এই ল্যাপটপ চালু ও ইন্টারনেটে যুক্ত রাখুন। কালো (MAD AI) জানালা বন্ধ করলে অ্যাপ বন্ধ হয়ে যাবে।</li>
 <li>{"লিংক ও QR কোড স্থায়ী: প্রতিবার একই থাকে। সবাই নিজের অ্যাকাউন্ট দিয়ে লগইন করেন।" if permanent else "প্রতিবার চালু করলে নতুন লিংক ও QR কোড হয়। টেকনিশিয়ানদের নতুন লিংক পাঠান।"}</li>
 <li><a style="display:inline-block;background:#fff;color:#12355b;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none" href="{e(LOCAL)}/admin/export.zip">📦 ডেটা এক্সপোর্ট করুন (Export data)</a> এক ফাইলে সব কেস ও মতামত; ফাইলটি MAD AI টিমকে পাঠান।</li>
-<li>{add}নতুন ইউজার অনুমোদন, কেস ও মতামত: Admin হিসেবে লগইন করে <a style="color:#fff" href="{e(LOCAL)}/">অ্যাপের</a> ⋮ মেনু → ⭐ অ্যাডমিন। (এক্সপোর্টের জন্যও আগে লগইন করুন।)</li></ul></main></html>
+<li>{add}নতুন ইউজার অনুমোদন, কেস ও মতামত: Admin হিসেবে লগইন করে <a style="color:#fff" href="{e(LOCAL)}/">অ্যাপের</a> ⋮ মেনু → ⭐ অ্যাডমিন। (এক্সপোর্টের জন্যও আগে লগইন করুন।)</li></ul>{notice}</main></html>
 """, encoding="utf-8")
     return page
 
@@ -539,6 +578,7 @@ def main():
         PORT, LOCAL = free, f"http://127.0.0.1:{free}"
     data = data_folder(settings)
     import old_version
+    import portable
     if settings.get("PRACTICE") != "1" and old_version.is_new(data):
         old_version.ask(ROOT, data, say)
     old_version.backup_before_update(ROOT, data)
@@ -582,10 +622,12 @@ def main():
 
         keep_awake()
         make_desktop_shortcut()
+        practice = settings.get("PRACTICE") == "1"
         page = write_link_page(link, first_admin(settings), permanent, old_version.is_new(data),
-                               "" if settings.get("PRACTICE") == "1" else old_version.merge_page(ROOT, data, say))
+                               "" if practice else old_version.merge_page(ROOT, data, say),
+                               "" if practice else portable.copy_page(ROOT, data, say))
         webbrowser.open(page.as_uri())
-        say("=" * 60 + f"\nMAD AI is ready. Phone link ({'permanent' if permanent else 'changes on every start'}):\n\n"
+        say("=" * 60 + f"\nMAD AI {app_version()} is ready. Phone link ({'permanent' if permanent else 'changes on every start'}):\n\n"
             f"    {link}\n"
             + ("" if works else "\nThe link does not answer yet: the first time it can take up to 10 minutes.\n")
             + "Keep this window open. Close it to stop MAD AI.\n" + "=" * 60,

@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import accounts, admin_ui, ai, config, db, email_setup, engine, i18n, knowledge, mailer, maintenance, manual_admin, manuals, merge, modules, report, situation, sites, social, uploads
+from . import accounts, admin_ui, ai, config, db, email_setup, engine, i18n, knowledge, mailer, maintenance, manual_admin, manuals, merge, modules, report, situation, sites, social, uploads, whats_new
 from .i18n import t
 
 app = FastAPI(title="MAD AI prototype")
@@ -81,9 +81,15 @@ def assetlinks():
 
 @app.get("/api/config")
 def public_config():
-    return {"mock": config.MOCK_AI, "country": config.COUNTRY,
+    return {"version": config.VERSION, "mock": config.MOCK_AI, "country": config.COUNTRY,
             "practice": config.PRACTICE, "emergency_number": config.EMERGENCY_NUMBER,
             "mail": mailer.configured(), "providers": social.available()}
+
+
+@app.get("/api/whats-new")
+def news(user=Depends(current_user)):
+    """The window with the major changes of this version: admins only."""
+    return whats_new.for_admin() if user["role"] == "admin" else {"changes": []}
 
 
 @app.get("/api/modules", dependencies=[Depends(current_user)])

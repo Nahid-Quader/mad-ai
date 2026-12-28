@@ -45,6 +45,18 @@ def count_cases(db):
         return None
 
 
+def _people(db):
+    """How many accounts a database has (0 for versions without accounts)."""
+    try:
+        conn = _open(db)
+        try:
+            return conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        finally:
+            conn.close()
+    except (sqlite3.Error, OSError):
+        return 0
+
+
 def is_new(data):
     """True while this version has no data of its own: no database yet, or no case and the first
     admin never logged in."""
@@ -71,9 +83,9 @@ def _databases(start, depth, end):
 
 
 def _describe(db):
-    """{folder, db, cases, used} of a database with cases, else None."""
+    """{folder, db, cases, used} of a database with cases or with accounts of people, else None."""
     cases = count_cases(db)
-    if not cases:
+    if cases is None or (not cases and _people(db) < 2):  # 1 = only the first admin: never really used
         return None
     folder = db.parent.parent if db.parent.name == "data" else db.parent
     return {"folder": folder, "db": db, "cases": cases, "used": db.stat().st_mtime}
@@ -83,7 +95,14 @@ def find(root, data, seconds=3):
     """Older MAD AI folders with cases in the usual places (each searched for a few seconds at most),
     last used first."""
     home = Path.home()
-    places = [(root, 1), (root.parent, 3), (root.parent.parent, 3)]
+    places = [(root, 1), (root.parent, 3), (root.parent.parent, 3), (home / "MAD AI data", 0)]
+    # Copies made with the "Copy MAD AI" button on other disks (scripts/portable.py).
+    disks = [Path(f"{d}:/") for d in "DEFGHIJ"] if os.name == "nt" else [Path("/media") / home.name, Path("/Volumes")]
+    for disk in disks:
+        try:
+            places += [(p, 3) for pattern in ("MAD AI*", "*/MAD AI*") for p in disk.glob(pattern)][:10]
+        except OSError:  # an empty card reader
+            pass
     for base in [home, *home.glob("OneDrive*")]:
         places += [(base / name, 4) for name in ("Downloads", "Desktop", "Documents")]
     found = {}
@@ -158,12 +177,12 @@ def backup_before_update(root, data, keep=3):
 
 PICK = """import tkinter, tkinter.filedialog
 w = tkinter.Tk(); w.withdraw(); w.attributes("-topmost", True)
-print(tkinter.filedialog.askdirectory(parent=w, title="MAD AI: choose the older mad-ai folder", mustexist=True) or "")"""
+import sys; print(tkinter.filedialog.askdirectory(parent=w, title=sys.argv[1], mustexist=True) or "")"""
 
 
-def pick_folder():
+def pick_folder(title="MAD AI: choose the older mad-ai folder"):
     """The computer's own "choose a folder" window. "" = cancelled, None = it cannot be shown."""
-    r = subprocess.run([sys.executable, "-c", PICK], capture_output=True, text=True, encoding="utf-8",
+    r = subprocess.run([sys.executable, "-c", PICK, title], capture_output=True, text=True, encoding="utf-8",
                        env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     return r.stdout.strip() if r.returncode == 0 else None
 
@@ -179,9 +198,9 @@ button:disabled{opacity:.6}.first{background:#1565c0;color:#fff}.plain{backgroun
 WAIT = """<script>for (const f of document.forms) f.onsubmit = () => setTimeout(() => document.querySelectorAll("button").forEach((b) => b.disabled = true));</script>"""
 
 
-def _page(body):
+def _page(body, title="MAD AI: পুরনো ভার্সন"):
     return (f'<!DOCTYPE html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-            f"<title>MAD AI: পুরনো ভার্সন</title><style>{STYLE}</style><main>{body}</main></html>").encode()
+            f"<title>{title}</title><style>{STYLE}</style><main>{body}</main></html>").encode()
 
 
 def _question(found, error, path_box, merging=False):
@@ -200,7 +219,7 @@ def _question(found, error, path_box, merging=False):
 {rows}
 <form method="post"><button name="pick" value="1"><b>📁 ফোল্ডার বাছুন…</b><small>Choose the folder</small></button></form>
 {paste}{WAIT}""")
-    return _page(f"""<h1>আগে কি এই কম্পিউটারে MAD AI ব্যবহার করেছেন?<small>Did you use MAD AI on this computer before?</small></h1>
+    return _page(f"""<h1>আগে কি MAD AI ব্যবহার করেছেন?<small>Did you use MAD AI before, on this or another computer?</small></h1>
 <p class="warn">⚠ পুরনো MAD AI ফোল্ডারটি মুছবেন না! আপনার সব কেস, ছবি ও রেকর্ড সেখানে আছে।
 <small>DO NOT DELETE the older MAD AI folder. All your cases, photos and records are in it.</small></p>
 {f'<p class="err">{error}</p>' if error else ""}
@@ -209,6 +228,8 @@ def _question(found, error, path_box, merging=False):
 {rows}
 <form method="post"><button name="pick" value="1"><b>📁 {"অন্য ফোল্ডার বাছুন" if found else "পুরনো ফোল্ডার বাছুন"}…</b><small>Choose {"another" if found else "the older"} folder</small></button></form>
 {paste}
+<p>আগে অন্য কম্পিউটারে ব্যবহার করতেন? সেখানে MAD AI চালু করে নীল পাতার <b>💾 MAD AI কপি করুন</b> চাপুন, তারপর সেই কপিটি এখানে বেছে নিন।
+<small>Was it on another computer? Start MAD AI there and press "Copy MAD AI" on the blue page; then choose that copy here.</small></p>
 <form method="post"><button class="plain" name="none" value="1">না, এই প্রথম MAD AI ব্যবহার করছি<small>No, this is my first MAD AI</small></button></form>
 {WAIT}""")
 

@@ -19,6 +19,7 @@ main { min-width: 0; max-width: 1000px; margin: 0 auto; padding: 14px 14px 96px;
 .head > :last-child:not(h1) { margin-left: auto; }
 .intro { color: var(--mute); margin: 4px 0 14px; font-size: 15px; }
 h2 { font-size: 18px; margin: 26px 0 10px; } h3 { font-size: 16px; margin: 0 0 6px; }
+.version { margin: 32px 0 0; text-align: center; color: var(--mute); font-size: 13px; }
 .tabs { position: fixed; inset: auto 0 0; z-index: 5; display: flex; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .tabs a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; font-size: 12px; text-decoration: none; color: var(--mute); }
 .tabs a.on { color: var(--blue); font-weight: 700; } .tabs .count { position: absolute; top: 4px; left: calc(50% + 6px); }

@@ -238,6 +238,8 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   `data/`. So: never write program data below `ROOT / "data"` in the app, use `config.DATA_DIR`; database changes must
   upgrade old databases in `db.init()`. While MAD AI runs, the blue start page has a button to add another folder's
   cases (`merge_page`, this computer only). After changes run `scripts/test_update.py` (free).
+  "Copy MAD AI" on the same page (`scripts/portable.py`, Nahid 28 Dec): program + data in one new folder for another disk or computer,
+  with `DATA_DIR=data` (a relative DATA_DIR counts from the program folder). Never copy `data/tailscale` or `data/android` with it.
 - Android app (`android/`, Nahid 22 Dec): a thin Java window around `static/`; build with `scripts/build_apk.py`
   (tools in `~/Android`, see `android/README.md`). `static/android.js` gives `app.js` the browser features a WebView lacks
   (SpeechRecognition, speechSynthesis, share, second window) through `window.MadAiApp`; use that name to test
@@ -271,10 +273,12 @@ python -m uvicorn app.main:app --reload        # then open http://localhost:8000
   under **Unreleased** in the same commit: what changed, which behaviour was added or removed, the
   files, and why (Nahid's request, a test result, a bug). Detailed enough that Nahid can later ask
   "what changed in X?" and it can be answered from this file.
-- When a client zip is made (`mad-ai-client_V<N>.zip`), turn **Unreleased** into "Version N.0" with the
-  date and zip name, and tag the commit `vN.0` (`git tag vN.0 && git push origin vN.0`).
+- Version (Nahid, 28 Dec): the file `VERSION` (1.0 Beta 1, 1.0 Beta 2, ... then 1.0; later 1.1 Beta 1 = new features, 2.0 Beta 1 = big change) is the
+  only place; everything reads it. File names and git tags: `1.0-beta.1` (without "v": the tag `v1.0` is the first prototype). Nahid gives the number. After a change to the app ask which version it becomes, suggest one, never choose it alone.
+  Then: `VERSION`, its list of major changes for admins in `app/whats_new.py` (Bangla + English), **Unreleased** in the change log becomes "Version <number>" with date and zip name, and the commit gets the tag
+  (`git tag 1.0-beta.2 && git push origin 1.0-beta.2`). `scripts/make_client_zip.py` refuses one version for two different packages.
 - Versions so far: v1.0 first prototype (11 Dec), v2.0 investigate-first instructions (11 Dec),
-  v3.0 the owner's workflow system (13 Dec), v5.0 accounts, Android app, new flow, manual upload (25 Dec; 4.x had no tag). `git diff v2.0 v3.0` shows every changed line.
+  v3.0 the owner's workflow system (13 Dec), v5.0 accounts, Android app, new flow, manual upload (25 Dec; 4.x had no tag), then 1.0 Beta 1 (28 Dec, newer than 5.0) Auto mode. `git diff v2.0 v3.0` shows every changed line.
 
 ## Conventions
 - Small, readable code with short comments explaining *why*. No clever abstractions.

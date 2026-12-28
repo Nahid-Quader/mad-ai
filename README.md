@@ -36,11 +36,11 @@ users, cases and the review pages under ⋮ → Admin. Forgotten admin password:
 Double-click `START_DEMO.bat`. It installs Python and the packages if needed, starts the app, and
 opens a secure public link (Cloudflare Quick Tunnel, no account needed) with a QR code to scan. On
 Linux or Mac run `python scripts/start_demo.py`. To build a ready-to-run zip for a client, with their
-API key, run `python scripts/make_client_zip.py`. The zip holds only what the client needs, with the
+API key, run `python scripts/make_client_zip.py` (the version in its name comes from the file `VERSION`). The zip holds only what the client needs, with the
 Bangla step-by-step guide (`docs/client-guide/`) at the top as `HOW_TO_USE.html`.
 
 ### Android app
-`python3 scripts/build_apk.py` builds `../mad-ai.apk`, the file to send to phones. It contains the link of this computer
+`python3 scripts/build_apk.py` builds `../mad-ai.apk` for this computer (with `ask` or an address: `../mad-ai-client_<version>.apk` for a client). It contains the link of this computer
 (the app can change it). Tools needed and details: `android/README.md`. Keep a copy of `data/android/` (the signing key).
 
 ## Adding a manual

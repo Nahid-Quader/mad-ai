@@ -12,14 +12,18 @@ import sqlite3
 import sys
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import make_client_zip  # noqa: E402
 import old_version  # noqa: E402
+import portable  # noqa: E402
 
 failed = []
 
@@ -110,6 +114,107 @@ def merge_test(tmp):
               and c.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 4)
 
 
+def versions(tmp):
+    """The client's zip: its version is in the file name and inside, and two different packages never share one."""
+    print("The version of the client's zip")
+    m = make_client_zip
+    check("a version is read in any spelling", [m.clean_version(v) for v in ("1.0 beta2", "1.0-beta.2", "1.0 Beta 12", "1.0", "Beta1", "new", "")]
+          == ["1.0 Beta 2", "1.0 Beta 2", "1.0 Beta 12", "1.0", None, None, None])
+    check("the next versions", [[v for v, _ in m.next_versions(n)] for n in ("1.0 Beta 9", "1.0")]
+          == [["1.0 Beta 10", "1.0"], ["1.1 Beta 1", "2.0 Beta 1"]])
+    root = tmp / "zip" / "mad-ai"
+    for name, text in {"VERSION": "1.0 Beta 1\n", ".env.example": "ANTHROPIC_API_KEY=\nMOCK_AI=1\n", "app/x.py": "1", ".env": "mine",
+                       "docs/client-guide/index.html": "guide {VERSION} {FILE_VERSION}", "data/secret": "mine"}.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    asked = []
+    def run(*typed, given=""):
+        """One run of the script; typed: the answers to its questions about the version."""
+        answers = iter(typed)
+        m.input, m.getpass.getpass = lambda q: asked.append(q) or next(answers), lambda q: "sk-ant-test" if "API key" in q else ""
+        m.sys.argv = ["x"] + [given] * bool(given)
+        m.main()
+        return sorted(p.name for p in root.parent.glob("*.zip"))
+    old = m.ROOT, m.getpass.getpass, m.sys.argv
+    m.ROOT = root
+    try:
+        check("the version is in the file name", run() == ["mad-ai-client_1.0-beta.1.zip"] and not asked)
+        with zipfile.ZipFile(root.parent / "mad-ai-client_1.0-beta.1.zip") as z:
+            check("and inside: app, guide and backup mark", z.read("mad-ai/VERSION") == b"1.0 Beta 1\n" and z.read("mad-ai/HOW_TO_USE.html") == b"guide 1.0 Beta 1 1.0-beta.1"
+                  and z.read("mad-ai/version.txt").startswith(b"1.0 Beta 1 "))
+            check("own settings and data stay out", "mad-ai/data/secret" not in z.namelist() and b"mine" not in z.read("mad-ai/.env"))
+        check("nothing changed: the same version again", run() == ["mad-ai-client_1.0-beta.1.zip"] and not asked)
+        first = (root.parent / "mad-ai-client_1.0-beta.1.zip").read_bytes()
+        (root / "app/x.py").write_text("2")
+        names = run("1.0 beta 1", "what", "1.0 beta 2")
+        check("a change needs a new version, and keeps asking for it", len(asked) == 3 and names == ["mad-ai-client_1.0-beta.1.zip", "mad-ai-client_1.0-beta.2.zip"])
+        check("VERSION is updated, the older zip is untouched", (root / "VERSION").read_text() == "1.0 Beta 2\n"
+              and (root.parent / "mad-ai-client_1.0-beta.1.zip").read_bytes() == first)
+        (root / "docs/client-guide/index.html").write_text("new guide {VERSION}")
+        check("a version given with the command", "mad-ai-client_1.0-beta.3.zip" in run(given="1.0 Beta 3") and len(asked) == 3)
+    finally:
+        m.ROOT, m.getpass.getpass, m.sys.argv = old
+        del m.input
+
+
+def copies(tmp):
+    """The "Copy MAD AI" page: the whole program with its data, to a disk that goes to another computer."""
+    print("Copying MAD AI to another disk")
+    root, data, disk = tmp / "copy" / "mad-ai", tmp / "copy" / "home" / "MAD AI data", tmp / "copy" / "USB ডিস্ক"
+    installation(tmp / "copy" / "x", ["boss@x.com", "rahim@x.com"], {"a": ("rahim@x.com", "chat A")})
+    data.parent.mkdir()
+    (tmp / "copy" / "x" / "data").rename(data)
+    for name in ("VERSION", ".env", "START_DEMO.bat", "app/x.py", "app/__pycache__/x.pyc", ".venv/python", "tools/t", "data/demo_link.html", "manuals/m/m.pdf"):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text({"VERSION": "1.0 Beta 1\n", ".env": "KEY=1\nDATA_DIR=~/MAD AI data\nLAST=2"}.get(name, name))
+    for name in ("manuals/up-1/data/tools/page.json", "tailscale/state", "public_url.txt", "backups/old.sqlite3", "email_settings.json"):
+        (data / name).parent.mkdir(parents=True, exist_ok=True)
+        (data / name).write_text(name)
+    disk.mkdir()
+    everything = lambda place: {p.relative_to(place): p.read_bytes() for p in place.rglob("*") if p.is_file() and p.suffix not in (".sqlite3-shm", ".sqlite3-wal")}
+    before = everything(root), everything(data)
+    picks = iter([str(root / "app"), "", str(disk), str(disk)])
+    address = portable.copy_page(root, data, lambda *a: None, lambda: next(picks))
+    def press(**form):
+        page = urllib.request.urlopen(address, urllib.parse.urlencode(form).encode()).read().decode()
+        while 'http-equiv="refresh"' in page:
+            time.sleep(0.05)
+            page = urllib.request.urlopen(address).read().decode()
+        return page
+    try:
+        urllib.request.urlopen(address.rsplit("/", 1)[0] + "/", b"pick=1")
+        check("another website cannot start a copy", False)
+    except urllib.error.HTTPError as e:
+        check("another website cannot start a copy", e.code == 404)
+    check("not into its own folder", "own folder" in press(pick=1))
+    check("cancelled: the question stays", "Choose the disk" in press(pick=1) and not list(disk.iterdir()))
+    page = press(pick=1)
+    copy = next(iter(disk.iterdir()))
+    check("the page shows the result", "The copy is ready: 1 cases" in page and copy.name.startswith("MAD AI 1.0-beta.1 "))
+    names = {p.relative_to(copy).as_posix() for p in copy.rglob("*") if p.is_file()}
+    check("program, settings, manuals and data are there", {"START_DEMO.bat", ".env", "app/x.py", "manuals/m/m.pdf", "data/mad_ai.sqlite3",
+          "data/email_settings.json", "data/manuals/up-1/data/tools/page.json"} <= names)
+    check("what belongs to this computer is not", not [n for n in names if n.startswith((".venv", "tools", "data/tailscale", "data/backups"))
+          or n in ("data/public_url.txt", "data/demo_link.html") or "__pycache__" in n])
+    check("the copy uses its own data", (copy / ".env").read_text() == "KEY=1\nLAST=2\nDATA_DIR=data\n")
+    with sqlite3.connect(copy / "data" / old_version.DB) as c:
+        check("accounts and chats are in it", c.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 2
+              and c.execute("SELECT display_text FROM messages").fetchall() == [("chat A",)])
+    check("nothing changed here", before == (everything(root), everything(data)))
+    press(again=1)
+    check("a second copy gets its own folder", press(pick=1) and len(list(disk.iterdir())) == 2 and not list(disk.glob("*.part")))
+    real, portable._database = portable._database, lambda *a: (_ for _ in ()).throw(OSError("disk taken out"))
+    try:
+        portable.make_copy(root, data, disk)
+        check("a copy that fails leaves nothing behind", False)
+    except OSError:
+        check("a copy that fails leaves nothing behind", len(list(disk.iterdir())) == 2)
+    portable._database = real
+    check("a new version finds the copy and takes its data", old_version.in_folder(copy, tmp / "copy" / "none")["cases"] == 1)
+    installation(tmp / "copy" / "y", ["boss@x.com", "rahim@x.com"], {})
+    check("accounts without a case count too", old_version.in_folder(tmp / "copy" / "y", tmp / "copy" / "none")["cases"] == 0)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         home = Path(tmp) / "Nahid ঢাকা"  # a space and Bangla in the path
@@ -168,6 +273,8 @@ def main():
         conn.close()
         small.close()
         merge_test(Path(tmp))
+        versions(Path(tmp))
+        copies(Path(tmp))
     print("\n" + (f"{len(failed)} checks FAILED" if failed else "OK: all checks passed."))
     sys.exit(bool(failed))
 

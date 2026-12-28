@@ -26,9 +26,11 @@
       <option value="bn">বাংলা</option><option value="en">English</option></select></label>
     <button id="menuPassword" type="button" data-en="🔑 Change password">🔑 পাসওয়ার্ড বদলান</button>
     <button id="menuAdmin" type="button" hidden><span data-en="⭐ Admin">⭐ অ্যাডমিন</span> <span class="count" hidden></span></button>
+    <button id="menuNews" type="button" hidden data-en="✨ What's new">✨ নতুন কী আছে</button>
     <!-- only in the Android app: which computer it talks to -->
     <button id="menuServer" type="button" hidden data-en="🖥 MAD AI address">🖥 MAD AI-এর ঠিকানা</button>
     <button id="menuLogout" type="button" data-en="↪ Log out">↪ লগআউট</button>
+    <p class="version"></p>
   </div>
 </header>
 
@@ -66,6 +68,7 @@
   <!-- "Continue with ...": only those set up in .env (filled by app.js) -->
   <div class="social" hidden></div>
   <button id="toRegister" class="secondary" type="button" data-en="Create an account">নতুন অ্যাকাউন্ট খুলুন</button>
+  <p class="version"></p>
 </section>
 
 <section id="viewRegister" class="view narrow" hidden>
@@ -437,6 +440,14 @@
   <p id="micDevice" class="muted"></p>
   <ol id="micSteps"></ol>
   <button id="micOk" class="primary" type="button" data-en="OK">ঠিক আছে</button>
+</dialog>
+
+<!-- Admins: the major changes of this version (app/whats_new.py), after every login and after an update -->
+<dialog id="newsDialog" class="confirm newsbox">
+  <h2><span data-en="✨ What's new">✨ নতুন কী আছে</span> <small id="newsVersion"></small></h2>
+  <div id="newsNotice" class="newsnotice"></div>
+  <ul id="newsList"></ul>
+  <button id="newsOk" class="primary" type="button" data-en="OK">ঠিক আছে</button>
 </dialog>
 
 <!-- What the two modes do; a tap on one chooses it (start screen and chat) -->

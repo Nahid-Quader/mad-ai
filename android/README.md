@@ -16,7 +16,7 @@ Only pages of the MAD AI address open inside the app; every other link opens in 
 Google / Microsoft / Facebook login is not in the app yet (it must go through the phone's browser; planned, `docs/BUILD_PLAN.md`).
 
 ## Build it
-From the `mad-ai` folder: `python3 scripts/build_apk.py` → `../mad-ai.apk`. The signing key is made at the first
+From the `mad-ai` folder: `python3 scripts/build_apk.py` → `../mad-ai.apk` (for a client: `build_apk.py ask` or an address → `../mad-ai-client_<version>.apk`). The signing key is made at the first
 run in `data/android/`: **keep a copy**; without it phones refuse updates.
 
 Links in emails open the app when Android could check `https://<address>/.well-known/assetlinks.json` at install:

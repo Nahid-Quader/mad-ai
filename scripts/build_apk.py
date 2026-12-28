@@ -1,4 +1,5 @@
-"""Build the Android app: ../mad-ai.apk, the file to send to phones.
+"""Build the Android app, the file to send to phones: ../mad-ai.apk for this computer, or with an address
+or "ask" ../mad-ai-client_<version>.apk for a client. The version comes from the file VERSION.
 
 Usage (from the mad-ai folder):   python3 scripts/build_apk.py [https://address-of-mad-ai]
 
@@ -22,8 +23,11 @@ import sys
 import time
 from pathlib import Path
 
+from make_client_zip import file_version
+
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT.parent / "mad-ai.apk"
+VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+OUT = ROOT.parent / (f"mad-ai-client_{file_version(VERSION)}.apk" if len(sys.argv) > 1 else "mad-ai.apk")
 TOOLS = Path.home() / "Android"
 KEYS = ROOT / "data" / "android"
 
@@ -81,13 +85,12 @@ def main():
     server = server_address()
     env.update(signing_key(env))
     write_assetlinks(env)
-    version = time.strftime("%Y.%m.%d")
     # The number Android compares: always higher than in the last build.
     subprocess.run(["./gradlew", "-q", "--console=plain", "assembleRelease", f"-Pserver={server}",
-                    f"-PappVersionName={version}", f"-PappVersionCode={int(time.time() // 60)}"],
+                    f"-PappVersionName={VERSION}", f"-PappVersionCode={int(time.time() // 60)}"],
                    cwd=ROOT / "android", env=env, check=True)
     shutil.copy(ROOT / "android/app/build/outputs/apk/release/app-release.apk", OUT)
-    print(f"Done: {OUT} ({OUT.stat().st_size / 1_000_000:.1f} MB), version {version}, "
+    print(f"Done: {OUT} ({OUT.stat().st_size / 1_000_000:.1f} MB), version {VERSION}, "
           f"address: {server or 'asked at the first start'}")
     if server:
         print("MAD AI must be running while the app is installed: then links in emails open in the app.")

@@ -214,6 +214,16 @@ dialog.pageview[open] { display: flex; }
 .qcard.sending { pointer-events: none; }
 .qcard.sending .qsend { background: #e8f5e9; color: #1b5e20; opacity: 1; }
 .qcard.sending .results { opacity: .5; }
+dialog.newsbox { max-width: 460px; max-height: 92svh; overflow-y: auto; text-align: left; }
+.newsbox h2 { margin: 0 0 12px; font-size: 20px; }
+.newsbox h2 small { color: #6b7580; font-size: 14px; font-weight: normal; white-space: nowrap; }
+.newsnotice, .newsbox li { display: grid; grid-template-columns: 28px 1fr; gap: 0 8px; }
+.newsnotice { background: #fff3e0; border-left: 5px solid #ef6c00; border-radius: 10px; padding: 12px; }
+.newsbox ul { list-style: none; margin: 6px 0 14px; padding: 0; }
+.newsbox li { padding: 10px 0; border-bottom: 1px solid #e3e8ec; }
+.newsbox li:last-child { border-bottom: 0; }
+.newsbox p { margin: 2px 0 0; font-size: 15px; color: #44505c; }
+.newsbox .primary { position: sticky; bottom: 0; box-shadow: 0 0 0 20px #fff; clip-path: inset(-8px -20px -20px); }  /* no text shows around it */
 dialog.howbox { text-align: left; }
 dialog.howbox h2 { margin: 0 0 10px; font-size: 17px; }
 dialog.howbox ol { padding-left: 24px; margin: 0 0 14px; }
@@ -298,6 +308,10 @@ dialog.unitdlg .row button { margin-top: 0; }
 .menu button:active, .menu button:hover { background: #eef1f4; }
 .menu button[hidden] { display: none; }
 #profileInfo { margin-top: 14px; }
+/* The version (file VERSION): last line of the menu and of the login page */
+.version { margin: 18px 0 0; text-align: center; color: #6b7580; font-size: 13px; }
+.version:empty { display: none; }
+.menu .version { margin: 4px 0 0; padding: 8px 12px 6px; border-top: 1px solid #e3e8ec; text-align: left; }
 /* "or continue with": a row of the companies' logos (shown only when set up in .env) */
 .social .or { display: flex; align-items: center; gap: 10px; color: #6b7580; margin: 16px 0 12px; font-size: 14px; }
 .social .or::before, .social .or::after { content: ""; flex: 1; border-top: 1px solid #d5dce3; }

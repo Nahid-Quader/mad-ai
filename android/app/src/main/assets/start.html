@@ -60,7 +60,7 @@ function draw() {
   $("call").textContent = L(`📞 ${number} কল করুন`, `📞 Call ${number}`);
 }
 $("call").href = "tel:" + number;
-$("version").textContent = "v" + app.version();
+$("version").textContent = L("ভার্সন ", "Version ") + app.version();
 $("address").value = app.server();
 $("offline").hidden = why !== "offline";
 $("form").hidden = why === "offline";

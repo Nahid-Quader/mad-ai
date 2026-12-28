@@ -9,6 +9,9 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
+# The version people see, e.g. "1.0 Beta 1": Nahid decides it, scripts/make_client_zip.py uses it for the zip.
+VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").exists() else ""
+
 # Models: Haiku for everything in the prototype (cheapest; good at finding facts in the manual).
 # Switch diagnosis to claude-sonnet-5-5 in .env if Bangla quality or drawing reading is not good enough.
 DIAGNOSIS_MODEL = os.getenv("DIAGNOSIS_MODEL", "claude-haiku-5-5")
@@ -32,7 +35,8 @@ EMERGENCY_NUMBER = os.getenv("EMERGENCY_NUMBER", "999").strip() or "999"
 # Where manuals and the database live. The client's package keeps its data in "MAD AI data" in the user's
 # own folder (DATA_DIR=~/MAD AI data), so a new version in a new folder finds it (scripts/old_version.py).
 MANUALS_DIR = Path(os.getenv("MANUALS_DIR", ROOT / "manuals"))
-DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data" / "practice" if PRACTICE else ROOT / "data")).expanduser()
+# DATA_DIR=data (a copy made by scripts/portable.py) = inside this folder, wherever it lies.
+DATA_DIR = ROOT / Path(os.getenv("DATA_DIR", ROOT / "data" / "practice" if PRACTICE else ROOT / "data")).expanduser()
 DB_PATH = DATA_DIR / "mad_ai.sqlite3"
 
 # The address people open MAD AI with (https://...). It goes into email links and into the Google /

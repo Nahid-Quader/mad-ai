@@ -244,6 +244,9 @@ def run_setup(base, tmp, nobody, mail_port):
     check("sign-up sends the link at once, without a restart", r == (200, {"next": "verify"}) and bool(mail_to("setup@example.com", "verify")))
     with zipfile.ZipFile(io.BytesIO(admin("GET", "/admin/export.zip")[1])) as z:
         check("the export does not have the mail password", all(b"right-password" not in z.read(n) for n in z.namelist()))
+    news = admin("GET", "/api/whats-new")[1]
+    check("the admin gets the list of this version's changes, in English here", news["version"] == (ROOT / "VERSION").read_text().strip()
+          and len(news["changes"]) > 2 and "by hand" in news["notice"]["title"], news)
     check("nobody waits yet", admin("GET", "/api/me")[1]["waiting"] == 0)
     nobody("POST", "/api/verify", {"token": mail_to("setup@example.com", "verify")})
     check("the admin's number counts who waits", admin("GET", "/api/me")[1]["waiting"] == 1)
@@ -390,6 +393,7 @@ def run(base, tmp, nobody):
         admin("POST", f"/admin/users/{i}/activate")
     check("login after approval", a.login("karim@example.com", "technician-1")[0] == 200)
     check("second user", b.login("RAHIM@example.com", "technician-1")[0] == 200)
+    check("a user gets no list of changes", a("GET", "/api/whats-new") == (200, {"changes": []}))
     check("own name and phone can be changed", a("POST", "/api/me", {"name": "Karim", "phone": "+880 1811 111111"})[1]["phone"] == "+880 1811 111111")
     print("Username")
     named = lambda name, phone=a: phone("POST", "/api/me", {"username": name})

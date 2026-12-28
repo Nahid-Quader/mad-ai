@@ -8,8 +8,8 @@ How this file is kept (rule in `CLAUDE.md`):
 - Every commit that changes behaviour adds its entry under **Unreleased** at the top, in the
   same commit: what changed, the new or removed behaviour, the files, and why (a request, a test
   result, a bug).
-- When a new client zip is made, **Unreleased** becomes the next version with its date, the zip
-  name and a git tag.
+- Since 28 December 2026 the numbers start again on the way to the official 1.0: 1.0 Beta 1, 1.0 Beta 2, ... 1.0, then 1.1 Beta 1
+  (new features) or 2.0 Beta 1 (big change). Nahid gives the number; it stands in the file `VERSION`. **Unreleased** then becomes that version, with its date, zip name and git tag.
 
 Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requirements document
 ("MAD AI add 1"). That document is built in **app version 3.0** below.
@@ -17,6 +17,49 @@ Note on names: "version 2" in `docs/PLAN_V2.md` means the client's second requir
 ---
 
 ## Unreleased
+
+## Version 1.0 Beta 1 (28 December 2026): Auto mode, version numbers
+Client zip: `mad-ai-client_1.0-beta.1.zip`, app: `mad-ai-client_1.0-beta.1.apk`. Everything since version 5.0, and
+newer than 5.0: the counting starts again, versions 1 to 5 were the prototypes before the first beta.
+
+### New: "What's new" window for admins, and a notice about copying (Nahid, 28 Dec)
+Why: the client should notice the new functions, and that copying the program folder by hand leaves the data behind.
+- App: after every login an admin sees a window with the major changes of this version, with the notice about copying on top.
+  Who is still logged in sees it once after an update. ⋮ → "What's new" opens it again. Users do not see it.
+- The lists are in `app/whats_new.py`, one per version, in Bangla and English. `make_client_zip.py` says so when a version has none.
+- Blue start page: a window explains the "Copy MAD AI" button, once per version (not at the very first start, when there is
+  nothing to copy yet).
+- Files: new `app/whats_new.py`, `app/main.py` (`/api/whats-new`), `static/`, `scripts/start_demo.py`, `scripts/make_client_zip.py`,
+  `scripts/test_accounts.py`.
+
+### New: copy MAD AI with all its data to a disk or another computer (Nahid, 28 Dec)
+Why: the data lies in "MAD AI data" outside the program folder, so copying only the program folder to another computer lost it.
+- The blue start page has a button "Copy MAD AI" (this computer only). The person chooses a USB disk or folder; a new folder
+  `MAD AI <version> <date>` is made there: program, settings, all cases, photos, accounts and uploaded manuals. MAD AI can keep
+  running; nothing here changes. A progress page, a check for free space, and a copy that fails leaves nothing behind.
+- The copy keeps its data inside its own folder (`DATA_DIR=data`, now counted from the program folder), on any disk or computer.
+- Not copied: this computer's link and Tailscale login (so the other computer gets its own link), `.venv` and `tools` (made
+  again there), old database backups, practice cases, the Android signing key.
+- A folder copied by hand together with `.venv` starts too: a `.venv` from another computer is noticed and made again
+  (`START_DEMO.bat`, `start_demo._works`). Not yet tried on a real Windows laptop.
+- First start without data: the page also looks on other disks, explains how to bring the data from another computer, and
+  accepts a folder that has accounts but no cases yet. A "MAD AI data" folder in its place is still used without a question.
+- Files: new `scripts/portable.py`, `scripts/old_version.py`, `scripts/start_demo.py`, `START_DEMO.bat`, `app/config.py`, client guide,
+  checks in `scripts/test_update.py`.
+
+### New: one version number everywhere (Nahid, 28 Dec)
+Why: the zip was always called `mad-ai-client.zip`, and nobody could see in the app which version was running.
+- The file `VERSION` holds the version. It is shown in the ⋮ menu, on the login page, under every admin page, on the blue start
+  page, in the black window, in the client's guide and on the address page of the Android app.
+- `scripts/make_client_zip.py` writes `mad-ai-client_<version>.zip`. When a zip of that version exists and something changed since,
+  it asks for a new version (it suggests the next beta and the official one) and puts it into `VERSION`; it can also be given:
+  `make_client_zip.py "1.0 Beta 2"`. File names have the usual short form, `1.0-beta.2`. When nothing changed, the same version is made again. A stopped run leaves no half zip.
+- Tried: the real 5.0 client package was used (accounts, logins, a lift and a generator case), then this version was started on the
+  same data: everything was there, nobody had to log in again, the old cases went on, and a backup of the database was made.
+- `scripts/build_apk.py` with an address or "ask" writes `mad-ai-client_<version>.apk`; without, `mad-ai.apk` for the own computer
+  as before. The app's version name is the same number instead of the date.
+- Files: `VERSION`, both scripts, `scripts/start_demo.py`, `app/config.py`, `app/main.py`, `app/admin_ui.py`, `static/`,
+  `docs/client-guide/index.html` (`{VERSION}` is filled in), `start.html` of the Android app, checks in `scripts/test_update.py`.
 
 ### New: Auto mode beside the step-by-step mode, now called Diagnostic (Nahid, 26 Dec)
 Why: a technician often wants the most likely fix at once instead of answering the tree's questions first.

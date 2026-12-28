@@ -9,7 +9,7 @@ import html
 
 from fastapi.responses import HTMLResponse
 
-from . import db
+from . import config, db
 from .i18n import lang, t
 
 e = lambda v: html.escape(str(v if v is not None else ""))
@@ -83,7 +83,7 @@ def page(title, body, active="", intro="", back="/admin", action="", done=""):
 <a class="toapp" href="/">{t('অ্যাপ', 'App')} {icon('next')}</a></header>
 <nav class="side"><a class="logo" href="/admin">MAD AI<small>{t('অ্যাডমিন', 'Admin')}</small></a>{side}<a class="leave" href="/">{icon('back')}<span>{t('অ্যাপে ফিরে যান', 'Back to the app')}</span></a></nav>
 <main><div class="head"><h1>{e(title)}</h1>{action}</div>{f'<p class="intro">{intro}</p>' if intro else ''}
-{body}</main>
+{body}{f'<p class="version">MAD AI · {t("ভার্সন", "Version")} {e(config.VERSION)}</p>' if config.VERSION else ''}</main>
 <nav class="tabs">{tabs}</nav>
 {f'<div class="toast" role="status">{icon("check")}{e(done)}</div>' if done else ''}
 <script src="/static/android.js"></script><script src="/static/admin.js"></script></body></html>""")

@@ -1834,7 +1834,7 @@ function loggedIn(user) {
   state.user = user;
   $("menuBtn").hidden = $("historyBtn").hidden = user.must_change;  // first choose a password
   $("menuName").textContent = user.name;
-  $("menuAdmin").hidden = user.role !== "admin";
+  $("menuAdmin").hidden = $("menuNews").hidden = user.role !== "admin";
   showWaiting(user.waiting);
 }
 
@@ -1873,6 +1873,7 @@ function onForm(id, work) {
 onForm("loginForm", async () => {
   await postJson("/api/login", { login: $("loginName").value, password: $("loginPw").value });
   $("loginPw").value = "";
+  localStorage.removeItem("madai_news");  // an admin sees "What's new" after every login
   await boot();
 });
 
@@ -1955,6 +1956,23 @@ $("menuHistory").onclick = () => openHistory();
 $("menuServer").hidden = !window.MadAiApp;
 $("menuServer").onclick = () => window.MadAiApp.changeServer();
 $("menuPassword").onclick = () => showPassword();
+// "What's new" for admins: after a login, once after an update for who is still logged in, and from the menu.
+async function showNews(asked) {
+  if (state.user.role !== "admin") return;
+  let news;
+  try { news = await api("/api/whats-new"); } catch (e) { if (asked) toast(e.message); return; }
+  if (!asked && (!news.changes.length || localStorage.getItem("madai_news") === news.version)) return;
+  const line = (c) => `<span>${c.icon}</span><div><b>${esc(c.title)}</b><p>${esc(c.text)}</p></div>`;
+  $("newsVersion").textContent = L(`ভার্সন ${news.version}`, `Version ${news.version}`);
+  $("newsNotice").innerHTML = line(news.notice);
+  $("newsList").innerHTML = news.changes.map((c) => `<li>${line(c)}</li>`).join("");
+  const seen = () => localStorage.setItem("madai_news", news.version);
+  $("newsDialog").onclose = seen;  // also with the back button
+  $("newsOk").onclick = () => { seen(); $("newsDialog").close(); };
+  if (!$("newsDialog").open) $("newsDialog").showModal();
+  $("newsDialog").scrollTop = 0;
+}
+$("menuNews").onclick = () => showNews(true);
 $("menuAdmin").onclick = () => { window.location.href = "/admin"; };
 $("menuProfile").onclick = () => {
   const u = state.user;
@@ -2182,6 +2200,7 @@ function socialButtons(providers) {
 async function boot() {
   try {
     const cfg = await api("/api/config");
+    for (const p of document.querySelectorAll(".version")) p.textContent = cfg.version ? L(`ভার্সন ${cfg.version}`, `Version ${cfg.version}`) : "";
     $("mockNote").hidden = !cfg.mock;
     $("practiceNote").hidden = !cfg.practice;
     state.practice = cfg.practice;
@@ -2206,6 +2225,7 @@ async function boot() {
     loggedIn(user);
     if (note) toast(note);
     if (user.must_change) return showPassword(true);
+    showNews();
     await loadModules();
     loadProjects();
     const open = localStorage.getItem("madai_case");

@@ -15,9 +15,16 @@ set "PYHOME=%LOCALAPPDATA%\Programs\Python\Python312"
 set "PYEXE="
 set "PYARGS="
 
-rem 1. MAD AI's own Python folder, made on an earlier start
-if exist ".venv\Scripts\python.exe" set "PYEXE=.venv\Scripts\python.exe"
-if defined PYEXE goto run
+rem 1. MAD AI's own Python folder, made on an earlier start. After MAD AI was copied to another
+rem    computer it does not work any more: then it is made again.
+if not exist ".venv\Scripts\python.exe" goto no_venv
+".venv\Scripts\python.exe" -c "import sys" >nul 2>nul
+if errorlevel 1 goto old_venv
+set "PYEXE=.venv\Scripts\python.exe"
+goto run
+:old_venv
+rmdir /s /q ".venv"
+:no_venv
 
 rem 2. Python installed earlier by this file
 if exist "%PYHOME%\python.exe" set "PYEXE=%PYHOME%\python.exe"
